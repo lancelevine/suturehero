@@ -54,6 +54,11 @@ entry when finishing.
 
 ## Log
 
+### 2026-11-28 — Claude — Skin tenting (build 0.301)
+
+- New `src/tissue/tenting.ts` (+ test). `TissuePatch.setTent(tip)` dents vertices above the dermis floor (cosine falloff over 0.25 units, up to 0.025 deep); `src/main.ts` passes the tip while the driver holds the needle out of tissue. Radius widened from 0.12 because pad vertices are ~0.1 apart.
+- Checked: tissue tests (71, Node 24), tsc, browser (nearest vertex 0.380 → 0.365 while pressing), check-sandbox, check-running-lock, check-layout, check-profiler, check-guided-thread.
+
 ### 2026-11-28 — Claude — Setup check (build 0.300)
 
 - New `src/input/setupCheck.ts` (+ test); `setupCheckNote` in `src/main.ts` uses `cameraPoses` (seenAt, shared = stereo). Stereo is expected once any pose was shared in the last 5 s.

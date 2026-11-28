@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.301 — Skin tenting
+
+- Sandbox: as the needle tip, held in the driver, comes within about 1 mm of the skin, the skin dents under it, deepest right below the tip, before the needle goes in (roadmap: "Tissue tenting before puncture"; visual only: the puncture still happens when the tip crosses the surface, and the dent is coarse because the pad mesh is coarse).
+
 ## Build 0.300 — Setup check
 
 - Camera tracking: while it is on, the instruction line starts with a setup check naming any instrument whose marker is not being seen, and (with two cameras) any seen by only one camera, until both are in view (roadmap: "Setup check before each session"; lighting, lens smudges and calibration drift are not checked).

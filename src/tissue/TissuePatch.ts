@@ -1,3 +1,4 @@
+import {tentDepth} from './tenting';
 import {fieldShift,fieldLift,type TissueSite} from './StitchField';
 import {TRACT_HALF_WIDTH} from './sutureTract';
 import { TISSUE_LAYERS } from './anatomy';
@@ -52,7 +53,9 @@ export class TissuePatch {
   }
   update(model: WoundApproximation,eversion?:EdgeEversion,sites:readonly TissueSite[]=EMPTY_SITES,siteZ=0,field?:readonly TissueSite[]) {
     this.root.position.z=-siteZ;
-    if(this.lastSites===sites && this.lastSiteZ===siteZ && (model.response?.revision??0)===this.lastResponse && model.closure===this.lastClosure && (eversion?.revision??0)===this.lastEversion)return;
+    const tentKey=this.tentTip?`${this.tentTip.x.toFixed(3)},${this.tentTip.y.toFixed(3)},${this.tentTip.z.toFixed(3)}`:'';
+    if(this.lastSites===sites && this.lastSiteZ===siteZ && (model.response?.revision??0)===this.lastResponse && model.closure===this.lastClosure && (eversion?.revision??0)===this.lastEversion && tentKey===this.lastTent)return;
+    this.lastTent=tentKey;
     this.lastSites=sites;this.lastSiteZ=siteZ;
     this.lastResponse=model.response?.revision??0;
     this.lastEversion=eversion?.revision??0;
@@ -66,7 +69,7 @@ export class TissuePatch {
         point.set(original[i*3]+mesh.position.x,original[i*3+1]+mesh.position.y,original[i*3+2]+mesh.position.z);
         const x=point.x,y=point.y,z=point.z;
         point.x=Math.sign(x)*Math.max(.006,Math.abs(x)-fieldShift(x,z,shared,y));
-        point.y=y+fieldLift(x,y,z,shared);
+        point.y=y+fieldLift(x,y,z,shared)-(y>TISSUE_LAYERS.dermis.bottom?tentDepth(x,z,this.tentTip,TISSUE_LAYERS.epidermis.top)*THREE.MathUtils.smoothstep(y,TISSUE_LAYERS.dermis.bottom,TISSUE_LAYERS.epidermis.top):0);
         point.z-=siteZ;eversion?.deformPoint(point,point);point.z=z;
         point.sub(mesh.position);position.setXYZ(i,point.x,point.y,point.z);
       }
@@ -78,6 +81,9 @@ export class TissuePatch {
       eversion?.deformPoint(mesh.position,mesh.position);mesh.position.z+=siteZ;
     }
   }
+  /** Tissue tenting (tissue/tenting.ts): the needle tip pressing on the skin, in pad coordinates, or null. */
+  private tentTip:{x:number;y:number;z:number}|null=null;private lastTent='';
+  setTent(tip:{x:number;y:number;z:number}|null){this.tentTip=tip;}
   /** Edges of different thickness (gameplay/edgeThickness.ts): lower the left half of the pad. */
   private thinDrop=0;
   setThinSideDrop(drop:number){
