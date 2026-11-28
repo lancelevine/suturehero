@@ -1,3 +1,4 @@
+import {createSecondCamera} from './input/secondCamera';
 import {markerSidePx} from './input/trackerDistance';
 import {visibilityFlag} from './ui/visibilityFlag';
 import {setText} from './ui/setText';
@@ -256,43 +257,29 @@ function updateStereoViewIndicator(now:number){
 stereoSetup.enabled.addEventListener('change',resetTrackerPose);
 stereoSetup.restoreSaved();
 const overlayContext2=overlay2.getContext('2d')!;
-let stream2:MediaStream|null=null,ready2=false,lastDetection2=0,session2=0;
+let lastDetection2=0;
 // Camera 2's tracked markers and status-line counts (src/input/CameraMarkerState.ts).
 const markers2=new CameraMarkerState(performance.now());
 const liveSecondMarkers=()=>markers2.live(performance.now());
 const stereoStatus=document.querySelector<HTMLElement>('#stereo-match-status')!;
 function updateStereoMatches(){
- const offset=stream&&stream2&&observationsAt&&markers2.at?Math.abs(observationsAt-markers2.at):null;
+ const offset=stream&&cam2.stream&&observationsAt&&markers2.at?Math.abs(observationsAt-markers2.at):null;
  setText(stereoStatus,stereoMatchText(offset,liveMarkers().map(m=>m.id),liveSecondMarkers().map(m=>m.id)));
 }
 
 
-const renderCameraSettings=createCameraSettingsPanel(document.querySelector<HTMLElement>('#camera-settings-controls')!,()=>[{label:'Camera 1',stream},{label:'Camera 2',stream:stream2}]);
+const renderCameraSettings=createCameraSettingsPanel(document.querySelector<HTMLElement>('#camera-settings-controls')!,()=>[{label:'Camera 1',stream},{label:'Camera 2',stream:cam2.stream}]);
 async function refreshSecondCameraList(){
  const current=select2.value||savedCamera(CAMERA_STORAGE_SECONDARY);
  fillCameraSelect(select2,await availableCameras(),current,'Choose second camera');
 }
-async function stopSecondCamera(){stereoPositions.clear();stereoFrames.clear();detector2.dispose();fastTracker2.dispose();
- capture2.stopRequests();capture2.decodeBusy=false;markers2.reset(performance.now());
- session2++;ready2=false;stream2?.getTracks().forEach(track=>track.stop());stream2=null;
- video2.srcObject=null;updateStereoMatches();overlayContext2.clearRect(0,0,overlay2.width,overlay2.height);
- start2.disabled=false;stop2.disabled=true;
- document.querySelector<HTMLElement>('#camera-placeholder-2')!.style.display='';
- status2.textContent='Second camera stopped';renderCameraSettings();
-}
-async function startSecondaryCamera(){
- try{
-  if(!select2.value){status2.textContent='Select the second USB camera first.';return;}
-  if(select2.value===select.value){status2.textContent='Select a different camera from the primary camera.';return;}
-  await stopSecondCamera();
-  stream2=await openCamera(select2.value);video2.srcObject=stream2;await video2.play();renderCameraSettings();
-  document.querySelector<HTMLElement>('#camera-placeholder-2')!.style.display='none';
-  start2.disabled=true;stop2.disabled=false;status2.textContent='Loading second marker detector…';
-  const currentSession=session2;await Promise.all([detector2.initialize(),fastTracker2.initialize(true)]);
-  if(currentSession!==session2)return;
-  ready2=true;status2.textContent='Second camera detecting markers independently.';renderCameraSettings();
- }catch(error){status2.textContent='Second camera error: '+String(error);await stopSecondCamera();throw error;}
-}
+// Second camera start/stop (src/input/secondCamera.ts).
+const secondCamera=createSecondCamera({video:video2,primarySelect:select,select:select2,status:status2,startButton:start2,stopButton:stop2,
+ placeholder:document.querySelector<HTMLElement>('#camera-placeholder-2')!,openCamera,
+ resetPipeline:()=>{stereoPositions.clear();stereoFrames.clear();detector2.dispose();fastTracker2.dispose();capture2.stopRequests();capture2.decodeBusy=false;markers2.reset(performance.now());overlayContext2.clearRect(0,0,overlay2.width,overlay2.height);},
+ initializePipeline:()=>Promise.all([detector2.initialize(),fastTracker2.initialize(true)]),
+ changed:()=>{updateStereoMatches();renderCameraSettings();}});
+const cam2=secondCamera.state,stopSecondCamera=secondCamera.stop,startSecondaryCamera=secondCamera.start;
 start2.addEventListener('click',()=>{void startSecondaryCamera().catch(()=>{});});
 stop2.addEventListener('click',()=>{void stopSecondCamera();});
 const stereoQuick=document.querySelector<HTMLButtonElement>('#start-stereo-all')!;
@@ -302,18 +289,18 @@ stereoQuick.addEventListener('click',async()=>{
  // src/input/startBothCameras.ts
  try{await startBothCameras({trackingMode,simulation,stereoEnabled:stereoSetup.enabled,
   refreshCameraLists:async()=>{await refreshCameras();await refreshSecondCameraList();},
-  selectedCameras:()=>({first:select.value,second:select2.value}),running:camera=>!!(camera?stream2:stream),
+  selectedCameras:()=>({first:select.value,second:select2.value}),running:camera=>!!(camera?cam2.stream:stream),
   startPrimary:startPrimaryCamera,startSecondary:startSecondaryCamera,calibrated:()=>!!stereoSetup.calibration,
   setStatus:text=>{stereoQuickStatus.textContent=text;}});}
  finally{stereoQuick.disabled=false;}
 });
 
-select2.addEventListener('change',()=>{rememberCamera(CAMERA_STORAGE_SECONDARY,select2.value);if(stream2)void stopSecondCamera();});
+select2.addEventListener('change',()=>{rememberCamera(CAMERA_STORAGE_SECONDARY,select2.value);if(cam2.stream)void stopSecondCamera();});
 async function detectSecondFrame(now:number){
- if(!stream2||!ready2||!video2.videoWidth)return;
+ if(!cam2.stream||!cam2.ready||!video2.videoWidth)return;
  const recovering=!liveSecondMarkers().length||now-markers2.latestFlowAt>120;
  const frame=capture2.begin(now,recovering);if(!frame)return;
- const currentSession=session2;
+ const currentSession=cam2.session;
  const {doFlow:doFast,doDecode:doSlow,w,h,toNative,toFlow,capturedAt:secondaryCaptureAt,pairAt:secondaryPairAt}=frame;
  if(capture1.capturedAt)perf.sample('Camera capture skew',Math.abs(secondaryCaptureAt-capture1.capturedAt));
  try{
@@ -328,21 +315,21 @@ async function detectSecondFrame(now:number){
  if(doFast){
   const flowResult=capture2.requestFlow(frame,now);
   void flowResult.then(found=>{
-   if(currentSession!==session2)return;
+   if(currentSession!==cam2.session)return;
    perf.sample('Camera 2 flow frame age',performance.now()-secondaryCaptureAt);const stamp=performance.now();
    markers2.applyFlow(found,stamp);
    stereoFrames.push(1,secondaryPairAt,found);
    if(found.length)detector2.seed(toNative(found));
    else capture2.lastDecodeAt=Math.min(capture2.lastDecodeAt,stamp-65);
    render();
-  }).catch(error=>{if(currentSession===session2)status2.textContent='Camera 2 flow error: '+String(error);})
-   .finally(()=>{if(currentSession===session2)capture2.flowBusy=false;});
+  }).catch(error=>{if(currentSession===cam2.session)status2.textContent='Camera 2 flow error: '+String(error);})
+   .finally(()=>{if(currentSession===cam2.session)capture2.flowBusy=false;});
  }
  if(doSlow){
   const {request:decodeRequest2,region,flowSeedFrame}=capture2.requestDecode(frame,now,toNative(liveSecondMarkers()));
   const {left,top}=region;
   void decodeRequest2.then(nativeFound=>{
-   if(currentSession!==session2)return;
+   if(currentSession!==cam2.session)return;
    perf.sample('Camera 2 decode frame age',performance.now()-secondaryCaptureAt);markers2.countDecode();
    const nativeMarkers=offsetMarkers(nativeFound,left,top);capture2.search.result(nativeMarkers);perf.sample('Camera 2 '+region.kind+' decode worker',detector2.diagnostics.durationMs);
    const found=toFlow(nativeMarkers),stamp=performance.now();
@@ -350,8 +337,8 @@ async function detectSecondFrame(now:number){
    if(found.length)fastTracker2.seed(found,flowSeedFrame);
    markers2.applyDecode(found,stamp);
    render();
-  }).catch(error=>{if(currentSession===session2)status2.textContent='Camera 2 decode error: '+String(error);})
-   .finally(()=>{if(currentSession===session2)capture2.decodeBusy=false;});
+  }).catch(error=>{if(currentSession===cam2.session)status2.textContent='Camera 2 decode error: '+String(error);})
+   .finally(()=>{if(currentSession===cam2.session)capture2.decodeBusy=false;});
  }
  }finally{frame.close();}
 }
@@ -709,7 +696,7 @@ const renderedPoses=new RenderedPoseState<InstrumentName>();
 let last=performance.now();
 let lastPoseMessage=0;
 const embeddedFps=new FpsCounter(performance.now());
-function animate(now:number){const loopStarted=performance.now();perf.tick('Tracking loop');perf.sample('Tracking frame interval',Math.max(0,now-last));if(stream&&lastAppliedFrameAt>0)perf.sample('Camera 1 applied image age',Math.max(0,performance.now()-lastAppliedFrameAt));if(stream2&&observationsAt&&markers2.at)perf.sample('Camera accepted-update skew',Math.abs(observationsAt-markers2.at));const dt=Math.min((now-last)/1000,.05);last=now;
+function animate(now:number){const loopStarted=performance.now();perf.tick('Tracking loop');perf.sample('Tracking frame interval',Math.max(0,now-last));if(stream&&lastAppliedFrameAt>0)perf.sample('Camera 1 applied image age',Math.max(0,performance.now()-lastAppliedFrameAt));if(cam2.stream&&observationsAt&&markers2.at)perf.sample('Camera accepted-update skew',Math.abs(observationsAt-markers2.at));const dt=Math.min((now-last)/1000,.05);last=now;
  updateRotationStageReadout();
  if(!simulation.checked){
   for(const [name,mesh] of [['needleDriver',driver],['forceps',forceps],['scissors',scissors]] as const){
@@ -811,7 +798,7 @@ mountTrackingStatusStrip(()=>{
   tipCalibrated:!!stereoTipCalibration.saved(name,trackerType),
  });
  return {
-  stereoMode,camera1Running:!!stream&&video.videoWidth>0,camera2Running:!!stream2&&video2.videoWidth>0,
+  stereoMode,camera1Running:!!stream&&video.videoWidth>0,camera2Running:!!cam2.stream&&video2.videoWidth>0,
   stereoCalibrated:!!stereoSetup.calibration,
   calibrationMismatch:stereoSetup.calibration?calibrationMatches(stereoSetup.calibration,select.value,select2.value,video.videoWidth,video.videoHeight,video2.videoWidth,video2.videoHeight)||null:null,
   pairingFailure:latestPairingFailure,workspaceSet:!!stereoSetup.workspace,tableSet:tableHeight.points().length>=TABLE_POINTS,
@@ -822,7 +809,7 @@ mountTrackingStatusStrip(()=>{
 // Tracking Lab access to the live page (src/trackingLab/bridge.ts).
 export const trackingLabBridge=createTrackingLabBridge({
  videos:()=>[video,video2],
- running:camera=>!!(camera?stream2:stream),
+ running:camera=>!!(camera?cam2.stream:stream),
  startPrimary:startPrimaryCamera,startSecondary:startSecondaryCamera,
  stereoMode:()=>trackingMode.value==='stereo',
  primaryDeviceId:()=>stream?.getVideoTracks()[0]?.getSettings().deviceId??select.value,

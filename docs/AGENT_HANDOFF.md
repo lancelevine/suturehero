@@ -61,6 +61,12 @@ entry when finishing.
 
 ## Log
 
+### 2026-11-28 — Claude — Second camera start/stop moved out of tracking.ts (refactor)
+
+- `src/input/secondCamera.ts` (`createSecondCamera`; state `cam2.stream/ready/session`) with `secondCamera.test.ts`. `src/tracking.ts` 843 → 830; limit 850 → 835. Behaviour unchanged.
+- Checked: tsc, unit tests, size test, check-camera-controls, check-stereo-motion, check-tracking-storage.
+- Lance: starting/stopping the second USB camera by hand is worth one quick try.
+
 ### 2026-11-28 — Claude — Closure gallery snapshot moved out of main.ts (refactor)
 
 - `src/ui/viewSnapshot.ts` (`createViewSnapshot`, `captureCanvas`) with `viewSnapshot.test.ts`; `src/main.ts` 899 → 898, limit 899. Behaviour unchanged.
