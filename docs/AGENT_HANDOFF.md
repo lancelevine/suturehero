@@ -35,14 +35,21 @@ entry when finishing.
     distances in mono mode are scaled by this guess. Don't change it without
     re-checking depth calibration; new code must use the same model
     (`defaultIntrinsics` in `src/input/bodyGeometry.ts`).
-  - `src/tracking.ts` (~840 lines) and `src/main.ts` (~500 lines) are still the largest files
-    (split further on 2026-11-27) and the most likely place for merge conflicts.
+  - `src/tracking.ts` (~840 lines) and `src/main.ts` (~1000 lines after the 2026-11-28 roadmap
+    features, wired in as small closures) are the largest files and the most likely place for merge
+    conflicts. `main.ts` should be split again: move each feature's wiring into its module's own
+    mount function.
   - Stereo rest locks are not cleared by `resetTrackerPose` (kept as before in
     `RenderedPoseState`); camera 1 does not clear `decodeBusy` on stop, camera 2 does. Both
     unchanged; check with real cameras before changing.
   - The Demo fails below about 20 fps (a wrap is lost at 15 fps), on every engine.
 - **Lance's decisions (2026-11-28):** see the log entry of that date (build order, forehand = right-to-left, landmark as a separate centred exercise, body-site sliders with presets that look like the body part, vessel count by circumference + spacing, phone camera below the scene).
 - **Next up (proposed, not started):**
+  1. Split the 2026-11-28 feature wiring back out of `src/main.ts` (ghost replay, patency test,
+     exercises, notes) into mount functions in their modules.
+  2. Larger roadmap items left: thread loop topology (locks drawn through loops), buried and
+     multi-layer stitches (needle entering from the wound wall), end-to-side anastomosis, vessel size
+     mismatch, real data for benchmarks, phone cameras.
   3. Continue splitting `src/tracking.ts`: capture pipeline, rotation, camera 2 marker state,
      stereo pairing step, render-loop pose state and the 3D preview are done (2026-11-27); left
      are camera 1's frame handler (`detectFrame`), the depth step in `updateLiveTargets` and the
