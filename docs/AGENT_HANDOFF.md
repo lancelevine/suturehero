@@ -61,6 +61,11 @@ entry when finishing.
 
 ## Log
 
+### 2026-11-28 — Claude — Reload toggles shared (refactor)
+
+- New `src/ui/reloadToggle.ts` (+ test): `mountReloadToggle` replaces six copies of the reload-button code in `src/main.ts` (thin-edge, corner, purse-string, jagged, stellate, undermine). Behaviour unchanged; main.ts 1003 → 975 lines.
+- Checked: tsc, browser (each option loads with its label and note), check-practice-setup, check-layout, check-sandbox.
+
 ### 2026-11-28 — Claude — Ghost replay wiring moved out of main.ts
 
 - `src/ui/ghostReplay.ts` (`mountGhostReplay(...).update()`) holds the ghost instruments, button and recording that were in `src/main.ts`; behaviour unchanged (no build bump: refactor only).

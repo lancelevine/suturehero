@@ -77,6 +77,7 @@ import {LockMarks} from './scene/LockMarks';
 import {assessTieOff,describeTieOff} from './gameplay/runningTieOff';
 import {ThreadTwist,describeTwist} from './suture/threadTwist';
 import {ThreadCrimpCheck,describeCrimps} from './gameplay/threadCrimp';
+import {mountReloadToggle} from './ui/reloadToggle';
 import {groupSetupButtons} from './ui/setupGroups';
 import {StellateMarks} from './scene/StellateMarks';
 import {describeSetupCheck,setupCheck} from './input/setupCheck';
@@ -496,10 +497,8 @@ try {
    if(dailyFinished===null&&tied>=daily.stitches){dailyFinished=session.clock.secondsSoFar;saveBest(dailyStorage,daily.day,dailyFinished);dailyBest=loadBest(dailyStorage,daily.day);}
    return describeDaily(daily,tied,dailyBest,dailyFinished)+' · ';};
   // Edges of different thickness (gameplay/edgeThickness.ts): Sandbox exercise with a thinner left edge.
-  const thicknessExercise=new URL(location.href).searchParams.get('exercise')==='thickness';
+  const thicknessExercise=mountReloadToggle({id:'thickness-exercise',param:'exercise',value:'thickness',labelOn:'End thin-edge exercise',labelOff:'Thin-edge exercise'});
   session.thinSideDrop=thicknessExercise?THIN_SIDE_DROP:0;tissue.setThinSideDrop(session.thinSideDrop);
-  document.querySelector('#thickness-exercise')?.addEventListener('click',()=>{const url=new URL(location.href);if(thicknessExercise)url.searchParams.delete('exercise');else url.searchParams.set('exercise','thickness');location.href=url.toString();});
-  {const b=document.querySelector('#thickness-exercise');if(b){b.textContent=thicknessExercise?'End thin-edge exercise':'Thin-edge exercise';b.setAttribute('aria-pressed',String(thicknessExercise));}}
   const thicknessNote=()=>{if(!thicknessExercise||session.environment.id!=='skin')return '';const last=session.freePass.passes.at(-1);
    if(!last?.exit)return 'Thin-edge exercise: the left edge is about 1 mm thinner · take the bite deeper on that side so the edges sit level · ';
    return describeThicknessPass(sideDepths(last.tract,x=>SKIN_SURFACE_Y-(x<0?THIN_SIDE_DROP:0)),SCENE_MM_PER_UNIT)+' · ';};
@@ -523,34 +522,21 @@ try {
   cutStitchButton.addEventListener('click',()=>{if(session.course.removeLastSandbox())completedView.removeLast();cutStitchButton.blur();});
   document.querySelector('.workspace-view-tools')?.prepend(cutStitchButton);
   // Procedural wound variety (tissue/woundShape.ts): a jagged laceration option.
-  const jaggedWound=new URLSearchParams(location.search).get('wound')==='jagged';tissue.jagged=jaggedWound;
-  {const b=document.createElement('button');b.type='button';b.id='jagged-wound';b.textContent=jaggedWound?'Clean cut wound':'Jagged laceration';b.setAttribute('aria-pressed',String(jaggedWound));b.title='Practise on a laceration with irregular edges instead of a clean cut';
-   b.addEventListener('click',()=>{const url=new URL(location.href);if(jaggedWound)url.searchParams.delete('wound');else url.searchParams.set('wound','jagged');location.href=url.toString();});
-   document.querySelector('#exam-mode')?.before(b);}
+  const jaggedWound=mountReloadToggle({id:'jagged-wound',param:'wound',value:'jagged',labelOn:'Clean cut wound',labelOff:'Jagged laceration',title:'Practise on a laceration with irregular edges instead of a clean cut'});tissue.jagged=jaggedWound;
   // Stellate wound (scene/StellateMarks.ts): extra limbs marked on the skin.
-  const stellateWound=new URLSearchParams(location.search).get('wound')==='stellate';
+  const stellateWound=mountReloadToggle({id:'stellate-wound',param:'wound',value:'stellate',labelOn:'Single cut wound',labelOff:'Stellate wound',title:'Practise on a star-shaped wound: extra limbs from the middle of the cut'});
   const stellateMarks=new StellateMarks(SKIN_SURFACE_Y);stellateMarks.root.visible=stellateWound;view.scene.add(stellateMarks.root);
-  {const b=document.createElement('button');b.type='button';b.id='stellate-wound';b.textContent=stellateWound?'Single cut wound':'Stellate wound';b.setAttribute('aria-pressed',String(stellateWound));b.title='Practise on a star-shaped wound: extra limbs from the middle of the cut';
-   b.addEventListener('click',()=>{const url=new URL(location.href);if(stellateWound)url.searchParams.delete('wound');else url.searchParams.set('wound','stellate');location.href=url.toString();});
-   document.querySelector('#exam-mode')?.before(b);}
   const stellateNote=()=>stellateWound&&session.environment.id==='skin'?'Stellate wound: close each limb tip with a corner stitch first, then the limbs and main cut with simple stitches · ':'';
   // Undermining before closure (setup/PracticeSetup.ts): reload with the wound gap reduced.
-  const undermined=!!PRACTICE_SETUP.skin.undermined;
-  {const b=document.createElement('button');b.type='button';b.id='undermine';b.textContent=undermined?'Undo undermining':'Undermine edges';b.setAttribute('aria-pressed',String(undermined));b.title='Free the wound edges before closing: they come together under less tension';
-   b.addEventListener('click',()=>{const url=new URL(location.href);if(undermined)url.searchParams.delete('undermined');else url.searchParams.set('undermined','1');location.href=url.toString();});
-   document.querySelector('#exam-mode')?.before(b);}
+  const undermined=!!PRACTICE_SETUP.skin.undermined;mountReloadToggle({id:'undermine',param:'undermined',value:'1',labelOn:'Undo undermining',labelOff:'Undermine edges',title:'Free the wound edges before closing: they come together under less tension'});
   const underminedNote=()=>undermined&&session.environment.id==='skin'?`Edges undermined · the wound closes under ${Math.round((1-UNDERMINED_GAP_FACTOR)*100)}% less pull · `:'';
   // Purse-string (gameplay/purseString.ts): Sandbox exercise with a round defect marked on the right.
-  const purseExercise=new URL(location.href).searchParams.get('exercise')==='purse';
+  const purseExercise=mountReloadToggle({id:'purse-exercise',param:'exercise',value:'purse',labelOn:'End purse-string',labelOff:'Purse-string exercise'});
   const purseRing=new PurseStringRing(SKIN_SURFACE_Y);purseRing.root.visible=purseExercise;view.scene.add(purseRing.root);
-  document.querySelector('#purse-exercise')?.addEventListener('click',()=>{const url=new URL(location.href);if(purseExercise)url.searchParams.delete('exercise');else url.searchParams.set('exercise','purse');location.href=url.toString();});
-  {const b=document.querySelector('#purse-exercise');if(b){b.textContent=purseExercise?'End purse-string':'Purse-string exercise';b.setAttribute('aria-pressed',String(purseExercise));}}
   const purseNote=()=>purseExercise&&session.environment.id==='skin'?describePurseString(gradePurseString(session.freePass.passes.filter(p=>p.exit).map(p=>({entry:p.entry,exit:p.exit!}))))+' · ':'';
   // Corner stitch (gameplay/cornerStitch.ts): Sandbox exercise with a V-shaped flap marked on the right.
-  const cornerExercise=new URL(location.href).searchParams.get('exercise')==='corner';
+  const cornerExercise=mountReloadToggle({id:'corner-exercise',param:'exercise',value:'corner',labelOn:'End corner exercise',labelOff:'Corner stitch exercise'});
   const cornerMarks=new CornerFlapMarks(SKIN_SURFACE_Y);cornerMarks.root.visible=cornerExercise;view.scene.add(cornerMarks.root);
-  document.querySelector('#corner-exercise')?.addEventListener('click',()=>{const url=new URL(location.href);if(cornerExercise)url.searchParams.delete('exercise');else url.searchParams.set('exercise','corner');location.href=url.toString();});
-  {const b=document.querySelector('#corner-exercise');if(b){b.textContent=cornerExercise?'End corner exercise':'Corner stitch exercise';b.setAttribute('aria-pressed',String(cornerExercise));}}
   const cornerNote=()=>{if(!cornerExercise||session.environment.id!=='skin')return '';cornerMarks.root.visible=true;const last=session.freePass.passes.at(-1);
    if(!last?.exit)return 'Corner stitch: enter the skin on the left, pass horizontally through the flap tip (purple dot) in the dermis, and come back out on the left · ';
    return describeCornerPass(gradeCornerPass(last.tract,last.entry,last.exit,SKIN_SURFACE_Y,TISSUE_LAYERS.dermis))+' · ';};
