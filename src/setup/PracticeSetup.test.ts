@@ -9,3 +9,11 @@ it('resolves common needle and material profiles and falls back on unknown value
  // Every needle used by the guided exercise clears its bite; the Sandbox trainer is shorter on purpose (see PracticeSetup.ts).
  for(const p of GUIDED_NEEDLES){const depth=Math.min(.18,p.radius*.6),start=Math.asin((p.radius-depth)/p.radius);expect(Math.PI-2*start).toBeLessThan(p.arc);expect(p.radius).toBeGreaterThan(.2);}
 });
+
+import { resolveSetup as resolveSetupFor, UNDERMINED_GAP_FACTOR } from './PracticeSetup';
+it('undermining shrinks the wound gap', () => {
+  const plain = resolveSetupFor('?site=back').skin.gap!;
+  const freed = resolveSetupFor('?site=back&undermined=1').skin;
+  expect(freed.gap).toBeCloseTo(plain * UNDERMINED_GAP_FACTOR, 9);
+  expect(freed.undermined).toBe(true);
+});

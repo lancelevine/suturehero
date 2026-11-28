@@ -54,6 +54,11 @@ entry when finishing.
 
 ## Log
 
+### 2026-11-28 — Claude — Undermining (build 0.295)
+
+- `resolveSetup` applies `?undermined=1` (gap × 0.7, `skin.undermined`), test added; `#undermine` button and note in `src/main.ts`.
+- Checked: setup tests, tsc, browser (Back gap 0.14 → 0.098), check-sandbox, check-practice-setup, check-layout, check-guided-thread.
+
 ### 2026-11-28 — Claude — Patency test (build 0.294)
 
 - New `src/gameplay/patencyTest.ts` (+ tests). `src/main.ts`: `backWallNote` now records `stitchCaughtBackWall` during each pass; saved per stitch in `vesselBackWalled`; `Patency test` button (vessel buttons group).

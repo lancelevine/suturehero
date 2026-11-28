@@ -145,7 +145,7 @@ Last updated: 2026-11-27
 
 Bigger goal: cover more types of surgery than just suturing.
 
-- **Undermining before closure:** free the edges at the right plane and watch tension drop.
+- **Undermining before closure:** free the edges at the right plane and watch tension drop. *(First version in build 0.295: an Undermine edges setting reduces the gap and closing tension by 30%; the dissection plane is not modelled.)*
 - **Full skin excision:** 3:1 ellipse along tension lines, incise, remove, undermine, close.
 - **Perforator dissection:** follow a perforator through muscle and fascia like a DIEP harvest; scored on vessel injury and motor nerve preservation.
 - **Recipient vessel prep:** expose the internal mammary vessels by removing rib cartilage, separate artery and vein without tearing the vein.

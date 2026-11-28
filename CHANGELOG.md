@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.295 — Undermining before closure
+
+- Setup: new "Undermine edges" button frees the wound edges before closing: the wound gap, and the pull needed to close it, drop by 30%, so the tension glow eases (roadmap: "Undermining before closure"; a setting, not a dissection: choosing the right plane is not modelled).
+
 ## Build 0.294 — Patency test
 
 - Microsurgery: new "Patency test" button releases the clamp in effect: any saved stitch that caught the back wall while it was placed means no flow (clot risk); otherwise any gap between neighbouring stitches more than 1.5× the even spacing leaks, with where to add a stitch (roadmap: "Vessel anastomosis with patency test"; from stitch positions and the back-wall check, no flow simulation or animation yet).
