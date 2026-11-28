@@ -99,6 +99,7 @@ import {describeCornerPass,gradeCornerPass} from './gameplay/cornerStitch';
 import {CornerFlapMarks} from './scene/CornerFlapMarks';
 import {THIN_SIDE_DROP,describeThicknessPass,sideDepths} from './gameplay/edgeThickness';
 import {mountPracticeModes} from './ui/practiceModes';
+import {captureCanvas,createViewSnapshot} from './ui/viewSnapshot';
 import {WrapPlacementCheck,describeWraps} from './gameplay/wrapPlacement';
 import {classifyPull,describePulls,type PullVerdict} from './gameplay/pullDirection';
 import {BURIED_WARNING,tipBuried} from './gameplay/buriedTip';
@@ -412,10 +413,8 @@ try {
   const ghostReplay=mountGhostReplay({scene:view.scene,toolsHost:document.querySelector('.workspace-view-tools'),tools,now:()=>session.clock.secondsSoFar,demoRunning:()=>!!demo?.running});
   // Shareable highlight clips (ui/clipRecorder.ts).
   let clipAfterRender=()=>{};
-  // Closure gallery snapshots (gameplay/closureGallery.ts): a small JPEG of the view, taken right after a render.
-  let snapshotRequest:((image:string|null)=>void)|null=null;
-  const requestSnapshot=()=>new Promise<string|null>(resolve=>{snapshotRequest=resolve;});
-  const takeSnapshot=()=>{if(!snapshotRequest)return;const resolve=snapshotRequest;snapshotRequest=null;try{const source=view.renderer.domElement,width=240,height=Math.round(width*source.height/Math.max(1,source.width));const c=document.createElement('canvas');c.width=width;c.height=height;c.getContext('2d')!.drawImage(source,0,0,width,height);resolve(c.toDataURL('image/jpeg',.72));}catch{resolve(null);}};
+  const viewSnapshot=createViewSnapshot(()=>captureCanvas(view.renderer.domElement));
+  const requestSnapshot=viewSnapshot.request,takeSnapshot=viewSnapshot.afterRender;
   {const host=document.querySelector('.workspace-view-tools');if(host)clipAfterRender=mountClipButton(host,view.renderer.domElement,()=>({title:frameQuery('#exercise-title')?.textContent?.trim()??'',timer:document.querySelector('.practice-hud-timer, .hud-timer')?.textContent?.trim()??'',instruction:frameQuery('#exercise-readout')?.textContent?.trim()??''})).afterRender;}
   // Complication events (ui/complications.ts).
   const complications=mountComplications({scene:view.scene,freePass:session.freePass,forceps:tools[0],sandbox:()=>session.sandbox,now:()=>session.clock.secondsSoFar,dropNeedle:()=>grasp.reset()});

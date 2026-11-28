@@ -61,6 +61,11 @@ entry when finishing.
 
 ## Log
 
+### 2026-11-28 — Claude — Closure gallery snapshot moved out of main.ts (refactor)
+
+- `src/ui/viewSnapshot.ts` (`createViewSnapshot`, `captureCanvas`) with `viewSnapshot.test.ts`; `src/main.ts` 899 → 898, limit 899. Behaviour unchanged.
+- Checked: tsc, new unit test, size test, check-sandbox (covers the summary/gallery).
+
 ### 2026-11-28 — Claude — Exam, case and daily modes moved out of main.ts (refactor)
 
 - `src/ui/practiceModes.ts` (`mountPracticeModes`): exam mode, case scenarios, daily challenge buttons and notes, formerly in `src/main.ts` (923 → 899; limit 900). Behaviour unchanged.

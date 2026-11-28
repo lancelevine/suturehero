@@ -8,7 +8,7 @@ import trackingSource from './tracking.ts?raw';
  * the files are split; never raise them to make a change fit.
  */
 const FILES: Array<{ file: string; source: string; limit: number }> = [
-  { file: 'src/main.ts', source: mainSource, limit: 900 },
+  { file: 'src/main.ts', source: mainSource, limit: 899 },
   { file: 'src/tracking.ts', source: trackingSource, limit: 850 },
 ];
 
