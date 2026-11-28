@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.300 — Setup check
+
+- Camera tracking: while it is on, the instruction line starts with a setup check naming any instrument whose marker is not being seen, and (with two cameras) any seen by only one camera, until both are in view (roadmap: "Setup check before each session"; lighting, lens smudges and calibration drift are not checked).
+
 ## Build 0.299 — Driver grip warnings
 
 - With a jaw sensor on the needle driver: while it holds the needle in tissue, a grip opened past 30% warns that the needle may spin, and in microsurgery a grip squeezed fully shut warns that the fine needle can bend (roadmap: "Driver grip force"; from jaw opening, not force; only with sensed openings, never the keyboard).

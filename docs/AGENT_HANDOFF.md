@@ -54,6 +54,11 @@ entry when finishing.
 
 ## Log
 
+### 2026-11-28 — Claude — Setup check (build 0.300)
+
+- New `src/input/setupCheck.ts` (+ test); `setupCheckNote` in `src/main.ts` uses `cameraPoses` (seenAt, shared = stereo). Stereo is expected once any pose was shared in the last 5 s.
+- Checked: unit test, tsc, check-camera-controls, check-tracking-motion, check-layout, check-sandbox. Needs a real camera to see it work.
+
 ### 2026-11-28 — Claude — Driver grip warnings (build 0.299)
 
 - New `src/gameplay/driverGrip.ts` (+ test); `driverGripNote` in `src/main.ts`, gated on `tools[1].jawSensed`. Needs a jaw sensor on the driver (the current Hall board is on the forceps; check whether the driver gets one).
