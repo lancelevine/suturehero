@@ -54,6 +54,11 @@ entry when finishing.
 
 ## Log
 
+### 2026-11-28 — Claude — Driver grip warnings (build 0.299)
+
+- New `src/gameplay/driverGrip.ts` (+ test); `driverGripNote` in `src/main.ts`, gated on `tools[1].jawSensed`. Needs a jaw sensor on the driver (the current Hall board is on the forceps; check whether the driver gets one).
+- Checked: unit test, tsc, check-sandbox, check-hall-sensor, check-guided-thread.
+
 ### 2026-11-28 — Claude — Thread stretch note (build 0.298)
 
 - New `src/suture/threadStretch.ts` (+ test): seated knot, non-silk, peak strand demand > 0.45. `stretchNote` in `src/main.ts`.

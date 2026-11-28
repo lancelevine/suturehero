@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.299 — Driver grip warnings
+
+- With a jaw sensor on the needle driver: while it holds the needle in tissue, a grip opened past 30% warns that the needle may spin, and in microsurgery a grip squeezed fully shut warns that the fine needle can bend (roadmap: "Driver grip force"; from jaw opening, not force; only with sensed openings, never the keyboard).
+
 ## Build 0.298 — Thread that stretches
 
 - Skin knot tying: once a knot is locked and seated, if it was snugged with a monofilament (Prolene, nylon, Monocryl) pulled hard into the knot model's "excessive" range, the instruction line notes that the thread springs back and the knot will sit a little looser; braided silk is not flagged (roadmap: "Thread that stretches"; a note from peak strand demand; the knot itself is not loosened in the simulation).
