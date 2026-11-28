@@ -233,3 +233,4 @@ Moved here from the handoff Status block on 2026-11-27; details are in
 - [ ] Build 0.294: microsurgery — after saving stitches, Patency test reports leaks where stitches are missing, and no flow if a stitch caught the back wall.
 - [ ] Build 0.296: tie a Sandbox stitch, press Cut out last stitch — the knot disappears and the edges reopen there.
 - [ ] Build 0.300: start camera tracking with one marker hidden — the setup check names it; with two cameras, a marker seen by one camera is named too.
+- [ ] Build 0.305: the instruction line is shorter; details appear under More feedback in Session & stitch review. Any note you want back on the line?

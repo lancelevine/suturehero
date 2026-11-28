@@ -12,4 +12,14 @@ describe('instruction notes', () => {
     expect(calls).toBe(1);
     expect(cleanNote('x · ')).toBe('x');
   });
+
+  it('shows warnings first and a few coaching notes, moving details elsewhere', () => {
+    const board = new InstructionNotes()
+      .register('d', 'detail', () => 'Detail')
+      .register('c1', 'coach', () => 'C1').register('c2', 'coach', () => 'C2')
+      .register('w', 'warning', () => 'Warn');
+    const { line, more } = board.compose(1);
+    expect(line).toBe('Warn · C1 · ');
+    expect(more).toEqual(['C2', 'Detail']);
+  });
 });

@@ -2,6 +2,8 @@
  * instead of being chained inside main.ts. Every note function is called every frame (several also
  * do their per-frame update when called); the non-empty texts are joined in registration order. */
 export type NoteTier = 'warning' | 'coach' | 'detail';
+/** Coaching notes shown on the instruction line at once (warnings are always shown). */
+export const MAX_COACH_NOTES = 3;
 
 export interface Note { name: string; tier: NoteTier; text: () => string }
 
@@ -28,5 +30,17 @@ export class InstructionNotes {
   /** All current notes joined, each followed by the separator (the shape the old chain produced). */
   line() {
     return this.collect().map((n) => n.text + ' · ').join('');
+  }
+  /**
+   * What the instruction line shows: every warning first, then up to `maxCoach` coaching notes; the
+   * rest (details and extra coaching) go to `more`, shown elsewhere so the line stays readable.
+   */
+  compose(maxCoach = MAX_COACH_NOTES) {
+    const notes = this.collect();
+    const warnings = notes.filter((n) => n.tier === 'warning');
+    const coach = notes.filter((n) => n.tier === 'coach');
+    const shown = [...warnings, ...coach.slice(0, maxCoach)];
+    const more = [...coach.slice(maxCoach), ...notes.filter((n) => n.tier === 'detail')];
+    return { line: shown.map((n) => n.text + ' · ').join(''), more: more.map((n) => n.text) };
   }
 }

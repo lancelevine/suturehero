@@ -245,3 +245,7 @@ body .production-mode{background:radial-gradient(120% 90% at 50% 0%,#10234a 0%,v
 .setup-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; width: 100%; }
 .setup-group-title { font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; opacity: 0.7; }
 .setup-group-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* Notes moved off the instruction line (ui/instructionNotes.ts). */
+.more-feedback-title { font-size: 13px; margin: 12px 0 4px; }
+.more-feedback { margin: 0; padding-left: 18px; font-size: 12px; line-height: 1.5; opacity: 0.9; }

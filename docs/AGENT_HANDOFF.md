@@ -61,6 +61,12 @@ entry when finishing.
 
 ## Log
 
+### 2026-11-28 — Claude — Shorter instruction line (build 0.305)
+
+- `InstructionNotes.compose()` (+ test): warnings, then up to `MAX_COACH_NOTES` (3) coaching notes on the line; the rest go to `#more-feedback` in the review drawer (`src/main.ts`). Tiers are set where each note is registered; adjust them there.
+- Checked: ui tests, tsc, check-sandbox, check-running-lock, check-free-tying, check-guided-thread, check-practice-setup, check-layout, check-knot.
+- Lance: please say whether the line is better and whether any note is in the wrong tier.
+
 ### 2026-11-28 — Claude — Instruction-line note registry (refactor)
 
 - New `src/ui/instructionNotes.ts` (+ test): features register `(name, tier, text)`; the 36-item chain inside the render loop in `src/main.ts` is now `instructionNotes.line()`. Every note is still called every frame (several do per-frame updates). Output unchanged; each note now has a tier (warning / coach / detail) ready for the next step: show only the top few and move details elsewhere.
