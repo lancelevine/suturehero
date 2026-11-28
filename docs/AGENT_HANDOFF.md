@@ -61,6 +61,11 @@ entry when finishing.
 
 ## Log
 
+### 2026-11-28 — Claude — Ghost replay wiring moved out of main.ts
+
+- `src/ui/ghostReplay.ts` (`mountGhostReplay(...).update()`) holds the ghost instruments, button and recording that were in `src/main.ts`; behaviour unchanged (no build bump: refactor only).
+- Checked: tsc, browser (seeded track plays and moves), check-sandbox, check-layout.
+
 ### 2026-11-28 — Claude — Setup groups; setup check fix (build 0.304)
 
 - New `src/ui/setupGroups.ts`: moves setup buttons by id into Mode / Wound / Exercises groups (called once before the render loop in `src/main.ts`; styles in `theme.css`). New buttons should be added to `SETUP_GROUPS`.
