@@ -29,3 +29,17 @@ export function describePatency(r: PatencyResult) {
   if (r.leaks.length) return `Patency test: flow, but it leaks · ${r.leaks.map((l) => (l.after ? `a ${l.degrees}° gap after stitch ${l.after}` : 'no stitches')).join(', ')} · add a stitch there`;
   return 'Patency test: patent · no leaks, no back-walled stitches';
 }
+
+/** The state the patency test needs during an anastomosis: whether each saved stitch caught the back
+ * wall while it was placed, and the last result shown. */
+export class PatencyLog {
+  readonly backWalled: boolean[] = [];
+  private caughtNow = false;
+  text = '';
+  /** The current bite reached the back wall. */
+  markCaught() { this.caughtNow = true; }
+  /** A stitch was saved: remember whether it caught the back wall; any shown result is now stale. */
+  saveStitch() { this.backWalled.push(this.caughtNow); this.caughtNow = false; this.text = ''; }
+  run(angles: readonly number[], suggested: number) { this.text = describePatency(patencyTest(angles, this.backWalled, suggested)); return this.text; }
+  clear() { this.backWalled.length = 0; this.caughtNow = false; this.text = ''; }
+}

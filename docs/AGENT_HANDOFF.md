@@ -61,6 +61,11 @@ entry when finishing.
 
 ## Log
 
+### 2026-11-28 — Claude — Patency state moved into PatencyLog (refactor)
+
+- `PatencyLog` in `src/gameplay/patencyTest.ts` (+ test) holds the per-stitch back-wall record and result that were loose variables in `src/main.ts`. Behaviour unchanged.
+- Checked: unit tests, tsc, browser (3 stitches → leak after stitch 3), check-guided-thread, check-practice-setup.
+
 ### 2026-11-28 — Claude — Reload toggles shared (refactor)
 
 - New `src/ui/reloadToggle.ts` (+ test): `mountReloadToggle` replaces six copies of the reload-button code in `src/main.ts` (thin-edge, corner, purse-string, jagged, stellate, undermine). Behaviour unchanged; main.ts 1003 → 975 lines.

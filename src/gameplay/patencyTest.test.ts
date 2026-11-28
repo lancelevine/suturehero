@@ -22,3 +22,19 @@ describe('patency test', () => {
     expect(patencyTest([], [], 8).leaks).toHaveLength(1);
   });
 });
+
+import { PatencyLog } from './patencyTest';
+describe('patency log', () => {
+  it('records back-wall catches per saved stitch and clears stale results', () => {
+    const log = new PatencyLog();
+    log.markCaught();
+    log.saveStitch();
+    log.saveStitch();
+    expect(log.backWalled).toEqual([true, false]);
+    expect(log.run([0, 1], 8)).toContain('stitch 1 caught the back wall');
+    log.saveStitch();
+    expect(log.text).toBe('');
+    log.clear();
+    expect(log.backWalled).toEqual([]);
+  });
+});
