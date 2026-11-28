@@ -77,6 +77,7 @@ import {LockMarks} from './scene/LockMarks';
 import {assessTieOff,describeTieOff} from './gameplay/runningTieOff';
 import {ThreadTwist,describeTwist} from './suture/threadTwist';
 import {ThreadCrimpCheck,describeCrimps} from './gameplay/threadCrimp';
+import {StellateMarks} from './scene/StellateMarks';
 import {describeSetupCheck,setupCheck} from './input/setupCheck';
 import {driverGripWarning} from './gameplay/driverGrip';
 import {STRETCH_NOTE,stretchedKnot} from './suture/threadStretch';
@@ -148,7 +149,7 @@ const app=document.querySelector<HTMLDivElement>('#app')!;
 /** User-facing build number: bump for each user-visible change (AGENTS.md → Versioning). */
 /** Camera-driven instruments stay inside this box (scene units); allocated once, not per frame. */
 const CAMERA_POSE_MIN=new THREE.Vector3(-4,.15,-3),CAMERA_POSE_MAX=new THREE.Vector3(4,4,4);
-const APP_BUILD='0.302';
+const APP_BUILD='0.303';
 app.innerHTML=practicePageMarkup({build:APP_BUILD,buildInfo:__SUTUREHERO_BUILD__,revision:__SUTUREHERO_REVISION__});
 const workspaceLayout=mountWorkspaceLayout(app);
 mountCalibrationPanel(workspaceLayout.calibrationHost);
@@ -539,6 +540,13 @@ try {
   {const b=document.createElement('button');b.type='button';b.id='jagged-wound';b.textContent=jaggedWound?'Clean cut wound':'Jagged laceration';b.setAttribute('aria-pressed',String(jaggedWound));b.title='Practise on a laceration with irregular edges instead of a clean cut';
    b.addEventListener('click',()=>{const url=new URL(location.href);if(jaggedWound)url.searchParams.delete('wound');else url.searchParams.set('wound','jagged');location.href=url.toString();});
    document.querySelector('#exam-mode')?.before(b);}
+  // Stellate wound (scene/StellateMarks.ts): extra limbs marked on the skin.
+  const stellateWound=new URLSearchParams(location.search).get('wound')==='stellate';
+  const stellateMarks=new StellateMarks(SKIN_SURFACE_Y);stellateMarks.root.visible=stellateWound;view.scene.add(stellateMarks.root);
+  {const b=document.createElement('button');b.type='button';b.id='stellate-wound';b.textContent=stellateWound?'Single cut wound':'Stellate wound';b.setAttribute('aria-pressed',String(stellateWound));b.title='Practise on a star-shaped wound: extra limbs from the middle of the cut';
+   b.addEventListener('click',()=>{const url=new URL(location.href);if(stellateWound)url.searchParams.delete('wound');else url.searchParams.set('wound','stellate');location.href=url.toString();});
+   document.querySelector('#exam-mode')?.before(b);}
+  const stellateNote=()=>stellateWound&&session.environment.id==='skin'?'Stellate wound: close each limb tip with a corner stitch first, then the limbs and main cut with simple stitches · ':'';
   // Undermining before closure (setup/PracticeSetup.ts): reload with the wound gap reduced.
   const undermined=!!PRACTICE_SETUP.skin.undermined;
   {const b=document.createElement('button');b.type='button';b.id='undermine';b.textContent=undermined?'Undo undermining':'Undermine edges';b.setAttribute('aria-pressed',String(undermined));b.title='Free the wound edges before closing: they come together under less tension';
@@ -975,7 +983,7 @@ try {
      if(session.environment.id==='microsurgery'&&microSelect.value!=='nerve'){tools[0].root.updateWorldMatrix(true,false);vesselGrasp.update(tools[0].root.localToWorld(vesselGraspJaw.set(0,0,0.05)),tools[0].openness,microProfile(resolveMicroTarget(microSelect.value)));strayTouches.update(needle.getTipPose().position,session.pass.phase!=='idle'||session.pull.phase!=='waiting'||session.freePass.inTissue,microProfile(resolveMicroTarget(microSelect.value)),dt);}
      freshNeedleButton.hidden=!session.sandbox||session.environment.id!=='skin';cutStitchButton.hidden=!session.sandbox||session.environment.id!=='skin'||session.course.active||!session.course.completed.length;
      ghostUpdate();
-     setText(frameQuery('#exercise-readout'),exam?examText():setupCheckNote()+driverGripNote()+stretchNote()+underminedNote()+(patencyText&&session.environment.id==='microsurgery'?patencyText+' · ':'')+buriedTipNote()+stayTensionNote()+purseNote()+cornerNote()+thicknessNote()+caseNote()+twistNote()+crimpNote()+unevenPullNote()+knotTimeNote()+tieOffNote()+lockNote()+bleederNote()+dailyNote()+wrapNote()+pullNoteTying()+needleWearNote()+(performance.now()<flipWarning.until?flipWarning.text+' · ':'')+vesselGraspNote()+enduranceNote()+planNote()+unequalNote()+dilationNote()+vesselModeNote()+nerveNote()+pullNote()+tensionHoldNote()+landmarkNote()+airKnotNote()+backWallNote()+vesselNote()+exerciseReadout({sandbox:session.sandbox,edge,tractionAlert,preparingEdge:session.preparingEdge,oppositeEdgeRequired:session.oppositeEdgeRequired,oppositeEdgeInstruction:session.oppositeEdgeInstruction,
+     setText(frameQuery('#exercise-readout'),exam?examText():stellateNote()+setupCheckNote()+driverGripNote()+stretchNote()+underminedNote()+(patencyText&&session.environment.id==='microsurgery'?patencyText+' · ':'')+buriedTipNote()+stayTensionNote()+purseNote()+cornerNote()+thicknessNote()+caseNote()+twistNote()+crimpNote()+unevenPullNote()+knotTimeNote()+tieOffNote()+lockNote()+bleederNote()+dailyNote()+wrapNote()+pullNoteTying()+needleWearNote()+(performance.now()<flipWarning.until?flipWarning.text+' · ':'')+vesselGraspNote()+enduranceNote()+planNote()+unequalNote()+dilationNote()+vesselModeNote()+nerveNote()+pullNote()+tensionHoldNote()+landmarkNote()+airKnotNote()+backWallNote()+vesselNote()+exerciseReadout({sandbox:session.sandbox,edge,tractionAlert,preparingEdge:session.preparingEdge,oppositeEdgeRequired:session.oppositeEdgeRequired,oppositeEdgeInstruction:session.oppositeEdgeInstruction,
       freePasses:freePass.passes,skin:{label:PRACTICE_SETUP.skin.label,tearDegrees:Math.round(PRACTICE_SETUP.skin.tear.degrees*(PRACTICE_SETUP.needle.tip==='taper'?TAPER_IN_SKIN_TEAR_FACTOR:1)),tearText:formatMm(PRACTICE_SETUP.skin.tear.units*(PRACTICE_SETUP.needle.tip==='taper'?TAPER_IN_SKIN_TEAR_FACTOR:1))},pass,wound:session.wound,
       freeKnot:free.active?{forcepsHolding:free.grips.has('left')?free.gripLabel('left'):null,driverHolding:free.grips.has('right')?free.gripLabel('right'):null,winding:free.winding,driverOnTissue:free.driverOnTissue,instruction:free.instruction,handlingHint,reachLimited:free.reachLimited,tightness:free.retainedThrow.active?free.retainedThrow.tightness:null,outcome:outcome?{security:outcome.knot.security,notes:outcome.knot.notes,edgeNotes:outcome.edges.notes}:null}:null,
       knot:knot.active?{throws:knot.throws,targetThrows:knot.targetThrows,threadState:knot.threadState,phase:knot.phase,slack:session.knotSlack.enabled?{state:session.knotSlack.state,friction:session.knotSlack.material.friction.state}:null,loadTest:session.loadTest.active?{load:session.loadTest.load,slip:session.loadTest.slip}:null,releaseState:session.releaseCheck.state}:null,

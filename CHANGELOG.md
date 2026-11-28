@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.303 — Stellate wound
+
+- Setup: new "Stellate wound" option marks three extra limbs radiating from the middle of the cut, and the instruction line suggests closing each tip with a corner stitch first (roadmap: "Procedural wound variety"; the limbs are marked, not cut, and are not scored yet).
+
 ## Build 0.302 — Jagged laceration
 
 - Setup: new "Jagged laceration" option makes the wound edges wander in and out (up to about 0.4 mm) instead of a ruler-straight cut, the same pattern every time (roadmap: "Procedural wound variety", first step; visual only: the needle still treats the edge as straight; stellate wounds and ellipses are not added yet).
