@@ -13,3 +13,16 @@ it('freezes visible geometry independently, translates with the pad and disposes
  view.update(1,.75);expect(view.root.position.z).toBe(-.75);
  const dispose=vi.spyOn(saved.geometry,'dispose');view.update(0,0);expect(dispose).toHaveBeenCalledOnce();expect(view.root.children).toHaveLength(0);
 });
+
+import * as THREE2 from 'three';
+import { CompletedStitchesView as View } from './CompletedStitchesView';
+it('removes only the newest retained stitch', () => {
+  const view = new View();
+  const source = new THREE2.Mesh(new THREE2.BoxGeometry(0.1, 0.1, 0.1), new THREE2.MeshBasicMaterial());
+  view.retain([source], 0);
+  view.retain([source], 0.5);
+  view.removeLast();
+  expect(view.root.children.map((c) => c.name)).toEqual(['completed-stitch-1']);
+  view.update(1, 0);
+  expect(view.root.children).toHaveLength(1);
+});

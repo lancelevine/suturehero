@@ -46,5 +46,7 @@ it('records any number of Sandbox stitches at their own positions, outside a gui
  expect(c.completed.map(r=>r.site.siteZ)).toEqual([.5,-.6,.1,.9]);expect(c.tissueSites).toHaveLength(4);
  expect(c.completed[0].strands[0][0].z).toBe(.5);
  expect(c.recordSandbox(site(Number.NaN),['x'],strands)).toBe(false);
- c.begin();expect(c.recordSandbox(site(.2),['x'],strands)).toBe(false);
+ // Redoing a bad stitch: the newest comes out, the rest stay.
+ expect(c.removeLastSandbox()).toBe(true);expect(c.completed.map(r=>r.site.siteZ)).toEqual([.5,-.6,.1]);
+ c.begin();expect(c.removeLastSandbox()).toBe(false);expect(c.recordSandbox(site(.2),['x'],strands)).toBe(false);
 });

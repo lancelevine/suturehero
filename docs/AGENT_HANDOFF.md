@@ -54,6 +54,11 @@ entry when finishing.
 
 ## Log
 
+### 2026-11-28 — Claude — Redo a bad stitch (build 0.296)
+
+- `StitchCourse.removeLastSandbox()` and `CompletedStitchesView.removeLast()` (+ tests); `Cut out last stitch` button in `src/main.ts` (Sandbox, skin, with tied stitches).
+- Checked: unit tests, tsc, check-sandbox, check-layout, check-free-tying, check-guided-thread. Not exercised in the browser with a real tied stitch.
+
 ### 2026-11-28 — Claude — Undermining (build 0.295)
 
 - `resolveSetup` applies `?undermined=1` (gap × 0.7, `skin.undermined`), test added; `#undermine` button and note in `src/main.ts`.

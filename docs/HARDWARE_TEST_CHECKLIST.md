@@ -231,3 +231,4 @@ Moved here from the handoff Status block on 2026-11-27; details are in
 - [ ] Build 0.288: Left-handed view — the scene is mirrored and labels read left driver / right forceps; does it feel right with a left-handed setup?
 - [ ] Build 0.289: microsurgery — drag Stay tension down: the vessel flattens and the slack warning appears; at full it is round.
 - [ ] Build 0.294: microsurgery — after saving stitches, Patency test reports leaks where stitches are missing, and no flow if a stitch caught the back wall.
+- [ ] Build 0.296: tie a Sandbox stitch, press Cut out last stitch — the knot disappears and the edges reopen there.

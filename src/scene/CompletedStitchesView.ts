@@ -16,6 +16,12 @@ export class CompletedStitchesView {
   }
   this.root.add(stitch);
  }
+ /** Redoing a bad stitch: drop the newest retained stitch. */
+ removeLast(){
+  const last=this.root.children.at(-1);if(!last)return;
+  last.traverse(object=>{if(object instanceof THREE.Mesh){object.geometry.dispose();for(const m of Array.isArray(object.material)?object.material:[object.material])m.dispose();}});
+  this.root.remove(last);this.count--;
+ }
  update(completed:number,siteZ:number){if(completed<this.count)this.clear();this.root.position.z=-siteZ;}
  clear(){
   this.root.traverse(object=>{if(object instanceof THREE.Mesh){object.geometry.dispose();for(const m of Array.isArray(object.material)?object.material:[object.material])m.dispose();}});

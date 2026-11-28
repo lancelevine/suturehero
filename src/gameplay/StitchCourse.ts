@@ -68,5 +68,10 @@ export class StitchCourse {
    strands:Object.freeze(strands.map(s=>Object.freeze(s.map(p=>Object.freeze(p.clone()))))),...(meta?{meta:Object.freeze(meta)}:{})});
   this.records=Object.freeze([...this.records,saved]);this.sites=Object.freeze(this.records.map(r=>r.site));this.revision++;return true;
  }
+ /** Redoing a bad stitch (roadmap): cut out the newest Sandbox stitch; its edges spring apart again. */
+ removeLastSandbox(){
+  if(this.active||!this.records.length)return false;
+  this.records=Object.freeze(this.records.slice(0,-1));this.sites=Object.freeze(this.records.map(r=>r.site));this.revision++;return true;
+ }
  reset(){this.stations=Object.freeze([-.75,0,.75]);this.singleSite=0;this.active=false;this.index=0;this.records=[];this.sites=[];this.revision++;}
 }
