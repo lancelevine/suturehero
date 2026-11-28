@@ -77,6 +77,7 @@ import {LockMarks} from './scene/LockMarks';
 import {assessTieOff,describeTieOff} from './gameplay/runningTieOff';
 import {ThreadTwist,describeTwist} from './suture/threadTwist';
 import {ThreadCrimpCheck,describeCrimps} from './gameplay/threadCrimp';
+import {mountTyingNotes} from './ui/tyingNotes';
 import {mountWoundExercises} from './ui/woundExercises';
 import {mountReloadToggle} from './ui/reloadToggle';
 import {InstructionNotes} from './ui/instructionNotes';
@@ -430,23 +431,9 @@ try {
    const loops=chain.slice(0,-1).map((p,i)=>({locked:runningLocks.locked.has(p.order!),slackMm:(slack[i]??0)*SCENE_MM_PER_UNIT}));
    lineLoops=loops.map(l=>l.slackMm);
    const text=describeLocks(loops);return text?text+' · ':'';};
-  // Instrument tie speed drill (gameplay/knotTimer.ts): each knot timed until locked and seated.
-  // Thread twist (suture/threadTwist.ts): driver roll while holding the needle twists the thread.
-  const threadTwist=new ThreadTwist();let twistClock=0;
-  const twistNote=()=>{const t=session.clock.secondsSoFar,dt=Math.max(0,Math.min(.1,t-twistClock));twistClock=t;if(!session.sandbox||session.environment.id!=='skin')return '';
-   threadTwist.update(tools[1].root.quaternion,grasp.holder?.kind==='needle-driver',dt);const text=describeTwist(threadTwist);return text?text+' · ':'';};
-  const threadCrimp=new ThreadCrimpCheck();
-  const crimpNote=()=>{const free=session.freeKnot;if(session.environment.id!=='skin')return '';if(free.active)for(const tool of tools)threadCrimp.update(tool.id,free.grips.has(tool.id)&&tool.jawSensed,tool.openness);const text=describeCrimps(threadCrimp);return text&&free.active?text+' · ':'';};
-  const driverGripNote=()=>{const text=driverGripWarning({sensed:tools[1].jawSensed,holdingNeedle:grasp.holder===tools[1],inTissue:session.freePass.inTissue||session.pass.phase==='passing',openness:tools[1].openness,fineNeedle:session.environment.id==='microsurgery'});return text?text+' · ':'';};
-  const stretchNote=()=>{const free=session.freeKnot;if(session.environment.id!=='skin'||!free.active)return '';const peak=Math.max(free.tension.long.peakDemand,free.tension.short.peakDemand);return stretchedKnot(PRACTICE_SETUP.suture.id,peak,free.lockSeated)?STRETCH_NOTE+' · ':'';};
-  const unevenPull=new UnevenPullCheck();let unevenClock=0;
-  const unevenPullNote=()=>{const free=session.freeKnot,t=session.clock.secondsSoFar,dt=Math.max(0,Math.min(.1,t-unevenClock));unevenClock=t;if(session.environment.id!=='skin'||!free.active){unevenPull.reset();return '';}
-   unevenPull.update(free.tension.long.demand,free.tension.short.demand,free.grips.size>=2&&!!free.sequence?.throws.length,dt);
-   return unevenPull.warning?UNEVEN_WARNING+' · ':'';};
-  const knotTimer=new KnotTimer();const knotStorage=(()=>{try{return localStorage;}catch{return null;}})();let bestKnot=loadBestKnot(knotStorage);
-  const knotTimeNote=()=>{if(session.environment.id!=='skin')return '';const free=session.freeKnot,throws=free.sequence?.throws.length??0,now=session.clock.secondsSoFar;
-   const done=knotTimer.update(now,free.active,free.lockSeated&&throws>=3);if(done!==null){saveBestKnot(knotStorage,done);bestKnot=loadBestKnot(knotStorage);}
-   if(!free.active)return '';const text=describeKnotTime(knotTimer,now,bestKnot,!!free.sequence?.locked,free.seatedThrows>=throws&&throws>0);return text?text+' · ':'';};
+  // Needle handling and tying notes (ui/tyingNotes.ts).
+  const tyingNotes=mountTyingNotes(session,tools,grasp);
+  const {twist:twistNote,crimp:crimpNote,driverGrip:driverGripNote,stretch:stretchNote,unevenPull:unevenPullNote,knotTime:knotTimeNote}=tyingNotes.notes;
   // Expert ghost replay (ui/ghostReplay.ts).
   const ghostReplay=mountGhostReplay({scene:view.scene,toolsHost:document.querySelector('.workspace-view-tools'),tools,now:()=>session.clock.secondsSoFar,demoRunning:()=>!!demo?.running});
   // Shareable highlight clips (ui/clipRecorder.ts).
@@ -554,7 +541,7 @@ try {
   document.querySelector('#replay')?.addEventListener('click',()=>{if(replay.replaying)replay.stop();else replay.start();});
   document.querySelector('#reset')?.addEventListener('click',()=>replay.clear());
   document.querySelector('#undo-pass')?.addEventListener('click',()=>{if(!session.sandbox)return;const wasIn=session.freePass.inTissue;if(session.freePass.undoLast()){if(wasIn)grasp.reset();session.freeThread.reset();session.freePass.rejection=null;}});
-  document.querySelector('#reset-needle')?.addEventListener('click',()=>{if(!session.sandbox)return;threadTwist.reset();session.freePass.abortCurrent();session.freePass.unthreadAll();session.freeThread.reset();grasp.reset();});
+  document.querySelector('#reset-needle')?.addEventListener('click',()=>{if(!session.sandbox)return;tyingNotes.resetTwist();session.freePass.abortCurrent();session.freePass.unthreadAll();session.freeThread.reset();grasp.reset();});
   document.querySelector('#begin-pass')!.addEventListener('click',()=>{
    // The Sandbox trainer needle is too short for the guided bite: reload the guided exercise with the standard PS-2.
    if(session.sandbox&&PRACTICE_SETUP.needle.id==='trainer'){const url=new URL(window.location.href);url.searchParams.set('needle','ps2');url.searchParams.set('start','guided');window.location.assign(url.href);return;}

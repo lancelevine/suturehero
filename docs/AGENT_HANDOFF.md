@@ -61,6 +61,11 @@ entry when finishing.
 
 ## Log
 
+### 2026-11-28 — Claude — Tying notes moved out of main.ts (refactor)
+
+- `src/ui/tyingNotes.ts` (`mountTyingNotes`): thread twist, crimp, driver grip, stretch, uneven pull and knot timer, formerly in `src/main.ts` (962 → 949 lines; size limit lowered to 950). Behaviour unchanged.
+- Checked: tsc, size test, check-sandbox, check-free-tying, check-running-lock, check-guided-thread, check-hall-sensor, check-layout, browser (details listed under More feedback).
+
 ### 2026-11-28 — Claude — Fixing today's issues (build 0.306)
 
 - Broken-needle complication off (`BREAK_ENABLED = false` in `src/ui/complications.ts`): it misfired on ordinary threaded passes.
