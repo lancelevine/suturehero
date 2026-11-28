@@ -61,6 +61,11 @@ entry when finishing.
 
 ## Log
 
+### 2026-11-28 — Claude — Exam, case and daily modes moved out of main.ts (refactor)
+
+- `src/ui/practiceModes.ts` (`mountPracticeModes`): exam mode, case scenarios, daily challenge buttons and notes, formerly in `src/main.ts` (923 → 899; limit 900). Behaviour unchanged.
+- Checked: tsc, size test, check-practice-setup, check-layout, check-sandbox, and loading `?exercise=exam`, `?exercise=daily`, `?case=` with no page errors.
+
 ### 2026-11-28 — Claude — Running stitch wiring moved out of main.ts (refactor)
 
 - `src/ui/runningStitchNotes.ts` (`mountRunningStitch`): lock detection, lock loops and tie-off, formerly in `src/main.ts` (944 → 923; limit 925). Behaviour unchanged.

@@ -98,11 +98,7 @@ import {PurseStringRing} from './scene/PurseStringRing';
 import {describeCornerPass,gradeCornerPass} from './gameplay/cornerStitch';
 import {CornerFlapMarks} from './scene/CornerFlapMarks';
 import {THIN_SIDE_DROP,describeThicknessPass,sideDepths} from './gameplay/edgeThickness';
-import {caseById,caseUrl,describeCase,nextCase} from './gameplay/caseScenarios';
-import {examReadout} from './gameplay/examMode';
-import {describeRubric,osatsRubric} from './gameplay/osatsRubric';
-import type {SkillReport} from './gameplay/skillAnalysis';
-import {challengeUrl,dailyChallenge,describeDaily,loadBest,saveBest,utcDay} from './gameplay/dailyChallenge';
+import {mountPracticeModes} from './ui/practiceModes';
 import {WrapPlacementCheck,describeWraps} from './gameplay/wrapPlacement';
 import {classifyPull,describePulls,type PullVerdict} from './gameplay/pullDirection';
 import {BURIED_WARNING,tipBuried} from './gameplay/buriedTip';
@@ -424,29 +420,9 @@ try {
   // Complication events (ui/complications.ts).
   const complications=mountComplications({scene:view.scene,freePass:session.freePass,forceps:tools[0],sandbox:()=>session.sandbox,now:()=>session.clock.secondsSoFar,dropNeedle:()=>grasp.reset()});
   const bleederNote=complications.note;
-  // Exam mode (gameplay/examMode.ts): timed, no hints, OSATS-style result.
-  const exam=new URL(location.href).searchParams.get('exercise')==='exam';
-  let examFinished=false;
-  const examButton=document.querySelector<HTMLButtonElement>('#exam-mode');
-  if(examButton&&exam)examButton.textContent='Finish exam';
-  examButton?.addEventListener('click',()=>{if(exam){examFinished=true;examButton.disabled=true;return;}const url=new URL(location.href);url.searchParams.set('exercise','exam');location.href=url.toString();});
-  const examText=()=>{const report=exportSkillReport() as SkillReport|null;const tears=session.freePass.torn.length;
-   const rubric=report&&session.freePass.passes.length+tears>0?describeRubric(osatsRubric(report,tears)):'';return examReadout(session.clock.secondsSoFar,examFinished,rubric);};
   {const host=document.querySelector<HTMLElement>('#curriculum-host');if(host)mountCurriculumPanel(host,(()=>{try{return localStorage;}catch{return null;}})(),location.href.split('?')[0]);}
-  // Case-based scenarios (gameplay/caseScenarios.ts): a patient story sets the site and goal.
-  const activeCase=caseById(new URL(location.href).searchParams.get('case'));
-  document.querySelector('#case-scenario')?.addEventListener('click',()=>{location.href=caseUrl(nextCase(activeCase?.id??null,Math.random),location.href);});
-  const caseNote=()=>activeCase&&session.environment.id==='skin'?describeCase(activeCase,session.course.active?0:session.course.completed.length)+' · ':'';
-  // Daily challenge (gameplay/dailyChallenge.ts): same body site and stitch count for everyone each day.
-  const dailyParams=new URL(location.href).searchParams;
-  const daily=dailyParams.get('exercise')==='daily'?dailyChallenge(dailyParams.get('day')??utcDay(new Date())):null;
-  document.querySelector('#daily-challenge')?.addEventListener('click',()=>{location.href=challengeUrl(dailyChallenge(utcDay(new Date())),location.href);});
-  let dailyFinished:number|null=null;
-  const dailyStorage=(()=>{try{return localStorage;}catch{return null;}})();
-  let dailyBest=daily?loadBest(dailyStorage,daily.day):null;
-  const dailyNote=()=>{if(!daily||session.environment.id!=='skin')return '';const tied=session.course.active?0:session.course.completed.length;
-   if(dailyFinished===null&&tied>=daily.stitches){dailyFinished=session.clock.secondsSoFar;saveBest(dailyStorage,daily.day,dailyFinished);dailyBest=loadBest(dailyStorage,daily.day);}
-   return describeDaily(daily,tied,dailyBest,dailyFinished)+' · ';};
+  const practiceModes=mountPracticeModes(session,()=>exportSkillReport());
+  const {exam,examText,caseNote,dailyNote}=practiceModes;
   // Left-handed view (roadmap, low priority): mirror the 3D view; the bite-hand wording follows it.
   const leftHanded=new URLSearchParams(location.search).get('hand')==='left';
   view.renderer.domElement.style.transform=leftHanded?'scaleX(-1)':'';
