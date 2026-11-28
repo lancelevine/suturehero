@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.298 — Thread that stretches
+
+- Skin knot tying: once a knot is locked and seated, if it was snugged with a monofilament (Prolene, nylon, Monocryl) pulled hard into the knot model's "excessive" range, the instruction line notes that the thread springs back and the knot will sit a little looser; braided silk is not flagged (roadmap: "Thread that stretches"; a note from peak strand demand; the knot itself is not loosened in the simulation).
+
 ## Build 0.297 — Stitches share the load
 
 - Tension heatmap: close neighbours now share each stitch's load, so the first stitch on a tight wound cools as stitches are added beside it (down to 60% of its own load) (roadmap: "Stitches that share the load"; illustrative constants; the wound closure itself is unchanged).

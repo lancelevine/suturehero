@@ -54,6 +54,11 @@ entry when finishing.
 
 ## Log
 
+### 2026-11-28 — Claude — Thread stretch note (build 0.298)
+
+- New `src/suture/threadStretch.ts` (+ test): seated knot, non-silk, peak strand demand > 0.45. `stretchNote` in `src/main.ts`.
+- Checked: unit test, tsc, check-free-tying, check-sandbox, check-running-lock.
+
 ### 2026-11-28 — Claude — Load sharing (build 0.297)
 
 - New `src/tissue/loadSharing.ts` (+ test): share factor per stitch from neighbours within 0.4 units; multiplied with skin relaxation into the `TissueTensionView` factors.
