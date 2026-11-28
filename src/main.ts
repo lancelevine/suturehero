@@ -148,7 +148,7 @@ const app=document.querySelector<HTMLDivElement>('#app')!;
 /** User-facing build number: bump for each user-visible change (AGENTS.md → Versioning). */
 /** Camera-driven instruments stay inside this box (scene units); allocated once, not per frame. */
 const CAMERA_POSE_MIN=new THREE.Vector3(-4,.15,-3),CAMERA_POSE_MAX=new THREE.Vector3(4,4,4);
-const APP_BUILD='0.301';
+const APP_BUILD='0.302';
 app.innerHTML=practicePageMarkup({build:APP_BUILD,buildInfo:__SUTUREHERO_BUILD__,revision:__SUTUREHERO_REVISION__});
 const workspaceLayout=mountWorkspaceLayout(app);
 mountCalibrationPanel(workspaceLayout.calibrationHost);
@@ -534,6 +534,11 @@ try {
   const cutStitchButton=document.createElement('button');cutStitchButton.type='button';cutStitchButton.className='vessel-turn';cutStitchButton.textContent='Cut out last stitch';cutStitchButton.hidden=true;cutStitchButton.title='Redo a bad stitch: cut it out; the edges spring apart there and its needle holes stay';
   cutStitchButton.addEventListener('click',()=>{if(session.course.removeLastSandbox())completedView.removeLast();cutStitchButton.blur();});
   document.querySelector('.workspace-view-tools')?.prepend(cutStitchButton);
+  // Procedural wound variety (tissue/woundShape.ts): a jagged laceration option.
+  const jaggedWound=new URLSearchParams(location.search).get('wound')==='jagged';tissue.jagged=jaggedWound;
+  {const b=document.createElement('button');b.type='button';b.id='jagged-wound';b.textContent=jaggedWound?'Clean cut wound':'Jagged laceration';b.setAttribute('aria-pressed',String(jaggedWound));b.title='Practise on a laceration with irregular edges instead of a clean cut';
+   b.addEventListener('click',()=>{const url=new URL(location.href);if(jaggedWound)url.searchParams.delete('wound');else url.searchParams.set('wound','jagged');location.href=url.toString();});
+   document.querySelector('#exam-mode')?.before(b);}
   // Undermining before closure (setup/PracticeSetup.ts): reload with the wound gap reduced.
   const undermined=!!PRACTICE_SETUP.skin.undermined;
   {const b=document.createElement('button');b.type='button';b.id='undermine';b.textContent=undermined?'Undo undermining':'Undermine edges';b.setAttribute('aria-pressed',String(undermined));b.title='Free the wound edges before closing: they come together under less tension';

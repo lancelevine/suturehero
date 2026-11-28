@@ -54,6 +54,11 @@ entry when finishing.
 
 ## Log
 
+### 2026-11-28 — Claude — Jagged laceration (build 0.302)
+
+- New `src/tissue/woundShape.ts` (+ test); `TissuePatch.jagged` adds `jaggedShift(x, z)` to vertices within 0.12 of the wound line; `?wound=jagged` via `#jagged-wound`.
+- Checked: unit test, tsc, screenshot, check-sandbox, check-layout, check-practice-setup, check-guided-thread.
+
 ### 2026-11-28 — Claude — Skin tenting (build 0.301)
 
 - New `src/tissue/tenting.ts` (+ test). `TissuePatch.setTent(tip)` dents vertices above the dermis floor (cosine falloff over 0.25 units, up to 0.025 deep); `src/main.ts` passes the tip while the driver holds the needle out of tissue. Radius widened from 0.12 because pad vertices are ~0.1 apart.
