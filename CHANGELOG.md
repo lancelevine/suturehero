@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.297 — Stitches share the load
+
+- Tension heatmap: close neighbours now share each stitch's load, so the first stitch on a tight wound cools as stitches are added beside it (down to 60% of its own load) (roadmap: "Stitches that share the load"; illustrative constants; the wound closure itself is unchanged).
+
 ## Build 0.296 — Redo a bad stitch
 
 - Sandbox: new "Cut out last stitch" button removes the newest tied stitch: its knot and thread are taken away, the edges spring apart there again, and its needle holes stay (roadmap: "Redoing a bad stitch"; a button rather than cutting with the tracked scissors, and the thread is not pulled free).

@@ -54,6 +54,11 @@ entry when finishing.
 
 ## Log
 
+### 2026-11-28 — Claude — Load sharing (build 0.297)
+
+- New `src/tissue/loadSharing.ts` (+ test): share factor per stitch from neighbours within 0.4 units; multiplied with skin relaxation into the `TissueTensionView` factors.
+- Checked: unit test, tsc, check-sandbox, check-guided-thread, check-layout.
+
 ### 2026-11-28 — Claude — Redo a bad stitch (build 0.296)
 
 - `StitchCourse.removeLastSandbox()` and `CompletedStitchesView.removeLast()` (+ tests); `Cut out last stitch` button in `src/main.ts` (Sandbox, skin, with tied stitches).
