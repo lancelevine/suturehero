@@ -54,6 +54,11 @@ entry when finishing.
 
 ## Log
 
+### 2026-11-28 — Claude — Buried tip warning (build 0.292)
+
+- New `src/gameplay/buriedTip.ts` (+ test): eye within 0.25 rad of the entry and no exit yet. `buriedTipNote` in `src/main.ts`. Roadmap: noted released needles already stay in the tissue.
+- Checked: unit test, tsc, check-sandbox, check-running-lock, check-layout.
+
 ### 2026-11-28 — Claude — Fat bulge (build 0.291)
 
 - `GapScanView.update(spans, siteZ, fatBulge)` (+ test) adds a yellow capsule per open span; `src/main.ts` passes site tension ≥ 1.2.

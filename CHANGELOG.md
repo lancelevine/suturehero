@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.292 — Buried needle tip warning
+
+- Sandbox: when the needle's eye nears the entry and the tip still has not come out, the instruction line warns that the bite is too wide or deep for the needle and to back out and take a smaller bite or use a larger needle (roadmap: "Needle tips that don't come out"; a tip exiting through the wound floor is not detected separately).
+
 ## Build 0.291 — Fat bulging into the wound
 
 - On tight sites (tension 1.2× or more, such as Back), the gap scan after a closure now also shows soft yellow fat pushing up into each stretch where the edges are still apart (roadmap: "Fat that bulges into the wound"; a visual cue only; bites dragging fat are not modelled).
