@@ -20,7 +20,7 @@ entry when finishing.
   0.205, in testing order). Older items were moved to `docs/archive/AGENT_HANDOFF-to-2026-11-14.md`
   on 2026-11-27 (several concern camera jaw tracking, removed in 0.205).
 - **Known issues:**
-  - Broken-needle complication (opt-in, build 0.268) can fire on ordinary threaded passes: free-pass forcing sits near the tear limit for seconds without tearing (see 2026-11-28 log).
+  - Broken-needle complication switched off (build 0.306): free-pass forcing sits near the tear limit on ordinary threaded passes, so it misfired. Needs a better forcing signal.
   - `FreeKnotTechniques.test.ts` "retains a double surgeon first throw…"
     passes on Node 24 but fails on Node 22 (thread point moves 0.042 vs a
     0.034 limit). The result sits close to its threshold and is sensitive to
@@ -60,6 +60,13 @@ entry when finishing.
      stereo with them. Needs real-camera testing by Lance.
 
 ## Log
+
+### 2026-11-28 — Claude — Fixing today's issues (build 0.306)
+
+- Broken-needle complication off (`BREAK_ENABLED = false` in `src/ui/complications.ts`): it misfired on ordinary threaded passes.
+- `src/ui/woundExercises.ts`: thin-edge, corner, purse-string, jagged, stellate and undermine wiring out of `src/main.ts` (984 → 962 lines).
+- New size guard `src/fileSize.test.ts` (main ≤ 965, tracking ≤ 850 lines, via `?raw` imports; `src/raw.d.ts` declares them) and an AGENTS.md rule pointing to it and to `InstructionNotes`.
+- Checked: tsc, build, size test, browser (each exercise loads with label and note), check-sandbox, check-practice-setup, check-layout, check-guided-thread, check-running-lock.
 
 ### 2026-11-28 — Claude — Shorter instruction line (build 0.305)
 

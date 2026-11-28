@@ -16,6 +16,8 @@ export interface ComplicationDeps {
   dropNeedle: () => void;
 }
 
+/** The broken-needle event; off until forcing can tell mishandling from an ordinary threaded pass. */
+export const BREAK_ENABLED = false;
 /** Breaking a needle shows its message for this long (ms). */
 const BREAK_MESSAGE_MS = 6000;
 
@@ -49,7 +51,9 @@ export function mountComplications({ scene, freePass, forceps, sandbox, now, dro
     const t = now();
     const dt = Math.max(0, Math.min(0.1, t - clock));
     clock = t;
-    if (enabled && sandbox() && needleBreak.update(freePass.inTissue, breakingForce(freePass.forcing, freePass.tearLimits), dt)) {
+    // Broken needle is off (2026-11-28): free-pass forcing sits near the tear limit on ordinary threaded
+    // passes, so it misfired. Re-enable with a better forcing signal (BREAK_ENABLED).
+    if (BREAK_ENABLED && enabled && sandbox() && needleBreak.update(freePass.inTissue, breakingForce(freePass.forcing, freePass.tearLimits), dt)) {
       freePass.abortCurrent();
       dropNeedle();
       breakMessageUntil = performance.now() + BREAK_MESSAGE_MS;

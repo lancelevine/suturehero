@@ -1,0 +1,64 @@
+import type * as THREE from 'three';
+import { describeCornerPass, gradeCornerPass } from '../gameplay/cornerStitch';
+import { describeThicknessPass, sideDepths, THIN_SIDE_DROP } from '../gameplay/edgeThickness';
+import { describePurseString, gradePurseString } from '../gameplay/purseString';
+import { CornerFlapMarks } from '../scene/CornerFlapMarks';
+import { PurseStringRing } from '../scene/PurseStringRing';
+import { StellateMarks } from '../scene/StellateMarks';
+import { PRACTICE_SETUP, UNDERMINED_GAP_FACTOR } from '../setup/PracticeSetup';
+import { SCENE_MM_PER_UNIT } from '../setup/sceneScale';
+import { TISSUE_LAYERS } from '../tissue/anatomy';
+import type { FreeNeedlePass } from '../tissue/FreeNeedlePass';
+import { SKIN_SURFACE_Y } from '../tissue/FreeNeedlePass';
+import { mountReloadToggle } from './reloadToggle';
+
+/** Wound shapes and wound exercises set up from the practice setup (moved out of main.ts,
+ * 2026-11-28): thin edge, corner stitch, purse-string, jagged and stellate wounds, undermining.
+ * Each mounts its setup toggle and marks; `notes` are registered on the instruction line. */
+export interface WoundExerciseDeps {
+  scene: THREE.Scene;
+  tissue: { jagged: boolean; setThinSideDrop(drop: number): void };
+  session: { thinSideDrop: number; freePass: FreeNeedlePass };
+  onSkin: () => boolean;
+}
+
+export function mountWoundExercises({ scene, tissue, session, onSkin }: WoundExerciseDeps) {
+  const thickness = mountReloadToggle({ id: 'thickness-exercise', param: 'exercise', value: 'thickness', labelOn: 'End thin-edge exercise', labelOff: 'Thin-edge exercise' });
+  session.thinSideDrop = thickness ? THIN_SIDE_DROP : 0;
+  tissue.setThinSideDrop(session.thinSideDrop);
+  tissue.jagged = mountReloadToggle({ id: 'jagged-wound', param: 'wound', value: 'jagged', labelOn: 'Clean cut wound', labelOff: 'Jagged laceration', title: 'Practise on a laceration with irregular edges instead of a clean cut' });
+  const stellate = mountReloadToggle({ id: 'stellate-wound', param: 'wound', value: 'stellate', labelOn: 'Single cut wound', labelOff: 'Stellate wound', title: 'Practise on a star-shaped wound: extra limbs from the middle of the cut' });
+  const stellateMarks = new StellateMarks(SKIN_SURFACE_Y);
+  stellateMarks.root.visible = stellate;
+  scene.add(stellateMarks.root);
+  const undermined = !!PRACTICE_SETUP.skin.undermined;
+  mountReloadToggle({ id: 'undermine', param: 'undermined', value: '1', labelOn: 'Undo undermining', labelOff: 'Undermine edges', title: 'Free the wound edges before closing: they come together under less tension' });
+  const purse = mountReloadToggle({ id: 'purse-exercise', param: 'exercise', value: 'purse', labelOn: 'End purse-string', labelOff: 'Purse-string exercise' });
+  const purseRing = new PurseStringRing(SKIN_SURFACE_Y);
+  purseRing.root.visible = purse;
+  scene.add(purseRing.root);
+  const corner = mountReloadToggle({ id: 'corner-exercise', param: 'exercise', value: 'corner', labelOn: 'End corner exercise', labelOff: 'Corner stitch exercise' });
+  const cornerMarks = new CornerFlapMarks(SKIN_SURFACE_Y);
+  cornerMarks.root.visible = corner;
+  scene.add(cornerMarks.root);
+
+  const lastPass = () => session.freePass.passes.at(-1);
+  const notes = {
+    thickness: () => {
+      if (!thickness || !onSkin()) return '';
+      const last = lastPass();
+      if (!last?.exit) return 'Thin-edge exercise: the left edge is about 1 mm thinner · take the bite deeper on that side so the edges sit level';
+      return describeThicknessPass(sideDepths(last.tract, (x) => SKIN_SURFACE_Y - (x < 0 ? THIN_SIDE_DROP : 0)), SCENE_MM_PER_UNIT);
+    },
+    stellate: () => (stellate && onSkin() ? 'Stellate wound: close each limb tip with a corner stitch first, then the limbs and main cut with simple stitches' : ''),
+    undermined: () => (undermined && onSkin() ? `Edges undermined · the wound closes under ${Math.round((1 - UNDERMINED_GAP_FACTOR) * 100)}% less pull` : ''),
+    purse: () => (purse && onSkin() ? describePurseString(gradePurseString(session.freePass.passes.filter((p) => p.exit).map((p) => ({ entry: p.entry, exit: p.exit! })))) : ''),
+    corner: () => {
+      if (!corner || !onSkin()) return '';
+      const last = lastPass();
+      if (!last?.exit) return 'Corner stitch: enter the skin on the left, pass horizontally through the flap tip (purple dot) in the dermis, and come back out on the left';
+      return describeCornerPass(gradeCornerPass(last.tract, last.entry, last.exit, SKIN_SURFACE_Y, TISSUE_LAYERS.dermis));
+    },
+  };
+  return { notes };
+}

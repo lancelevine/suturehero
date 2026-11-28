@@ -5,6 +5,11 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.306 — Clean-up of today's issues
+
+- Complications: the broken-needle event is switched off; it fired on ordinary threaded passes. The bleeder is unchanged.
+- Code: wound exercise wiring moved out of main.ts, and a size guard test now fails if main.ts or tracking.ts grows past its limit.
+
 ## Build 0.305 — Shorter instruction line
 
 - The instruction line now shows every warning first and at most three coaching notes; details (needle wear, thread twist, wrap counts, vessel bite and grasp details, tension hold, air knots and similar) and any extra coaching move to a new "More feedback" list in the Session & stitch review drawer, so the line stays readable.
