@@ -54,6 +54,12 @@ entry when finishing.
 
 ## Log
 
+### 2026-11-28 — Claude — Setup groups; setup check fix (build 0.304)
+
+- New `src/ui/setupGroups.ts`: moves setup buttons by id into Mode / Wound / Exercises groups (called once before the render loop in `src/main.ts`; styles in `theme.css`). New buttons should be added to `SETUP_GROUPS`.
+- `setupCheckNote` now waits for tracking data (`cameraPoses.size`): it showed "not seen" with the camera panel merely open.
+- Checked: tsc, screenshot, check-practice-setup, check-layout, check-sandbox, check-camera-controls, check-tracking-lab-scroll.
+
 ### 2026-11-28 — Claude — Stellate wound (build 0.303)
 
 - New `src/scene/StellateMarks.ts` (+ test); `?wound=stellate` via `#stellate-wound`, with a closing note.

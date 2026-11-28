@@ -77,6 +77,7 @@ import {LockMarks} from './scene/LockMarks';
 import {assessTieOff,describeTieOff} from './gameplay/runningTieOff';
 import {ThreadTwist,describeTwist} from './suture/threadTwist';
 import {ThreadCrimpCheck,describeCrimps} from './gameplay/threadCrimp';
+import {groupSetupButtons} from './ui/setupGroups';
 import {StellateMarks} from './scene/StellateMarks';
 import {describeSetupCheck,setupCheck} from './input/setupCheck';
 import {driverGripWarning} from './gameplay/driverGrip';
@@ -149,7 +150,7 @@ const app=document.querySelector<HTMLDivElement>('#app')!;
 /** User-facing build number: bump for each user-visible change (AGENTS.md → Versioning). */
 /** Camera-driven instruments stay inside this box (scene units); allocated once, not per frame. */
 const CAMERA_POSE_MIN=new THREE.Vector3(-4,.15,-3),CAMERA_POSE_MAX=new THREE.Vector3(4,4,4);
-const APP_BUILD='0.303';
+const APP_BUILD='0.304';
 app.innerHTML=practicePageMarkup({build:APP_BUILD,buildInfo:__SUTUREHERO_BUILD__,revision:__SUTUREHERO_REVISION__});
 const workspaceLayout=mountWorkspaceLayout(app);
 mountCalibrationPanel(workspaceLayout.calibrationHost);
@@ -659,7 +660,8 @@ try {
   const simulatorFps=new FpsCounter(performance.now());
   let cameraEnabled=false;
   // Setup check (input/setupCheck.ts): which markers are not seen, or seen by one camera only.
-  const setupCheckNote=()=>{if(!cameraEnabled)return '';const now=performance.now();const state=(name:CameraInstrument)=>{const p=cameraPoses.get(name);return {seenAgoMs:p?now-p.seenAt:null,stereo:!!p?.shared};};
+  // Only once tracking has produced data: an open camera panel with no camera started is not a setup problem yet.
+  const setupCheckNote=()=>{if(!cameraEnabled||!cameraPoses.size)return '';const now=performance.now();const state=(name:CameraInstrument)=>{const p=cameraPoses.get(name);return {seenAgoMs:p?now-p.seenAt:null,stereo:!!p?.shared};};
    const expectStereo=[...cameraPoses.values()].some(p=>p.shared&&now-p.seenAt<5000);
    const text=describeSetupCheck(setupCheck({forceps:state('forceps'),needleDriver:state('needleDriver')},expectStereo,{forceps:'forceps',needleDriver:'needle driver'}));return text?text+' · ':'';};
   const setCameraMode=async(enabled:boolean)=>{
@@ -838,6 +840,8 @@ try {
   const backWallNote=()=>{const caught=session.environment.id==='microsurgery'&&session.pass.phase==='passing'&&catchesBackWall({centreY:session.pass.center.y,radius:session.pass.radius},microProfile(resolveMicroTarget(microSelect.value)),stayShape(artery.stayTension).height);if(caught)stitchCaughtBackWall=true;return caught?BACK_WALL_WARNING+' · ':'';};
   const stitchStepElements=Array.from(document.querySelectorAll<HTMLElement>('[data-stitch-step]'));
   let markedStitchStep=-1;
+  // Group the setup buttons under headings once they all exist (ui/setupGroups.ts).
+  {const setupBox=document.querySelector('.practice-setup');if(setupBox)groupSetupButtons(setupBox);}
   view.renderer.setAnimationLoop((time)=>{if(!view.renderingAvailable||(document.body.classList.contains('tracking-lab-active')&&!viewInLab())){last=time;return;}const frameStarted=performance.now();perf.sample('Simulator frame interval',Math.max(0,time-last));const dt=Math.min((time-last)/1000,.05);frameDt=dt;heldDisplay.restore();if(!replay.step(dt)){if(demo?.running){/* The demo's knot physics is tuned at 1/60 s steps (src/demo/freeKnotDemo.test.ts): slice longer frames. */const slices=Math.max(1,Math.ceil(dt*60-1e-6));for(let i=0;i<slices;i++){demo.step(dt/slices);session.update(dt/slices);}}else session.update(dt);if(session.sandbox||session.freeKnot.active)replay.record(time/1000);} last=time;
     if(cameraEnabled){
      const fps=simulatorFps.tick(time);

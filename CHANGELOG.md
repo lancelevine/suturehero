@@ -5,6 +5,11 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.304 — Tidier practice setup
+
+- Practice setup: the many option buttons are now grouped under Mode, Wound and Exercises.
+- Fix: the setup check (0.300) no longer shows "not seen" when the camera panel is open but tracking has not started.
+
 ## Build 0.303 — Stellate wound
 
 - Setup: new "Stellate wound" option marks three extra limbs radiating from the middle of the cut, and the instruction line suggests closing each tip with a corner stitch first (roadmap: "Procedural wound variety"; the limbs are marked, not cut, and are not scored yet).
