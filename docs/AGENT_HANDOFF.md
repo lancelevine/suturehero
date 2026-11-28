@@ -54,6 +54,11 @@ entry when finishing.
 
 ## Log
 
+### 2026-11-28 — Claude — Fat bulge (build 0.291)
+
+- `GapScanView.update(spans, siteZ, fatBulge)` (+ test) adds a yellow capsule per open span; `src/main.ts` passes site tension ≥ 1.2.
+- Checked: unit test, tsc, check-sandbox, check-guided-thread, check-layout.
+
 ### 2026-11-28 — Claude — Back-wall catch uses stay tension (build 0.290)
 
 - `catchesBackWall(pass, vessel, lumenHeight)` (+ test); `src/main.ts` passes `stayShape(artery.stayTension).height`.

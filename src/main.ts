@@ -142,7 +142,7 @@ const app=document.querySelector<HTMLDivElement>('#app')!;
 /** User-facing build number: bump for each user-visible change (AGENTS.md → Versioning). */
 /** Camera-driven instruments stay inside this box (scene units); allocated once, not per frame. */
 const CAMERA_POSE_MIN=new THREE.Vector3(-4,.15,-3),CAMERA_POSE_MAX=new THREE.Vector3(4,4,4);
-const APP_BUILD='0.290';
+const APP_BUILD='0.291';
 app.innerHTML=practicePageMarkup({build:APP_BUILD,buildInfo:__SUTUREHERO_BUILD__,revision:__SUTUREHERO_REVISION__});
 const workspaceLayout=mountWorkspaceLayout(app);
 mountCalibrationPanel(workspaceLayout.calibrationHost);
@@ -512,6 +512,8 @@ try {
   const stayTensionInput=document.querySelector<HTMLInputElement>('#stay-tension');
   stayTensionInput?.addEventListener('input',()=>{artery.stayTension=Number(stayTensionInput.value);});
   const stayTensionNote=()=>{if(session.environment.id!=='microsurgery'||microSelect.value==='nerve')return '';const text=describeStayTension(artery.stayTension);return text?text+' · ':'';};
+  /** Site tension at or above which fat bulges into open stretches of the wound. */
+  const FAT_BULGE_TENSION=1.2;
   // Langer's lines (environments/langerLines.ts): faint skin tension lines for the chosen body site.
   {const lines=new LangerLinesView(SKIN_SURFACE_Y,langerAngle(PRACTICE_SETUP.skin.site?.id));view.scene.add(lines.root);}
   // Purse-string (gameplay/purseString.ts): Sandbox exercise with a round defect marked on the right.
@@ -878,7 +880,7 @@ try {
     idealPath.setConsistency(guideConsistency(session.freePass.passes.filter(p=>p.exit&&!p.torn).map(p=>({entryAngleDeg:p.entryAngleDeg,squareOffDeg:stitchSquareOffDeg(p.entry,p.exit!)}))));
     landmarkLine.update(landmarkExercise&&session.environment.id==='skin',session.course.siteZ);
     unequalMarks.update(unequalExercise&&session.environment.id==='skin',session.course.siteZ);
-    {const sites=session.course.tissueSites,show=session.environment.id==='skin'&&(session.course.finished||session.sandbox&&sites.length>=2);if(show&&sites!==scannedSites){scannedSites=sites;openSpans=gapScan(sites);}gapScanView.update(show?openSpans:[],session.course.siteZ);}
+    {const sites=session.course.tissueSites,show=session.environment.id==='skin'&&(session.course.finished||session.sandbox&&sites.length>=2);if(show&&sites!==scannedSites){scannedSites=sites;openSpans=gapScan(sites);}gapScanView.update(show?openSpans:[],session.course.siteZ,(PRACTICE_SETUP.skin.site?.tension??1)>=FAT_BULGE_TENSION);}
     tensionView.update(session.course.tissueSites,session.course.siteZ,session.environment.id==='skin',stitchAges.factors(session.course.tissueSites.map(site=>site.siteZ),session.clock.secondsSoFar));
     planMarks.update(plannedZ,session.course.siteZ,session.environment.id==='skin');
     sampleSkill();

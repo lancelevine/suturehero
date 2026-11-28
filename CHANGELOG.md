@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.291 — Fat bulging into the wound
+
+- On tight sites (tension 1.2× or more, such as Back), the gap scan after a closure now also shows soft yellow fat pushing up into each stretch where the edges are still apart (roadmap: "Fat that bulges into the wound"; a visual cue only; bites dragging fat are not modelled).
+
 ## Build 0.290 — Slack stays and the back wall
 
 - Microsurgery: the back-wall catch warning now uses the stay tension: with slack stays the back wall sags closer, so a shallower bite already catches it.

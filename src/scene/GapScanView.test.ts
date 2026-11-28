@@ -10,3 +10,12 @@ it('draws one bar per open span and follows the current site', () => {
   view.update([], 0);
   expect(view.root.children).toHaveLength(0);
 });
+
+import { GapScanView as View } from './GapScanView';
+it('adds a fat bulge in each open span when the wound is tight', () => {
+  const view = new View(0.41);
+  view.update([{ from: -0.2, to: 0.1, widest: 0.06 }], 0, true);
+  expect(view.root.children.filter((c) => c.name === 'gap-scan-fat')).toHaveLength(1);
+  view.update([{ from: -0.2, to: 0.1, widest: 0.06 }], 0, false);
+  expect(view.root.children.filter((c) => c.name === 'gap-scan-fat')).toHaveLength(0);
+});
