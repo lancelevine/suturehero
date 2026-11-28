@@ -86,8 +86,7 @@ import {STRETCH_NOTE,stretchedKnot} from './suture/threadStretch';
 import {UNEVEN_WARNING,UnevenPullCheck} from './gameplay/unevenPull';
 import {KnotTimer,describeKnotTime,loadBestKnot,saveBestKnot} from './gameplay/knotTimer';
 import {RunningLockTracker,describeLocks} from './gameplay/runningLock';
-import {BREAK_MESSAGE,NeedleBreakCheck,breakingForce} from './gameplay/needleBreak';
-import {Bleeder} from './gameplay/bleeder';
+import {mountComplications} from './ui/complications';
 import {mountCurriculumPanel} from './ui/CurriculumPanel';
 import {TISSUE_LAYERS} from './tissue/anatomy';
 import {describeStayTension,stayShape} from './tissue/stayTension';
@@ -455,24 +454,9 @@ try {
   const requestSnapshot=()=>new Promise<string|null>(resolve=>{snapshotRequest=resolve;});
   const takeSnapshot=()=>{if(!snapshotRequest)return;const resolve=snapshotRequest;snapshotRequest=null;try{const source=view.renderer.domElement,width=240,height=Math.round(width*source.height/Math.max(1,source.width));const c=document.createElement('canvas');c.width=width;c.height=height;c.getContext('2d')!.drawImage(source,0,0,width,height);resolve(c.toDataURL('image/jpeg',.72));}catch{resolve(null);}};
   {const host=document.querySelector('.workspace-view-tools');if(host)clipAfterRender=mountClipButton(host,view.renderer.domElement,()=>({title:frameQuery('#exercise-title')?.textContent?.trim()??'',timer:document.querySelector('.practice-hud-timer, .hud-timer')?.textContent?.trim()??'',instruction:frameQuery('#exercise-readout')?.textContent?.trim()??''})).afterRender;}
-  // Complication events (gameplay/bleeder.ts): optional bleeder after the third Sandbox pass.
-  let complications=new URL(location.href).searchParams.get('complications')==='1';
-  const complicationsButton=document.querySelector<HTMLButtonElement>('#complications');
-  const showComplications=()=>{if(!complicationsButton)return;complicationsButton.setAttribute('aria-pressed',String(complications));complicationsButton.textContent=`Complications: ${complications?'on':'off'}`;};
-  showComplications();
-  complicationsButton?.addEventListener('click',()=>{complications=!complications;const url=new URL(location.href);if(complications)url.searchParams.set('complications','1');else url.searchParams.delete('complications');history.replaceState(null,'',url);showComplications();complicationsButton.blur();});
-  const bleeder=new Bleeder();
-  const needleBreak=new NeedleBreakCheck();let breakMessageUntil=0;
-  const bleedPool=new THREE.Mesh(new THREE.SphereGeometry(1,24,12).scale(1,.08,1),new THREE.MeshStandardMaterial({color:0x7a0d12,roughness:.12,metalness:0}));bleedPool.name='bleeder-pool';bleedPool.visible=false;view.scene.add(bleedPool);
-  let bleedClock=0;const bleedJaw=new THREE.Vector3();
-  const bleederNote=()=>{const t=session.clock.secondsSoFar,dt=Math.max(0,Math.min(.1,t-bleedClock));bleedClock=t;
-   if(complications&&session.sandbox&&needleBreak.update(session.freePass.inTissue,breakingForce(session.freePass.forcing,session.freePass.tearLimits),dt)){session.freePass.abortCurrent();grasp.reset();breakMessageUntil=performance.now()+6000;}
-   const breakText=performance.now()<breakMessageUntil?BREAK_MESSAGE+' · ':'';
-   if(!complications||!session.sandbox||session.freePass.passes.length===0){if(bleeder.state!=='waiting'||session.freePass.passes.length===0)bleeder.reset();bleedPool.visible=false;return breakText;}
-   const last=session.freePass.passes.at(-1);bleeder.checkStart(session.freePass.passes.length,last?.exit??null);
-   tools[0].root.updateWorldMatrix(true,false);bleeder.update(dt,tools[0].root.localToWorld(bleedJaw.set(0,0,.05)),tools[0].openness<=.2);
-   bleedPool.visible=bleeder.state!=='waiting'&&bleeder.pool>0;if(bleeder.site){bleedPool.position.set(bleeder.site.x,bleeder.site.y+.003,bleeder.site.z);bleedPool.scale.setScalar(Math.max(.001,bleeder.pool));}
-   const text=bleeder.describe();return breakText+(text?text+' · ':'');};
+  // Complication events (ui/complications.ts).
+  const complications=mountComplications({scene:view.scene,freePass:session.freePass,forceps:tools[0],sandbox:()=>session.sandbox,now:()=>session.clock.secondsSoFar,dropNeedle:()=>grasp.reset()});
+  const bleederNote=complications.note;
   // Exam mode (gameplay/examMode.ts): timed, no hints, OSATS-style result.
   const exam=new URL(location.href).searchParams.get('exercise')==='exam';
   let examFinished=false;

@@ -61,6 +61,11 @@ entry when finishing.
 
 ## Log
 
+### 2026-11-28 — Claude — Complications wiring moved out of main.ts (refactor)
+
+- `src/ui/complications.ts` (`mountComplications(...).note()`): toggle, bleeder pool and needle break that were in `src/main.ts`. Behaviour unchanged; main.ts 975 → 959 lines.
+- Checked: tsc, check-sandbox (with and without `?complications=1`), check-practice-setup, check-layout, browser (toggle label and pool present).
+
 ### 2026-11-28 — Claude — Patency state moved into PatencyLog (refactor)
 
 - `PatencyLog` in `src/gameplay/patencyTest.ts` (+ test) holds the per-stitch back-wall record and result that were loose variables in `src/main.ts`. Behaviour unchanged.
