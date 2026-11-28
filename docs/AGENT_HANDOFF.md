@@ -61,6 +61,12 @@ entry when finishing.
 
 ## Log
 
+### 2026-11-28 — Claude — Instruction-line note registry (refactor)
+
+- New `src/ui/instructionNotes.ts` (+ test): features register `(name, tier, text)`; the 36-item chain inside the render loop in `src/main.ts` is now `instructionNotes.line()`. Every note is still called every frame (several do per-frame updates). Output unchanged; each note now has a tier (warning / coach / detail) ready for the next step: show only the top few and move details elsewhere.
+- Rule for new features: register a note here; do not add to the render loop.
+- Checked: unit test, tsc, check-sandbox, check-running-lock, check-free-tying, check-guided-thread, check-practice-setup, check-layout, browser spot-checks.
+
 ### 2026-11-28 — Claude — Complications wiring moved out of main.ts (refactor)
 
 - `src/ui/complications.ts` (`mountComplications(...).note()`): toggle, bleeder pool and needle break that were in `src/main.ts`. Behaviour unchanged; main.ts 975 → 959 lines.

@@ -78,6 +78,7 @@ import {assessTieOff,describeTieOff} from './gameplay/runningTieOff';
 import {ThreadTwist,describeTwist} from './suture/threadTwist';
 import {ThreadCrimpCheck,describeCrimps} from './gameplay/threadCrimp';
 import {mountReloadToggle} from './ui/reloadToggle';
+import {InstructionNotes} from './ui/instructionNotes';
 import {groupSetupButtons} from './ui/setupGroups';
 import {StellateMarks} from './scene/StellateMarks';
 import {describeSetupCheck,setupCheck} from './input/setupCheck';
@@ -796,6 +797,23 @@ try {
   const backWallNote=()=>{const caught=session.environment.id==='microsurgery'&&session.pass.phase==='passing'&&catchesBackWall({centreY:session.pass.center.y,radius:session.pass.radius},microProfile(resolveMicroTarget(microSelect.value)),stayShape(artery.stayTension).height);if(caught)patency.markCaught();return caught?BACK_WALL_WARNING+' · ':'';};
   const stitchStepElements=Array.from(document.querySelectorAll<HTMLElement>('[data-stitch-step]'));
   let markedStitchStep=-1;
+  // Instruction-line notes (ui/instructionNotes.ts): each feature registers here instead of a chain in the render loop.
+  const instructionNotes=new InstructionNotes()
+   .register('stellate','coach',stellateNote).register('setup-check','warning',setupCheckNote).register('driver-grip','warning',driverGripNote)
+   .register('stretch','detail',stretchNote).register('undermined','detail',underminedNote)
+   .register('patency','warning',()=>patency.text&&session.environment.id==='microsurgery'?patency.text:'')
+   .register('buried-tip','warning',buriedTipNote).register('stay-tension','warning',stayTensionNote)
+   .register('purse','coach',purseNote).register('corner','coach',cornerNote).register('thickness','coach',thicknessNote).register('case','coach',caseNote)
+   .register('twist','detail',twistNote).register('crimp','warning',crimpNote).register('uneven-pull','warning',unevenPullNote)
+   .register('knot-time','coach',knotTimeNote).register('tie-off','coach',tieOffNote).register('lock','coach',lockNote)
+   .register('complications','warning',bleederNote).register('daily','coach',dailyNote).register('wrap','detail',wrapNote)
+   .register('throw-pull','detail',pullNoteTying).register('needle-wear','detail',needleWearNote)
+   .register('flip','warning',()=>performance.now()<flipWarning.until?flipWarning.text:'')
+   .register('vessel-grasp','detail',vesselGraspNote).register('endurance','coach',enduranceNote).register('plan','coach',planNote)
+   .register('unequal','coach',unequalNote).register('dilation','coach',dilationNote).register('vessel-mode','coach',vesselModeNote)
+   .register('nerve','coach',nerveNote).register('break-strength','warning',pullNote).register('tension-hold','detail',tensionHoldNote)
+   .register('landmark','coach',landmarkNote).register('air-knot','detail',airKnotNote).register('back-wall','warning',backWallNote)
+   .register('vessel','detail',vesselNote);
   // Group the setup buttons under headings once they all exist (ui/setupGroups.ts).
   {const setupBox=document.querySelector('.practice-setup');if(setupBox)groupSetupButtons(setupBox);}
   view.renderer.setAnimationLoop((time)=>{if(!view.renderingAvailable||(document.body.classList.contains('tracking-lab-active')&&!viewInLab())){last=time;return;}const frameStarted=performance.now();perf.sample('Simulator frame interval',Math.max(0,time-last));const dt=Math.min((time-last)/1000,.05);frameDt=dt;heldDisplay.restore();if(!replay.step(dt)){if(demo?.running){/* The demo's knot physics is tuned at 1/60 s steps (src/demo/freeKnotDemo.test.ts): slice longer frames. */const slices=Math.max(1,Math.ceil(dt*60-1e-6));for(let i=0;i<slices;i++){demo.step(dt/slices);session.update(dt/slices);}}else session.update(dt);if(session.sandbox||session.freeKnot.active)replay.record(time/1000);} last=time;
@@ -943,7 +961,7 @@ try {
      if(session.environment.id==='microsurgery'&&microSelect.value!=='nerve'){tools[0].root.updateWorldMatrix(true,false);vesselGrasp.update(tools[0].root.localToWorld(vesselGraspJaw.set(0,0,0.05)),tools[0].openness,microProfile(resolveMicroTarget(microSelect.value)));strayTouches.update(needle.getTipPose().position,session.pass.phase!=='idle'||session.pull.phase!=='waiting'||session.freePass.inTissue,microProfile(resolveMicroTarget(microSelect.value)),dt);}
      freshNeedleButton.hidden=!session.sandbox||session.environment.id!=='skin';cutStitchButton.hidden=!session.sandbox||session.environment.id!=='skin'||session.course.active||!session.course.completed.length;
      ghostReplay.update();
-     setText(frameQuery('#exercise-readout'),exam?examText():stellateNote()+setupCheckNote()+driverGripNote()+stretchNote()+underminedNote()+(patency.text&&session.environment.id==='microsurgery'?patency.text+' · ':'')+buriedTipNote()+stayTensionNote()+purseNote()+cornerNote()+thicknessNote()+caseNote()+twistNote()+crimpNote()+unevenPullNote()+knotTimeNote()+tieOffNote()+lockNote()+bleederNote()+dailyNote()+wrapNote()+pullNoteTying()+needleWearNote()+(performance.now()<flipWarning.until?flipWarning.text+' · ':'')+vesselGraspNote()+enduranceNote()+planNote()+unequalNote()+dilationNote()+vesselModeNote()+nerveNote()+pullNote()+tensionHoldNote()+landmarkNote()+airKnotNote()+backWallNote()+vesselNote()+exerciseReadout({sandbox:session.sandbox,edge,tractionAlert,preparingEdge:session.preparingEdge,oppositeEdgeRequired:session.oppositeEdgeRequired,oppositeEdgeInstruction:session.oppositeEdgeInstruction,
+     setText(frameQuery('#exercise-readout'),exam?examText():instructionNotes.line()+exerciseReadout({sandbox:session.sandbox,edge,tractionAlert,preparingEdge:session.preparingEdge,oppositeEdgeRequired:session.oppositeEdgeRequired,oppositeEdgeInstruction:session.oppositeEdgeInstruction,
       freePasses:freePass.passes,skin:{label:PRACTICE_SETUP.skin.label,tearDegrees:Math.round(PRACTICE_SETUP.skin.tear.degrees*(PRACTICE_SETUP.needle.tip==='taper'?TAPER_IN_SKIN_TEAR_FACTOR:1)),tearText:formatMm(PRACTICE_SETUP.skin.tear.units*(PRACTICE_SETUP.needle.tip==='taper'?TAPER_IN_SKIN_TEAR_FACTOR:1))},pass,wound:session.wound,
       freeKnot:free.active?{forcepsHolding:free.grips.has('left')?free.gripLabel('left'):null,driverHolding:free.grips.has('right')?free.gripLabel('right'):null,winding:free.winding,driverOnTissue:free.driverOnTissue,instruction:free.instruction,handlingHint,reachLimited:free.reachLimited,tightness:free.retainedThrow.active?free.retainedThrow.tightness:null,outcome:outcome?{security:outcome.knot.security,notes:outcome.knot.notes,edgeNotes:outcome.edges.notes}:null}:null,
       knot:knot.active?{throws:knot.throws,targetThrows:knot.targetThrows,threadState:knot.threadState,phase:knot.phase,slack:session.knotSlack.enabled?{state:session.knotSlack.state,friction:session.knotSlack.material.friction.state}:null,loadTest:session.loadTest.active?{load:session.loadTest.load,slip:session.loadTest.slip}:null,releaseState:session.releaseCheck.state}:null,
