@@ -54,6 +54,11 @@ entry when finishing.
 
 ## Log
 
+### 2026-11-28 — Claude — Patency test (build 0.294)
+
+- New `src/gameplay/patencyTest.ts` (+ tests). `src/main.ts`: `backWallNote` now records `stitchCaughtBackWall` during each pass; saved per stitch in `vesselBackWalled`; `Patency test` button (vessel buttons group).
+- Checked: unit tests, tsc, browser (3 stitches → leak after stitch 3), check-guided-thread, check-practice-setup, check-layout.
+
 ### 2026-11-28 — Claude — Material friction through tissue (build 0.293)
 
 - `FreeThreadGuide.materialFriction` divides the slide speed; `PracticeSession` sets it from `PRACTICE_SETUP.suture.friction` (Prolene 1, so the default is unchanged). Test added.

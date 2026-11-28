@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.294 — Patency test
+
+- Microsurgery: new "Patency test" button releases the clamp in effect: any saved stitch that caught the back wall while it was placed means no flow (clot risk); otherwise any gap between neighbouring stitches more than 1.5× the even spacing leaks, with where to add a stitch (roadmap: "Vessel anastomosis with patency test"; from stitch positions and the back-wall check, no flow simulation or animation yet).
+
 ## Build 0.293 — Suture material friction through tissue
 
 - Sandbox: thread now slides through the tissue more slowly for grippier materials (nylon, Monocryl, and most of all braided silk), so the same pull goes tauter and is likelier to saw or cut through; Prolene is unchanged (roadmap: "Thread friction through the tissue"; uses each material's friction value; bend angle is not used yet).

@@ -101,6 +101,7 @@ import {WrapPlacementCheck,describeWraps} from './gameplay/wrapPlacement';
 import {classifyPull,describePulls,type PullVerdict} from './gameplay/pullDirection';
 import {BURIED_WARNING,tipBuried} from './gameplay/buriedTip';
 import {SawingPullCheck} from './gameplay/sawingPulls';
+import {describePatency,patencyTest} from './gameplay/patencyTest';
 import {StrayTouchCheck,describeStrayTouches} from './gameplay/strayTouches';
 import {VesselGraspCheck,describeVesselGrasp} from './gameplay/vesselGrasp';
 import {LoadingCheck,RegraspCheck} from './suture/gripPosition';
@@ -143,7 +144,7 @@ const app=document.querySelector<HTMLDivElement>('#app')!;
 /** User-facing build number: bump for each user-visible change (AGENTS.md → Versioning). */
 /** Camera-driven instruments stay inside this box (scene units); allocated once, not per frame. */
 const CAMERA_POSE_MIN=new THREE.Vector3(-4,.15,-3),CAMERA_POSE_MAX=new THREE.Vector3(4,4,4);
-const APP_BUILD='0.293';
+const APP_BUILD='0.294';
 app.innerHTML=practicePageMarkup({build:APP_BUILD,buildInfo:__SUTUREHERO_BUILD__,revision:__SUTUREHERO_REVISION__});
 const workspaceLayout=mountWorkspaceLayout(app);
 mountCalibrationPanel(workspaceLayout.calibrationHost);
@@ -211,9 +212,14 @@ try {
     vesselStitchesView.root.updateWorldMatrix(true,false);
     vesselStitchesView.root.children.at(-1)?.applyMatrix4(vesselStitchesView.root.matrixWorld.clone().invert());
     {const prof=microProfile(resolveMicroTarget(microSelect.value));vesselBites.push(vesselBite(session.pass.entry.x,session.pass.exit.x,prof.gap,prof.outerRadius-prof.innerRadius));}
-    vesselAngles.push(vesselFrame.angle);session.saveVesselStitch();resetCourseTools();vesselFrame.turnBy(2*Math.PI/vesselGoal());
+    vesselAngles.push(vesselFrame.angle);vesselBackWalled.push(stitchCaughtBackWall);stitchCaughtBackWall=false;patencyText='';session.saveVesselStitch();resetCourseTools();vesselFrame.turnBy(2*Math.PI/vesselGoal());
   });
   document.querySelector('.workspace-view-tools')?.prepend(saveVesselButton);vesselTurnButtons.push(saveVesselButton);
+  // Patency test (gameplay/patencyTest.ts): release the clamp and see leaks or a back-walled vessel.
+  const vesselBackWalled:boolean[]=[];let stitchCaughtBackWall=false;let patencyText='';
+  const patencyButton=document.createElement('button');patencyButton.type='button';patencyButton.textContent='Patency test';patencyButton.hidden=true;patencyButton.className='vessel-turn';patencyButton.title='Release the clamp: shows leaks between stitches and any stitch that caught the back wall';
+  patencyButton.addEventListener('click',()=>{patencyText=describePatency(patencyTest(vesselAngles,vesselBackWalled,vesselGoal()));patencyButton.blur();});
+  document.querySelector('.workspace-view-tools')?.prepend(patencyButton);vesselTurnButtons.push(patencyButton);
   // Stay suture plan marks on the vessel ends (src/scene/StaySutureMarks.ts).
   const stayMarks=new StaySutureMarks();
   const stayPlan=()=>{const v=document.querySelector<HTMLSelectElement>('#stay-plan')?.value;return (v==='180'||v==='120'?v:'none') as StayPlan;};
@@ -346,7 +352,7 @@ try {
     nerveTwist=micro?startingTwist():0;artery.setFascicleTwist(nerveTwist);
     dilation=1;intimaTorn=false;artery.setDilation(1);dilateButton.hidden=!micro||microSelect.value==='nerve';
     for(const button of nerveButtons)button.hidden=!micro;
-    vesselFrame.setAxisHeight(microProfile(resolveMicroTarget(microSelect.value)).centerY);vesselFrame.setAngle(0);vesselStitchesView.clear();vesselAngles.length=0;vesselBites.length=0;vesselGrasp.reset();strayTouches.reset();
+    vesselFrame.setAxisHeight(microProfile(resolveMicroTarget(microSelect.value)).centerY);vesselFrame.setAngle(0);vesselStitchesView.clear();vesselAngles.length=0;vesselBackWalled.length=0;stitchCaughtBackWall=false;patencyText='';vesselBites.length=0;vesselGrasp.reset();strayTouches.reset();
     for(const button of vesselTurnButtons)button.hidden=!micro;
     (document.querySelector('#stay-field') as HTMLElement).hidden=!micro;
     stayMarks.update(microProfile(resolveMicroTarget(microSelect.value)),stayPlan(),micro);
@@ -796,7 +802,7 @@ try {
   const unequalNote=()=>unequalExercise&&session.environment.id==='skin'?describeUnequalEdges(session.freePass.passes)+' · ':'';
   const planNote=()=>{if(!plannedZ.length||session.environment.id!=='skin')return '';const actual=session.freePass.passes.filter(p=>p.exit&&!p.torn).map(p=>(p.entry.z+p.exit!.z)/2);const text=describePlan(plannedZ,actual);return text?text+' · ':'';};
   const enduranceNote=()=>enduranceExercise&&session.environment.id==='skin'?describeEndurance(session.freePass.passes)+' · ':'';
-  const backWallNote=()=>session.environment.id==='microsurgery'&&session.pass.phase==='passing'&&catchesBackWall({centreY:session.pass.center.y,radius:session.pass.radius},microProfile(resolveMicroTarget(microSelect.value)),stayShape(artery.stayTension).height)?BACK_WALL_WARNING+' · ':'';
+  const backWallNote=()=>{const caught=session.environment.id==='microsurgery'&&session.pass.phase==='passing'&&catchesBackWall({centreY:session.pass.center.y,radius:session.pass.radius},microProfile(resolveMicroTarget(microSelect.value)),stayShape(artery.stayTension).height);if(caught)stitchCaughtBackWall=true;return caught?BACK_WALL_WARNING+' · ':'';};
   const stitchStepElements=Array.from(document.querySelectorAll<HTMLElement>('[data-stitch-step]'));
   let markedStitchStep=-1;
   view.renderer.setAnimationLoop((time)=>{if(!view.renderingAvailable||(document.body.classList.contains('tracking-lab-active')&&!viewInLab())){last=time;return;}const frameStarted=performance.now();perf.sample('Simulator frame interval',Math.max(0,time-last));const dt=Math.min((time-last)/1000,.05);frameDt=dt;heldDisplay.restore();if(!replay.step(dt)){if(demo?.running){/* The demo's knot physics is tuned at 1/60 s steps (src/demo/freeKnotDemo.test.ts): slice longer frames. */const slices=Math.max(1,Math.ceil(dt*60-1e-6));for(let i=0;i<slices;i++){demo.step(dt/slices);session.update(dt/slices);}}else session.update(dt);if(session.sandbox||session.freeKnot.active)replay.record(time/1000);} last=time;
@@ -944,7 +950,7 @@ try {
      if(session.environment.id==='microsurgery'&&microSelect.value!=='nerve'){tools[0].root.updateWorldMatrix(true,false);vesselGrasp.update(tools[0].root.localToWorld(vesselGraspJaw.set(0,0,0.05)),tools[0].openness,microProfile(resolveMicroTarget(microSelect.value)));strayTouches.update(needle.getTipPose().position,session.pass.phase!=='idle'||session.pull.phase!=='waiting'||session.freePass.inTissue,microProfile(resolveMicroTarget(microSelect.value)),dt);}
      freshNeedleButton.hidden=!session.sandbox||session.environment.id!=='skin';
      ghostUpdate();
-     setText(frameQuery('#exercise-readout'),exam?examText():buriedTipNote()+stayTensionNote()+purseNote()+cornerNote()+thicknessNote()+caseNote()+twistNote()+crimpNote()+unevenPullNote()+knotTimeNote()+tieOffNote()+lockNote()+bleederNote()+dailyNote()+wrapNote()+pullNoteTying()+needleWearNote()+(performance.now()<flipWarning.until?flipWarning.text+' · ':'')+vesselGraspNote()+enduranceNote()+planNote()+unequalNote()+dilationNote()+vesselModeNote()+nerveNote()+pullNote()+tensionHoldNote()+landmarkNote()+airKnotNote()+backWallNote()+vesselNote()+exerciseReadout({sandbox:session.sandbox,edge,tractionAlert,preparingEdge:session.preparingEdge,oppositeEdgeRequired:session.oppositeEdgeRequired,oppositeEdgeInstruction:session.oppositeEdgeInstruction,
+     setText(frameQuery('#exercise-readout'),exam?examText():(patencyText&&session.environment.id==='microsurgery'?patencyText+' · ':'')+buriedTipNote()+stayTensionNote()+purseNote()+cornerNote()+thicknessNote()+caseNote()+twistNote()+crimpNote()+unevenPullNote()+knotTimeNote()+tieOffNote()+lockNote()+bleederNote()+dailyNote()+wrapNote()+pullNoteTying()+needleWearNote()+(performance.now()<flipWarning.until?flipWarning.text+' · ':'')+vesselGraspNote()+enduranceNote()+planNote()+unequalNote()+dilationNote()+vesselModeNote()+nerveNote()+pullNote()+tensionHoldNote()+landmarkNote()+airKnotNote()+backWallNote()+vesselNote()+exerciseReadout({sandbox:session.sandbox,edge,tractionAlert,preparingEdge:session.preparingEdge,oppositeEdgeRequired:session.oppositeEdgeRequired,oppositeEdgeInstruction:session.oppositeEdgeInstruction,
       freePasses:freePass.passes,skin:{label:PRACTICE_SETUP.skin.label,tearDegrees:Math.round(PRACTICE_SETUP.skin.tear.degrees*(PRACTICE_SETUP.needle.tip==='taper'?TAPER_IN_SKIN_TEAR_FACTOR:1)),tearText:formatMm(PRACTICE_SETUP.skin.tear.units*(PRACTICE_SETUP.needle.tip==='taper'?TAPER_IN_SKIN_TEAR_FACTOR:1))},pass,wound:session.wound,
       freeKnot:free.active?{forcepsHolding:free.grips.has('left')?free.gripLabel('left'):null,driverHolding:free.grips.has('right')?free.gripLabel('right'):null,winding:free.winding,driverOnTissue:free.driverOnTissue,instruction:free.instruction,handlingHint,reachLimited:free.reachLimited,tightness:free.retainedThrow.active?free.retainedThrow.tightness:null,outcome:outcome?{security:outcome.knot.security,notes:outcome.knot.notes,edgeNotes:outcome.edges.notes}:null}:null,
       knot:knot.active?{throws:knot.throws,targetThrows:knot.targetThrows,threadState:knot.threadState,phase:knot.phase,slack:session.knotSlack.enabled?{state:session.knotSlack.state,friction:session.knotSlack.material.friction.state}:null,loadTest:session.loadTest.active?{load:session.loadTest.load,slip:session.loadTest.slip}:null,releaseState:session.releaseCheck.state}:null,

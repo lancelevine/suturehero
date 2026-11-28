@@ -150,7 +150,7 @@ Bigger goal: cover more types of surgery than just suturing.
 - **Perforator dissection:** follow a perforator through muscle and fascia like a DIEP harvest; scored on vessel injury and motor nerve preservation.
 - **Recipient vessel prep:** expose the internal mammary vessels by removing rib cartilage, separate artery and vein without tearing the vein.
 - **Procedures beyond skin closure:** flaps and full microsurgical anastomoses.
-- **Vessel anastomosis with patency test:** release the clamp; leaks or clots show back-walled stitches or gaps.
+- **Vessel anastomosis with patency test:** release the clamp; leaks or clots show back-walled stitches or gaps. *(First version in build 0.294: Patency test button reports back-walled stitches (no flow) or leaking gaps; no flow animation.)*
 - **Vessel size mismatch:** bigger-to-smaller pairs, wider bites on the large side, spatulation.
 - **Venous coupler drill:** size the vein, evert onto the ring pins, close the device, flag missed pins.
 - **Deep-cavity suturing:** a wound in a pocket or under a retracted flap, at awkward angles.
