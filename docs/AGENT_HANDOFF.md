@@ -61,6 +61,11 @@ entry when finishing.
 
 ## Log
 
+### 2026-11-28 — Claude — Vessel checks moved out of main.ts (refactor)
+
+- `src/ui/vesselChecks.ts` (`mountVesselChecks`): vessel grasp, stray touches and the stay-tension slider, formerly in `src/main.ts` (949 → 944; limit 945). It must be mounted before the environment switch runs at start-up (it is reset there); mounting later crashed the page on load (caught in the browser before committing).
+- Checked: tsc, size test, browser (microsurgery loads; slack warning; grasp detail under More feedback), check-guided-thread, check-practice-setup, check-layout, check-sandbox.
+
 ### 2026-11-28 — Claude — Tying notes moved out of main.ts (refactor)
 
 - `src/ui/tyingNotes.ts` (`mountTyingNotes`): thread twist, crimp, driver grip, stretch, uneven pull and knot timer, formerly in `src/main.ts` (962 → 949 lines; size limit lowered to 950). Behaviour unchanged.

@@ -92,7 +92,7 @@ import {RunningLockTracker,describeLocks} from './gameplay/runningLock';
 import {mountComplications} from './ui/complications';
 import {mountCurriculumPanel} from './ui/CurriculumPanel';
 import {TISSUE_LAYERS} from './tissue/anatomy';
-import {describeStayTension,stayShape} from './tissue/stayTension';
+import {stayShape} from './tissue/stayTension';
 import {langerAngle} from './environments/langerLines';
 import {LangerLinesView} from './scene/LangerLinesView';
 import {describePurseString,gradePurseString} from './gameplay/purseString';
@@ -110,8 +110,7 @@ import {classifyPull,describePulls,type PullVerdict} from './gameplay/pullDirect
 import {BURIED_WARNING,tipBuried} from './gameplay/buriedTip';
 import {SawingPullCheck} from './gameplay/sawingPulls';
 import {PatencyLog} from './gameplay/patencyTest';
-import {StrayTouchCheck,describeStrayTouches} from './gameplay/strayTouches';
-import {VesselGraspCheck,describeVesselGrasp} from './gameplay/vesselGrasp';
+import {mountVesselChecks} from './ui/vesselChecks';
 import {LoadingCheck,RegraspCheck} from './suture/gripPosition';
 import {BlindBiteCheck} from './scene/blindBite';
 import {EdgePresentationCheck} from './gameplay/edgePresentation';
@@ -238,8 +237,6 @@ try {
   // Saved stitch positions (vessel turn angle at each save) and the suggested count by circumference (src/gameplay/vesselStitchCount.ts).
   const vesselAngles:number[]=[];
   const vesselBites:ReturnType<typeof vesselBite>[]=[];
-  const vesselGrasp=new VesselGraspCheck();
-  const strayTouches=new StrayTouchCheck();
   const vesselDiameterMm=()=>2*microProfile(resolveMicroTarget(microSelect.value)).outerRadius*MICRO_MM_PER_UNIT;
   const vesselGoal=()=>suggestedStitchCount(vesselDiameterMm());
   const vesselStitchesView=new CompletedStitchesView();vesselFrame.root.add(vesselStitchesView.root);
@@ -314,6 +311,8 @@ try {
   });
   const skinSelect=document.querySelector('#skin-type') as HTMLSelectElement;skinSelect.value=PRACTICE_SETUP.skin.id;
   const microSelect=document.querySelector('#micro-target') as HTMLSelectElement;microSelect.value=resolveMicroTarget(params.get('target'));
+  // Microsurgery checks (ui/vesselChecks.ts): vessel grasp, stray needle touches, stay tension.
+  const vesselChecks=mountVesselChecks({session,forceps:tools[0],needle,artery,vessel:()=>session.environment.id==='microsurgery'&&microSelect.value!=='nerve'?microProfile(resolveMicroTarget(microSelect.value)):null});
   const needleSelect=document.querySelector('#needle-type') as HTMLSelectElement;
   const materialSelect=document.querySelector('#suture-material') as HTMLSelectElement;
   // Suture size and breaking strength (src/gameplay/sutureStrength.ts).
@@ -361,7 +360,7 @@ try {
     nerveTwist=micro?startingTwist():0;artery.setFascicleTwist(nerveTwist);
     dilation=1;intimaTorn=false;artery.setDilation(1);dilateButton.hidden=!micro||microSelect.value==='nerve';
     for(const button of nerveButtons)button.hidden=!micro;
-    vesselFrame.setAxisHeight(microProfile(resolveMicroTarget(microSelect.value)).centerY);vesselFrame.setAngle(0);vesselStitchesView.clear();vesselAngles.length=0;patency.clear();vesselBites.length=0;vesselGrasp.reset();strayTouches.reset();
+    vesselFrame.setAxisHeight(microProfile(resolveMicroTarget(microSelect.value)).centerY);vesselFrame.setAngle(0);vesselStitchesView.clear();vesselAngles.length=0;patency.clear();vesselBites.length=0;vesselChecks.reset();
     for(const button of vesselTurnButtons)button.hidden=!micro;
     (document.querySelector('#stay-field') as HTMLElement).hidden=!micro;
     stayMarks.update(microProfile(resolveMicroTarget(microSelect.value)),stayPlan(),micro);
@@ -476,10 +475,7 @@ try {
    b.addEventListener('click',()=>{const url=new URL(location.href);if(leftHanded)url.searchParams.delete('hand');else url.searchParams.set('hand','left');location.href=url.toString();});
    document.querySelector('#exam-mode')?.before(b);}
   if(leftHanded)for(const span of Array.from(document.querySelectorAll('.legend span'))){const text=span.lastChild;if(text?.nodeType===Node.TEXT_NODE)text.textContent=text.textContent!.replace('Left forceps','Right forceps').replace('Right needle driver','Left needle driver');}
-  // Stay tension (tissue/stayTension.ts): how taut the stays are held shapes the vessel lumen.
-  const stayTensionInput=document.querySelector<HTMLInputElement>('#stay-tension');
-  stayTensionInput?.addEventListener('input',()=>{artery.stayTension=Number(stayTensionInput.value);});
-  const stayTensionNote=()=>{if(session.environment.id!=='microsurgery'||microSelect.value==='nerve')return '';const text=describeStayTension(artery.stayTension);return text?text+' · ':'';};
+  const stayTensionNote=vesselChecks.notes.stayTension;
   /** Site tension at or above which fat bulges into open stretches of the wound. */
   const FAT_BULGE_TENSION=1.2;
   // Langer's lines (environments/langerLines.ts): faint skin tension lines for the chosen body site.
@@ -739,8 +735,7 @@ try {
    const free=session.freeKnot;const over=free.active&&(free.tension.long.state==='excessive'||free.tension.short.state==='excessive');if(over&&!heardOverPull)sound.play('tug');heardOverPull=over;
   };
   // Back-wall catch alert during a vessel bite (src/gameplay/backWallCatch.ts).
-  const vesselGraspJaw=new THREE.Vector3();
-  const vesselGraspNote=()=>{const text=session.environment.id==='microsurgery'?[describeVesselGrasp(vesselGrasp),describeStrayTouches(strayTouches)].filter(Boolean).join(' · '):'';return text?text+' · ':'';};
+  const vesselGraspNote=vesselChecks.notes.handling;
   const vesselNote=()=>{if(session.environment.id!=='microsurgery'||!vesselAngles.length)return '';
    // After the last suggested stitch: estimated lumen narrowing at the join (src/gameplay/lumenNarrowing.ts).
    const done=vesselAngles.length>=vesselGoal()?describeLumenNarrowing(lumenNarrowingPercent({dilation,stitches:vesselAngles.length,suggested:vesselGoal(),inverted:session.vesselEversions.filter(e=>e<-0.002).length}))+' · ':'';
@@ -929,7 +924,7 @@ try {
     if(title.textContent!==message) title.textContent=message;
     setData((frameQuery('#exercise-title') as HTMLElement),'passSupport',pass.phase==='passing'?(session.oppositeEdgeRequired?(session.oppositeEdgeReady?'aligned':'opposite'):'entry'):'idle');
     {const free=session.freeKnot,outcome=session.sandboxStitchOutcome;
-     if(session.environment.id==='microsurgery'&&microSelect.value!=='nerve'){tools[0].root.updateWorldMatrix(true,false);vesselGrasp.update(tools[0].root.localToWorld(vesselGraspJaw.set(0,0,0.05)),tools[0].openness,microProfile(resolveMicroTarget(microSelect.value)));strayTouches.update(needle.getTipPose().position,session.pass.phase!=='idle'||session.pull.phase!=='waiting'||session.freePass.inTissue,microProfile(resolveMicroTarget(microSelect.value)),dt);}
+     vesselChecks.update(dt);
      freshNeedleButton.hidden=!session.sandbox||session.environment.id!=='skin';cutStitchButton.hidden=!session.sandbox||session.environment.id!=='skin'||session.course.active||!session.course.completed.length;
      ghostReplay.update();
      const composedNotes=instructionNotes.compose();showMoreFeedback(composedNotes.more);
