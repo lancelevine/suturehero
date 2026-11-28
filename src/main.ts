@@ -73,11 +73,10 @@ import {RotationScore} from './gameplay/rotationScore';
 import {MAGNIFICATION_STEPS,nextMagnification} from './scene/magnification';
 import {mountGhostReplay} from './ui/ghostReplay';
 import {mountClipButton} from './ui/clipRecorder';
-import {LockMarks} from './scene/LockMarks';
-import {assessTieOff,describeTieOff} from './gameplay/runningTieOff';
 import {ThreadTwist,describeTwist} from './suture/threadTwist';
 import {ThreadCrimpCheck,describeCrimps} from './gameplay/threadCrimp';
 import {mountTyingNotes} from './ui/tyingNotes';
+import {mountRunningStitch} from './ui/runningStitchNotes';
 import {mountWoundExercises} from './ui/woundExercises';
 import {mountReloadToggle} from './ui/reloadToggle';
 import {InstructionNotes} from './ui/instructionNotes';
@@ -88,7 +87,6 @@ import {driverGripWarning} from './gameplay/driverGrip';
 import {STRETCH_NOTE,stretchedKnot} from './suture/threadStretch';
 import {UNEVEN_WARNING,UnevenPullCheck} from './gameplay/unevenPull';
 import {KnotTimer,describeKnotTime,loadBestKnot,saveBestKnot} from './gameplay/knotTimer';
-import {RunningLockTracker,describeLocks} from './gameplay/runningLock';
 import {mountComplications} from './ui/complications';
 import {mountCurriculumPanel} from './ui/CurriculumPanel';
 import {TISSUE_LAYERS} from './tissue/anatomy';
@@ -409,27 +407,8 @@ try {
   {const host=document.querySelector('.workspace-view-tools');let step=0;const button=document.createElement('button');button.type='button';button.className='vessel-turn';
    const show=()=>{const s=MAGNIFICATION_STEPS[step];view.camera.zoom=s.zoom;view.camera.updateProjectionMatrix();button.textContent=`View: ${s.label}`;view.renderer.domElement.parentElement?.classList.toggle('eyepiece-view',s.eyepiece);};
    button.title='Magnify the view like surgical loupes or an operating microscope (tremor is magnified too)';button.addEventListener('click',()=>{step=nextMagnification(step);show();button.blur();});show();host?.prepend(button);}
-  // Locked running stitch (gameplay/runningLock.ts): needle through the last loop before each bite.
-  const runningLocks=new RunningLockTracker();
-  const lockMarks=new LockMarks();view.scene.add(lockMarks.root);
-  // Running tie-off (gameplay/runningTieOff.ts): graded from the line's loop slack when the knot starts.
-  let lineLoops:number[]=[];let tieOff:ReturnType<typeof assessTieOff>=null;let tieWasActive=false;let tiePasses=0;
-  const tieOffNote=()=>{if(session.environment.id!=='skin'||(!session.sandbox&&!session.freeKnot.active))return '';const active=session.freeKnot.active;
-   if(active&&!tieWasActive){tieOff=lineLoops.length?assessTieOff(lineLoops):null;tiePasses=session.freePass.passes.length;}
-   tieWasActive=active;if(!active&&session.freePass.passes.length!==tiePasses)tieOff=null;
-   const text=describeTieOff(tieOff);return text?text+' · ':'';};
-  const lockNote=()=>{if(session.environment.id!=='skin'||(!session.sandbox&&!session.freeKnot.active)){lockMarks.update([]);return '';}
-   const passes=session.freePass.passes.filter(p=>p.exit&&p.order!==undefined);
-   runningLocks.keepOnly(passes.map(p=>p.order!));
-   const threaded=session.freePass.threadedPasses().length;
-   const newest=passes.at(-1);
-   runningLocks.update(newest?{order:newest.order!,exit:newest.exit!}:null,threaded,needle.getTipPose().position,session.freePass.inTissue);
-   lockMarks.update(passes.filter(p=>runningLocks.locked.has(p.order!)).map(p=>p.exit!));
-   const chain=passes.slice(-Math.min(passes.length,threaded));if(chain.length<2){if(!session.freeKnot.active)lineLoops=[];return '';}
-   const slack=session.freeThread.loopSlackUnits();
-   const loops=chain.slice(0,-1).map((p,i)=>({locked:runningLocks.locked.has(p.order!),slackMm:(slack[i]??0)*SCENE_MM_PER_UNIT}));
-   lineLoops=loops.map(l=>l.slackMm);
-   const text=describeLocks(loops);return text?text+' · ':'';};
+  // Running stitch: locks and tie-off (ui/runningStitchNotes.ts).
+  const {tieOff:tieOffNote,lock:lockNote}=mountRunningStitch(view.scene,session,needle).notes;
   // Needle handling and tying notes (ui/tyingNotes.ts).
   const tyingNotes=mountTyingNotes(session,tools,grasp);
   const {twist:twistNote,crimp:crimpNote,driverGrip:driverGripNote,stretch:stretchNote,unevenPull:unevenPullNote,knotTime:knotTimeNote}=tyingNotes.notes;
