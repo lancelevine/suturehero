@@ -177,7 +177,7 @@ export class PracticeSession {
   /** Sandbox needle passes (Stage B1). */
   readonly freePass=new FreeNeedlePass(NEEDLE_RADIUS,NEEDLE_ARC);
   /** Thread pins for free passes (Stage B2). */
-  readonly freeThread=new FreeThreadGuide();
+  readonly freeThread=Object.assign(new FreeThreadGuide(),{materialFriction:PRACTICE_SETUP.suture.friction});
   /** Sandbox: either instrument can hold the suture outside knot tying (suture/ThreadGrasp.ts). */
   readonly threadGrasp=new ThreadGrasp();
   /** How long the thread has been pulled too hard through the newest pass (s); see CUT_TENSION. */

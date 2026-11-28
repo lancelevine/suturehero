@@ -49,6 +49,8 @@ export interface ThreadedPass {
 }
 
 export class FreeThreadGuide {
+  /** Suture material grip through tissue (1 = Prolene; braided silk drags more). Divides the slide speed. */
+  materialFriction = 1;
   private exteriorCount = 1;
   /** Fractional strand segments slid through this pass so far (for drag). */
   private slid = 1;
@@ -146,7 +148,7 @@ export class FreeThreadGuide {
             if (dt === undefined) this.exteriorCount = needed;
             else {
               const tract = layout.reduce((sum, p) => sum + p.insideEnd * p.tract.start.length(), 0);
-              const speed = MAX_SLIDE_SPEED / (1 + tract / DRAG_TRACT_UNITS);
+              const speed = MAX_SLIDE_SPEED / ((1 + tract / DRAG_TRACT_UNITS) * this.materialFriction);
               this.slid = Math.min(needed, Math.max(this.slid, this.exteriorCount) + (speed * Math.max(0, dt)) / rest);
               this.exteriorCount = Math.max(this.exteriorCount, Math.floor(this.slid));
             }

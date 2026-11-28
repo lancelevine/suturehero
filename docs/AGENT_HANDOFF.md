@@ -54,6 +54,11 @@ entry when finishing.
 
 ## Log
 
+### 2026-11-28 — Claude — Material friction through tissue (build 0.293)
+
+- `FreeThreadGuide.materialFriction` divides the slide speed; `PracticeSession` sets it from `PRACTICE_SETUP.suture.friction` (Prolene 1, so the default is unchanged). Test added.
+- Checked: suture + gameplay + demo tests (354, Node 24), tsc, check-sandbox, check-running-lock, check-practice-setup.
+
 ### 2026-11-28 — Claude — Buried tip warning (build 0.292)
 
 - New `src/gameplay/buriedTip.ts` (+ test): eye within 0.25 rad of the entry and no exit yet. `buriedTipNote` in `src/main.ts`. Roadmap: noted released needles already stay in the tissue.

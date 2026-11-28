@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.293 — Suture material friction through tissue
+
+- Sandbox: thread now slides through the tissue more slowly for grippier materials (nylon, Monocryl, and most of all braided silk), so the same pull goes tauter and is likelier to saw or cut through; Prolene is unchanged (roadmap: "Thread friction through the tissue"; uses each material's friction value; bend angle is not used yet).
+
 ## Build 0.292 — Buried needle tip warning
 
 - Sandbox: when the needle's eye nears the entry and the tip still has not come out, the instruction line warns that the bite is too wide or deep for the needle and to back out and take a smaller bite or use a larger needle (roadmap: "Needle tips that don't come out"; a tip exiting through the wound floor is not detected separately).

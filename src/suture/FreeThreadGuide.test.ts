@@ -114,3 +114,22 @@ describe('tension hold on running stitches', () => {
     expect(guide.loopSlackUnits()[0]).toBeLessThan(slack[0]);
   });
 });
+
+describe('material friction through the tissue', () => {
+  it('a grippier suture slides more slowly, so the same pull goes tauter', () => {
+    const tract = { centre: new THREE.Vector3(0, 0.61, 0.2), axis: new THREE.Vector3(0, 0, 1), start: new THREE.Vector3(-0.2, -0.2, 0).normalize().multiplyScalar(0.3), exitAngle: 1.6 };
+    const exit = tractPoint(tract, tract.exitAngle);
+    const peak = (friction: number) => {
+      const strand = new ThreadStrand();
+      const guide = new FreeThreadGuide();
+      guide.materialFriction = friction;
+      let max = 0;
+      for (let t = 0; t < 1; t += 1 / 60) {
+        guide.anchors(strand, exit.clone().add(new THREE.Vector3(0.05 + 1 * t, 0.1, 0)), [{ tract, eyeAngle: Infinity }], 1 / 60);
+        max = Math.max(max, guide.tension);
+      }
+      return max;
+    };
+    expect(peak(1.45)).toBeGreaterThan(peak(1));
+  });
+});
