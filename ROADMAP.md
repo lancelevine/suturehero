@@ -117,6 +117,7 @@ Last updated: 2026-11-27
 - **Eversion score:** after each stitch, check whether the edges are slightly everted, flat or inverted. *(Already in the app: every stitch review says edges everted / flat / inverted (`assessEdges`, src/gameplay/stitchOutcome.ts); vessel stitches too since build 0.235.)*
 - **Endurance mode:** a 20 to 30 stitch incision, graphing how precision, tremor and speed drift. *(First version in build 0.235: 20-pass run with first-vs-last precision drift; a longer incision and tremor/speed graphs not yet.)*
 - **Where you load the needle changes how it behaves:** loaded near the point leaves too little arc to clear the far edge so the tip stays buried; loaded back near the thread end acts as a long lever that flexes more and bends at the swage.
+- **Tails cut too short let knots work loose:** monofilament springs straight, so under the wound's pull a knot with stubby tails slowly slides and unravels, nylon and Prolene most; long enough tails stay put.
 
 ## Mid term
 
