@@ -101,7 +101,7 @@ import {guideConsistency} from './scene/IdealSuturePath';
 import {stitchSquareOffDeg} from './gameplay/sandboxSummary';
 import {GapScanView} from './scene/GapScanView';
 import {describeStepOffs} from './gameplay/stepOff';
-import {BACK_WALL_WARNING,catchesBackWall} from './gameplay/backWallCatch';
+import {vesselBiteNote} from './gameplay/vesselLayers';
 import {AIR_KNOT_WARNING,AirKnotWatcher} from './gameplay/airKnot';
 import {describeVesselEversion} from './gameplay/stitchOutcome';
 import {describeKnotPlacement,knotPoint,knotSide,type KnotSide} from './gameplay/knotPlacement';
@@ -133,7 +133,7 @@ const app=document.querySelector<HTMLDivElement>('#app')!;
 /** User-facing build number: bump for each user-visible change (AGENTS.md → Versioning). */
 /** Camera-driven instruments stay inside this box (scene units); allocated once, not per frame. */
 const CAMERA_POSE_MIN=new THREE.Vector3(-4,.15,-3),CAMERA_POSE_MAX=new THREE.Vector3(4,4,4);
-const APP_BUILD='0.312';
+const APP_BUILD='0.313';
 app.innerHTML=practicePageMarkup({build:APP_BUILD,buildInfo:__SUTUREHERO_BUILD__,revision:__SUTUREHERO_REVISION__});
 const workspaceLayout=mountWorkspaceLayout(app);
 mountCalibrationPanel(workspaceLayout.calibrationHost);
@@ -695,7 +695,7 @@ try {
   const unequalNote=()=>unequalExercise&&session.environment.id==='skin'?describeUnequalEdges(session.freePass.passes)+' · ':'';
   const planNote=()=>{if(!plannedZ.length||session.environment.id!=='skin')return '';const actual=session.freePass.passes.filter(p=>p.exit&&!p.torn).map(p=>(p.entry.z+p.exit!.z)/2);const text=describePlan(plannedZ,actual);return text?text+' · ':'';};
   const enduranceNote=()=>enduranceExercise&&session.environment.id==='skin'?describeEndurance(session.freePass.passes)+' · ':'';
-  const backWallNote=()=>{const caught=session.environment.id==='microsurgery'&&session.pass.phase==='passing'&&catchesBackWall({centreY:session.pass.center.y,radius:session.pass.radius},microProfile(resolveMicroTarget(microSelect.value)),stayShape(artery.stayTension).height);if(caught)patency.markCaught();return caught?BACK_WALL_WARNING+' · ':'';};
+  const backWallNote=()=>{if(session.environment.id!=='microsurgery'||session.pass.phase!=='passing')return '';const bite=vesselBiteNote({centreY:session.pass.center.y,radius:session.pass.radius},microProfile(resolveMicroTarget(microSelect.value)),stayShape(artery.stayTension).height);if(bite.backWall)patency.markCaught();return bite.text?bite.text+' · ':'';};
   const stitchStepElements=Array.from(document.querySelectorAll<HTMLElement>('[data-stitch-step]'));
   let markedStitchStep=-1;
   // Instruction-line notes (ui/instructionNotes.ts): each feature registers here instead of a chain in the render loop.

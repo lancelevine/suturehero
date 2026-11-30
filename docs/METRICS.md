@@ -8,7 +8,7 @@ simulator, not a validated benchmark, unless a line says otherwise. Distances ar
 millimetres in the simulator (27 mm per scene unit for skin; ~2.5 mm per unit under the microscope).
 Never treat these numbers as clinical assessments.
 
-73 metrics.
+74 metrics.
 
 ## airKnot
 
@@ -705,6 +705,17 @@ Tuning values (illustrative):
 
 - `ADVENTITIA_REACH` = 0.08
 - `CLOSED_OPENNESS` = 0.2
+
+## vesselLayers
+
+Source: `src/gameplay/vesselLayers.ts`
+
+Vessel wall layers (2026-11-30, work order step 8). A vessel wall is, from outside in, adventitia, media and intima. A correct microvascular bite goes through the full thickness of the near wall, catching the intima; a bite that stops in the adventitia or media misses the intima and can lift an intimal flap (a thrombosis risk). The guided pass is a circle of `radius` about `centreY` (as in backWallCatch.ts), so the deepest point of the bite is centreY − radius, compared with the near (top) wall's layers. Layer shares of the wall are illustrative teaching values, not measured anatomy. Scene units; approximate.
+
+Tuning values (illustrative):
+
+- `LAYER_SHARE` = { adventitia: 0.3, media: 0.6, intima: 0.1 }
+- `LAYER_NOTES` = { 'no purchase': '', 'adventitia only': 'Bite in the adventitia only: it will pull out on tying · go through the full wall', 'missed intima': 'Intima missed: the bite stops in the media and can lift an intimal flap · take the full wall thickness', 'full thickness': '', }
 
 ## vesselStitchCount
 

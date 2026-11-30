@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.313 — Vessel wall layers in the bite check
+
+- Microsurgery: during a vessel bite the app now checks how deep it goes into the near wall (adventitia, media, intima). A bite that stops in the adventitia ("will pull out on tying") or in the media ("intima missed: can lift an intimal flap") is flagged; a full-thickness bite is not. A back-wall catch is still flagged first. Layer proportions are illustrative teaching values.
+
 ## Build 0.312 — Wet vessel surface
 
 - Microsurgery: the vessel wall has a wet clear coat and a reddish sheen under the microscope. Its colour is unchanged (real arteries look pale pink, not the deep red of the mockup).

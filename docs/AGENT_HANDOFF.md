@@ -16,6 +16,8 @@ entry when finishing.
      sawingPulls, cutThrough, driverGrip, threadCrimp), Closure result (gapScan, stepOff, edgeShear, healingOutlook),
      Efficiency (motion metrics, firstPassRate, needleHandling, tipCollisions, knotTimer). Each domain would show the
      worst finding first and a bronze/silver/gold tier from the existing skill tiers. OK, or a different grouping?
+  2. (2026-11-30) Vessel layers: wall shares adventitia 30 % / media 60 % / intima 10 % (illustrative), and the
+     messages "adventitia only: will pull out on tying" / "intima missed: can lift an intimal flap". Right?
 - **Knot engines (for Lance's comparison):** register engines in
   `KNOT_ENGINES` (`src/knot/engines.ts`); each must implement `KnotEngine`.
   Compare with `KNOT_TRIALS=1 npx vitest run src/knot/engineTrials.test.ts`
@@ -73,6 +75,13 @@ entry when finishing.
      stereo with them. Needs real-camera testing by Lance.
 
 ## Log
+
+### 2026-11-30 — Claude — Build 0.313: vessel wall layers (step 8, first part)
+
+- Step-back (start of step 8): build on the existing pass geometry (circle centre/radius, as backWallCatch) instead of a new vessel model.
+- `src/gameplay/vesselLayers.ts` (+3 tests): deepest point of the bite vs the near wall's layers (adventitia 30 %, media 60 %, intima 10 % of the wall, illustrative) → no purchase / adventitia only / missed intima / full thickness; `vesselBiteNote` puts a back-wall catch first. `main.ts` back-wall note line now uses it (no growth). METRICS.md regenerated.
+- Checked: tsc, unit tests, size test, metric doc test, check-guided-thread.
+- Lance: are the layer shares and messages right? (Questions list.) Next: draw the layers at the cut ends, back-wall stitches visible through both walls, patency flow in the scene.
 
 ### 2026-11-30 — Claude — Build 0.312: wet vessel surface
 
