@@ -34,7 +34,7 @@ export function mountTargetingDrill(scene: THREE.Scene, session: TargetingSessio
     if (drill.finished) {
       finishedAt ??= session.clock.secondsSoFar;
       const result = drill.summary(finishedAt);
-      saved ||= recordDrillResult('targeting', result, finishedAt);
+      saved ||= recordDrillResult('targeting', result, finishedAt, 'Needle targeting');
       const stars = '★'.repeat(result.stars) + '☆'.repeat(3 - result.stars);
       return `Targeting ${result.failed ? 'failed' : 'complete'} · ${stars} · score ${result.score} · best streak ${result.longestStreak} · ${saved} · `;
     }

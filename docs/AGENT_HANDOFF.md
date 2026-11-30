@@ -63,6 +63,11 @@ entry when finishing.
 
 ## Log
 
+### 2026-11-30 — Claude — Drill results panel; CI failure on check-calibration-rotation
+
+- `src/ui/drillResultPanel.ts` (+2 tests): end-of-drill glass dialog (stars, score with best, accuracy, longest streak, time, rank) with Try again / Modes / Close; shown by `drillResults.ts`. Browser-checked (screenshot; Modes opens the picker; no page errors).
+- CI run for dc6138b failed only `check-calibration-rotation` (timeout at line 18, both attempts, shard 3). It passes 4/4 locally on the same code and the change did not touch calibration; re-ran the failed shard to confirm whether it is a CI timing flake.
+
 ### 2026-11-30 — Claude — Self-review of step 2 commits (3f5fb0f..d42e5f8)
 
 - Reviewed with the automated code review (low). Fixed: Undo pass left the targeting drill's counter past the end, so the next pass was never graded (`targetingDrill.ts`, + `targetingDrill.test.ts`); a result that only tied the best counted as a new personal best (`drillResults.ts`). Not a bug: a pass without an exit cannot reach the drill (passes are stored only with an exit).

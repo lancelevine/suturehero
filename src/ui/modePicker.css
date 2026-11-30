@@ -15,3 +15,12 @@ dialog.mode-picker::backdrop { background: rgba(3,7,16,.6); }
 .mode-card strong { font-size: 15px; }
 .mode-card span { font-size: 12px; color: var(--sh-muted, #8ea3bd); }
 .mode-card em { font-style: normal; font-size: 12px; color: var(--sh-amber, #ffc65c); }
+/* Drill results panel (ui/drillResultPanel.ts). */
+dialog.drill-result { width: min(420px, calc(100vw - 32px)); }
+dialog.drill-result h2 { margin: 0 0 10px; font-size: 20px; }
+.drill-result-rows { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 0 0 14px; font-size: 14px; }
+.drill-result-rows dt { color: var(--sh-muted, #8ea3bd); }
+.drill-result-rows dt, dialog.drill-result .drill-result-rows dd { font-size: 14px; line-height: 1.4; }
+dialog.drill-result .drill-result-rows dd { margin: 0; color: var(--sh-text, #eaf3fb); opacity: 1; }
+dialog.drill-result .drill-result-rows dd:first-of-type { color: var(--sh-amber, #ffc65c); font-size: 20px; letter-spacing: .1em; }
+.drill-result-actions { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }

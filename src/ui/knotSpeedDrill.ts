@@ -30,7 +30,7 @@ export function mountKnotSpeedDrill(session: KnotDrillSession) {
     }
     if (round.finished) {
       const result = round.summary();
-      saved ||= recordDrillResult('knots', result, round.totalSeconds);
+      saved ||= recordDrillResult('knots', result, round.totalSeconds, 'Knot speed round');
       const stars = '★'.repeat(result.stars) + '☆'.repeat(3 - result.stars);
       return `Knot round ${result.failed ? 'failed' : 'complete'} · ${stars} · score ${result.score} · ${round.totalSeconds.toFixed(0)} s total · ${saved} · `;
     }
