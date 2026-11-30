@@ -15,7 +15,13 @@ try{
  const handleX=()=>page.locator('[data-preview-tool] path').first().getAttribute('d').then(d=>Number(d.match(/^M(-?\d+\.?\d*)/)[1]));
  await page.waitForFunction(()=>Number(document.querySelector('[data-preview-tool] path').getAttribute('d').match(/^M(-?\d+\.?\d*)/)[1])<145);
  const before=await handleX();await leftRight.check();
- await page.waitForFunction(()=>Number(document.querySelector('[data-preview-tool] path').getAttribute('d').match(/^M(-?\d+\.?\d*)/)[1])>155);
+ try{await page.waitForFunction(()=>Number(document.querySelector('[data-preview-tool] path').getAttribute('d').match(/^M(-?\d+\.?\d*)/)[1])>155);}
+ catch(error){
+  // Diagnostics for CI-only failures (2026-11-30): where the handle is, page errors and open dialogs.
+  const state=await page.evaluate(()=>({handle:document.querySelector('[data-preview-tool] path')?.getAttribute('d')?.slice(0,40),checked:document.querySelector('[data-calibration-pane]')&&[...document.querySelectorAll('input[type=checkbox][data-index]')].map(c=>c.dataset.index+':'+c.checked).join(','),dialogs:[...document.querySelectorAll('dialog[open]')].map(d=>d.className),url:location.href}));
+  console.log('Diagnostics:',JSON.stringify({before,state,errors}));
+  throw error;
+ }
  assert(await handleX()>before+15,'left/right invert must visibly reverse the handle tilt');
  const profile=await page.evaluate(async()=>{const {instrumentCalibration:c}=await import('/src/input/InstrumentCalibration.ts');return {forceps:c.profile('forceps'),driver:c.profile('needleDriver')};});
  assert.deepEqual(profile.forceps.rotationInvert,[false,true,true]);assert.deepEqual(profile.driver.rotationInvert,[false,false,false]);
