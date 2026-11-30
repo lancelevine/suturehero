@@ -9,6 +9,7 @@ import { skinSurface } from '../visuals/skinSurface';
 import { PRACTICE_SETUP } from '../setup/PracticeSetup';
 import * as THREE from 'three';
 import type { WoundApproximation } from './WoundApproximation';
+import { edgeTintColors } from './woundEdgeTint';
 /** Three fully split anatomical layers follow the independent approximation model. */
 /** Wet sheen on the cut tissue layers (clear-coat strength and roughness). */
 const WET_CLEARCOAT=0.55,WET_CLEARCOAT_ROUGHNESS=0.3;
@@ -34,7 +35,7 @@ export class TissuePatch {
   // Keep the established surface height and needle entry coordinates. Every
   // layer is split completely; no solid base or wound strip bridges the gap.
   const layers=[
-    {name:'epidermis',...TISSUE_LAYERS.epidermis,material:new THREE.MeshPhysicalMaterial({color:0xffffff,roughness:0.86,map:skinMaps.color,bumpMap:skinMaps.height,bumpScale:0.035,roughnessMap:skinMaps.roughness,sheen:SKIN_SHEEN,sheenColor:new THREE.Color(0xd8705e),sheenRoughness:0.6,clearcoat:SKIN_CLEARCOAT,clearcoatRoughness:SKIN_CLEARCOAT_ROUGHNESS})},
+    {name:'epidermis',...TISSUE_LAYERS.epidermis,material:new THREE.MeshPhysicalMaterial({color:0xffffff,roughness:0.86,map:skinMaps.color,bumpMap:skinMaps.height,bumpScale:0.035,roughnessMap:skinMaps.roughness,sheen:SKIN_SHEEN,sheenColor:new THREE.Color(0xd8705e),sheenRoughness:0.6,clearcoat:SKIN_CLEARCOAT,clearcoatRoughness:SKIN_CLEARCOAT_ROUGHNESS,vertexColors:true})},
     {name:'dermis',...TISSUE_LAYERS.dermis,material:new THREE.MeshPhysicalMaterial({map:dermis.color,bumpMap:dermis.height,bumpScale:0.009,roughness:0.85,clearcoat:WET_CLEARCOAT,clearcoatRoughness:WET_CLEARCOAT_ROUGHNESS})},
     {name:'subcutaneous-fat',...TISSUE_LAYERS.fat,material:new THREE.MeshPhysicalMaterial({map:fat.color,bumpMap:fat.height,bumpScale:0.018,roughness:0.8,clearcoat:WET_CLEARCOAT,clearcoatRoughness:WET_CLEARCOAT_ROUGHNESS})},
   ];
@@ -42,6 +43,8 @@ export class TissuePatch {
     const mesh=new THREE.Mesh(new THREE.BoxGeometry(2.62,layer.top-layer.bottom,3.35,24,2,32),layer.material);
     mesh.name=`${layer.name}-${side<0?'left':'right'}`;
     mesh.position.set(side*1.36,(layer.top+layer.bottom)/2,0);group.add(mesh);
+    // Redder skin along the fresh wound edges (tissue/woundEdgeTint.ts); other layers ignore vertex colours.
+    if(layer.name==='epidermis'){const position=mesh.geometry.getAttribute('position');mesh.geometry.setAttribute('color',new THREE.BufferAttribute(edgeTintColors(Array.from({length:position.count},(_,i)=>position.getX(i)),mesh.position.x),3));}
     this.surfaces.push({mesh,original:Float32Array.from(mesh.geometry.getAttribute('position').array)});
   }
   for(const x of [-TRACT_HALF_WIDTH,TRACT_HALF_WIDTH]) {

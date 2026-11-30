@@ -73,6 +73,11 @@ entry when finishing.
 
 ## Log
 
+### 2026-11-30 — Claude — Build 0.311: wound edge tint
+
+- `src/tissue/woundEdgeTint.ts` (+2 tests): per-vertex colours on the epidermis fade from a red tint at the cut to white over 0.3 units (~8 mm); `TissuePatch.ts` applies them (`vertexColors` on the epidermis material). Visual only. Close-up screenshots: visible red rim along both edges.
+- Checked: tsc, unit tests, size test, check-sandbox, check-render-recovery, check-layout.
+
 ### 2026-11-30 — Claude — Build 0.310: steel and skin materials
 
 - `Instrument.ts` `STEEL_ROUGHNESS` 0.5 → 0.28; `createScene.ts` `METAL_REFLECTION_INTENSITY` 0.45 → 0.85; `TissuePatch.ts` epidermis `SKIN_CLEARCOAT` 0.18 (roughness 0.45). Close-up screenshots before/after (software renderer: modest but visible). Checked: tsc, size test, check-render-recovery, check-layout, check-performance.

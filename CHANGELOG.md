@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.311 — Reddened wound edges
+
+- The skin along the fresh wound edges is redder, fading into normal skin over about 8 mm, like a real laceration (visual only; it does not change any scoring).
+
 ## Build 0.310 — Polished steel and moist skin
 
 - Instruments look like polished steel (smoother surface, stronger studio reflections); the skin surface has a faint moist sheen. Low graphics is unchanged (no reflections).
