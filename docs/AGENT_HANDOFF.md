@@ -67,6 +67,12 @@ entry when finishing.
 
 ## Log
 
+### 2026-11-30 — Claude — Step 5 (forcing signal): diagnosis in progress
+
+- Step-back (start of step 5): find why ordinary passes read near the tear limit before redesigning the signal.
+- Demo pass (scripted, unthreaded): forcing 0 throughout. Sandbox wrist-turn drive (the check-sandbox one): every pass, threaded or not, peaks at exactly 0.201 units (77–83 % of the 0.24–0.26 limit, which shrinks with needle wear) — so not thread drag.
+- Trace: forcing is 0 for the first ~75° of the turn, then grows steadily (~0.007 units per 0.02 rad step) until exit, while the engagement angle keeps tracking the hand. The needle root is the arc centre (SutureModel) and the drive turns about it, so the constrained model is right; the hand's wanted needle position drifts mid-pass. Suspect: the driver's grip on the needle (NeedleGrasp offset, or the held-instrument display) re-derived from the constrained needle and accumulating. Next: trace the grasp offset and wanted root frame by frame.
+
 ### 2026-11-30 — Claude — Self-review of steps 3–4 (b2482a8..44ffd3e)
 
 - Automated review (low): one finding, fixed. With `?stereoDelay=auto`, a growing delay estimate could store a camera-2 frame at or before the previous one, which `StereoFrames` drops. Corrected timestamps now always move forward (`MIN_FRAME_STEP_MS`), + test.
