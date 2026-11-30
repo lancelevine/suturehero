@@ -89,6 +89,10 @@ export function shardChecks(names, index, count) {
 
 const requested = process.argv.slice(2).length ? process.argv.slice(2) : DEFAULT_CHECKS;
 const shardMatch = /^(\d+)\/(\d+)$/.exec(process.env.CI_SHARD ?? '');
+if (process.env.CI_SHARD && (!shardMatch || Number(shardMatch[1]) < 1 || Number(shardMatch[1]) > Number(shardMatch[2]))) {
+  console.error(`CI_SHARD must be "k/n" with 1 <= k <= n (got "${process.env.CI_SHARD}")`);
+  process.exit(2);
+}
 const checks = shardMatch ? shardChecks(requested, Number(shardMatch[1]), Number(shardMatch[2])) : requested;
 if (shardMatch) console.log(`Shard ${shardMatch[1]}/${shardMatch[2]}: ${checks.length} checks`);
 const url = `http://127.0.0.1:${PORT}/`;
