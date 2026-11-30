@@ -68,7 +68,13 @@ camera, which agents cannot test). Add those items to `docs/HARDWARE_TEST_CHECKL
   clinical, or changing what a score means goes on a *Questions for Lance* list
   in the handoff Status; work on something else meanwhile.
 - Keep adding features; replace outdated code when a feature supersedes it.
-
+- **Step back regularly.** Before starting each work-order step, after any
+  area fails twice, and in each daily summary, answer in the handoff log:
+  (1) What is slowing development down (reruns, flaky or brittle checks, slow
+  CI, manual workarounds)? Fixing that comes first. (2) Is there a simpler way
+  to get the result (e.g. freeze finished knots instead of simulating them)?
+  (3) Are we solving the right problem? Propose changes to Lance instead of
+  quietly working around them.
 
 ## Checks appropriate to the change
 
