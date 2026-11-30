@@ -10,8 +10,10 @@ import { SutureModel } from '../suture/SutureModel';
 import { Choreography } from './choreography';
 import { physicsDemoSegments } from './physicsDemo';
 
-it.runIf(process.env.DEMO_FPS)('ties a secure surgeon’s knot in the Demo at DEMO_FPS', async () => {
-  const fps = Number(process.env.DEMO_FPS ?? 60), dt = 1 / fps;
+const DEMO_FPS = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env?.DEMO_FPS;
+
+it.runIf(DEMO_FPS)('ties a secure surgeon’s knot in the Demo at DEMO_FPS', async () => {
+  const fps = Number(DEMO_FPS ?? 60), dt = 1 / fps;
   const needle = new SutureModel(), left = new Instrument('left', 0), right = new Instrument('right', 0);
   const scene = new THREE.Scene(); scene.add(needle.root, left.root, right.root);
   const grasp = new NeedleGrasp(needle);
