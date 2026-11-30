@@ -41,6 +41,8 @@ export interface SkillReport {
   speed: Array<{ t: number; v: number }>;
   /** Tip tremor (mm RMS): jitter of each sample about the midpoint of its neighbours; null before enough samples. */
   tremorMm?: number | null;
+  /** Tip tremor over the whole session (mm RMS, same measure as `tremorMm`); null before enough samples. */
+  sessionTremorMm?: number | null;
   /** Seconds the tip stayed below MOVING_SPEED_MM_S (economy of motion). */
   idleSeconds?: number;
   /** Driver/forceps tip bumps outside needle handoffs (src/gameplay/tipCollisions.ts), when counted. */
@@ -95,6 +97,9 @@ export function idleSeconds(samples: ReadonlyArray<{ t: number; x: number; z: nu
 export class SkillRecorder {
   private samples: SkillSample[] = [];
   private totalPathMm = 0;
+  /** Whole-session tremor: sum of squared jitter and how many samples it covers (kept beyond HISTORY_SECONDS). */
+  private tremorSumSq = 0;
+  private tremorCount = 0;
   private lastAt = -Infinity;
 
   /** Add a sample; ignored when it comes sooner than 1/SAMPLE_HZ after the last one. */
@@ -102,6 +107,14 @@ export class SkillRecorder {
     if (sample.t - this.lastAt < 1 / SAMPLE_HZ - 1e-9) return;
     const previous = this.samples.at(-1);
     if (previous) this.totalPathMm += Math.hypot(sample.x - previous.x, sample.z - previous.z);
+    const beforePrevious = this.samples.at(-2);
+    if (previous && beforePrevious) {
+      // Same jitter as tremorMm(): the middle sample's distance from the midpoint of its neighbours.
+      const mx = (beforePrevious.x + sample.x) / 2;
+      const mz = (beforePrevious.z + sample.z) / 2;
+      this.tremorSumSq += (previous.x - mx) ** 2 + (previous.z - mz) ** 2;
+      this.tremorCount++;
+    }
     this.samples.push(sample);
     this.lastAt = sample.t;
     while (this.samples.length && sample.t - this.samples[0].t > HISTORY_SECONDS) this.samples.shift();
@@ -110,6 +123,8 @@ export class SkillRecorder {
   clear() {
     this.samples = [];
     this.totalPathMm = 0;
+    this.tremorSumSq = 0;
+    this.tremorCount = 0;
     this.lastAt = -Infinity;
   }
 
@@ -146,6 +161,8 @@ export class SkillRecorder {
       speed,
       // Last ~5 s of tip samples for a live reading.
       tremorMm: tremorMm(samples.slice(-5 * SAMPLE_HZ)),
+      // Whole session, for a per-session score (roadmap: live tremor meter, 2026-11-30).
+      sessionTremorMm: this.tremorCount ? Math.sqrt(this.tremorSumSq / this.tremorCount) : null,
       idleSeconds: idleSeconds(samples),
     };
   }

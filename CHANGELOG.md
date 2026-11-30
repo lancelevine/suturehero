@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.321 — Session tremor
+
+- Skill Analysis adds **Session tremor**: the same tip-jitter measure as *Tremor*, but over the whole session instead of the last 5 s (kept beyond the 2-minute path history). Approximate; mainly for microsurgery.
+
 ## Build 0.320 — Report a problem fixes
 
 - Cancelling the *Report a problem* note no longer downloads the report, and page errors from start-up are now included.

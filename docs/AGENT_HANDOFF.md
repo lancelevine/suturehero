@@ -80,6 +80,10 @@ entry when finishing.
 
 ## Log
 
+### 2026-11-30 — Claude — Per-session tremor (build 0.321, step 11)
+
+- `SkillRecorder` keeps a running whole-session tremor sum (`sessionTremorMm`, `src/gameplay/skillAnalysis.ts`), shown as *Session tremor* in Skill Analysis with the same green limit. Not done: microscope scaling (needs a decision on magnification). Checked: unit test (survives the 120 s history window), tsc, gameplay/ui/docs tests, size test.
+
 ### 2026-11-30 — Claude — Scoped "extra vessel holes leak at the patency test" (step 11)
 
 - Finding: needle holes are kept only for Sandbox free passes (`FreeNeedlePass.holes()`, `src/tissue/punctureHoles.ts`); the guided vessel stitch (`session.pass`) records no re-bite punctures. Plan: record each vessel entry/exit (including undone bites) per saved stitch, then let `patencyTest` report a leak for holes not covered by a stitch. Bigger than one sitting and it changes what "patent" means, so not started; added as Question 6.
