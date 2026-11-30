@@ -67,6 +67,11 @@ entry when finishing.
 
 ## Log
 
+### 2026-11-30 — Claude — Step 3: synthetic 3D ring camera
+
+- `src/devtools/syntheticRing.ts`: renders the ring8 tracker from the app's own `faceGeometry` (12 mm markers on 19 mm pads, drawn by `markerImage.ts`) at a known camera-frame pose (mm, OpenCV axes) with the app's default 35° horizontal field of view. `scripts/synthetic-ring-camera.mjs` installs it as the webcam (`window.__ringCamera.setPose`).
+- First probe (synthetic, approximate): forceps ring centre at 300 mm facing the camera → detected marker 10, reprojection error 0; front marker distance 301.9 mm vs true 283.5 mm (+6.5 %), tracker-centre distance 323.4 mm vs 300 mm (+7.8 %). Single-camera depth reads 6–8 % far here; likely edge softening shrinking the detected square. To be measured across poses by the benchmark.
+
 ### 2026-11-30 — Claude — Step 3: tracking dev hook for the accuracy benchmark
 
 - `src/tracking.ts`: development-only `window.__sutureHeroTracking = {liveTargets, filterMeasurements}` (one line, 831/831), so browser checks can read each instrument's solved pose (`pose.position`, `quaternion`, `reprojectionError`) and measured distance (`rawZ`, mm) instead of parsing diagnostics text. Probed with the existing synthetic camera: forceps distance 546 mm, pose available.
