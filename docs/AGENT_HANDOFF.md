@@ -15,6 +15,8 @@ entry when finishing.
      check removal is Lance's call). Options: (a) Lance OKs removing it from CI temporarily while Claude investigates;
      (b) Claude keeps investigating with deploys blocked (next: reproduce with Google Chrome as CI uses);
      (c) revert the mode picker commit to see if CI passes again.
+     Update: same snapshot locally shows identical checkbox state and URL but the handle has moved (135.4 → 164.6),
+     so in CI the tick registers and the preview does not redraw. Also passes 3/3 with Google Chrome locally.
 - **Knot engines (for Lance's comparison):** register engines in
   `KNOT_ENGINES` (`src/knot/engines.ts`); each must implement `KnotEngine`.
   Compare with `KNOT_TRIALS=1 npx vitest run src/knot/engineTrials.test.ts`
