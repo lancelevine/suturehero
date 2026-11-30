@@ -67,6 +67,13 @@ entry when finishing.
 
 ## Log
 
+### 2026-11-30 — Claude — Step 2: game layer and needle targeting drill (core, not wired yet)
+
+- Step-back (start of step 2): no new drag; build drills as pure tested modules first, then wire in.
+- `src/gameplay/drills/gameScore.ts` (+4 tests): Perfect/Good/Off, streak and multiplier (every 3 hits, max ×4), meter (fail at 0), stars from accuracy; time bonus capped at 10 % so speed never beats accuracy.
+- `src/gameplay/drills/needleTargeting.ts` (+5 tests): targets along the wound (entry +x, exit −x, 5 mm bites), graded by the worse error (Perfect ≤ 1 mm, Good ≤ 2.5 mm; illustrative), highway of the next 3.
+- Next: show targets in the scene, grade real passes, `?exercise=targeting`, HUD readout.
+
 ### 2026-11-30 — Claude — Build 0.307: real-time stepping is the default
 
 - `knotRealtimeRequested` is now on unless `?knotRealtime=0` / KNOT_REALTIME=0. `FreeTyingBudget.test.ts` covers both modes (6 steps per 0.05 s frame in real time, cap 8; 4 in the old mode).
