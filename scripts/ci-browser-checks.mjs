@@ -58,6 +58,8 @@ const DEFAULT_CHECKS = [
   'check-calibration-ui',
   // Locked running stitch (2026-11-28): 3/3 locally.
   'check-running-lock',
+  // Needle targeting drill (2026-11-30): 3/3 locally.
+  'check-targeting',
 ];
 const PORT = 5173;
 const SERVER_START_TIMEOUT_MS = 60_000;
@@ -71,7 +73,7 @@ const CHECK_SECONDS = {
   'check-hall-sensor': 47, 'check-stereo-capture-quality': 44, 'check-predictive-decode': 28,
   'check-render-recovery': 28, 'check-guided-calibration': 26, 'check-production-mode': 24,
   'check-rotation-frame': 24, 'check-performance': 23, 'check-calibration-rotation': 22,
-  'check-tracking-panels': 20, 'check-calibration-preview': 18,
+  'check-tracking-panels': 20, 'check-calibration-preview': 18, 'check-targeting': 50,
 };
 const DEFAULT_CHECK_SECONDS = 15;
 
