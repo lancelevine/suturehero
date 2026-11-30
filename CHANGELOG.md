@@ -5,6 +5,13 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.308 — Drills, scores and the mode picker
+
+- New **Modes** button in the workspace header: one screen of cards for Sandbox, Guided closure, Microsurgery, the drills, the Daily challenge, a Case scenario and the Exam, with your best score on drill cards and a profile name (scores are kept per name on this device).
+- New drill **Needle targeting**: cyan rings mark where to enter and exit; each pass is graded Perfect / Good / Off by how far it lands (within 1 mm / 2.5 mm), with a streak multiplier and a performance meter.
+- New drill **Knot speed round**: three knots, each graded on quality first (secure, square, flat); time only adds a small bonus, so a careful round always beats a fast sloppy one.
+- Finished drills are saved with your personal best and your rank on this device. Grading thresholds are illustrative teaching values, not validated benchmarks.
+
 ## Build 0.307 — Knots on slower machines
 
 - Free tying: slow frames (down to 15 fps) are now simulated in full instead of being capped at 1/30 s, so the thread keeps up with the instruments on slower machines. In tests the Demo's surgeon's knot is now recognised at 15 fps (it read as a square knot before); 20 fps and faster tie and seat it as before. Add `?knotRealtime=0` to the address for the old behaviour.

@@ -8,6 +8,7 @@ import {challengeUrl,dailyChallenge,describeDaily,loadBest,saveBest,utcDay} from
 import type * as THREE from 'three';
 import {mountTargetingDrill,type TargetingSession} from './targetingDrill';
 import {mountKnotSpeedDrill,type KnotDrillSession} from './knotSpeedDrill';
+import {mountModePicker} from './ModePicker';
 
 export interface PracticeModeSession {
   clock:{secondsSoFar:number};
@@ -61,6 +62,9 @@ export function mountPracticeModes(session:PracticeModeSession&TargetingSession&
     }
     return describeDaily(daily,tied,dailyBest,dailyFinished)+' · ';
   };
+
+  // Mode picker (ui/ModePicker.ts): one place to choose every mode, drill and challenge.
+  mountModePicker();
 
   // Needle targeting drill (gameplay/drills/needleTargeting.ts): ?exercise=targeting.
   const targeting=params.get('exercise')==='targeting'&&scene?mountTargetingDrill(scene,session):null;

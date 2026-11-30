@@ -1,0 +1,17 @@
+/* Mode picker (ui/ModePicker.ts): glass dialog of mode cards in the app's navy and cyan theme. */
+dialog.mode-picker { width: min(760px, calc(100vw - 32px)); max-height: calc(100vh - 48px); padding: 18px 20px 20px; border: 0; border-radius: var(--sh-radius, 14px);
+  background: var(--sh-panel-deep, rgba(6,12,24,.92)); color: var(--sh-text, #eaf3fb); box-shadow: var(--sh-glow-strong, 0 0 0 1px #3fd8ff); backdrop-filter: var(--sh-blur, blur(14px)); }
+dialog.mode-picker::backdrop { background: rgba(3,7,16,.6); }
+.mode-picker-head { display: flex; justify-content: space-between; align-items: center; margin: 0 0 8px; }
+.mode-picker-head h2 { margin: 0; font-size: 20px; letter-spacing: .02em; }
+.mode-picker-close { font-size: 20px; line-height: 1; padding: 2px 10px; }
+.mode-picker-profile { display: flex; gap: 8px; align-items: center; font-size: 13px; color: var(--sh-muted, #8ea3bd); margin-bottom: 6px; }
+.mode-picker-profile input { flex: 0 1 220px; padding: 5px 8px; border-radius: var(--sh-radius-sm, 9px); border: 1px solid var(--sh-line, rgba(64,214,255,.36)); background: var(--sh-panel, rgba(12,22,40,.74)); color: inherit; }
+.mode-picker-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
+.mode-picker-grid h3 { grid-column: 1 / -1; margin: 10px 0 0; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--sh-cyan, #3fd8ff); }
+.mode-card { display: flex; flex-direction: column; gap: 4px; padding: 12px; border-radius: var(--sh-radius-sm, 9px); text-decoration: none; color: inherit;
+  background: var(--sh-panel, rgba(12,22,40,.74)); box-shadow: var(--sh-glow, 0 0 0 1px rgba(64,214,255,.36)); transition: box-shadow .15s, background .15s; }
+.mode-card:hover, .mode-card:focus-visible { background: var(--sh-panel-hover, rgba(22,40,68,.85)); box-shadow: var(--sh-glow-strong, 0 0 0 1px #3fd8ff); outline: none; }
+.mode-card strong { font-size: 15px; }
+.mode-card span { font-size: 12px; color: var(--sh-muted, #8ea3bd); }
+.mode-card em { font-style: normal; font-size: 12px; color: var(--sh-amber, #ffc65c); }

@@ -60,6 +60,8 @@ const DEFAULT_CHECKS = [
   'check-running-lock',
   // Needle targeting drill (2026-11-30): 3/3 locally.
   'check-targeting',
+  // Mode picker (2026-11-30): 3/3 locally.
+  'check-mode-picker',
 ];
 const PORT = 5173;
 const SERVER_START_TIMEOUT_MS = 60_000;

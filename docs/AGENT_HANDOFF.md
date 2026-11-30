@@ -63,6 +63,12 @@ entry when finishing.
 
 ## Log
 
+### 2026-11-30 — Claude — Build 0.308: mode picker
+
+- `src/gameplay/modeCards.ts` (+2 tests): the 8 modes with links (case card picks a case like the Case button) and the profile's drill bests. `src/ui/ModePicker.ts` + `modePicker.css`: "Modes" button before Setup in the workspace header, glass dialog of cards in three groups, profile name field. Mounted from `practiceModes.ts`; `main.ts` unchanged except the build number.
+- New `scripts/check-mode-picker.mjs` (3/3 locally, added to CI): cards and links, best shown per profile, profile saved, no sideways scroll at 390 px, a drill link opens its drill. check-layout passes.
+- CHANGELOG 0.308 covers the drills, scores and picker.
+
 ### 2026-11-30 — Claude — Drill score history and on-device leaderboard
 
 - `src/gameplay/drills/scoreHistory.ts` (+5 tests): results per profile (`suturehero.scores.v1`, last 500), each with date, build label and `SCORING_VERSION`; leaderboard = best per profile for a drill and the current scoring version only; personal best and history (learning curve); profile name in `suturehero.profile.v1` (default "Trainee"). Survives corrupt/blocked storage.
