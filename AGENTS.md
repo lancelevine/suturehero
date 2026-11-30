@@ -137,9 +137,14 @@ only if it passes reliably in a software-rendered browser.
   build 0.132; the 6/6 after the sub-pixel corner fix did not hold up)
   (see handoff log).
 
-Some browser checks inject test data by rewriting served source (`page.route`
-for `src/tracking.ts` or `src/input/WorkerDetector.ts`, matching exact
-compiled text). When you move or rename code they patch, update those checks.
+Browser checks should reach app internals through development-only hooks, not
+by rewriting served source: `window.__sutureHeroSandbox` (main page objects,
+including `tools`) and `devTestFlag(name)` in `src/input/testHooks.ts` (a
+`window.<name>` switch read only in dev builds). Since 2026-11-30 no default CI
+check rewrites source. A few optional variants still do (`check-driver-depth`
+with `SUTURE_SIZE_DEPTH`/`SUTURE_DEPTH_NOISE`, `check-stereo-motion` with
+`SUTURE_STEREO_DELAY`); update them if you move the code they patch. Serving a
+stand-in worker file (`arucoWorker.ts`, `WorkerDetector.ts`) is fine.
 
 Never weaken a test threshold just to make it pass. If a limit is genuinely
 wrong, say why in the commit message and the handoff entry.

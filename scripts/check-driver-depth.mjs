@@ -10,7 +10,8 @@ try{
  const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
  await installSyntheticCamera(page);
  await page.addInitScript(()=>localStorage.setItem('suturehero.trackerType','ring6'));
- await page.route('**/src/main.ts*',async r=>{const response=await r.fetch(),body=await response.text(),patched=body.replace(/const scissors = new Scissors\(\);/,'window.__depthTools = tools; const scissors = new Scissors();');assert.notEqual(patched,body);await r.fulfill({response,body:patched});});
+ // Tools come from the development hook in src/main.ts (window.__sutureHeroSandbox), not a source rewrite.
+ await page.addInitScript(()=>Object.defineProperty(window,'__depthTools',{get:()=>window.__sutureHeroSandbox?.tools}));
  // Depth fitting lives in src/input/trackerDistance.ts (moved out of tracking.ts); the rest latch is still in tracking.ts.
  if(process.env.SUTURE_SIZE_DEPTH||process.env.SUTURE_DEPTH_NOISE)await page.route('**/src/input/trackerDistance.ts*',async r=>{
   const response=await r.fetch(),body=await response.text();let patched;

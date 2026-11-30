@@ -1,4 +1,5 @@
 import {createSecondCamera} from './input/secondCamera';
+import {devTestFlag} from './input/testHooks';
 import {markerSidePx} from './input/trackerDistance';
 import {visibilityFlag} from './ui/visibilityFlag';
 import {setText} from './ui/setText';
@@ -209,7 +210,7 @@ function noteStereoRejection(name:InstrumentName,reason:string){
  stereoRejections.set(name,reason);
 }
 function stereoPrismRotation(name:InstrumentName,now:number):StereoRotation|null{
- if(!stereoActive()||!stereoSetup.calibration||!overlay.width||!overlay2.width)return null;
+ if(devTestFlag('__forceCenter')||!stereoActive()||!stereoSetup.calibration||!overlay.width||!overlay2.width)return null;
  if(calibrationMatches(stereoSetup.calibration,select.value,select2.value,video.videoWidth,video.videoHeight,video2.videoWidth,video2.videoHeight))return null;
  const synchronized=stereoFrames.pair(now);if(!synchronized){noteStereoRejection(name,'no time-matched camera pair: '+(stereoFrames.lastFailure??'unknown'));return null;}
  const key=`${synchronized.at}:${trackerType}:${overlay.width}:${overlay.height}:${overlay2.width}:${overlay2.height}`;

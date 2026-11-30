@@ -61,6 +61,12 @@ entry when finishing.
 
 ## Log
 
+### 2026-11-30 — Claude — Step 0: test hooks instead of source rewriting
+
+- `check-driver-depth`, `check-neutral-placement`: tools from `window.__sutureHeroSandbox` (alias via `addInitScript`) instead of rewriting `src/main.ts`.
+- `check-stereo-motion`: `window.__forceCenter` read by new `devTestFlag` (`src/input/testHooks.ts` + test) in `stereoPrismRotation`; source rewrite only for the optional `SUTURE_STEREO_DELAY` rehearsal.
+- `AGENTS.md`: hooks are the rule for checks. Checked: tsc, unit tests, size test, all three checks pass.
+
 ### 2026-11-30 — Claude — Step 0: CI browser checks run in 4 parallel shards
 
 - Step-back (start of step 0): biggest drag is ~28 min serial CI browser checks per deploy, then source-patching checks and flaky tests.

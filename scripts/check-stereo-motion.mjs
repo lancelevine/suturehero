@@ -9,7 +9,8 @@ try{
  await context.route('https://cdn.jsdelivr.net/npm/js-aruco2@2.0.0/src/*',async r=>r.fulfill({contentType:'application/javascript',body:await readFile(join(process.env.ARUCO_LIBRARY_DIR??'/tmp/suturehero-aruco',new URL(r.request().url()).pathname.split('/').at(-1)))}));
  const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
  await installSyntheticCamera(page);await page.addInitScript(()=>localStorage.setItem('suturehero.trackerType','ring6'));
- await page.route('**/src/tracking.ts*',async r=>{const response=await r.fetch(),body=await response.text();let patched=body.replace(/function stereoPrismRotation\(name, now\) \{/, '$&\nif(window.__forceCenter)return null;');assert.notEqual(patched,body);if(process.env.SUTURE_STEREO_DELAY)patched=patched.replace('pending.resolve(data.found ?? []);',"setTimeout(()=>pending.resolve(data.found ?? []),this.label==='Camera 2 flow'?35:0);");await r.fulfill({response,body:patched});});
+ // window.__forceCenter is read through devTestFlag (src/input/testHooks.ts); only the optional delay rehearsal rewrites source.
+ if(process.env.SUTURE_STEREO_DELAY)await page.route('**/src/tracking.ts*',async r=>{const response=await r.fetch(),body=await response.text();const patched=body.replace('pending.resolve(data.found ?? []);',"setTimeout(()=>pending.resolve(data.found ?? []),this.label==='Camera 2 flow'?35:0);");await r.fulfill({response,body:patched});});
  const base=process.env.SUTURE_TEST_URL??'http://127.0.0.1:5173/';
  await page.goto(new URL(process.env.SUTURE_MAIN_STATUS?'?graphics=low':'tracking.html',base).href);
  // Camera 2's view is shifted by the disparity of the synthetic marker's depth:
