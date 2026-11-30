@@ -67,6 +67,11 @@ entry when finishing.
 
 ## Log
 
+### 2026-11-30 — Claude — Stereo: measure before redesigning (step-back)
+
+- Read `StereoFrames.ts`: pairing is already time-based (pair at the older of the two latest frames, interpolate the other camera's corners to that time; limits 120 ms frame gap, 180 ms age). That is most of the "fuse over time" redesign, so redesigning it without knowing why stereo fails in practice would be guesswork.
+- New plan for step 4: extend the synthetic 3D ring camera to two cameras (known extrinsics, OV9281-like geometry, controllable timing offset and dropouts) and benchmark stereo accuracy and failure modes against single camera; then fix what it shows (calibration, pairing limits, triangulation or face matching).
+
 ### 2026-11-30 — Claude — Single-camera track paused; multi-face fitting not needed for depth
 
 - Per-pose breakdown (edges run): the tracker-centre distance the app uses is tilt-independent (+0–4 mm at 200–300 mm, ~+8 mm at 400, ~+18 mm at 500, about +3.6 %); the large tilt errors (up to 56 mm) are only in the chosen single-marker pose, which does not drive depth. So fitting all faces together would not improve depth; dropped. The remaining few % may partly be the synthetic render blurring small markers; not tuned further before real-camera results.
