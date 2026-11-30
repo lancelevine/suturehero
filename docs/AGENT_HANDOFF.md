@@ -29,7 +29,7 @@ entry when finishing.
   0.205, in testing order). Older items were moved to `docs/archive/AGENT_HANDOFF-to-2026-11-14.md`
   on 2026-11-27 (several concern camera jaw tracking, removed in 0.205).
 - **Known issues:**
-  - `check-guided-calibration` fails intermittently in CI (twice on 2026-11-30, timeout at line 19; reruns pass). Reproduced locally with Chrome CPU throttling 6×: it sits at its time limit on any version (original camera on current code: 1 of 3 runs fails); the closer default camera (build 0.309) adds render cost and tips it over more often (fails 2/2 at 6×; 80 % distance still fails). Root issue: the full 3D scene keeps rendering while calibrating. Proposed fix: throttle the 3D scene's rendering while the calibration drawer is open (helps slow laptops too).
+  - `check-guided-calibration` fails intermittently in CI (twice on 2026-11-30, timeout at line 19; reruns pass). Reproduced locally with Chrome CPU throttling 6×: it sits at its time limit on any version (original camera on current code: 1 of 3 runs fails); the closer default camera (build 0.309) adds render cost and tips it over more often (fails 2/2 at 6×; 80 % distance still fails). Root issue: the full 3D scene keeps rendering while calibrating. Tried capping scene rendering at 15 fps while calibrating: still times out at 6× throttling, so rendering is not the bottleneck (likely the per-frame simulation/UI work); not committed. Next idea: profile one throttled run (`perf` panel) before changing anything.
   - `check-calibration-rotation` is out of the CI list (Lance OK'd, 2026-11-30): it fails in CI only since the build
     0.308 commit. In CI the left/right invert box ticks but the forceps preview does not redraw; locally (Chromium and
     Google Chrome, alone and in its full shard, cold cache, narrow viewports) it passes. Still to investigate; put it
@@ -78,7 +78,7 @@ entry when finishing.
 
 ### 2026-11-30 — Claude — Investigated CI failures of check-guided-calibration
 
-- Reproduced locally by throttling Chrome's CPU 6× (CDP `Emulation.setCPUThrottlingRate`), a useful way to rehearse slow CI machines. Bisect: passes at the commit before the closer camera (03e3c5d), fails from f5246e1 on; but the original camera on current code also fails 1 of 3, so the check is at its time limit on slow machines anyway. Recorded under Known issues with the proposed fix (throttle 3D rendering while calibrating).
+- Reproduced locally by throttling Chrome's CPU 6× (CDP `Emulation.setCPUThrottlingRate`), a useful way to rehearse slow CI machines. A 15 fps render cap during calibration did not fix it (reverted). Bisect: passes at the commit before the closer camera (03e3c5d), fails from f5246e1 on; but the original camera on current code also fails 1 of 3, so the check is at its time limit on slow machines anyway. Recorded under Known issues with the proposed fix (throttle 3D rendering while calibrating).
 
 ### 2026-11-30 — Claude — Build 0.314: layer bands at vessel cut ends
 
