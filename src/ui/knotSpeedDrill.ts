@@ -1,3 +1,4 @@
+import { recordDrillResult } from './drillResults';
 import { KnotTimer } from '../gameplay/knotTimer';
 import { assessKnot } from '../gameplay/stitchOutcome';
 import { KnotSpeedRound, describeKnotResult, type KnotResult } from '../gameplay/drills/knotSpeedRound';
@@ -16,6 +17,7 @@ export function mountKnotSpeedDrill(session: KnotDrillSession) {
   const round = new KnotSpeedRound();
   const timer = new KnotTimer();
   let last: KnotResult | undefined;
+  let saved = '';
 
   const note = () => {
     const free = session.freeKnot;
@@ -28,8 +30,9 @@ export function mountKnotSpeedDrill(session: KnotDrillSession) {
     }
     if (round.finished) {
       const result = round.summary();
+      saved ||= recordDrillResult('knots', result, round.totalSeconds);
       const stars = '★'.repeat(result.stars) + '☆'.repeat(3 - result.stars);
-      return `Knot round ${result.failed ? 'failed' : 'complete'} · ${stars} · score ${result.score} · ${round.totalSeconds.toFixed(0)} s total · `;
+      return `Knot round ${result.failed ? 'failed' : 'complete'} · ${stars} · score ${result.score} · ${round.totalSeconds.toFixed(0)} s total · ${saved} · `;
     }
     const lastText = last ? ` · ${describeKnotResult(last, round.results.length, round.knots)}` : '';
     const running = timer.startedAt !== null && timer.lastSeconds === null ? ` · ${(now - timer.startedAt).toFixed(0)} s` : '';

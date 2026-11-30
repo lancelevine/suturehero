@@ -1,3 +1,4 @@
+import { recordDrillResult } from './drillResults';
 import type * as THREE from 'three';
 import { NeedleTargetingDrill, describeTargetResult, type TargetResult } from '../gameplay/drills/needleTargeting';
 import { TargetMarks } from '../scene/TargetMarks';
@@ -17,6 +18,7 @@ export function mountTargetingDrill(scene: THREE.Scene, session: TargetingSessio
   let graded = session.freePass.passes.length;
   let last: TargetResult | undefined;
   let finishedAt: number | null = null;
+  let saved = '';
 
   /** Called each frame through the instruction line: grades new passes and returns the drill note. */
   const note = () => {
@@ -30,8 +32,9 @@ export function mountTargetingDrill(scene: THREE.Scene, session: TargetingSessio
     if (drill.finished) {
       finishedAt ??= session.clock.secondsSoFar;
       const result = drill.summary(finishedAt);
+      saved ||= recordDrillResult('targeting', result, finishedAt);
       const stars = '★'.repeat(result.stars) + '☆'.repeat(3 - result.stars);
-      return `Targeting ${result.failed ? 'failed' : 'complete'} · ${stars} · score ${result.score} · best streak ${result.longestStreak} · `;
+      return `Targeting ${result.failed ? 'failed' : 'complete'} · ${stars} · score ${result.score} · best streak ${result.longestStreak} · ${saved} · `;
     }
     const meter = Math.round(drill.game.meter * 100);
     const lastText = last ? ` · ${describeTargetResult(last)}` : '';

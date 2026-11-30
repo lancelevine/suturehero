@@ -63,6 +63,13 @@ entry when finishing.
 
 ## Log
 
+### 2026-11-30 — Claude — Drill score history and on-device leaderboard
+
+- `src/gameplay/drills/scoreHistory.ts` (+5 tests): results per profile (`suturehero.scores.v1`, last 500), each with date, build label and `SCORING_VERSION`; leaderboard = best per profile for a drill and the current scoring version only; personal best and history (learning curve); profile name in `suturehero.profile.v1` (default "Trainee"). Survives corrupt/blocked storage.
+- `src/ui/drillResults.ts`: saves a finished drill once and adds "new personal best! / best N · rank r/n on this device" to the finish line. Used by the targeting drill and the knot round.
+- Checked: tsc, 18 drill/wiring tests, check-targeting, and a browser call of `recordDrillResult` (saves with build label, best and rank correct).
+- Not yet: choosing a profile name in the UI (comes with the mode picker), charts of history.
+
 ### 2026-11-30 — Claude — Knot speed round (?exercise=knots)
 
 - `src/gameplay/drills/knotSpeedRound.ts` (+3 tests): three knots, each graded quality first (Perfect = secure, square, flat; Good = secure with one flaw; else Off); time only adds the capped bonus (par 40 s/knot, illustrative).
