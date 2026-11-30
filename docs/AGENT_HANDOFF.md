@@ -73,6 +73,11 @@ entry when finishing.
 
 ## Log
 
+### 2026-11-30 — Claude — Build 0.310: steel and skin materials
+
+- `Instrument.ts` `STEEL_ROUGHNESS` 0.5 → 0.28; `createScene.ts` `METAL_REFLECTION_INTENSITY` 0.45 → 0.85; `TissuePatch.ts` epidermis `SKIN_CLEARCOAT` 0.18 (roughness 0.45). Close-up screenshots before/after (software renderer: modest but visible). Checked: tsc, size test, check-render-recovery, check-layout, check-performance.
+- Next visual item: the wound edges (mockup: red edges with depth; now a flat seam).
+
 ### 2026-11-30 — Claude — Build 0.309: closer default camera (step 7 start)
 
 - Step-back (start of step 7): cheapest visible win first; screenshots against the mockup's general look. `createScene.ts`: `DEFAULT_CAMERA` (4.9, 5.6, 7) = 70 % of the old distance, also used by Reset view; 55 % cropped the pad and hid instruments behind the scene buttons.

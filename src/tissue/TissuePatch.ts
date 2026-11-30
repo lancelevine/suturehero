@@ -14,6 +14,8 @@ import type { WoundApproximation } from './WoundApproximation';
 const WET_CLEARCOAT=0.55,WET_CLEARCOAT_ROUGHNESS=0.3;
 /** Reddish sheen on the skin, standing in for light scattering through it. */
 const SKIN_SHEEN=0.35;
+/** Faint moisture on the skin surface (2026-11-30 visual pass toward the mockup). */
+const SKIN_CLEARCOAT=0.18,SKIN_CLEARCOAT_ROUGHNESS=0.45;
 export class TissuePatch {
   readonly root=new THREE.Group();
   private surfaces: {mesh: THREE.Mesh<THREE.BoxGeometry>;original: Float32Array}[]=[];
@@ -32,7 +34,7 @@ export class TissuePatch {
   // Keep the established surface height and needle entry coordinates. Every
   // layer is split completely; no solid base or wound strip bridges the gap.
   const layers=[
-    {name:'epidermis',...TISSUE_LAYERS.epidermis,material:new THREE.MeshPhysicalMaterial({color:0xffffff,roughness:0.86,map:skinMaps.color,bumpMap:skinMaps.height,bumpScale:0.035,roughnessMap:skinMaps.roughness,sheen:SKIN_SHEEN,sheenColor:new THREE.Color(0xd8705e),sheenRoughness:0.6})},
+    {name:'epidermis',...TISSUE_LAYERS.epidermis,material:new THREE.MeshPhysicalMaterial({color:0xffffff,roughness:0.86,map:skinMaps.color,bumpMap:skinMaps.height,bumpScale:0.035,roughnessMap:skinMaps.roughness,sheen:SKIN_SHEEN,sheenColor:new THREE.Color(0xd8705e),sheenRoughness:0.6,clearcoat:SKIN_CLEARCOAT,clearcoatRoughness:SKIN_CLEARCOAT_ROUGHNESS})},
     {name:'dermis',...TISSUE_LAYERS.dermis,material:new THREE.MeshPhysicalMaterial({map:dermis.color,bumpMap:dermis.height,bumpScale:0.009,roughness:0.85,clearcoat:WET_CLEARCOAT,clearcoatRoughness:WET_CLEARCOAT_ROUGHNESS})},
     {name:'subcutaneous-fat',...TISSUE_LAYERS.fat,material:new THREE.MeshPhysicalMaterial({map:fat.color,bumpMap:fat.height,bumpScale:0.018,roughness:0.8,clearcoat:WET_CLEARCOAT,clearcoatRoughness:WET_CLEARCOAT_ROUGHNESS})},
   ];

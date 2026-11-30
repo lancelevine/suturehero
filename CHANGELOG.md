@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.310 — Polished steel and moist skin
+
+- Instruments look like polished steel (smoother surface, stronger studio reflections); the skin surface has a faint moist sheen. Low graphics is unchanged (no reflections).
+
 ## Build 0.309 — Closer default view
 
 - The 3D view starts closer (70 % of the old distance), so the wound and stitches are bigger while the whole pad and the instruments stay in frame. Reset view returns here.

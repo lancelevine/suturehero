@@ -12,7 +12,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
  */
 const REFLECTIVE_METALNESS=0.5;
 /** Strength of those reflections. */
-const METAL_REFLECTION_INTENSITY=0.45;
+const METAL_REFLECTION_INTENSITY=0.85;
 /** Cast shadows are partly lit by the room (2026-11-27): fully black ones read as holes in the tray. */
 const SHADOW_INTENSITY=0.7;
 /** Dark navy theme (2026-11-27, src/ui/theme.css): backdrop and floor near black, tray dark slate blue. */

@@ -1,4 +1,6 @@
 import { steelSurface } from '../visuals/surfaceTextures';
+/** Polished surgical steel (2026-11-30 visual pass; was 0.5, which read as matte). */
+const STEEL_ROUGHNESS = 0.28;
 import { ForcepsArms } from './ForcepsArms';
 import * as THREE from 'three';
 import type { ToolCommand, ToolId } from '../input/types';
@@ -17,7 +19,7 @@ export class Instrument {
   constructor(readonly id: ToolId, color: number) {
     this.kind = id === 'left' ? 'forceps' : 'needle-driver';
     const maps=steelSurface();
-    const steel = new THREE.MeshStandardMaterial({color:0xffffff,metalness:0.8,roughness:0.5,map:maps.color,bumpMap:maps.height,bumpScale:0.0015,roughnessMap:maps.roughness});
+    const steel = new THREE.MeshStandardMaterial({color:0xffffff,metalness:0.8,roughness:STEEL_ROUGHNESS,map:maps.color,bumpMap:maps.height,bumpScale:0.0015,roughnessMap:maps.roughness});
     this.steel=steel;
     const accent = new THREE.MeshStandardMaterial({color,metalness:0.4,roughness:0.4});
     // Local +Z runs from the working tip toward the handle; the root is the tip pivot.
