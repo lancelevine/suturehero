@@ -1,3 +1,4 @@
+import { LAYER_SHARE, type VesselLayer } from '../gameplay/vesselLayers';
 import {stayShape} from './stayTension';
 import * as THREE from 'three';
 import {microProfile,type MicroTarget} from '../environments/MicroTargets';
@@ -10,6 +11,17 @@ const VESSEL_CLEARCOAT=.7,VESSEL_CLEARCOAT_ROUGHNESS=.18,VESSEL_SHEEN=.4;
 /** Vessel wall and lumen roughness (wet tissue reads as slightly glossy). */
 const VESSEL_WALL_ROUGHNESS=.48;
 const VESSEL_LUMEN_ROUGHNESS=.6;
+/** Cut-face colours of the vessel wall layers: yellowish adventitia, muscular media, pale glistening intima. */
+const LAYER_COLORS={adventitia:0xe6c48e,media:0xc9676a,intima:0xf5e4e0} as const;
+/** Bands from the lumen outwards (0 = inner surface, 1 = outer), from the layer shares of the wall. */
+export function wallBands<M>(materials:Record<VesselLayer,M>){
+  const intima=LAYER_SHARE.intima,media=intima+LAYER_SHARE.media;
+  return [
+    {name:'intima',inner:0,outer:intima,material:materials.intima},
+    {name:'media',inner:intima,outer:media,material:materials.media},
+    {name:'adventitia',inner:media,outer:1,material:materials.adventitia},
+  ];
+}
 /** Two hollow arterial ends. Outer wall, lumen and cut faces remain separate. */
 export class ArteryTissue {
  readonly root=new THREE.Group();
@@ -31,6 +43,11 @@ export class ArteryTissue {
   const outer=new THREE.MeshPhysicalMaterial({color:ARTERY.color,roughness:VESSEL_WALL_ROUGHNESS,clearcoat:VESSEL_CLEARCOAT,clearcoatRoughness:VESSEL_CLEARCOAT_ROUGHNESS,sheen:VESSEL_SHEEN,sheenColor:new THREE.Color(0xc03a3a),sheenRoughness:.5});
   const inner=new THREE.MeshStandardMaterial({color:ARTERY.innerColor,roughness:VESSEL_LUMEN_ROUGHNESS,side:THREE.BackSide});
   const cut=new THREE.MeshStandardMaterial({color:ARTERY.cutColor,roughness:.8,side:THREE.DoubleSide});
+  const cutLayers={
+    adventitia:new THREE.MeshStandardMaterial({color:LAYER_COLORS.adventitia,roughness:.85,side:THREE.DoubleSide}),
+    media:new THREE.MeshStandardMaterial({color:LAYER_COLORS.media,roughness:.7,side:THREE.DoubleSide}),
+    intima:new THREE.MeshStandardMaterial({color:LAYER_COLORS.intima,roughness:.3,side:THREE.DoubleSide}),
+  };
   for(const side of [-1,1]){
    const x=side*(ARTERY.gap/2+ARTERY.length/2);
    for(const [radius,material,name] of [[ARTERY.outerRadius,outer,'outer-wall'],[ARTERY.innerRadius,inner,'lumen']] as const){
@@ -65,9 +82,14 @@ export class ArteryTissue {
     }
    }
    for(const end of [ARTERY.gap/2,ARTERY.gap/2+ARTERY.length]){
-    const geometry=new THREE.RingGeometry(ARTERY.innerRadius,ARTERY.outerRadius,48,2);
-    geometry.rotateY(Math.PI/2);geometry.translate(side*end,ARTERY.centerY,0);
-    this.add(new THREE.Mesh(geometry,cut),`cut-face-${side}-${end}`);
+    // Vessel ends show the wall's layers (gameplay/vesselLayers.ts, same shares as the bite check); nerves keep one face.
+    const bands=this.target==='nerve'?[{inner:0,outer:1,material:cut,name:''}]:wallBands(cutLayers);
+    for(const band of bands){
+     const wall=ARTERY.outerRadius-ARTERY.innerRadius;
+     const geometry=new THREE.RingGeometry(ARTERY.innerRadius+wall*band.inner,ARTERY.innerRadius+wall*band.outer,48,2);
+     geometry.rotateY(Math.PI/2);geometry.translate(side*end,ARTERY.centerY,0);
+     this.add(new THREE.Mesh(geometry,band.material),`cut-face-${side}-${end}${band.name?'-'+band.name:''}`);
+    }
    }
   }
   this.root.name=this.target+'-workspace';

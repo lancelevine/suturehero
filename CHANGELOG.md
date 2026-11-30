@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.314 — Vessel wall layers at the cut ends
+
+- Microsurgery: each cut vessel end shows the three wall layers as bands — pale intima at the lumen, red media, yellowish adventitia outside — in the same proportions the bite check uses. Clearest under the microscope zoom. Nerves keep a single cut face.
+
 ## Build 0.313 — Vessel wall layers in the bite check
 
 - Microsurgery: during a vessel bite the app now checks how deep it goes into the near wall (adventitia, media, intima). A bite that stops in the adventitia ("will pull out on tying") or in the media ("intima missed: can lift an intimal flap") is flagged; a full-thickness bite is not. A back-wall catch is still flagged first. Layer proportions are illustrative teaching values.

@@ -76,6 +76,11 @@ entry when finishing.
 
 ## Log
 
+### 2026-11-30 — Claude — Build 0.314: layer bands at vessel cut ends
+
+- `ArteryTissue.ts`: cut faces drawn as three rings (`wallBands`, from `LAYER_SHARE` in vesselLayers.ts, so drawing and scoring agree): intima 0xf5e4e0, media 0xc9676a, adventitia 0xe6c48e; nerves unchanged. +1 test (`arteryWallBands.test.ts`). Screenshot: subtle at default zoom (thin wall), meant for the microscope view.
+- Checked: tsc, tissue tests, size test, check-guided-thread, check-render-recovery.
+
 ### 2026-11-30 — Claude — Build 0.313: vessel wall layers (step 8, first part)
 
 - Step-back (start of step 8): build on the existing pass geometry (circle centre/radius, as backWallCatch) instead of a new vessel model.
