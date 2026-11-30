@@ -67,6 +67,12 @@ entry when finishing.
 
 ## Log
 
+### 2026-11-30 — Claude — Step 4 start: edge-line corner refinement (core, not wired)
+
+- Step-back (start of step 4): the benchmark gives a number to judge each change; the single-camera corner bias is the cheapest big accuracy win, so it goes first, then stereo.
+- `src/input/edgeLineCorners.ts` (+2 tests): fits a line to each side of the marker from the grey-level gradient (12 samples per side, middle 60 %, gradient-weighted centroid across the edge in 0.25 px steps), intersects neighbouring lines; keeps a corner if its fit fails or moves > 3 px. Recovers a tilted, anti-aliased square's corners to ≤ 0.13 px from guesses 2 px inside.
+- Next: copy into the classic worker behind a switch (`?cornerRefine=edges`), run `scripts/benchmark-tracking.mjs` before/after.
+
 ### 2026-11-30 — Claude — Benchmark finding: corner refinement causes the far depth bias
 
 - Ran the benchmark once with the worker's Harris corner refinement disabled (served stand-in worker, experiment only). Front-facing marker depth error: 200/300/400/500 mm → +9/+18/+43/+64 with refinement vs −11/+6/+14/+24 without. Without it tilted poses get much noisier (up to 195 mm), so refinement is needed but biased (Harris peaks sit inside the dark square; shift clamped at 2 px).
