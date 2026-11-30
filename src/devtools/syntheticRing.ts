@@ -21,6 +21,16 @@ export interface RingCameraOptions {
   hfovDegrees?: number;
   instrument?: InstrumentName;
   background?: string;
+  /**
+   * Second (stereo) camera: X_cam2 = rotation · X_cam1 + translationMm, as in the stereo calibration file
+   * (rotation row-major). The tracker pose is always given in camera 1's frame.
+   */
+  extrinsics?: { rotation: number[][]; translationMm: number[] };
+}
+
+/** Focal length in pixels for a horizontal field of view (pinhole). */
+export function focalPx(width: number, hfovDegrees = DEFAULT_HFOV_DEGREES) {
+  return width / (2 * Math.tan(THREE.MathUtils.degToRad(hfovDegrees) / 2));
 }
 
 export function createRingCamera(options: RingCameraOptions = {}) {
@@ -40,8 +50,16 @@ export function createRingCamera(options: RingCameraOptions = {}) {
   const cvFrame = new THREE.Group();
   cvFrame.scale.set(1, -1, -1);
   scene.add(cvFrame);
+  // Camera 1's frame inside this camera's frame (identity for camera 1).
+  const camera1Frame = new THREE.Group();
+  if (options.extrinsics) {
+    const r = options.extrinsics.rotation, t = options.extrinsics.translationMm;
+    camera1Frame.matrixAutoUpdate = false;
+    camera1Frame.matrix.set(r[0][0], r[0][1], r[0][2], t[0], r[1][0], r[1][1], r[1][2], t[1], r[2][0], r[2][1], r[2][2], t[2], 0, 0, 0, 1);
+  }
+  cvFrame.add(camera1Frame);
   const tracker = new THREE.Group();
-  cvFrame.add(tracker);
+  camera1Frame.add(tracker);
 
   const ids = RING8_MARKER_GROUPS[options.instrument ?? 'forceps'];
   const markerMm = trackerGeometry('ring8').markerSizeMm;

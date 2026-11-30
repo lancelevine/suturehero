@@ -38,11 +38,11 @@ try{
   const {faceGeometry}=await import('/src/input/prismPose.ts');
   const T=await import('/node_modules/three/build/three.module.js');
   const q=new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),pose.tiltDeg*Math.PI/180);
-  window.__ringCamera.setPose({x:pose.x,y:pose.y,z:pose.z},q);
+  window.__ringRig.setPose({x:pose.x,y:pose.y,z:pose.z},q);
   const started=performance.now();
   while(performance.now()-started<settleMs){
    const wobble=pose.jitterMm*Math.sin((performance.now()-started)/1000*2*Math.PI*8);
-   window.__ringCamera.setPose({x:pose.x+wobble,y:pose.y,z:pose.z},q);
+   window.__ringRig.setPose({x:pose.x+wobble,y:pose.y,z:pose.z},q);
    await new Promise(r=>setTimeout(r,16));
   }
   const target=window.__sutureHeroTracking.liveTargets.get('forceps'),depth=window.__sutureHeroTracking.filterMeasurements.get('forceps');
@@ -67,7 +67,7 @@ try{
   const from=trial%2?LATENCY_STEP_MM:0,to=trial%2?0:LATENCY_STEP_MM;
   await measure({x:from,y:0,z:300,tiltDeg:0,jitterMm:0},SETTLE_MS);
   latencies.push(await page.evaluate(async([to,from,timeout])=>{
-   const start=performance.now();window.__ringCamera.setPose({x:to,y:0,z:300});
+   const start=performance.now();window.__ringRig.setPose({x:to,y:0,z:300});
    const startX=window.__sutureHeroTracking.liveTargets.get('forceps')?.pose.position.x??from;
    while(performance.now()-start<timeout){
     const x=window.__sutureHeroTracking.liveTargets.get('forceps')?.pose.position.x;

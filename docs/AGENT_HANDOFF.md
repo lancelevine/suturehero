@@ -67,6 +67,11 @@ entry when finishing.
 
 ## Log
 
+### 2026-11-30 — Claude — Two-camera synthetic ring rig
+
+- `syntheticRing.ts`: optional `extrinsics` (camera 2 = R·X₁ + t, as in the calibration file) and `focalPx()`. `synthetic-ring-camera.mjs`: `stereo` option offers a second webcam rendering the same ring from camera 2, optional `secondDelayMs` (camera 2 shows the pose from that long ago, like unsynchronised cameras), shared `window.__ringRig.setPose`, and `ringCalibration()` for a matching calibration file. `benchmark-tracking.mjs` uses the rig; single-camera result unchanged (7.4 vs 7.1 mm, noise).
+- Next: stereo benchmark (both cameras, calibration import, stereo mode) at parallel and converging geometries and with timing offsets.
+
 ### 2026-11-30 — Claude — Stereo: measure before redesigning (step-back)
 
 - Read `StereoFrames.ts`: pairing is already time-based (pair at the older of the two latest frames, interpolate the other camera's corners to that time; limits 120 ms frame gap, 180 ms age). That is most of the "fuse over time" redesign, so redesigning it without knowing why stereo fails in practice would be guesswork.
