@@ -5,6 +5,12 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.309 — Closer default view
+
+- The 3D view starts closer (70 % of the old distance), so the wound and stitches are bigger while the whole pad and the instruments stay in frame. Reset view returns here.
+- Tracking Lab (stereo): the status line shows camera 2's estimated delay. Optional settings for testing: `?cornerRefine=edges` (more accurate marker corners; about 4× better depth in a synthetic test) and `?stereoDelay=auto`.
+- Phone width: the build label shortens instead of crowding the logo.
+
 ## Build 0.308 — Drills, scores and the mode picker
 
 - New **Modes** button in the workspace header: one screen of cards for Sandbox, Guided closure, Microsurgery, the drills, the Daily challenge, a Case scenario and the Exam, with your best score on drill cards and a profile name (scores are kept per name on this device).

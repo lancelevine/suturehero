@@ -73,6 +73,11 @@ entry when finishing.
 
 ## Log
 
+### 2026-11-30 — Claude — Build 0.309: closer default camera (step 7 start)
+
+- Step-back (start of step 7): cheapest visible win first; screenshots against the mockup's general look. `createScene.ts`: `DEFAULT_CAMERA` (4.9, 5.6, 7) = 70 % of the old distance, also used by Reset view; 55 % cropped the pad and hid instruments behind the scene buttons.
+- Checked: tsc, size test, check-layout, check-sandbox, check-targeting, check-render-recovery, check-mode-picker. CHANGELOG 0.309.
+
 ### 2026-11-30 — Claude — Fix CI: build label crowding the logo at 320 px
 
 - `check-practice-setup` failed in CI ("Header or page overflow at 320px"): the build label had only 4.3 px to spare at 320 px locally, so CI's slightly different label/fonts tipped it over. `workspace.css`: at ≤ 360 px the label shortens to 112 px with an ellipsis (47.9 px to spare). Check unchanged. Passed: check-practice-setup, check-layout.

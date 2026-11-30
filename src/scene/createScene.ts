@@ -22,7 +22,10 @@ const TRAY_COLOR=0x23344d;
 const FLOOR_GRID_SIZE=24,FLOOR_GRID_DIVISIONS=48,FLOOR_GRID_COLOR=0x3fd8ff,FLOOR_GRID_OPACITY=0.09;
 export function createScene(container: HTMLElement) {
   const scene=new THREE.Scene(); scene.background=new THREE.Color(SCENE_BACKDROP); scene.fog=new THREE.Fog(SCENE_BACKDROP,18,40);
-  const camera=new THREE.PerspectiveCamera(42,1,0.1,100); camera.position.set(7,8,10);
+  // Default view (2026-11-30, visual pass toward the mockup): 70 % of the old (7, 8, 10) distance, so the wound
+  // fills more of the view while the whole pad and the instruments stay in frame.
+  const DEFAULT_CAMERA=new THREE.Vector3(4.9,5.6,7);
+  const camera=new THREE.PerspectiveCamera(42,1,0.1,100); camera.position.copy(DEFAULT_CAMERA);
   const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'default'});
   let fastGraphics=false,contextAvailable=true;
   const sizeRenderer=()=>{
@@ -84,5 +87,5 @@ export function createScene(container: HTMLElement) {
   };
   renderer.domElement.addEventListener('webglcontextlost',lost);
   renderer.domElement.addEventListener('webglcontextrestored',restored);
-  return {scene,camera,renderer,controls,get renderingAvailable(){return contextAvailable;},setFastGraphics,setMicrosurgery:(enabled:boolean)=>{tray.position.y=enabled?MICRO_TRAY_Y:-.02;floor.position.y=enabled?MICRO_FLOOR_Y:-.1;grid.position.y=floor.position.y+.005;},microCloseUp:()=>{controls.target.set(0,.25,0);camera.position.set(-1.8,1.6,2.6);controls.update();},edgeCloseUp:(target:THREE.Vector3)=>{controls.target.copy(target);camera.position.copy(target).add(new THREE.Vector3(-2.2,1.25,1.2));controls.update();},closeUp:(target: THREE.Vector3)=>{controls.target.copy(target); camera.position.copy(target).add(new THREE.Vector3(-2.2,4,3)); controls.update();},resetCamera:()=>{camera.position.set(7,8,10); controls.target.set(0,0.5,0); controls.update();}};
+  return {scene,camera,renderer,controls,get renderingAvailable(){return contextAvailable;},setFastGraphics,setMicrosurgery:(enabled:boolean)=>{tray.position.y=enabled?MICRO_TRAY_Y:-.02;floor.position.y=enabled?MICRO_FLOOR_Y:-.1;grid.position.y=floor.position.y+.005;},microCloseUp:()=>{controls.target.set(0,.25,0);camera.position.set(-1.8,1.6,2.6);controls.update();},edgeCloseUp:(target:THREE.Vector3)=>{controls.target.copy(target);camera.position.copy(target).add(new THREE.Vector3(-2.2,1.25,1.2));controls.update();},closeUp:(target: THREE.Vector3)=>{controls.target.copy(target); camera.position.copy(target).add(new THREE.Vector3(-2.2,4,3)); controls.update();},resetCamera:()=>{camera.position.copy(DEFAULT_CAMERA); controls.target.set(0,0.5,0); controls.update();}};
 }
