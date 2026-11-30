@@ -63,6 +63,10 @@ entry when finishing.
 
 ## Log
 
+### 2026-11-30 — Claude — Self-review of step 2 commits (3f5fb0f..d42e5f8)
+
+- Reviewed with the automated code review (low). Fixed: Undo pass left the targeting drill's counter past the end, so the next pass was never graded (`targetingDrill.ts`, + `targetingDrill.test.ts`); a result that only tied the best counted as a new personal best (`drillResults.ts`). Not a bug: a pass without an exit cannot reach the drill (passes are stored only with an exit).
+
 ### 2026-11-30 — Claude — Drill celebration effects
 
 - `src/ui/celebrate.ts` (+3 tests): spark burst (cyan/gold, 40 per star, +80 for a new personal best) on its own overlay canvas for 1.5 s, then removed. Off in Exam mode, with prefers-reduced-motion, or with `suturehero.effects.v1` = "off". Triggered from `drillResults.ts` when a drill finishes.

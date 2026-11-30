@@ -23,6 +23,8 @@ export function mountTargetingDrill(scene: THREE.Scene, session: TargetingSessio
   /** Called each frame through the instruction line: grades new passes and returns the drill note. */
   const note = () => {
     const passes = session.freePass.passes;
+    // Undo pass removes the last pass: the next new pass must still be graded (its grade stays recorded).
+    graded = Math.min(graded, passes.length);
     while (graded < passes.length && passes[graded].exit) {
       const pass = passes[graded++];
       const siteZ = session.course.siteZ;
