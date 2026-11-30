@@ -26,9 +26,10 @@ entry when finishing.
     0.034 limit). The result sits close to its threshold and is sensitive to
     floating-point differences. Use Node 24; a more robust fix is open.
   - Stereo tracking is unreliable in practice; single camera is used.
-  - `scripts/check-depth-stability.mjs` is flaky (passes ~30–50% of runs on
-    both the original `7f44662` and current code; A/B tested 10 vs 10). It
-    samples depth while it is still settling after unlock. Not a regression.
+  - `scripts/check-depth-stability.mjs` fails often (not in CI). 2026-11-30 finding: it is **not** settling
+    after unlock. With depth steady (~0.15), alternating ±1 % apparent marker size makes single-camera depth
+    drift by ~0.1 (e.g. 0.15 → 0.03 over 12 samples), so the check correctly flags a real mono-depth bias.
+    Waiting for settling made it fail more (1/8). To fix in the single-camera track (work order step 4), not in the check.
   - The single-camera pose solvers compute focal length as
     `width/(2·tan(70·π/360/2))` = a **35°** horizontal field of view, though
     comments say 70°. Instrument tracking is self-consistent with it; mm
@@ -60,6 +61,11 @@ entry when finishing.
      stereo with them. Needs real-camera testing by Lance.
 
 ## Log
+
+### 2026-11-30 — Claude — Step 0: flaky depth check is a real tracking finding
+
+- `check-depth-stability`: tried waiting for depth to settle before sampling (5/6, then 1/8 with a stricter settle). Samples show a real drift (~0.1) of single-camera depth under ±1 % size jitter, so the check is right; reverted, recorded under Known issues for the single-camera track.
+- Not fixed now: the Node-24-only `FreeKnotTechniques` test, because step 1 (knot rework) replaces that physics path; revisit after it.
 
 ### 2026-11-30 — Claude — Step 0: test hooks instead of source rewriting
 
