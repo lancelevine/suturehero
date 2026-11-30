@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.320 — Report a problem fixes
+
+- Cancelling the *Report a problem* note no longer downloads the report, and page errors from start-up are now included.
+
 ## Build 0.319 — Report a problem
 
 - *? Guide* has a **Report a problem** button: asks for an optional note and downloads a small JSON file with the build, browser, screen size, page settings, tracking status and the last 20 page errors, to send to the developer. It contains no trainee name, camera images or results.

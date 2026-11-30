@@ -49,16 +49,21 @@ export function collectPageErrors(target: Window = window) {
   return errors;
 }
 
+// Collect from the moment this module loads (main.ts imports it), so start-up errors are kept.
+const pageErrors = typeof window === 'undefined' ? [] : collectPageErrors();
+
 /** Adds a "Report a problem" button to `host` (the Guide panel). */
 export function mountProblemReport(host: HTMLElement, build: string) {
-  const errors = collectPageErrors();
+  const errors = pageErrors;
   const button = document.createElement('button');
   button.type = 'button';
   button.id = 'problem-report';
   button.textContent = 'Report a problem';
   button.title = 'Download a small file with the build, browser and recent errors (no name, images or results) to send to the developer.';
   button.addEventListener('click', () => {
-    const note = window.prompt('What went wrong? (optional)') ?? '';
+    const note = window.prompt('What went wrong? (optional)');
+    // Cancel means no report.
+    if (note === null) return;
     const report = buildProblemReport({
       build,
       userAgent: navigator.userAgent,

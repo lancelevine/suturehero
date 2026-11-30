@@ -77,6 +77,10 @@ entry when finishing.
 
 ## Log
 
+### 2026-11-30 — Claude — Code review of builds 0.317–0.319; fixes (build 0.320)
+
+- `/code-review low`: fixed (1) Cancel on the problem-report note still downloaded the file; (3) errors before the button was mounted were missed (collection now starts when `src/ui/problemReport.ts` loads). Not changed: (2) "Back button re-advances the tour": the card has no Back button. Checked: tsc, unit tests, browser (Cancel → no download).
+
 ### 2026-11-30 — Claude — Rig build guide draft (step 10)
 
 - New `docs/hardware/RIG_BUILD_GUIDE.md`: parts, marker rings, Hall jaw sensor wiring (from the firmware), camera placement, first check. Gaps marked "(Lance to fill in)": ring mounting, sensor/magnet placement, platform files, camera spacing. Docs only.
