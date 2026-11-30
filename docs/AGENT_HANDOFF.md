@@ -67,6 +67,10 @@ entry when finishing.
 
 ## Log
 
+### 2026-11-30 — Claude — Self-review of steps 3–4 (b2482a8..44ffd3e)
+
+- Automated review (low): one finding, fixed. With `?stereoDelay=auto`, a growing delay estimate could store a camera-2 frame at or before the previous one, which `StereoFrames` drops. Corrected timestamps now always move forward (`MIN_FRAME_STEP_MS`), + test.
+
 ### 2026-11-30 — Claude — Stereo status shows camera 2's estimated delay
 
 - The Tracking Lab's stereo triangulation status now ends with "Camera 2 delay ≈ N ms · match 0.xx · corrected / not corrected" (`describeStereoDelay`, +1 test). User-visible in stereo mode only; correction itself still off unless `?stereoDelay=auto`.

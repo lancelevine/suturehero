@@ -34,6 +34,19 @@ describe('delay-corrected stereo frames', () => {
     expect(createStereoFrames('?stereoDelay=auto').correct).toBe(true);
   });
 
+  it('keeps camera 2 frames when the delay estimate grows between frames', () => {
+    const frames = new DelayCorrectedStereoFrames(true);
+    frames.push(1, 100, [square(10, 10)]);
+    frames.delayMs = 5;
+    frames.push(1, 104, [square(12, 10)]);
+    frames.push(0, 104, [square(12, 10)]);
+    frames.push(0, 112, [square(14, 10)]);
+    frames.push(1, 112, [square(14, 10)]);
+    const stored = (frames as unknown as { frames: [{ at: number }[], { at: number }[]] }).frames[1].map((f) => f.at);
+    expect(stored.length).toBe(3);
+    expect(stored.every((at, i) => i === 0 || at > stored[i - 1])).toBe(true);
+  });
+
   it('describes the estimate for the Tracking Lab', () => {
     expect(describeStereoDelay({ delayMs: null, lastEstimate: null, correct: false })).toMatch(/not estimated yet/);
     expect(describeStereoDelay({ delayMs: 18.4, lastEstimate: { delayMs: 18, correlation: 0.912, samples: 500 }, correct: false })).toBe('Camera 2 delay ≈ 18 ms · match 0.91 · not corrected (add ?stereoDelay=auto)');

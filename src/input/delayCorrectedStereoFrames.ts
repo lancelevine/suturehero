@@ -12,6 +12,8 @@ import { StereoFrames } from './StereoFrames';
 export const ESTIMATE_INTERVAL_MS = 500;
 /** Weight of a new estimate in the running delay (the rest keeps the previous value). */
 export const DELAY_SMOOTHING = 0.3;
+/** Smallest step between camera 2's corrected timestamps (ms). */
+export const MIN_FRAME_STEP_MS = 0.1;
 
 export class DelayCorrectedStereoFrames extends StereoFrames {
   readonly estimator = new CameraDelayEstimator();
@@ -19,6 +21,7 @@ export class DelayCorrectedStereoFrames extends StereoFrames {
   delayMs: number | null = null;
   lastEstimate: DelayEstimate | null = null;
   private lastEstimateAt = -Infinity;
+  private lastSecondAt = -Infinity;
 
   constructor(readonly correct: boolean) {
     super();
@@ -36,7 +39,13 @@ export class DelayCorrectedStereoFrames extends StereoFrames {
       if (this.lastEstimate) this.delayMs = this.delayMs === null ? this.lastEstimate.delayMs : this.delayMs + (this.lastEstimate.delayMs - this.delayMs) * DELAY_SMOOTHING;
     }
     const shift = camera === 1 && this.correct && this.delayMs !== null ? this.delayMs : 0;
-    super.push(camera, at - shift, markers);
+    let stored = at - shift;
+    // A growing delay estimate must not move camera 2's time backwards: StereoFrames drops non-increasing frames.
+    if (camera === 1) {
+      stored = Math.max(stored, this.lastSecondAt + MIN_FRAME_STEP_MS);
+      this.lastSecondAt = stored;
+    }
+    super.push(camera, stored, markers);
   }
 
   override clear() {
@@ -45,6 +54,7 @@ export class DelayCorrectedStereoFrames extends StereoFrames {
     this.delayMs = null;
     this.lastEstimate = null;
     this.lastEstimateAt = -Infinity;
+    this.lastSecondAt = -Infinity;
   }
 }
 
