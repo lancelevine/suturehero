@@ -29,7 +29,7 @@ entry when finishing.
   0.205, in testing order). Older items were moved to `docs/archive/AGENT_HANDOFF-to-2026-11-14.md`
   on 2026-11-27 (several concern camera jaw tracking, removed in 0.205).
 - **Known issues:**
-  - `check-guided-calibration` failed once in CI (2026-11-30, timeout at line 19) and passed on rerun; passes locally. Like `check-calibration-rotation`, it waits for timer-fed poses, so it is sensitive to CI speed. Watch for repeats.
+  - `check-guided-calibration` fails intermittently in CI (twice on 2026-11-30, timeout at line 19; reruns pass). Reproduced locally with Chrome CPU throttling 6×: it sits at its time limit on any version (original camera on current code: 1 of 3 runs fails); the closer default camera (build 0.309) adds render cost and tips it over more often (fails 2/2 at 6×; 80 % distance still fails). Root issue: the full 3D scene keeps rendering while calibrating. Proposed fix: throttle the 3D scene's rendering while the calibration drawer is open (helps slow laptops too).
   - `check-calibration-rotation` is out of the CI list (Lance OK'd, 2026-11-30): it fails in CI only since the build
     0.308 commit. In CI the left/right invert box ticks but the forceps preview does not redraw; locally (Chromium and
     Google Chrome, alone and in its full shard, cold cache, narrow viewports) it passes. Still to investigate; put it
@@ -75,6 +75,10 @@ entry when finishing.
      stereo with them. Needs real-camera testing by Lance.
 
 ## Log
+
+### 2026-11-30 — Claude — Investigated CI failures of check-guided-calibration
+
+- Reproduced locally by throttling Chrome's CPU 6× (CDP `Emulation.setCPUThrottlingRate`), a useful way to rehearse slow CI machines. Bisect: passes at the commit before the closer camera (03e3c5d), fails from f5246e1 on; but the original camera on current code also fails 1 of 3, so the check is at its time limit on slow machines anyway. Recorded under Known issues with the proposed fix (throttle 3D rendering while calibrating).
 
 ### 2026-11-30 — Claude — Build 0.314: layer bands at vessel cut ends
 
