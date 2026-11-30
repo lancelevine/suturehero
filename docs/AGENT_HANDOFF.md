@@ -18,6 +18,7 @@ entry when finishing.
      worst finding first and a bronze/silver/gold tier from the existing skill tiers. OK, or a different grouping?
   2. (2026-11-30) Vessel layers: wall shares adventitia 30 % / media 60 % / intima 10 % (illustrative), and the
      messages "adventitia only: will pull out on tying" / "intima missed: can lift an intimal flap". Right?
+  3. (2026-11-30) May I add `happy-dom` as a dev-only dependency? It gives UI modules (`src/ui/*`) real unit tests instead of one-off browser scripts; the agent sandbox would not install it without your OK.
 - **Knot engines (for Lance's comparison):** register engines in
   `KNOT_ENGINES` (`src/knot/engines.ts`); each must implement `KnotEngine`.
   Compare with `KNOT_TRIALS=1 npx vitest run src/knot/engineTrials.test.ts`
@@ -75,6 +76,10 @@ entry when finishing.
      stereo with them. Needs real-camera testing by Lance.
 
 ## Log
+
+### 2026-11-30 — Claude — Asked about a DOM test environment
+
+- Tried to add `happy-dom` (dev dependency) for UI unit tests; the sandbox refused a new dependency without Lance's OK. Added as Question 3; nothing changed.
 
 ### 2026-11-30 — Claude — Welcome tour advances from the setup checklist (build 0.318)
 
