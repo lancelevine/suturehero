@@ -67,6 +67,13 @@ entry when finishing.
 
 ## Log
 
+### 2026-11-30 — Claude — Stereo probe: per-camera delay is a likely cause of unreliable stereo
+
+- `StereoPositions` keeps the raw triangulated translation (`measuredMm`, camera-1 mm); exposed via `window.__sutureHeroTracking.stereoPositions` (same hook line). +1 test.
+- Probe with the two-camera synthetic rig (parallel, 60 mm baseline, calibration imported, stereo on): still ring at 300/400/500 mm → stereo 301.3/402.7/504.0 mm (vs single camera 319/438/563 with the default corners). Triangulation itself is sound.
+- Ring moving like a hand (40 mm side to side, ~60 mm/s): synchronised → median error ~7–8 mm (processing lag); camera 2 showing frames 40 ms older than their timestamps → median 9–14 mm, p90 19–32 mm.
+- Why it matters: browsers stamp frames on arrival, not capture, so two unsynchronised USB cameras with different delays pair views of different moments. Proposed fix (next): estimate each camera's delay offset (e.g. from how the two views' marker motion lines up) and correct timestamps before pairing; benchmark before/after.
+
 ### 2026-11-30 — Claude — Two-camera synthetic ring rig
 
 - `syntheticRing.ts`: optional `extrinsics` (camera 2 = R·X₁ + t, as in the calibration file) and `focalPx()`. `synthetic-ring-camera.mjs`: `stereo` option offers a second webcam rendering the same ring from camera 2, optional `secondDelayMs` (camera 2 shows the pose from that long ago, like unsynchronised cameras), shared `window.__ringRig.setPose`, and `ringCalibration()` for a matching calibration file. `benchmark-tracking.mjs` uses the rig; single-camera result unchanged (7.4 vs 7.1 mm, noise).

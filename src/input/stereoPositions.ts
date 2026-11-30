@@ -7,6 +7,8 @@ export interface StereoPosition {
   quaternion: Quaternion;
   lastSeen: number;
   lastSample: number;
+  /** The unfiltered triangulated translation (mm, camera 1 frame), for diagnostics and the stereo benchmark. */
+  measuredMm?: Vector3;
 }
 
 /**
@@ -33,7 +35,7 @@ export class StereoPositions<Name> {
   }
 
   /** Feed a measured pose (practice units) from the frame pair at `sampleAt`; a repeat of the same pair is ignored. */
-  accept(name: Name, measured: Vector3, quaternion: Quaternion, sampleAt: number) {
+  accept(name: Name, measured: Vector3, quaternion: Quaternion, sampleAt: number, measuredMm?: Vector3) {
     const previous = this.positions.get(name);
     if (previous?.lastSample === sampleAt) return;
     let filter = this.filters.get(name);
@@ -47,8 +49,9 @@ export class StereoPositions<Name> {
       previous.quaternion.copy(filter.quaternion);
       previous.lastSeen = sampleAt;
       previous.lastSample = sampleAt;
+      previous.measuredMm = measuredMm?.clone();
     } else {
-      this.positions.set(name, { position: filter.position.clone(), quaternion: filter.quaternion.clone(), lastSeen: sampleAt, lastSample: sampleAt });
+      this.positions.set(name, { position: filter.position.clone(), quaternion: filter.quaternion.clone(), lastSeen: sampleAt, lastSample: sampleAt, measuredMm: measuredMm?.clone() });
     }
   }
 }
