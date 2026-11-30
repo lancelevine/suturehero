@@ -57,6 +57,26 @@ describe('FrozenThrows', () => {
     expect(frozen.isFrozen(lower)).toBe(false);
   });
 
+  it('never freezes a sliding throw or one being drawn down to seat', () => {
+    const { long, short, frozen } = setup();
+    const sliding = { ...seated(5, 15, 10), sliding: true }, seating = { ...seated(17, 27, 12), seatingRequested: true };
+    frozen.update([sliding, seating, seated(29, 39, 14)], 3, long, short, []);
+    expect(frozen.count).toBe(0);
+  });
+
+  it('re-snapshots a throw whose material indices moved', () => {
+    const { long, short, frozen } = setup();
+    const lower = { phase: 'seated', first: 5, last: 15, shortMaterialCoordinate: 10 }, stack = [lower, seated(17, 27, 12)];
+    frozen.update(stack, 2, long, short, []);
+    long.points[14].set(4, 4, 4);
+    lower.last = 14;
+    frozen.update(stack, 2, long, short, []);
+    const pins = new Map([[long, new Map<number, THREE.Vector3>()], [short, new Map<number, THREE.Vector3>()]]);
+    frozen.addPins(pins, long, short);
+    expect(pins.get(long)!.get(14)!.toArray()).toEqual([4, 4, 4]);
+    expect(pins.get(long)!.has(15)).toBe(false);
+  });
+
   it('does nothing when switched off', () => {
     const { long, short, frozen } = setup();
     frozen.enabled = false;

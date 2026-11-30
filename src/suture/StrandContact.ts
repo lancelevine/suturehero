@@ -83,6 +83,8 @@ export class StrandContact {
     const count=points.length-1;let contacts=0;
     for(const pair of this.candidates(points)) {
       const i=Math.floor(pair/count),j=pair%count;
+      // Fully anchored pairs (e.g. frozen throws) cannot move: skip them before the exact test (same result).
+      if(pinned.size&&pinned.has(i)&&pinned.has(i+1)&&pinned.has(j)&&pinned.has(j+1))continue;
       // Boxes farther apart than the contact distance cannot touch: skipped as the exact test below would.
       const a=points[i],b=points[i+1],c=points[j],d=points[j+1],gap=THREAD_CONTACT_DISTANCE;
       if(Math.min(a.x,b.x)-Math.max(c.x,d.x)>gap||Math.min(c.x,d.x)-Math.max(a.x,b.x)>gap||Math.min(a.y,b.y)-Math.max(c.y,d.y)>gap||Math.min(c.y,d.y)-Math.max(a.y,b.y)>gap||Math.min(a.z,b.z)-Math.max(c.z,d.z)>gap||Math.min(c.z,d.z)-Math.max(a.z,b.z)>gap)continue;

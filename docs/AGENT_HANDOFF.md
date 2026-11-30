@@ -8,7 +8,12 @@ entry when finishing.
 
 - **In progress:** Claude — autonomous work down the ROADMAP work order (started 2026-11-30); now step 0, development speed.
 - **Plan:** *Work order* at the top of `ROADMAP.md` (agreed 2026-11-30). When working on its own, Claude posts a short daily summary in its session.
-- **Questions for Lance:** (none yet)
+- **Questions for Lance:**
+  1. (2026-11-30) Knot rework: freezing finished throws gives no speed gain in this engine (contact along the
+     whole thread dominates) and breaks two existing knot tests (settling, sliding knots). The low-frame-rate
+     failure comes from how the first throw forms, and real-time stepping helped there. Proposal: keep freezing
+     off, continue with real-time stepping and first-throw formation at low fps, and set 20 fps as the floor
+     for now. OK?
 - **Knot engines (for Lance's comparison):** register engines in
   `KNOT_ENGINES` (`src/knot/engines.ts`); each must implement `KnotEngine`.
   Compare with `KNOT_TRIALS=1 npx vitest run src/knot/engineTrials.test.ts`
@@ -61,6 +66,13 @@ entry when finishing.
      stereo with them. Needs real-camera testing by Lance.
 
 ## Log
+
+### 2026-11-30 — Claude — Step 1: switches split; freezing put to Lance
+
+- Split the rework switches: `?knotFreeze=1` (frozen throws) and `?knotRealtime=1` (slow frames in real time, `MAX_*_REWORK`). Both off by default; default tests pass (knot/suture/gameplay/demo).
+- `frozenThrows.ts`: never freezes sliding or seating throws; re-snapshots when a throw's material indices move (+2 tests, 8 total).
+- `StrandContact.resolve`: skips fully anchored pairs before the exact test (identical result).
+- With KNOT_FREEZE=1 two tests still fail: `FreeKnotSettling` (frame motion 0.0128 vs 0.008) and `FreeSlipSeating` (lock not seated). Profiling (Demo, 30 fps): contact ~47 % of knot time (instrument 18 %, self 20 %, pair 9 %); freezing gives no measurable speed gain. Step-back: proposal under Questions for Lance.
 
 ### 2026-11-30 — Claude — Step 1: frozen throws and slow-frame stepping (behind ?knotFreeze=1)
 

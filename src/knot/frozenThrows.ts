@@ -13,6 +13,9 @@ export interface FreezableThrow {
   readonly first: number;
   readonly last: number;
   readonly shortMaterialCoordinate: number;
+  /** A sliding throw, or one being drawn down to seat, must keep moving. */
+  readonly sliding?: boolean;
+  readonly seatingRequested?: boolean;
 }
 
 export interface ThrowGrip {
@@ -28,6 +31,10 @@ export const GRIP_MARGIN_POINTS = 2;
 interface Frozen {
   long: Map<number, THREE.Vector3>;
   short: Map<number, THREE.Vector3>;
+  /** The throw's material indices when frozen: the knot model tightens by moving them. */
+  first: number;
+  last: number;
+  coordinate: number;
 }
 
 export class FrozenThrows {
@@ -46,14 +53,16 @@ export class FrozenThrows {
     const gripList = [...grips];
     for (const knot of [...this.frozen.keys()]) {
       const position = stack.indexOf(knot);
-      const stillSeated = position >= 0 && position < seatedCount && knot.phase === 'seated';
-      if (!stillSeated || this.gripped(knot, gripList, long, short)) this.frozen.delete(knot);
+      const stillSeated = position >= 0 && position < seatedCount && knot.phase === 'seated' && !moving(knot);
+      const entry = this.frozen.get(knot)!;
+      const materialMoved = knot.first !== entry.first || knot.last !== entry.last || knot.shortMaterialCoordinate !== entry.coordinate;
+      if (!stillSeated || materialMoved || this.gripped(knot, gripList, long, short)) this.frozen.delete(knot);
     }
     const freezable = Math.min(seatedCount, stack.length - 1);
     for (let i = 0; i < freezable; i++) {
       const knot = stack[i];
-      if (this.frozen.has(knot) || knot.phase !== 'seated' || this.gripped(knot, gripList, long, short)) continue;
-      this.frozen.set(knot, { long: snapshot(long, knot.first, knot.last), short: snapshot(short, ...shortSpan(knot, short)) });
+      if (this.frozen.has(knot) || knot.phase !== 'seated' || moving(knot) || this.gripped(knot, gripList, long, short)) continue;
+      this.frozen.set(knot, { long: snapshot(long, knot.first, knot.last), short: snapshot(short, ...shortSpan(knot, short)), first: knot.first, last: knot.last, coordinate: knot.shortMaterialCoordinate });
     }
   }
 
@@ -77,6 +86,10 @@ export class FrozenThrows {
   }
 }
 
+function moving(knot: FreezableThrow) {
+  return Boolean(knot.sliding || knot.seatingRequested);
+}
+
 function shortSpan(knot: FreezableThrow, short: ThreadStrand): [number, number] {
   const from = Math.max(1, Math.floor(knot.shortMaterialCoordinate) - SHORT_SPAN_POINTS);
   const to = Math.min(short.count - 1, Math.ceil(knot.shortMaterialCoordinate) + SHORT_SPAN_POINTS);
@@ -89,10 +102,15 @@ function snapshot(strand: ThreadStrand, from: number, to: number) {
   return points;
 }
 
-/** The switch: `?knotFreeze=1` in the page address, or KNOT_FREEZE=1 when running tests. */
-export function knotFreezeRequested(): boolean {
+/** A rework switch: `?<param>=1` in the page address, or <ENV>=1 when running tests. */
+function switchRequested(param: string, envName: string): boolean {
   const search = (globalThis as { location?: { search?: string } }).location?.search ?? '';
-  if (new URLSearchParams(search).get('knotFreeze') === '1') return true;
+  if (new URLSearchParams(search).get(param) === '1') return true;
   const env = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env;
-  return env?.KNOT_FREEZE === '1';
+  return env?.[envName] === '1';
 }
+
+/** Freeze finished throws: `?knotFreeze=1` / KNOT_FREEZE=1. */
+export const knotFreezeRequested = () => switchRequested('knotFreeze', 'KNOT_FREEZE');
+/** Simulate slow frames (down to 15 fps) in real time: `?knotRealtime=1` / KNOT_REALTIME=1. */
+export const knotRealtimeRequested = () => switchRequested('knotRealtime', 'KNOT_REALTIME');

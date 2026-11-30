@@ -1,7 +1,7 @@
 import {TRACT_HALF_WIDTH} from '../tissue/sutureTract';
 import {StrandTension,limitSlackTakeUp} from '../suture/StrandTension';
 import {throwsAreStacked} from '../suture/KnotStack';
-import {FrozenThrows,knotFreezeRequested} from '../knot/frozenThrows';
+import {FrozenThrows,knotFreezeRequested,knotRealtimeRequested} from '../knot/frozenThrows';
 import {postIsTaut} from '../suture/PostTension';
 import {KnotTissueSeat,stitchSupport} from '../suture/KnotTissueSeat';
 import {THREAD_RADIUS} from '../suture/threadMaterial';
@@ -33,7 +33,7 @@ interface Grip {strand:ThreadStrand;index:number;local:THREE.Vector3}
 // 30 fps while the hands moved at full speed, so the thread lagged and wound round the driver
 // (a single fast throw read as a double). Frames slower than 30 fps still fall behind.
 export const MAX_TIME_STEPS=4;
-/** With the knot rework switch (?knotFreeze=1): cover frames down to 15 fps in real time (8 × 1/120 s). */
+/** With the real-time stepping switch (?knotRealtime=1): cover frames down to 15 fps in real time (8 × 1/120 s). */
 export const MAX_TIME_STEPS_REWORK=8;
 export const MAX_FRAME_SECONDS_REWORK=1/15;
 /** With the rework switch: room for the 0.2 mm-per-step wrap limit at 15 fps (four 60 fps frames of hand motion). */
@@ -59,6 +59,8 @@ export class FreeKnotPractice {
   readonly earlierThrows:FreeThrow[]=[];
   /** Seated throws below the newest one, anchored in place (src/knot/frozenThrows.ts; ?knotFreeze=1). */
   readonly frozenThrows=Object.assign(new FrozenThrows(),{enabled:knotFreezeRequested()});
+  /** Simulate slow frames in real time (?knotRealtime=1; MAX_*_REWORK). */
+  realtimeStepping=knotRealtimeRequested();
   sequence?:KnotTechniqueSequence|InferredKnotSequence;
   postTaut=false;
   readonly tissueSeat=new KnotTissueSeat();
@@ -337,7 +339,7 @@ export class FreeKnotPractice {
     }
     this.frozenThrows.update([...this.earlierThrows,this.retainedThrow].filter(t=>t.active),this.seatedThrowCount,this.long,this.short,this.grips.values());
     this.frozenThrows.addPins(pins,this.long,this.short);
-    const rework=this.frozenThrows.enabled;
+    const rework=this.realtimeStepping;
     this.accumulator+=Math.max(0,Math.min(dt,rework?MAX_FRAME_SECONDS_REWORK:0.05));
     const step=1/120,timeSteps=Math.min(rework?MAX_TIME_STEPS_REWORK:MAX_TIME_STEPS,Math.floor((this.accumulator+1e-10)/step));
     // The thread only follows a held point so far per step: when an instrument moves fast
