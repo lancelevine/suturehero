@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.319 — Report a problem
+
+- *? Guide* has a **Report a problem** button: asks for an optional note and downloads a small JSON file with the build, browser, screen size, page settings, tracking status and the last 20 page errors, to send to the developer. It contains no trainee name, camera images or results.
+
 ## Build 0.318 — Welcome tour moves on by itself
 
 - The welcome tour now moves past *Set up the camera* once the setup checklist shows the camera ready, and past *Check instrument tracking* once neutral poses are set. The stitch and score steps still use *Next*.

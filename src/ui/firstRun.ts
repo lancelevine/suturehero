@@ -98,6 +98,9 @@ export function mountFirstRunReplay(guideHost: HTMLElement, host: HTMLElement, s
   button.id = 'first-run-replay';
   button.textContent = 'Show welcome tour';
   button.addEventListener('click', () => mountFirstRun(host, storage, false, true));
-  guideHost.prepend(button);
+  // After the panel's <summary>, so the button sits at the top of the panel's content.
+  const summary = guideHost.querySelector(':scope > summary');
+  if (summary) summary.after(button);
+  else guideHost.prepend(button);
   return button;
 }

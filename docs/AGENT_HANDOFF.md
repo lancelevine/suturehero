@@ -77,6 +77,11 @@ entry when finishing.
 
 ## Log
 
+### 2026-11-30 — Claude — Step 10 started: problem-report button (build 0.319)
+
+- Step 9 first version is done (welcome tour reopen + auto-advance; setup checklist already existed). Step back before step 10: (1) slowing us: the guided-calibration CI flake (asked Lance whether to drop it from CI for now) and no DOM test environment (Question 3); (2) simpler: reuse `downloadText`/`exportFileName`; (3) right problem: study mode's anonymisation rules touch research ethics, so that waits for Lance; the problem report needs no decision.
+- New `src/ui/problemReport.ts` (+ test): *Report a problem* in the Guide panel. Also the Guide buttons now go after the panel's `<summary>`. Checked: unit tests, tsc, size test, browser download (file contents as expected, no page errors).
+
 ### 2026-11-30 — Claude — Asked about a DOM test environment
 
 - Tried to add `happy-dom` (dev dependency) for UI unit tests; the sandbox refused a new dependency without Lance's OK. Added as Question 3; nothing changed.

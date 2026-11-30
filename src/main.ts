@@ -122,7 +122,7 @@ import {describeTail,tailLengthMm} from './gameplay/tailLength';
 import {loadBests,recordBest} from './gameplay/personalBest';
 import {describePlan} from './gameplay/planVsActual';
 import {PlanMarks} from './scene/PlanMarks';
-import {mountFirstRun,mountFirstRunReplay} from './ui/firstRun';
+import {mountFirstRun,mountFirstRunReplay} from './ui/firstRun';import {mountProblemReport} from './ui/problemReport';
 import {MistakeLog,mountReplayTimeline} from './ui/replayTimeline';
 import {describeEndurance} from './gameplay/endurance';
 import {TAPER_IN_SKIN_TEAR_FACTOR} from './gameplay/PracticeSession';
@@ -133,7 +133,7 @@ const app=document.querySelector<HTMLDivElement>('#app')!;
 /** User-facing build number: bump for each user-visible change (AGENTS.md → Versioning). */
 /** Camera-driven instruments stay inside this box (scene units); allocated once, not per frame. */
 const CAMERA_POSE_MIN=new THREE.Vector3(-4,.15,-3),CAMERA_POSE_MAX=new THREE.Vector3(4,4,4);
-const APP_BUILD='0.318';
+const APP_BUILD='0.319';
 app.innerHTML=practicePageMarkup({build:APP_BUILD,buildInfo:__SUTUREHERO_BUILD__,revision:__SUTUREHERO_REVISION__});
 const workspaceLayout=mountWorkspaceLayout(app);
 mountCalibrationPanel(workspaceLayout.calibrationHost);
@@ -660,7 +660,7 @@ try {
   };
   const frameQuery=cachedQuery();
   // Guided first run (src/ui/firstRun.ts): once per browser, never for automated checks.
-  {const storage=(()=>{try{return localStorage;}catch{return null;}})(),viewport=document.querySelector<HTMLElement>('#viewport')!;mountFirstRun(viewport,storage,navigator.webdriver===true);mountFirstRunReplay(document.querySelector<HTMLElement>('#workspace-guide')!,viewport,storage);}
+  {const storage=(()=>{try{return localStorage;}catch{return null;}})(),viewport=document.querySelector<HTMLElement>('#viewport')!;mountFirstRun(viewport,storage,navigator.webdriver===true);mountFirstRunReplay(document.querySelector<HTMLElement>('#workspace-guide')!,viewport,storage);mountProblemReport(document.querySelector<HTMLElement>('#workspace-guide')!,APP_BUILD);}
   // Sound cues (src/ui/sound.ts): pop-through, kept stitch, over-pulled thread; toggle in the view tools.
   const soundStorage=(()=>{try{return localStorage;}catch{return null;}})();
   const sound=new SoundCues(loadSoundOn(soundStorage));
