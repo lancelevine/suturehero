@@ -416,6 +416,7 @@ const markerSides=new Map<string,number>();
 const filterMeasurements=new Map<'needleDriver'|'forceps'|'scissors',{rawZ:number;filteredZ:number;angle:number;locked:boolean;source:string;valid:boolean}>();
 const stationaryStates=new Map<InstrumentName,MarkerRestLatch>();
 const liveTargets=new Map<'needleDriver'|'forceps'|'scissors',{position:THREE.Vector3;quaternion:THREE.Quaternion;lastSeen:number;id:number;pose:NonNullable<ReturnType<typeof estimateMarkerPose>>}>();
+if((import.meta as ImportMeta&{env?:{DEV?:boolean}}).env?.DEV)(window as unknown as {__sutureHeroTracking?:object}).__sutureHeroTracking={liveTargets,filterMeasurements};
 let detectorReady=false,lastDetection=0,cameraSession=0;
 let idleNoMarkers=true,skippedFrames=0;
 const renderFps=new FpsCounter(performance.now());

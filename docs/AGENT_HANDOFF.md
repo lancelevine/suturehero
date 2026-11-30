@@ -67,6 +67,12 @@ entry when finishing.
 
 ## Log
 
+### 2026-11-30 — Claude — Step 3: tracking dev hook for the accuracy benchmark
+
+- `src/tracking.ts`: development-only `window.__sutureHeroTracking = {liveTargets, filterMeasurements}` (one line, 831/831), so browser checks can read each instrument's solved pose (`pose.position`, `quaternion`, `reprojectionError`) and measured distance (`rawZ`, mm) instead of parsing diagnostics text. Probed with the existing synthetic camera: forceps distance 546 mm, pose available.
+- Facts for the renderer: ring8 geometry from `faceGeometry`/`localCorners` (`src/input/prismPose.ts`, mm, layout revision 2), marker IDs `RING8_MARKER_GROUPS` (forceps 10–17), dictionary `MARKER_CODES` (`src/input/arucoDictionary.ts`, 4×4, `SUTUREHERO_4X4_50`).
+- Next: 3D synthetic camera rendering the ring at scripted poses, then the benchmark script.
+
 ### 2026-11-30 — Claude — Step 2 wrap-up and step 3 design (accuracy and latency benchmark)
 
 - Saved-data audit: every storage key is `suturehero.*.vN` except the legacy `suturehero.trackerType` (used by ~10 checks; left as is, migrate when the tracker settings next change). Loads are guarded against corrupt/blocked storage.
