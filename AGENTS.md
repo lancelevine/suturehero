@@ -75,6 +75,9 @@ camera, which agents cannot test). Add those items to `docs/HARDWARE_TEST_CHECKL
   to get the result (e.g. freeze finished knots instead of simulating them)?
   (3) Are we solving the right problem? Propose changes to Lance instead of
   quietly working around them.
+- **Review your own code.** After each batch of commits (at least once per
+  work-order step), run an automated code review of the new commits and fix
+  real findings before moving on; note the review in the handoff entry.
 
 ## Checks appropriate to the change
 
