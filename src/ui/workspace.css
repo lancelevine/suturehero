@@ -110,3 +110,5 @@
 .workspace-menu-items{position:absolute;right:0;top:calc(100% + 4px);z-index:30;display:flex;flex-direction:column;gap:4px;min-width:190px;padding:6px;background:#fff;border:1px solid #d9e4db;border-radius:8px;box-shadow:0 8px 24px #1b322a29}.workspace-menu-items button{text-align:left;width:100%}
 .workspace-coach{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;padding:8px 4px 0}.workspace-coach .exercise-feedback{flex:1 1 360px;min-width:0}.workspace-coach .toolbar{flex:0 1 auto;padding:0}.workspace-coach #skin-handling{flex:1 1 100%}
 @media(max-width:760px){.workspace-side-panel{width:auto;max-height:60dvh;grid-column:1/-1}.workspace-stage:has(.workspace-side-panel:not([hidden])){grid-template-columns:minmax(0,1fr);height:auto}.workspace-stage:has(.workspace-side-panel:not([hidden])) .workspace-visuals{height:40dvh;min-height:260px}.workspace-menu>summary{font-size:9px;padding:6px}}
+/* Phone width: the build label shortens (ellipsis) instead of crowding the logo (check-practice-setup at 320 px). */
+@media(max-width:360px){.workspace-first #app>header .version{max-width:112px}}

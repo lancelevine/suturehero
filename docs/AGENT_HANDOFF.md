@@ -73,6 +73,10 @@ entry when finishing.
 
 ## Log
 
+### 2026-11-30 — Claude — Fix CI: build label crowding the logo at 320 px
+
+- `check-practice-setup` failed in CI ("Header or page overflow at 320px"): the build label had only 4.3 px to spare at 320 px locally, so CI's slightly different label/fonts tipped it over. `workspace.css`: at ≤ 360 px the label shortens to 112 px with an ellipsis (47.9 px to spare). Check unchanged. Passed: check-practice-setup, check-layout.
+
 ### 2026-11-30 — Claude — Daily summary (step-back)
 
 - Shipped today: CI in 4 parallel shards (~6 min); test hooks instead of source rewriting; real-time knot stepping by default (0.307); drills (needle targeting, knot speed round), game layer, scores/leaderboard, mode picker, results panel, celebrations (0.308); synthetic 3D ring cameras and tracking/stereo benchmarks; edge-line corner refinement (`?cornerRefine=edges`, ~4× better synthetic depth); stereo delay estimate shown in the status (`?stereoDelay=auto` off); metric definitions document.
