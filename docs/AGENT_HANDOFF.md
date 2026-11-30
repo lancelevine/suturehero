@@ -19,6 +19,9 @@ entry when finishing.
   2. (2026-11-30) Vessel layers: wall shares adventitia 30 % / media 60 % / intima 10 % (illustrative), and the
      messages "adventitia only: will pull out on tying" / "intima missed: can lift an intimal flap". Right?
   3. (2026-11-30) May I add `happy-dom` as a dev-only dependency? It gives UI modules (`src/ui/*`) real unit tests instead of one-off browser scripts; the agent sandbox would not install it without your OK.
+  4. (2026-11-30) Take `check-guided-calibration` out of CI for now? Failed 6× today in CI (reruns pass, passes locally); two fixes tried and reverted (see Known issues).
+  5. (2026-11-30) Study mode anonymisation: what may an export contain (participant code instead of name? derived how? timestamps?).
+  6. (2026-11-30) Should extra needle holes in the vessel (re-bites) count as leaks in the patency test? That changes what "patent" means.
 - **Knot engines (for Lance's comparison):** register engines in
   `KNOT_ENGINES` (`src/knot/engines.ts`); each must implement `KnotEngine`.
   Compare with `KNOT_TRIALS=1 npx vitest run src/knot/engineTrials.test.ts`
@@ -76,6 +79,10 @@ entry when finishing.
      stereo with them. Needs real-camera testing by Lance.
 
 ## Log
+
+### 2026-11-30 — Claude — Scoped "extra vessel holes leak at the patency test" (step 11)
+
+- Finding: needle holes are kept only for Sandbox free passes (`FreeNeedlePass.holes()`, `src/tissue/punctureHoles.ts`); the guided vessel stitch (`session.pass`) records no re-bite punctures. Plan: record each vessel entry/exit (including undone bites) per saved stitch, then let `patencyTest` report a leak for holes not covered by a stitch. Bigger than one sitting and it changes what "patent" means, so not started; added as Question 6.
 
 ### 2026-11-30 — Claude — Code review of builds 0.317–0.319; fixes (build 0.320)
 
