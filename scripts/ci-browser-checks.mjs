@@ -24,7 +24,8 @@ const DEFAULT_CHECKS = [
   'check-practice-setup',
   // Added 2026-11-27 after two clean sweeps in a software-rendered sandbox.
   'check-calibration-preview',
-  'check-calibration-rotation',
+  // check-calibration-rotation: out of CI since 2026-11-30 with Lance's OK (fails in CI only, from build 0.308;
+  // passes locally, also with Google Chrome). See docs/AGENT_HANDOFF.md Known issues; run it locally until fixed.
   'check-camera-aspect',
   'check-checkerboard-worker',
   'check-driver-depth',

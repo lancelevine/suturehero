@@ -9,14 +9,7 @@ entry when finishing.
 - **In progress:** Claude — autonomous work down the ROADMAP work order (started 2026-11-30); now step 0, development speed.
 - **Plan:** *Work order* at the top of `ROADMAP.md` (agreed 2026-11-30). When working on its own, Claude posts a short daily summary in its session.
 - **Questions for Lance:**
-  1. (2026-11-30) Deploys are blocked: `check-calibration-rotation` fails in CI only, from the build 0.308 commit
-     (mode picker) on, and passes every way it was tried locally. CI diagnostics: the preview handle does not move
-     after the invert box is ticked; no errors, no reload. Taking it out of CI was refused by the safety check (a
-     check removal is Lance's call). Options: (a) Lance OKs removing it from CI temporarily while Claude investigates;
-     (b) Claude keeps investigating with deploys blocked (next: reproduce with Google Chrome as CI uses);
-     (c) revert the mode picker commit to see if CI passes again.
-     Update: same snapshot locally shows identical checkbox state and URL but the handle has moved (135.4 → 164.6),
-     so in CI the tick registers and the preview does not redraw. Also passes 3/3 with Google Chrome locally.
+  (none open)
 - **Knot engines (for Lance's comparison):** register engines in
   `KNOT_ENGINES` (`src/knot/engines.ts`); each must implement `KnotEngine`.
   Compare with `KNOT_TRIALS=1 npx vitest run src/knot/engineTrials.test.ts`
@@ -28,6 +21,10 @@ entry when finishing.
   0.205, in testing order). Older items were moved to `docs/archive/AGENT_HANDOFF-to-2026-11-14.md`
   on 2026-11-27 (several concern camera jaw tracking, removed in 0.205).
 - **Known issues:**
+  - `check-calibration-rotation` is out of the CI list (Lance OK'd, 2026-11-30): it fails in CI only since the build
+    0.308 commit. In CI the left/right invert box ticks but the forceps preview does not redraw; locally (Chromium and
+    Google Chrome, alone and in its full shard, cold cache, narrow viewports) it passes. Still to investigate; put it
+    back in `DEFAULT_CHECKS` once it passes in CI.
   - Broken-needle complication switched off (build 0.306): free-pass forcing sits near the tear limit on ordinary threaded passes, so it misfired. Needs a better forcing signal.
   - `FreeKnotTechniques.test.ts` "retains a double surgeon first throw…"
     passes on Node 24 but fails on Node 22 (thread point moves 0.042 vs a
@@ -69,6 +66,10 @@ entry when finishing.
      stereo with them. Needs real-camera testing by Lance.
 
 ## Log
+
+### 2026-11-30 — Claude — check-calibration-rotation out of CI (Lance's OK) to unblock deploys
+
+- Removed from `DEFAULT_CHECKS` with Lance's approval; still in the repo, recorded under Known issues with the CI diagnostics.
 
 ### 2026-11-30 — Claude — Drill results panel; CI failure on check-calibration-rotation
 
