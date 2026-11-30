@@ -44,7 +44,9 @@ export class WorkerDetector {
     pending.resolve(data.found??[]);
    };
    worker.onerror=()=>{clearTimeout(timeout);reject(new Error('Detector worker failed to load'));};
-   worker.postMessage({type:'init',flowOnly,libraries:ARUCO_LIBRARY_URLS});
+   // Corner refinement (src/input/edgeLineCorners.ts): ?cornerRefine=edges fits marker edges; default Harris.
+   const cornerRefine=new URLSearchParams(location.search).get('cornerRefine')==='edges'?'edges':'harris';
+   worker.postMessage({type:'init',flowOnly,libraries:ARUCO_LIBRARY_URLS,cornerRefine});
   });
  }
  confirm(markers:MarkerObservation[]){this.worker?.postMessage({type:'confirm',at:recordedInput()?performance.now():undefined,ids:markers.map(m=>m.id)});}

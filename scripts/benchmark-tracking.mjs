@@ -3,6 +3,7 @@
 // pose is compared with the truth. Results are synthetic only (ideal pinhole camera, the app's default intrinsics):
 // they show the tracking algorithm's own error, not a real camera's.
 // Needs the dev server: SUTURE_TEST_URL=http://127.0.0.1:5173/ node scripts/benchmark-tracking.mjs [out.json]
+// BENCH_QUERY adds settings to the tracking page address, e.g. BENCH_QUERY=cornerRefine=edges.
 import {chromium} from 'playwright-core';
 import {readFile,writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
@@ -24,7 +25,9 @@ try{
  const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.addInitScript(()=>{try{localStorage.setItem('suturehero.trackerType','ring8');}catch{}});
  await installRingCamera(page);
- await page.goto(new URL('tracking.html',process.env.SUTURE_TEST_URL??'http://127.0.0.1:5173/').href);
+ const trackingUrl=new URL('tracking.html',process.env.SUTURE_TEST_URL??'http://127.0.0.1:5173/');
+ if(process.env.BENCH_QUERY)trackingUrl.search=process.env.BENCH_QUERY;
+ await page.goto(trackingUrl.href);
  await page.locator('#start-camera').click();
  await page.waitForFunction(()=>window.__ringCamera&&window.__sutureHeroTracking,{},{timeout:30000});
 
@@ -75,7 +78,7 @@ try{
  console.log('dist  x    tilt  face  marker err  depth err  lateral err  centre dist err  reproj');
  for(const r of rows)console.log(`${String(r.z).padEnd(5)} ${String(r.x).padEnd(4)} ${String(r.tiltDeg).padEnd(5)} ${r.lost?'lost':String(r.face).padEnd(5)} ${r.lost?'':`${fmt(r.markerError).padEnd(11)} ${fmt(r.markerDepthError).padEnd(10)} ${fmt(r.lateralError).padEnd(12)} ${fmt(r.distanceError).padEnd(16)} ${fmt(r.reprojection)}`}`);
  const summary={
-  build:await page.evaluate(()=>window.__SUTUREHERO_BUILD__??null),camera:'synthetic, single, 960x540, 35° hfov',
+  build:await page.evaluate(()=>window.__SUTUREHERO_BUILD__??null),settings:process.env.BENCH_QUERY??'',camera:'synthetic, single, 960x540, 35° hfov',
   posesTracked:`${tracked.length}/${rows.length}`,
   markerErrorMm:{mean:mean(tracked.map(r=>r.markerError)),max:Math.max(...tracked.map(r=>r.markerError))},
   markerDepthErrorMm:{mean:mean(tracked.map(r=>r.markerDepthError))},

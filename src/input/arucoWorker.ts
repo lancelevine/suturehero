@@ -166,9 +166,60 @@ function quadraticPeakOffset(left:number,centre:number,right:number){
  if(curvature>=0)return 0;
  return Math.max(-.5,Math.min(.5,.5*(left-right)/curvature));
 }
+
+// Edge-line corner refinement (?cornerRefine=edges). Classic worker copy of src/input/edgeLineCorners.ts (tested
+// there; keep in sync): fit each marker side from the grey gradient and intersect neighbouring lines.
+let cornerRefineMode:'harris'|'edges'='harris';
+type GreySampler=(x:number,y:number)=>number;
+function edgeBilinear(grey:GreySampler,x:number,y:number){
+ const x0=Math.floor(x),y0=Math.floor(y),fx=x-x0,fy=y-y0;
+ const a=grey(x0,y0),b=grey(x0+1,y0),c=grey(x0,y0+1),d=grey(x0+1,y0+1);
+ return (a*(1-fx)+b*fx)*(1-fy)+(c*(1-fx)+d*fx)*fy;
+}
+function edgeOffset(grey:GreySampler,point:{x:number;y:number},normal:{x:number;y:number}){
+ const step=.25,search=3,steps:number[]=[],values:number[]=[];
+ for(let t=-search-1;t<=search+1;t+=step){steps.push(t);values.push(edgeBilinear(grey,point.x+normal.x*t,point.y+normal.y*t));}
+ if(values.some(v=>!Number.isFinite(v)))return null;
+ const gradient=values.map((_,i)=>i===0||i===values.length-1?0:Math.abs(values[i+1]-values[i-1]));
+ let best=-1,bestIndex=-1;
+ for(let i=1;i<values.length-1;i++)if(gradient[i]>best){best=gradient[i];bestIndex=i;}
+ if(best<20*step||bestIndex<=1||bestIndex>=values.length-2)return null;
+ let weight=0,sum=0;
+ for(let i=1;i<values.length-1;i++){const g=gradient[i]-best/2;if(g<=0||Math.abs(steps[i]-steps[bestIndex])>1.5)continue;weight+=g;sum+=g*steps[i];}
+ return weight>0?sum/weight:steps[bestIndex];
+}
+function fitEdgeLine(points:{x:number;y:number}[]){
+ const cx=points.reduce((s,p)=>s+p.x,0)/points.length,cy=points.reduce((s,p)=>s+p.y,0)/points.length;
+ let xx=0,xy=0,yy=0;for(const p of points){const dx=p.x-cx,dy=p.y-cy;xx+=dx*dx;xy+=dx*dy;yy+=dy*dy;}
+ const angle=.5*Math.atan2(2*xy,xx-yy);
+ return {point:{x:cx,y:cy},direction:{x:Math.cos(angle),y:Math.sin(angle)}};
+}
+function refineCornersByEdges(grey:GreySampler,corners:{x:number;y:number}[]){
+ if(corners.length!==4)return corners;
+ const lines=corners.map((from,side)=>{
+  const to=corners[(side+1)%4],length=Math.hypot(to.x-from.x,to.y-from.y);if(length<8)return null;
+  const normal={x:-(to.y-from.y)/length,y:(to.x-from.x)/length},points:{x:number;y:number}[]=[];
+  for(let i=0;i<12;i++){
+   const t=.2+.6*(i+.5)/12,sample={x:from.x+(to.x-from.x)*t,y:from.y+(to.y-from.y)*t};
+   const offset=edgeOffset(grey,sample,normal);if(offset!==null)points.push({x:sample.x+normal.x*offset,y:sample.y+normal.y*offset});
+  }
+  return points.length>=5?fitEdgeLine(points):null;
+ });
+ return corners.map((corner,i)=>{
+  const a=lines[(i+3)%4],b=lines[i];if(!a||!b)return corner;
+  const cross=a.direction.x*b.direction.y-a.direction.y*b.direction.x;if(Math.abs(cross)<1e-6)return corner;
+  const dx=b.point.x-a.point.x,dy=b.point.y-a.point.y,t=(dx*b.direction.y-dy*b.direction.x)/cross;
+  const refined={x:a.point.x+a.direction.x*t,y:a.point.y+a.direction.y*t};
+  return Math.hypot(refined.x-corner.x,refined.y-corner.y)>3?corner:refined;
+ });
+}
 function refineCorners(frame:ImageData,markers:MarkerObservation[]):MarkerObservation[]{
  if(!markers.length)return markers;
  const w=frame.width,h=frame.height,data=frame.data;
+ if(cornerRefineMode==='edges'){
+  const grey:GreySampler=(x,y)=>{if(x<0||y<0||x>=w||y>=h)return NaN;const j=(y*w+x)*4;return .299*data[j]+.587*data[j+1]+.114*data[j+2];};
+  return markers.map(marker=>({...marker,corners:refineCornersByEdges(grey,marker.corners)}));
+ }
  let patch=new Uint8Array(0),patchX=0,patchY=0,patchW=0;
  const pixel=(x:number,y:number)=>patch[(y-patchY)*patchW+x-patchX];
  const score=(x:number,y:number)=>{
@@ -328,10 +379,10 @@ function readCropBitmap(bitmap:ImageBitmap):ImageData{
  cropContext!.drawImage(bitmap,0,0);bitmap.close();
  return cropContext!.getImageData(0,0,cropCanvas.width,cropCanvas.height);
 }
-self.onmessage=async(e:MessageEvent<{type:string;at?:number;frame?:ImageData;bitmap?:ImageBitmap;id?:number;flowOnly?:boolean;libraries?:{cv:string;aruco:string};markers?:MarkerObservation[];origin?:{x:number;y:number}}>)=>{
+self.onmessage=async(e:MessageEvent<{type:string;at?:number;frame?:ImageData;bitmap?:ImageBitmap;id?:number;flowOnly?:boolean;libraries?:{cv:string;aruco:string};cornerRefine?:string;markers?:MarkerObservation[];origin?:{x:number;y:number}}>)=>{
  try{
   sourceTimestamp=e.data.at;
-  if(e.data.type==='init'){await initialize(e.data.libraries);self.postMessage({type:'ready'});}
+  if(e.data.type==='init'){cornerRefineMode=e.data.cornerRefine==='edges'?'edges':'harris';await initialize(e.data.libraries);self.postMessage({type:'ready'});}
   else if(e.data.type==='seed'){
    const markers=(e.data.markers??[]).map(m=>({...m,corners:m.corners.map(p=>({x:p.x-frameOrigin.x,y:p.y-frameOrigin.y}))}));
    const merged=new Map(roiHints.map(m=>[m.id,m]));

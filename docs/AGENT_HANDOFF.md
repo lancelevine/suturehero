@@ -67,6 +67,13 @@ entry when finishing.
 
 ## Log
 
+### 2026-11-30 — Claude — Edge-line corner refinement wired in behind ?cornerRefine=edges
+
+- `WorkerDetector.ts` sends `cornerRefine` in the worker `init` (from `?cornerRefine=edges`; default `harris`, unchanged). `arucoWorker.ts` has a classic-worker copy of `edgeLineCorners.ts`. `benchmark-tracking.mjs` takes `BENCH_QUERY`.
+- Benchmark (synthetic, single camera; `docs/benchmarks/2026-11-30-single-synthetic-edges.json` vs the baseline): mean marker error 27.4 → 15.7 mm, sideways 2.6 → 1.3 mm, front-facing depth error at 200/300/400 mm 9/18/43 → 0.4/6/11 mm; worst 64 → 56 mm. A smaller far bias remains at 500 mm and with tilt, so corners are not the only source. Latency 181 vs 119 ms median: sandbox noise or a real cost; check the worker's corner refinement timing.
+- Checked: tsc, unit tests, check-tracking-motion, check-marker-recognition, check-full-scan, check-ring-handoffs (default path).
+- Lance to try: `tracking.html?cornerRefine=edges` with the real camera; distances should read closer to true (hardware checklist).
+
 ### 2026-11-30 — Claude — Step 4 start: edge-line corner refinement (core, not wired)
 
 - Step-back (start of step 4): the benchmark gives a number to judge each change; the single-camera corner bias is the cheapest big accuracy win, so it goes first, then stereo.

@@ -238,3 +238,4 @@ Moved here from the handoff Status block on 2026-11-27; details are in
 - [ ] Build 0.307: free tying on a slower laptop (or with many tabs open) — the thread keeps up with the instruments and a double wrap reads as a surgeon's throw.
 - [ ] 2026-11-30: drills — `?environment=skin&exercise=targeting` (pass through the cyan rings) and `?environment=skin&exercise=knots` (tie three knots); grades, streak and stars feel fair?
 - [ ] Build 0.308: Modes button (workspace header) — cards open the right mode; set a profile name and see drill bests follow it.
+- [ ] 2026-11-30: Tracking Lab with `?cornerRefine=edges` — hold the forceps ring at a measured 20 / 30 / 40 cm from the camera; does the reported distance match better than without it?
