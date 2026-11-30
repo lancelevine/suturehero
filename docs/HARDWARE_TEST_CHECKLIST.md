@@ -236,3 +236,4 @@ Moved here from the handoff Status block on 2026-11-27; details are in
 - [ ] Build 0.305: the instruction line is shorter; details appear under More feedback in Session & stitch review. Any note you want back on the line?
 - [ ] 2026-11-28 refactor: Tracking Lab — start and stop the second USB camera (and "Start 2 cameras"); it should behave as before.
 - [ ] Build 0.307: free tying on a slower laptop (or with many tabs open) — the thread keeps up with the instruments and a double wrap reads as a surgeon's throw.
+- [ ] 2026-11-30: drills — `?environment=skin&exercise=targeting` (pass through the cyan rings) and `?environment=skin&exercise=knots` (tie three knots); grades, streak and stars feel fair?

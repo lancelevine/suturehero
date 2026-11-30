@@ -7,6 +7,7 @@ import type {SkillReport} from '../gameplay/skillAnalysis';
 import {challengeUrl,dailyChallenge,describeDaily,loadBest,saveBest,utcDay} from '../gameplay/dailyChallenge';
 import type * as THREE from 'three';
 import {mountTargetingDrill,type TargetingSession} from './targetingDrill';
+import {mountKnotSpeedDrill,type KnotDrillSession} from './knotSpeedDrill';
 
 export interface PracticeModeSession {
   clock:{secondsSoFar:number};
@@ -15,7 +16,7 @@ export interface PracticeModeSession {
   course:{active:unknown;completed:readonly unknown[]};
 }
 
-export function mountPracticeModes(session:PracticeModeSession&TargetingSession,skillReport:()=>unknown,scene?:THREE.Scene){
+export function mountPracticeModes(session:PracticeModeSession&TargetingSession&KnotDrillSession,skillReport:()=>unknown,scene?:THREE.Scene){
   const params=new URL(location.href).searchParams;
   const storage=(()=>{try{return localStorage;}catch{return null;}})();
   const tiedStitches=()=>session.course.active?0:session.course.completed.length;
@@ -65,5 +66,11 @@ export function mountPracticeModes(session:PracticeModeSession&TargetingSession,
   const targeting=params.get('exercise')==='targeting'&&scene?mountTargetingDrill(scene,session):null;
   const targetingNote=()=>targeting&&onSkin()?targeting.note():'';
 
-  return {exam,examText,caseNote,dailyNote,targetingNote};
+  // Knot speed round (gameplay/drills/knotSpeedRound.ts): ?exercise=knots.
+  const knotRound=params.get('exercise')==='knots'?mountKnotSpeedDrill(session):null;
+  const knotRoundNote=()=>knotRound&&onSkin()?knotRound.note():'';
+  // One note for whichever drill is running, registered first on the instruction line.
+  const drillNote=()=>targetingNote()||knotRoundNote();
+
+  return {exam,examText,caseNote,dailyNote,drillNote};
 }

@@ -63,6 +63,13 @@ entry when finishing.
 
 ## Log
 
+### 2026-11-30 — Claude — Knot speed round (?exercise=knots)
+
+- `src/gameplay/drills/knotSpeedRound.ts` (+3 tests): three knots, each graded quality first (Perfect = secure, square, flat; Good = secure with one flaw; else Off); time only adds the capped bonus (par 40 s/knot, illustrative).
+- `src/ui/knotSpeedDrill.ts` (+1 test): own `KnotTimer`, quality from `assessKnot`, lock and seated throws. Mounted from `practiceModes.ts`; the drills share one `drill` note (registered first). `main.ts` unchanged at 884.
+- Checked: tsc, 13 drill tests, `?exercise=knots` loads with its readout and no page errors, check-targeting passes.
+- Lance to try: `?environment=skin&exercise=knots`, tie three knots (hardware checklist).
+
 ### 2026-11-30 — Claude — Unused imports removed from main.ts and tracking.ts
 
 - Leftovers from moving wiring into modules (found with `tsc --noUnusedLocals`): 16 imports in `main.ts` (898 → 884, limit 885), 2 in `tracking.ts` (831 → 830, limit 831). Behaviour unchanged.

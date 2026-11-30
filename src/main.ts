@@ -407,7 +407,7 @@ try {
   const bleederNote=complications.note;
   {const host=document.querySelector<HTMLElement>('#curriculum-host');if(host)mountCurriculumPanel(host,(()=>{try{return localStorage;}catch{return null;}})(),location.href.split('?')[0]);}
   const practiceModes=mountPracticeModes(session,()=>exportSkillReport(),view.scene);
-  const {exam,examText,caseNote,dailyNote,targetingNote}=practiceModes;
+  const {exam,examText,caseNote,dailyNote,drillNote}=practiceModes;
   // Left-handed view (roadmap, low priority): mirror the 3D view; the bite-hand wording follows it.
   const leftHanded=new URLSearchParams(location.search).get('hand')==='left';
   view.renderer.domElement.style.transform=leftHanded?'scaleX(-1)':'';
@@ -700,7 +700,7 @@ try {
   let markedStitchStep=-1;
   // Instruction-line notes (ui/instructionNotes.ts): each feature registers here instead of a chain in the render loop.
   const instructionNotes=new InstructionNotes()
-   .register('targeting','coach',targetingNote).register('stellate','coach',stellateNote).register('setup-check','warning',setupCheckNote).register('driver-grip','warning',driverGripNote)
+   .register('drill','coach',drillNote).register('stellate','coach',stellateNote).register('setup-check','warning',setupCheckNote).register('driver-grip','warning',driverGripNote)
    .register('stretch','detail',stretchNote).register('undermined','detail',underminedNote)
    .register('patency','warning',()=>patency.text&&session.environment.id==='microsurgery'?patency.text:'')
    .register('buried-tip','warning',buriedTipNote).register('stay-tension','warning',stayTensionNote)
