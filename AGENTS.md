@@ -214,6 +214,15 @@ in its module behind a mount function, and register instruction-line text with
 `InstructionNotes` (`src/ui/instructionNotes.ts`). Lower the limits as files
 shrink; never raise them to make a change fit.
 
+## Metric definitions
+
+`docs/METRICS.md` lists every scoring module (`src/gameplay/`, `src/gameplay/drills/`)
+with its description and exported tuning values, generated from the code. After
+adding or changing a metric, run `node scripts/metric-definitions.mjs`;
+`src/docs/metricDefinitions.test.ts` fails when the document is out of date.
+Keep each module's header comment accurate (what it measures, units, and
+whether values are approximate or illustrative): it is the documentation.
+
 ## Code style
 
 - TypeScript, strict mode. No new `any` without a reason.
