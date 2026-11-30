@@ -82,7 +82,10 @@ camera, which agents cannot test). Add those items to `docs/HARDWARE_TEST_CHECKL
 ## Checks appropriate to the change
 
 Use **Node 24** (see `.nvmrc`). Some physics tests are sensitive to tiny
-floating-point differences between Node versions and fail on Node 22.
+floating-point differences between Node versions and fail on Node 22 (the
+Demo test does). Cloud sandboxes may only have Node 22: check `node -v`, and if
+needed download the latest v24 Linux tarball from nodejs.org/dist into a scratch
+folder and put its `bin` first on `PATH`.
 
 Install dependencies with `npm ci` when needed, not for every edit. For code
 changes run relevant tests (`npx vitest run src/path/File.test.ts`),

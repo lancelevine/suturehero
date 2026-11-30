@@ -62,6 +62,12 @@ entry when finishing.
 
 ## Log
 
+### 2026-11-30 — Claude — Step 1 (knot rework): baseline and design
+
+- Step-back: this sandbox had only Node 22, so physics tests here could disagree with CI (the Demo test fails on 22, passes on 24). `AGENTS.md` now says how to get Node 24.
+- New opt-in gate `src/demo/demoFps.trial.test.ts` (`DEMO_FPS=15 npx vitest run …`). Baseline (Node 24): 15 fps reads square, never seats; 20/30/60 fps seated secure surgeon's. Physics cost per frame avg 13/11/9/5 ms, worst 61–97 ms.
+- Design (simpler than first planned): strands already take anchors (fixed points), and throws already reach a `seated` phase with point ranges. A seated, recorded throw will be frozen **in place** by anchoring its points where they are, so nothing jumps and no separate knot mesh is needed. Then: skip contact work among frozen points, let more physics steps run on slow frames, and rules for hard pulls (slide a loose throw) and grabbing a frozen throw (unfreeze). Behind `?knotFreeze=1` until the gate passes at 15–60 fps.
+
 ### 2026-11-30 — Claude — Step 0: flaky depth check is a real tracking finding
 
 - `check-depth-stability`: tried waiting for depth to settle before sampling (5/6, then 1/8 with a stricter settle). Samples show a real drift (~0.1) of single-camera depth under ±1 % size jitter, so the check is right; reverted, recorded under Known issues for the single-camera track.
