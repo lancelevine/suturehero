@@ -67,6 +67,12 @@ entry when finishing.
 
 ## Log
 
+### 2026-11-30 — Claude — Step 3: accuracy and latency benchmark (single camera, synthetic)
+
+- `scripts/benchmark-tracking.mjs [out.json]`: sweeps the synthetic ring over 200–500 mm, ±50 mm sideways, 0/25° tilt; compares the tracked marker pose with the truth; times a 20 mm step. Baseline saved in `docs/benchmarks/2026-11-30-single-synthetic.json`.
+- Results (synthetic, approximate): 24/24 poses tracked; sideways error mean 2.6 mm; marker depth reads far by ~9/18/40/60 mm at 200/300/400/500 mm (mean 27 mm); latency median ~120 ms in this sandbox.
+- Finding: the depth error corresponds to the detected marker looking a constant ~4 px smaller at every distance, i.e. corners about 2 px inside the true black square. An algorithm bias worth fixing in the single-camera track (behind a switch, re-run this benchmark before/after; check it also holds on real frames). Ring-centre distance swings because of the stationary lock filtering, so the raw marker depth is the measure to use.
+
 ### 2026-11-30 — Claude — Step 3: synthetic 3D ring camera
 
 - `src/devtools/syntheticRing.ts`: renders the ring8 tracker from the app's own `faceGeometry` (12 mm markers on 19 mm pads, drawn by `markerImage.ts`) at a known camera-frame pose (mm, OpenCV axes) with the app's default 35° horizontal field of view. `scripts/synthetic-ring-camera.mjs` installs it as the webcam (`window.__ringCamera.setPose`).
