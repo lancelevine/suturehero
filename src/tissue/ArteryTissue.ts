@@ -5,6 +5,8 @@ import type {WoundApproximation} from './WoundApproximation';
 import type {EdgeEversion} from './EdgeEversion';
 /** Vein height when not held open (share of round). */
 const VEIN_COLLAPSED=.62;
+/** Wet clear coat and reddish sheen on the vessel wall (2026-11-30 visual pass). */
+const VESSEL_CLEARCOAT=.7,VESSEL_CLEARCOAT_ROUGHNESS=.18,VESSEL_SHEEN=.4;
 /** Vessel wall and lumen roughness (wet tissue reads as slightly glossy). */
 const VESSEL_WALL_ROUGHNESS=.48;
 const VESSEL_LUMEN_ROUGHNESS=.6;
@@ -25,7 +27,8 @@ export class ArteryTissue {
  private build(){
   const ARTERY=microProfile(this.target);this.builtGap=ARTERY.gap;
   // Moist adventitia: a softer highlight than dry skin (roughness .72 looked matte and flat).
-  const outer=new THREE.MeshStandardMaterial({color:ARTERY.color,roughness:VESSEL_WALL_ROUGHNESS});
+  // Wet vessel surface under the microscope (2026-11-30 visual pass toward the mockup): clear coat and a red sheen.
+  const outer=new THREE.MeshPhysicalMaterial({color:ARTERY.color,roughness:VESSEL_WALL_ROUGHNESS,clearcoat:VESSEL_CLEARCOAT,clearcoatRoughness:VESSEL_CLEARCOAT_ROUGHNESS,sheen:VESSEL_SHEEN,sheenColor:new THREE.Color(0xc03a3a),sheenRoughness:.5});
   const inner=new THREE.MeshStandardMaterial({color:ARTERY.innerColor,roughness:VESSEL_LUMEN_ROUGHNESS,side:THREE.BackSide});
   const cut=new THREE.MeshStandardMaterial({color:ARTERY.cutColor,roughness:.8,side:THREE.DoubleSide});
   for(const side of [-1,1]){

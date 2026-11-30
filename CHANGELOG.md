@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.312 — Wet vessel surface
+
+- Microsurgery: the vessel wall has a wet clear coat and a reddish sheen under the microscope. Its colour is unchanged (real arteries look pale pink, not the deep red of the mockup).
+
 ## Build 0.311 — Reddened wound edges
 
 - The skin along the fresh wound edges is redder, fading into normal skin over about 8 mm, like a real laceration (visual only; it does not change any scoring).

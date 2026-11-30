@@ -27,6 +27,7 @@ entry when finishing.
   0.205, in testing order). Older items were moved to `docs/archive/AGENT_HANDOFF-to-2026-11-14.md`
   on 2026-11-27 (several concern camera jaw tracking, removed in 0.205).
 - **Known issues:**
+  - `check-guided-calibration` failed once in CI (2026-11-30, timeout at line 19) and passed on rerun; passes locally. Like `check-calibration-rotation`, it waits for timer-fed poses, so it is sensitive to CI speed. Watch for repeats.
   - `check-calibration-rotation` is out of the CI list (Lance OK'd, 2026-11-30): it fails in CI only since the build
     0.308 commit. In CI the left/right invert box ticks but the forceps preview does not redraw; locally (Chromium and
     Google Chrome, alone and in its full shard, cold cache, narrow viewports) it passes. Still to investigate; put it
@@ -72,6 +73,12 @@ entry when finishing.
      stereo with them. Needs real-camera testing by Lance.
 
 ## Log
+
+### 2026-11-30 — Claude — Build 0.312: wet vessel surface
+
+- `ArteryTissue.ts`: outer wall is a physical material with clear coat 0.7 (roughness 0.18) and a reddish sheen. Colours unchanged on purpose: real arteries are pale pink; the mockup's deep red is stylised (noted for Lance). Screenshot checked.
+- Build 0.311's deploy failed once on `check-guided-calibration` (CI timing); rerun passed and deployed. Noted under Known issues.
+- Checked: tsc, tissue unit tests, size test, check-render-recovery, check-layout.
 
 ### 2026-11-30 — Claude — Build 0.311: wound edge tint
 
