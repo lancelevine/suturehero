@@ -14,3 +14,4 @@ it('shows the walkthrough once, never to automated browsers', () => {
   finishFirstRun(storage);
   expect(shouldShowFirstRun(storage, false)).toBe(false);
 });
+

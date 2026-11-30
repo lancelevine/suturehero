@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.317 — Reopen the welcome tour
+
+- *? Guide* now has a **Show welcome tour** button that reopens the four-step first-run walkthrough (camera, calibration, one guided stitch, first score) after it was finished or skipped.
+
 ## Build 0.316 — Back-walled stitches drawn across the lumen
 
 - Microsurgery: a saved stitch that caught the back wall is now drawn as a dark thread across the lumen from the front wall to the back wall, visible through the cut ends. Illustrative: the walls are not pulled together (`src/scene/BackWallMarks.ts`).

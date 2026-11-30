@@ -36,8 +36,9 @@ export function finishFirstRun(storage: StorageLike | null) {
 }
 
 /** Mount the card in `host`; returns it, or null when it should not show. */
-export function mountFirstRun(host: HTMLElement, storage: StorageLike | null, automated: boolean) {
-  if (!shouldShowFirstRun(storage, automated)) return null;
+export function mountFirstRun(host: HTMLElement, storage: StorageLike | null, automated: boolean, force = false) {
+  if (!force && !shouldShowFirstRun(storage, automated)) return null;
+  host.querySelector('.first-run')?.remove();
   const card = document.createElement('section');
   card.className = 'first-run';
   card.setAttribute('aria-label', 'First run walkthrough');
@@ -62,4 +63,16 @@ export function mountFirstRun(host: HTMLElement, storage: StorageLike | null, au
   render();
   host.append(card);
   return card;
+}
+
+/** Adds a "Show welcome tour" button to `guideHost` (the Guide panel) that reopens the walkthrough
+ * in `host` even after it was finished or skipped (2026-11-30, roadmap step 9). */
+export function mountFirstRunReplay(guideHost: HTMLElement, host: HTMLElement, storage: StorageLike | null) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.id = 'first-run-replay';
+  button.textContent = 'Show welcome tour';
+  button.addEventListener('click', () => mountFirstRun(host, storage, false, true));
+  guideHost.prepend(button);
+  return button;
 }

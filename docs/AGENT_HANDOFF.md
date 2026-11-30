@@ -76,6 +76,11 @@ entry when finishing.
 
 ## Log
 
+### 2026-11-30 — Claude — Step 9 started: reopen the welcome tour (build 0.317)
+
+- Step back before step 9: (1) Slowing us down: the guided-calibration CI flake (reruns) and the lack of a DOM test environment, so UI modules get browser scripts instead of unit tests. (2) Simpler: most of step 9 already exists (first-run card `src/ui/firstRun.ts`, setup checklist strip `src/ui/StatusStrip.ts`); extend those rather than build a new wizard. (3) Right problem: yes, but the tour can only be judged on real hardware by a trainee; Lance's first-use feedback matters more than more steps.
+- `mountFirstRunReplay` in `src/ui/firstRun.ts`: *Show welcome tour* button in the Guide panel. Checked in the browser (opens one card, Skip closes it, no page errors), tsc, size test.
+
 ### 2026-11-30 — Claude — Back-walled stitches drawn across the lumen (build 0.316)
 
 - New `src/scene/BackWallMarks.ts` (+ test), added on stitch save when the bite caught the back wall; cleared on reset. Checked: unit tests, tsc, size test, page loads without errors in microsurgery. Not done: pulling the back wall up / narrowing the lumen (needs wall-mesh deformation; follow-up). Lance: catch the back wall on purpose, save, and look into the cut end.
