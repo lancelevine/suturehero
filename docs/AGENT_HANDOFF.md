@@ -67,6 +67,11 @@ entry when finishing.
 
 ## Log
 
+### 2026-11-30 — Claude — Benchmark finding: corner refinement causes the far depth bias
+
+- Ran the benchmark once with the worker's Harris corner refinement disabled (served stand-in worker, experiment only). Front-facing marker depth error: 200/300/400/500 mm → +9/+18/+43/+64 with refinement vs −11/+6/+14/+24 without. Without it tilted poses get much noisier (up to 195 mm), so refinement is needed but biased (Harris peaks sit inside the dark square; shift clamped at 2 px).
+- Plan for the single-camera track (step 4): replace it with edge-line fitting (fit each black-square edge from gradients, intersect the lines), behind a switch, judged with `scripts/benchmark-tracking.mjs` and then on real frames by Lance.
+
 ### 2026-11-30 — Claude — Fix build: tracking.ts over its size limit
 
 - The dev-hook commit took `src/tracking.ts` to 832 lines (limit 831; checked with `wc -l`, which counts differently), failing the deploy build. Removed the unused `let lastDetection2=0;` instead of raising the limit. `AGENTS.md` now says to run the size test after editing `main.ts`/`tracking.ts`.
