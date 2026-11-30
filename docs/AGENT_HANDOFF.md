@@ -76,6 +76,10 @@ entry when finishing.
 
 ## Log
 
+### 2026-11-30 — Claude — Patency test shown in the scene (build 0.315)
+
+- New `src/scene/PatencyFlow.ts` (+ test): blood fill, clot or leak drops from the patency result; wired to the Patency test button in `src/main.ts` (cleared on stitch save and reset). Checked: unit tests, tsc, size test, check-layout, and a browser screenshot of the leak case. Lance: run an anastomosis, press Patency test, and see whether the three outcomes read clearly.
+
 ### 2026-11-30 — Claude — Investigated CI failures of check-guided-calibration
 
 - Reproduced locally by throttling Chrome's CPU 6× (CDP `Emulation.setCPUThrottlingRate`), a useful way to rehearse slow CI machines. A 15 fps render cap during calibration did not fix it (reverted). Bisect: passes at the commit before the closer camera (03e3c5d), fails from f5246e1 on; but the original camera on current code also fails 1 of 3, so the check is at its time limit on slow machines anyway. Recorded under Known issues with the proposed fix (throttle 3D rendering while calibrating).

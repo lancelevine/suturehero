@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.315 — Patency test shown in the vessel
+
+- Microsurgery: pressing *Patency test* now also shows the result in the scene. Patent: blood fills both vessel ends. A stitch that caught the back wall: blood stops at the anastomosis behind a dark clot. Leaks: drops of blood at each wide gap between stitches. Illustrative only, not a flow simulation. Saving another stitch or resetting clears it (`src/scene/PatencyFlow.ts`).
+
 ## Build 0.314 — Vessel wall layers at the cut ends
 
 - Microsurgery: each cut vessel end shows the three wall layers as bands — pale intima at the lumen, red media, yellowish adventitia outside — in the same proportions the bite check uses. Clearest under the microscope zoom. Nerves keep a single cut face.
