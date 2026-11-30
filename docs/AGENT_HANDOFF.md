@@ -9,11 +9,7 @@ entry when finishing.
 - **In progress:** Claude — autonomous work down the ROADMAP work order (started 2026-11-30); now step 0, development speed.
 - **Plan:** *Work order* at the top of `ROADMAP.md` (agreed 2026-11-30). When working on its own, Claude posts a short daily summary in its session.
 - **Questions for Lance:**
-  1. (2026-11-30, corrected) Freezing finished knots was **Lance's idea**. Claude's first try (pin seated
-     throws by point index) was not a thorough attempt: two knot tests failed and the cause was not found.
-     Proposed next: diagnose those failures, then try "sleeping" (thread that has stopped moving is skipped
-     until disturbed) and baking the finished stitch, judged on knot stability. Waiting on Lance's choice of
-     order vs finishing the targeting drill.
+  (none open: Lance said to keep working and try freezing properly; see the 2026-11-30 freezing log entry.)
 - **Knot engines (for Lance's comparison):** register engines in
   `KNOT_ENGINES` (`src/knot/engines.ts`); each must implement `KnotEngine`.
   Compare with `KNOT_TRIALS=1 npx vitest run src/knot/engineTrials.test.ts`
@@ -66,6 +62,14 @@ entry when finishing.
      stereo with them. Needs real-camera testing by Lance.
 
 ## Log
+
+### 2026-11-30 — Claude — Knot freezing (Lance's idea), proper try: sleeping throws
+
+- Diagnosed the first try: pinning a throw made the first free point next to it take every correction (FreeKnotSettling jump at long point 18); freezing a throw as soon as a newer one existed stopped the next throw seating onto it.
+- `FrozenThrows` now has `mode` 'sleep' (default with `?knotFreeze=1`) and 'pin' (`?knotFreeze=pin`): sleeping throws lose all momentum before every physics step (`ThreadStrand.stillPoints`) but can still give; a throw sleeps only once the throw above it has seated. +2 tests (10).
+- Measured (largest thread motion per frame after release in FreeKnotSettling; limit 0.008): no freezing 0.0046 / 0.00044 (no regrasp / regrasp); pinned 0.0129 (fails); first sleep 0.00038 (but broke seating); **current 0.0023 / 0.0030**. Variants tried and dropped: pinned interior with soft ends (0.037 / 0.00027), freezing the newest throw after release (0.034), waking only while the throw above is drawn down (0.0093 / 0.0034).
+- With KNOT_FREEZE=1: all 396 knot/suture/gameplay/demo tests pass; Demo trial secure at 20/30/60 fps with 2 throws asleep. Still off by default: it halves motion without a regrasp but is worse than no freezing after a regrasp.
+- Step-back: results swing with small rule changes. Next idea worth trying is a stability metric over a whole tie (not one test), then tuning against it; or bake only the finished, released stitch.
 
 ### 2026-11-30 — Claude — Needle targeting drill wired in (?exercise=targeting)
 

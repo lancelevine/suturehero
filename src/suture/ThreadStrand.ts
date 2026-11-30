@@ -20,6 +20,8 @@ export class ThreadStrand {
   selfContactEvery=6;
   toolContactEvery=1;
   get count(){return this.points.length;}
+  /** Zeroes the momentum of these points (sleeping knot throws, knot/frozenThrows.ts): constraints can still move them. */
+  stillPoints(indices:Iterable<number>){for(const i of indices)if(i>=0&&i<this.count)this.previous[i].copy(this.points[i]);}
   /** Copies of the current and previous points (replay, gameplay/replayBuffer.ts). */
   snapshot(){return {points:this.points.map(p=>p.clone()),previous:this.previous.map(p=>p.clone())};}
   /** Restores a snapshot (and, without `previous`, stops all motion). */

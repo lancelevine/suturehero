@@ -9,6 +9,7 @@ function setup() {
   const long = new ThreadStrand(3.8, 80), short = new ThreadStrand(1, 30);
   const frozen = new FrozenThrows();
   frozen.enabled = true;
+  frozen.mode = 'pin';
   return { long, short, frozen };
 }
 
@@ -19,6 +20,13 @@ describe('FrozenThrows', () => {
     frozen.update([lower, upper], 2, long, short, []);
     expect(frozen.isFrozen(lower)).toBe(true);
     expect(frozen.isFrozen(upper)).toBe(false);
+  });
+
+  it('waits until the throw above has seated before freezing the one below', () => {
+    const { long, short, frozen } = setup();
+    const lower = seated(5, 15, 10), upper = seated(17, 27, 12);
+    frozen.update([lower, upper], 1, long, short, []);
+    expect(frozen.isFrozen(lower)).toBe(false);
   });
 
   it('only freezes throws counted as seated in the stack', () => {
@@ -75,6 +83,19 @@ describe('FrozenThrows', () => {
     frozen.addPins(pins, long, short);
     expect(pins.get(long)!.get(14)!.toArray()).toEqual([4, 4, 4]);
     expect(pins.get(long)!.has(15)).toBe(false);
+  });
+
+  it('sleep mode zeroes the momentum of frozen points instead of pinning them', () => {
+    const { long, short, frozen } = setup();
+    frozen.mode = 'sleep';
+    frozen.update([seated(5, 15, 10), seated(17, 27, 12)], 2, long, short, []);
+    const pins = new Map([[long, new Map<number, THREE.Vector3>()], [short, new Map<number, THREE.Vector3>()]]);
+    frozen.addPins(pins, long, short);
+    expect(pins.get(long)!.size).toBe(0);
+    expect(pins.get(short)!.size).toBe(0);
+    long.points[8].x += 0.5;
+    frozen.quiet(long, short);
+    expect(long.snapshot().previous[8].x).toBeCloseTo(long.points[8].x);
   });
 
   it('does nothing when switched off', () => {

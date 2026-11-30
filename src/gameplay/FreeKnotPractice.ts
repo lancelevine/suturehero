@@ -1,7 +1,7 @@
 import {TRACT_HALF_WIDTH} from '../tissue/sutureTract';
 import {StrandTension,limitSlackTakeUp} from '../suture/StrandTension';
 import {throwsAreStacked} from '../suture/KnotStack';
-import {FrozenThrows,knotFreezeRequested,knotRealtimeRequested} from '../knot/frozenThrows';
+import {FrozenThrows,freezeModeRequested,knotFreezeRequested,knotRealtimeRequested} from '../knot/frozenThrows';
 import {postIsTaut} from '../suture/PostTension';
 import {KnotTissueSeat,stitchSupport} from '../suture/KnotTissueSeat';
 import {THREAD_RADIUS} from '../suture/threadMaterial';
@@ -58,7 +58,7 @@ export class FreeKnotPractice {
   retainedThrow=new FreeThrow();
   readonly earlierThrows:FreeThrow[]=[];
   /** Seated throws below the newest one, anchored in place (src/knot/frozenThrows.ts; ?knotFreeze=1). */
-  readonly frozenThrows=Object.assign(new FrozenThrows(),{enabled:knotFreezeRequested()});
+  readonly frozenThrows=Object.assign(new FrozenThrows(),{enabled:knotFreezeRequested(),mode:freezeModeRequested()});
   /** Simulate slow frames in real time (?knotRealtime=1; MAX_*_REWORK). */
   realtimeStepping=knotRealtimeRequested();
   sequence?:KnotTechniqueSequence|InferredKnotSequence;
@@ -378,6 +378,7 @@ export class FreeKnotPractice {
     }
     for(let n=0;n<steps;n++) {
       const beforeLong=this.long.points.map(p=>p.clone()),beforeShort=this.short.points.map(p=>p.clone());
+      this.frozenThrows.quiet(this.long,this.short);
       const subPins=new Map<ThreadStrand,Map<number,THREE.Vector3>>();
       for(const strand of this.strands) {
         const map=new Map([...pins.get(strand)!].map(([index,target])=>[index,starts.get(strand)!.get(index)!.clone().lerp(target,(n+1)/steps)]));

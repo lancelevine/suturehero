@@ -27,6 +27,11 @@ export interface ThrowGrip {
 export const SHORT_SPAN_POINTS = 2;
 /** Long-strand points beyond a throw's loop that still count as "touching" it for a grip. */
 export const GRIP_MARGIN_POINTS = 2;
+/**
+ * Sleep mode: points at each end of a frozen loop left unpinned (only sleeping). Infinity = nothing pinned (pure
+ * sleep), the best version measured on 2026-11-30; a margin of 2 helped after a regrasp but failed without one.
+ */
+export const SOFT_MARGIN_POINTS = Infinity;
 
 interface Frozen {
   long: Map<number, THREE.Vector3>;
@@ -37,8 +42,16 @@ interface Frozen {
   coordinate: number;
 }
 
+/**
+ * 'sleep' (default): the loop's interior is anchored and its ends (SOFT_MARGIN_POINTS each) and the post just lose
+ * all momentum before every physics step, so they cannot jitter or drift yet still give a little. 'pin': anchored rigidly (first try, 2026-11-30;
+ * too stiff: the free point next to a pinned throw took every correction and jumped in FreeKnotSettling).
+ */
+export type FreezeMode = 'sleep' | 'pin';
+
 export class FrozenThrows {
   enabled = false;
+  mode: FreezeMode = 'sleep';
   private readonly frozen = new Map<FreezableThrow, Frozen>();
 
   get count() { return this.frozen.size; }
@@ -53,26 +66,41 @@ export class FrozenThrows {
     const gripList = [...grips];
     for (const knot of [...this.frozen.keys()]) {
       const position = stack.indexOf(knot);
-      const stillSeated = position >= 0 && position < seatedCount && knot.phase === 'seated' && !moving(knot);
+      const stillSeated = position >= 0 && eligible(stack, position, seatedCount);
       const entry = this.frozen.get(knot)!;
       const materialMoved = knot.first !== entry.first || knot.last !== entry.last || knot.shortMaterialCoordinate !== entry.coordinate;
       if (!stillSeated || materialMoved || this.gripped(knot, gripList, long, short)) this.frozen.delete(knot);
     }
-    const freezable = Math.min(seatedCount, stack.length - 1);
-    for (let i = 0; i < freezable; i++) {
+    // Only once the throw above has seated too: a lower throw must still give while the next one is drawn down onto it.
+    for (let i = 0; i < Math.min(seatedCount, stack.length); i++) {
       const knot = stack[i];
-      if (this.frozen.has(knot) || knot.phase !== 'seated' || moving(knot) || this.gripped(knot, gripList, long, short)) continue;
+      if (this.frozen.has(knot) || !eligible(stack, i, seatedCount) || this.gripped(knot, gripList, long, short)) continue;
       this.frozen.set(knot, { long: snapshot(long, knot.first, knot.last), short: snapshot(short, ...shortSpan(knot, short)), first: knot.first, last: knot.last, coordinate: knot.shortMaterialCoordinate });
     }
   }
 
-  /** Adds frozen points as anchors (fixed targets) to the physics pins for each strand. */
+  /** Sleep mode: zero the momentum of frozen points; call before each physics step. */
+  quiet(long: ThreadStrand, short: ThreadStrand) {
+    if (this.mode !== 'sleep') return;
+    for (const entry of this.frozen.values()) {
+      long.stillPoints(entry.long.keys());
+      short.stillPoints(entry.short.keys());
+    }
+  }
+
+  /** Adds frozen points as anchors: all of them in pin mode, the loop interior in sleep mode. */
   addPins(pins: Map<ThreadStrand, Map<number, THREE.Vector3>>, long: ThreadStrand, short: ThreadStrand) {
-    for (const { long: longPoints, short: shortPoints } of this.frozen.values()) {
+    for (const entry of this.frozen.values()) {
       const longPins = pins.get(long);
       const shortPins = pins.get(short);
-      for (const [index, position] of longPoints) if (!longPins?.has(index)) longPins?.set(index, position.clone());
-      for (const [index, position] of shortPoints) if (!shortPins?.has(index)) shortPins?.set(index, position.clone());
+      // Sleep mode pins only the loop's interior: its ends just sleep, so corrections from the free thread
+      // spread over a soft margin instead of piling onto the first free point.
+      const margin = this.mode === 'sleep' ? SOFT_MARGIN_POINTS : 0;
+      for (const [index, position] of entry.long) {
+        const interior = index >= entry.first + margin && index <= entry.last - margin;
+        if (interior && !longPins?.has(index)) longPins?.set(index, position.clone());
+      }
+      if (this.mode === 'pin') for (const [index, position] of entry.short) if (!shortPins?.has(index)) shortPins?.set(index, position.clone());
     }
   }
 
@@ -84,6 +112,15 @@ export class FrozenThrows {
       (grip.strand === long && grip.index >= knot.first - GRIP_MARGIN_POINTS && grip.index <= knot.last + GRIP_MARGIN_POINTS) ||
       (grip.strand === short && grip.index >= shortFrom && grip.index <= shortTo));
   }
+}
+
+/**
+ * A throw may sleep when it is seated in the stack, not sliding or being drawn down, and the throw above it has
+ * seated too (a lower throw must still give while the next one is drawn down onto it). The newest throw stays live.
+ */
+function eligible(stack: readonly FreezableThrow[], index: number, seatedCount: number) {
+  const knot = stack[index];
+  return index + 1 < seatedCount && index + 1 < stack.length && knot.phase === 'seated' && !moving(knot);
 }
 
 function moving(knot: FreezableThrow) {
@@ -110,8 +147,14 @@ function switchRequested(param: string, envName: string): boolean {
   return env?.[envName] === '1';
 }
 
-/** Freeze finished throws: `?knotFreeze=1` / KNOT_FREEZE=1. */
-export const knotFreezeRequested = () => switchRequested('knotFreeze', 'KNOT_FREEZE');
+/** Freeze finished throws: `?knotFreeze=1` / KNOT_FREEZE=1 (sleep), or `=pin` for the rigid version. */
+export const knotFreezeRequested = () => switchRequested('knotFreeze', 'KNOT_FREEZE') || freezeModeRequested() === 'pin';
+/** `?knotFreeze=pin` / KNOT_FREEZE=pin selects the rigid first version. */
+export function freezeModeRequested(): FreezeMode {
+  const search = (globalThis as { location?: { search?: string } }).location?.search ?? '';
+  const env = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env;
+  return new URLSearchParams(search).get('knotFreeze') === 'pin' || env?.KNOT_FREEZE === 'pin' ? 'pin' : 'sleep';
+}
 /** A switch that is on unless `?<param>=0` / <ENV>=0 turns it off. */
 function switchDisabled(param: string, envName: string): boolean {
   const search = (globalThis as { location?: { search?: string } }).location?.search ?? '';
