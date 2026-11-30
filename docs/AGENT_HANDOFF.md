@@ -67,6 +67,11 @@ entry when finishing.
 
 ## Log
 
+### 2026-11-30 — Claude — Single-camera track paused; multi-face fitting not needed for depth
+
+- Per-pose breakdown (edges run): the tracker-centre distance the app uses is tilt-independent (+0–4 mm at 200–300 mm, ~+8 mm at 400, ~+18 mm at 500, about +3.6 %); the large tilt errors (up to 56 mm) are only in the chosen single-marker pose, which does not drive depth. So fitting all faces together would not improve depth; dropped. The remaining few % may partly be the synthetic render blurring small markers; not tuned further before real-camera results.
+- Next: stereo redesign (step 4 main part).
+
 ### 2026-11-30 — Claude — Benchmark now measures the depth the app uses; edges ≈ 4× better
 
 - Step-back: the benchmark scored the chosen marker's pose, but the app's depth is the tracker-centre distance from `measureTrackerDistance`, which is held while the instrument is still; a perfectly still synthetic ring froze stale values. `benchmark-tracking.mjs` now adds ±0.4 mm sideways tremor while settling and reports `centreDistanceErrorMm`.
