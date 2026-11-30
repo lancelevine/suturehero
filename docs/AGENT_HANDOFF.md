@@ -67,6 +67,12 @@ entry when finishing.
 
 ## Log
 
+### 2026-11-30 — Claude — Stereo delay correction wired (?stereoDelay=auto, off); not validated in the sandbox
+
+- `src/input/delayCorrectedStereoFrames.ts` (+2 tests): StereoFrames that feeds `CameraDelayEstimator` and, with `?stereoDelay=auto`, stores camera 2's frames at `at − delay` (re-estimated every 500 ms, smoothed). `tracking.ts` creates it via `createStereoFrames()`; dev hook also exposes `stereoFrames`. New `scripts/benchmark-stereo.mjs` (CAMERA2_DELAY_MS, BENCH_QUERY).
+- Results (synthetic, 40 ms lag): p90 moving error 18.7/20.7/31.2 → 12.5/16.8/27.8 mm at 300/400/500 mm with correction. But the in-pipeline estimates are inconsistent (true 0 ms → 32/27/8; true 40 ms → 15/10/40), because two software-rendered cameras here deliver frames only every 150–240 ms and each camera's real arrival delay is unknown. Unit tests (clean signals) are accurate.
+- Step-back (second miss here): stopped tuning against the sandbox. Next: show the estimated delay in the Tracking Lab so it can be checked with the real OV9281 pair; keep the correction off until then.
+
 ### 2026-11-30 — Claude — Camera delay estimator (core, not wired)
 
 - `src/input/cameraDelayEstimator.ts` (+6 tests): estimates camera 2's extra delay from marker motion (speed curves resampled on a 4 ms grid, Pearson correlation per lag over ±120 ms, best marker; no estimate below 0.6 correlation or 20 px/s mean speed). Recovers 0/24/40/−30/80 ms within 6 ms at different frame rates and pixel scales; none when still. First version normalised over the whole window and was biased by ~32 ms; fixed with per-lag Pearson.

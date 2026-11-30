@@ -1,0 +1,54 @@
+import type { MarkerObservation } from './arucoTracking';
+import { CameraDelayEstimator, type DelayEstimate } from './cameraDelayEstimator';
+import { StereoFrames } from './StereoFrames';
+
+/**
+ * Stereo frames with camera 2's timestamps corrected for its estimated extra delay (2026-11-30, work order step 4).
+ * Every pushed frame feeds a CameraDelayEstimator; with correction on (`?stereoDelay=auto`), camera 2's frames are
+ * stored at `at − delay` so pairing combines views of the same moment. Off, it behaves exactly like StereoFrames
+ * (the estimate is still kept for diagnostics).
+ */
+/** How often the delay is re-estimated (ms). */
+export const ESTIMATE_INTERVAL_MS = 500;
+/** Weight of a new estimate in the running delay (the rest keeps the previous value). */
+export const DELAY_SMOOTHING = 0.3;
+
+export class DelayCorrectedStereoFrames extends StereoFrames {
+  readonly estimator = new CameraDelayEstimator();
+  /** Current smoothed delay of camera 2 (ms), or null before a trusted estimate. */
+  delayMs: number | null = null;
+  lastEstimate: DelayEstimate | null = null;
+  private lastEstimateAt = -Infinity;
+
+  constructor(readonly correct: boolean) {
+    super();
+  }
+
+  override push(camera: 0 | 1, at: number, markers: MarkerObservation[]) {
+    const centres = new Map(markers.filter((m) => m.corners.length === 4).map((m) => [m.id, {
+      x: m.corners.reduce((s, p) => s + p.x, 0) / 4,
+      y: m.corners.reduce((s, p) => s + p.y, 0) / 4,
+    }]));
+    this.estimator.push(camera, at, centres);
+    if (at - this.lastEstimateAt >= ESTIMATE_INTERVAL_MS) {
+      this.lastEstimateAt = at;
+      this.lastEstimate = this.estimator.estimate();
+      if (this.lastEstimate) this.delayMs = this.delayMs === null ? this.lastEstimate.delayMs : this.delayMs + (this.lastEstimate.delayMs - this.delayMs) * DELAY_SMOOTHING;
+    }
+    const shift = camera === 1 && this.correct && this.delayMs !== null ? this.delayMs : 0;
+    super.push(camera, at - shift, markers);
+  }
+
+  override clear() {
+    super.clear();
+    this.estimator.clear();
+    this.delayMs = null;
+    this.lastEstimate = null;
+    this.lastEstimateAt = -Infinity;
+  }
+}
+
+/** `?stereoDelay=auto` turns the correction on (default off until checked on the real cameras). */
+export function createStereoFrames(search = typeof location === 'undefined' ? '' : location.search) {
+  return new DelayCorrectedStereoFrames(new URLSearchParams(search).get('stereoDelay') === 'auto');
+}
