@@ -67,6 +67,12 @@ entry when finishing.
 
 ## Log
 
+### 2026-11-30 — Claude — Forcing diagnosis: two wrong leads, paused
+
+- Ruled out: the grasp (`NeedleGrasp.update` applies a fixed tool→needle offset each frame, no accumulation); driver-skin contact (`constrainDriverToSurface` runs only in free tying, not during passes). A trace showing the driver displaced by exactly the forcing was circular: the held-instrument display draws the driver onto the constrained needle while in skin.
+- Still true: the Demo's scripted pass reads 0 forcing; check-sandbox's wrist-turn drive reads up to 0.201 units, starting ~75° into the turn. The drive itself may not be a realistic technique, so "ordinary passes read near the limit" is not established for real hands.
+- Step-back (two wrong leads): paused. Next, if resumed: record a real tracked pass in the Tracking Lab (or Lance's replay files) and measure forcing on it; only then decide whether the signal or the sandbox drive is wrong.
+
 ### 2026-11-30 — Claude — Step 5 (forcing signal): diagnosis in progress
 
 - Step-back (start of step 5): find why ordinary passes read near the tear limit before redesigning the signal.
