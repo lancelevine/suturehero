@@ -5,15 +5,17 @@ import {examReadout} from '../gameplay/examMode';
 import {describeRubric,osatsRubric} from '../gameplay/osatsRubric';
 import type {SkillReport} from '../gameplay/skillAnalysis';
 import {challengeUrl,dailyChallenge,describeDaily,loadBest,saveBest,utcDay} from '../gameplay/dailyChallenge';
+import type * as THREE from 'three';
+import {mountTargetingDrill,type TargetingSession} from './targetingDrill';
 
 export interface PracticeModeSession {
   clock:{secondsSoFar:number};
-  freePass:{torn:readonly unknown[];passes:readonly unknown[]};
+  freePass:{torn:readonly unknown[];passes:readonly TargetingSession['freePass']['passes'][number][]};
   environment:{id:string};
   course:{active:unknown;completed:readonly unknown[]};
 }
 
-export function mountPracticeModes(session:PracticeModeSession,skillReport:()=>unknown){
+export function mountPracticeModes(session:PracticeModeSession&TargetingSession,skillReport:()=>unknown,scene?:THREE.Scene){
   const params=new URL(location.href).searchParams;
   const storage=(()=>{try{return localStorage;}catch{return null;}})();
   const tiedStitches=()=>session.course.active?0:session.course.completed.length;
@@ -59,5 +61,9 @@ export function mountPracticeModes(session:PracticeModeSession,skillReport:()=>u
     return describeDaily(daily,tied,dailyBest,dailyFinished)+' · ';
   };
 
-  return {exam,examText,caseNote,dailyNote};
+  // Needle targeting drill (gameplay/drills/needleTargeting.ts): ?exercise=targeting.
+  const targeting=params.get('exercise')==='targeting'&&scene?mountTargetingDrill(scene,session):null;
+  const targetingNote=()=>targeting&&onSkin()?targeting.note():'';
+
+  return {exam,examText,caseNote,dailyNote,targetingNote};
 }

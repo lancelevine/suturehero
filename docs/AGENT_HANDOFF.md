@@ -9,11 +9,11 @@ entry when finishing.
 - **In progress:** Claude — autonomous work down the ROADMAP work order (started 2026-11-30); now step 0, development speed.
 - **Plan:** *Work order* at the top of `ROADMAP.md` (agreed 2026-11-30). When working on its own, Claude posts a short daily summary in its session.
 - **Questions for Lance:**
-  1. (2026-11-30) Knot rework: freezing finished throws gives no speed gain in this engine (contact along the
-     whole thread dominates) and breaks two existing knot tests (settling, sliding knots). The low-frame-rate
-     failure comes from how the first throw forms, and real-time stepping helped there. Proposal: keep freezing
-     off, continue with real-time stepping and first-throw formation at low fps, and set 20 fps as the floor
-     for now. OK?
+  1. (2026-11-30, corrected) Freezing finished knots was **Lance's idea**. Claude's first try (pin seated
+     throws by point index) was not a thorough attempt: two knot tests failed and the cause was not found.
+     Proposed next: diagnose those failures, then try "sleeping" (thread that has stopped moving is skipped
+     until disturbed) and baking the finished stitch, judged on knot stability. Waiting on Lance's choice of
+     order vs finishing the targeting drill.
 - **Knot engines (for Lance's comparison):** register engines in
   `KNOT_ENGINES` (`src/knot/engines.ts`); each must implement `KnotEngine`.
   Compare with `KNOT_TRIALS=1 npx vitest run src/knot/engineTrials.test.ts`
@@ -66,6 +66,12 @@ entry when finishing.
      stereo with them. Needs real-camera testing by Lance.
 
 ## Log
+
+### 2026-11-30 — Claude — Needle targeting drill wired in (?exercise=targeting)
+
+- `src/scene/TargetMarks.ts` (cyan rings: current target bright, next two faint), `src/ui/targetingDrill.ts` (grades each finished free pass, readout), mounted from `src/ui/practiceModes.ts`; `main.ts` unchanged in length (898), note registered first so it stays on the line.
+- New `scripts/check-targeting.mjs`: rings shown, a real pass graded, highway advances. Passed locally. Not yet in CI list.
+- Freezing question corrected (credited to Lance; first try was not thorough).
 
 ### 2026-11-30 — Claude — Step 2: game layer and needle targeting drill (core, not wired yet)
 
