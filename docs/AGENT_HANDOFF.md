@@ -67,6 +67,11 @@ entry when finishing.
 
 ## Log
 
+### 2026-11-30 — Claude — Camera delay estimator (core, not wired)
+
+- `src/input/cameraDelayEstimator.ts` (+6 tests): estimates camera 2's extra delay from marker motion (speed curves resampled on a 4 ms grid, Pearson correlation per lag over ±120 ms, best marker; no estimate below 0.6 correlation or 20 px/s mean speed). Recovers 0/24/40/−30/80 ms within 6 ms at different frame rates and pixel scales; none when still. First version normalised over the whole window and was biased by ~32 ms; fixed with per-lag Pearson.
+- Next: feed it marker centres from both cameras and subtract the estimate from camera 2's timestamps before `StereoFrames` pairing, behind `?stereoDelay=auto`; benchmark with the two-camera rig at 0 and 40 ms delay.
+
 ### 2026-11-30 — Claude — Stereo probe: per-camera delay is a likely cause of unreliable stereo
 
 - `StereoPositions` keeps the raw triangulated translation (`measuredMm`, camera-1 mm); exposed via `window.__sutureHeroTracking.stereoPositions` (same hook line). +1 test.
