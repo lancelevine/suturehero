@@ -63,6 +63,12 @@ entry when finishing.
 
 ## Log
 
+### 2026-11-30 — Claude — Drill celebration effects
+
+- `src/ui/celebrate.ts` (+3 tests): spark burst (cyan/gold, 40 per star, +80 for a new personal best) on its own overlay canvas for 1.5 s, then removed. Off in Exam mode, with prefers-reduced-motion, or with `suturehero.effects.v1` = "off". Triggered from `drillResults.ts` when a drill finishes.
+- Checked: tsc, unit tests, browser (200 sparks for 3 stars + best, overlay gone after 1.5 s, 0 in Exam mode, screenshot).
+- Not yet: a visible switch for effects (setting exists in storage only).
+
 ### 2026-11-30 — Claude — Build 0.308: mode picker
 
 - `src/gameplay/modeCards.ts` (+2 tests): the 8 modes with links (case card picks a case like the Case button) and the profile's drill bests. `src/ui/ModePicker.ts` + `modePicker.css`: "Modes" button before Setup in the workspace header, glass dialog of cards in three groups, profile name field. Mounted from `practiceModes.ts`; `main.ts` unchanged except the build number.

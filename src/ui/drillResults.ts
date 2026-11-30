@@ -1,4 +1,5 @@
 import type { GameSummary } from '../gameplay/drills/gameScore';
+import { celebrate } from './celebrate';
 import { leaderboard, loadProfile, loadScores, personalBest, saveScore } from '../gameplay/drills/scoreHistory';
 
 /** Saves a finished drill under the current profile (once) and describes best and rank for the instruction line. */
@@ -11,6 +12,8 @@ export function recordDrillResult(drill: string, summary: GameSummary, seconds: 
   const best = personalBest(scores, drill, profile);
   const board = leaderboard(scores, drill);
   const rank = board.findIndex((r) => r.profile === profile) + 1;
-  const newBest = best?.score === summary.score ? ' · new personal best!' : ` · best ${best?.score ?? summary.score}`;
+  const isNewBest = best?.score === summary.score;
+  celebrate(summary.failed ? 0 : summary.stars, isNewBest);
+  const newBest = isNewBest ? ' · new personal best!' : ` · best ${best?.score ?? summary.score}`;
   return `${profile}${newBest}${rank ? ` · rank ${rank}/${board.length} on this device` : ''}`;
 }
