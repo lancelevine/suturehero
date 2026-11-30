@@ -112,5 +112,13 @@ function switchRequested(param: string, envName: string): boolean {
 
 /** Freeze finished throws: `?knotFreeze=1` / KNOT_FREEZE=1. */
 export const knotFreezeRequested = () => switchRequested('knotFreeze', 'KNOT_FREEZE');
-/** Simulate slow frames (down to 15 fps) in real time: `?knotRealtime=1` / KNOT_REALTIME=1. */
-export const knotRealtimeRequested = () => switchRequested('knotRealtime', 'KNOT_REALTIME');
+/** A switch that is on unless `?<param>=0` / <ENV>=0 turns it off. */
+function switchDisabled(param: string, envName: string): boolean {
+  const search = (globalThis as { location?: { search?: string } }).location?.search ?? '';
+  if (new URLSearchParams(search).get(param) === '0') return true;
+  const env = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env;
+  return env?.[envName] === '0';
+}
+
+/** Simulate slow frames (down to 15 fps) in real time. Default since 2026-11-30; `?knotRealtime=0` / KNOT_REALTIME=0 restores the old 1/30 s cap. */
+export const knotRealtimeRequested = () => !switchDisabled('knotRealtime', 'KNOT_REALTIME');

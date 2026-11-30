@@ -67,6 +67,12 @@ entry when finishing.
 
 ## Log
 
+### 2026-11-30 — Claude — Build 0.307: real-time stepping is the default
+
+- `knotRealtimeRequested` is now on unless `?knotRealtime=0` / KNOT_REALTIME=0. `FreeTyingBudget.test.ts` covers both modes (6 steps per 0.05 s frame in real time, cap 8; 4 in the old mode).
+- Checked: 385 knot/suture/gameplay/demo unit tests (Node 24); check-free-tying, check-sandbox, check-guided-thread, check-running-lock pass. Freezing stays off (question for Lance).
+- Lance to try: free tying on a slower laptop; the knot should keep up with the instruments. Added to the hardware checklist.
+
 ### 2026-11-30 — Claude — Step 1: switches split; freezing put to Lance
 
 - Split the rework switches: `?knotFreeze=1` (frozen throws) and `?knotRealtime=1` (slow frames in real time, `MAX_*_REWORK`). Both off by default; default tests pass (knot/suture/gameplay/demo).

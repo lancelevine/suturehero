@@ -235,3 +235,4 @@ Moved here from the handoff Status block on 2026-11-27; details are in
 - [ ] Build 0.300: start camera tracking with one marker hidden — the setup check names it; with two cameras, a marker seen by one camera is named too.
 - [ ] Build 0.305: the instruction line is shorter; details appear under More feedback in Session & stitch review. Any note you want back on the line?
 - [ ] 2026-11-28 refactor: Tracking Lab — start and stop the second USB camera (and "Start 2 cameras"); it should behave as before.
+- [ ] Build 0.307: free tying on a slower laptop (or with many tabs open) — the thread keeps up with the instruments and a double wrap reads as a surgeon's throw.

@@ -5,6 +5,12 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.307 — Knots on slower machines
+
+- Free tying: slow frames (down to 15 fps) are now simulated in full instead of being capped at 1/30 s, so the thread keeps up with the instruments on slower machines. In tests the Demo's surgeon's knot is now recognised at 15 fps (it read as a square knot before); 20 fps and faster tie and seat it as before. Add `?knotRealtime=0` to the address for the old behaviour.
+- Demo: "Lower and tighten" keeps holding (up to 3 s more) until the throw seats.
+- Development: CI browser checks run in four parallel groups (about 6 min instead of 28).
+
 ## Build 0.306 — Clean-up of today's issues
 
 - Complications: the broken-needle event is switched off; it fired on ordinary threaded passes. The bleeder is unchanged.
