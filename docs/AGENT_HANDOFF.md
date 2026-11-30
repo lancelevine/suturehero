@@ -63,6 +63,12 @@ entry when finishing.
 
 ## Log
 
+### 2026-11-30 — Claude — Unused imports removed from main.ts and tracking.ts
+
+- Leftovers from moving wiring into modules (found with `tsc --noUnusedLocals`): 16 imports in `main.ts` (898 → 884, limit 885), 2 in `tracking.ts` (831 → 830, limit 831). Behaviour unchanged.
+- Checked: tsc, size test, check-layout, check-sandbox, check-tracking-motion, check-rotation-frame, check-practice-setup, check-targeting. `check-targeting` added to the CI list (3/3 locally).
+- Follow-up: `tracking.ts` still has 6 unused variables (e.g. `lastDetection2`, `changedFrame`); remove them during the stereo split, then turn on `noUnusedLocals` so leftovers cannot pile up again.
+
 ### 2026-11-30 — Claude — Knot freezing (Lance's idea), proper try: sleeping throws
 
 - Diagnosed the first try: pinning a throw made the first free point next to it take every correction (FreeKnotSettling jump at long point 18); freezing a throw as soon as a newer one existed stopped the next throw seating onto it.
