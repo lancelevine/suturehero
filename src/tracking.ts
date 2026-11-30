@@ -257,7 +257,6 @@ function updateStereoViewIndicator(now:number){
 stereoSetup.enabled.addEventListener('change',resetTrackerPose);
 stereoSetup.restoreSaved();
 const overlayContext2=overlay2.getContext('2d')!;
-let lastDetection2=0;
 // Camera 2's tracked markers and status-line counts (src/input/CameraMarkerState.ts).
 const markers2=new CameraMarkerState(performance.now());
 const liveSecondMarkers=()=>markers2.live(performance.now());

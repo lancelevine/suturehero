@@ -67,6 +67,10 @@ entry when finishing.
 
 ## Log
 
+### 2026-11-30 — Claude — Fix build: tracking.ts over its size limit
+
+- The dev-hook commit took `src/tracking.ts` to 832 lines (limit 831; checked with `wc -l`, which counts differently), failing the deploy build. Removed the unused `let lastDetection2=0;` instead of raising the limit. `AGENTS.md` now says to run the size test after editing `main.ts`/`tracking.ts`.
+
 ### 2026-11-30 — Claude — Step 3: accuracy and latency benchmark (single camera, synthetic)
 
 - `scripts/benchmark-tracking.mjs [out.json]`: sweeps the synthetic ring over 200–500 mm, ±50 mm sideways, 0/25° tilt; compares the tracked marker pose with the truth; times a 20 mm step. Baseline saved in `docs/benchmarks/2026-11-30-single-synthetic.json`.

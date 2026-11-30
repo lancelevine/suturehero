@@ -208,7 +208,8 @@ wrong, say why in the commit message and the handoff entry.
 putting it in a new tested module under `src/input/` (or the relevant folder)
 and calling it from those files, rather than growing them further.
 `src/fileSize.test.ts` enforces this: it fails if either file passes its
-line limit. Put a feature's wiring (buttons, URL settings, per-frame updates)
+line limit (run `npx vitest run src/fileSize.test.ts` after editing either file: it
+counts lines differently from `wc -l`). Put a feature's wiring (buttons, URL settings, per-frame updates)
 in its module behind a mount function, and register instruction-line text with
 `InstructionNotes` (`src/ui/instructionNotes.ts`). Lower the limits as files
 shrink; never raise them to make a change fit.
