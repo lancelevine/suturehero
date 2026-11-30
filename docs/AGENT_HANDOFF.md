@@ -9,7 +9,13 @@ entry when finishing.
 - **In progress:** Claude — autonomous work down the ROADMAP work order (started 2026-11-30); now step 0, development speed.
 - **Plan:** *Work order* at the top of `ROADMAP.md` (agreed 2026-11-30). When working on its own, Claude posts a short daily summary in its session.
 - **Questions for Lance:**
-  (none open)
+  1. (2026-11-30) Scoring consolidation: proposed core scorecard of five domains, each summarising existing
+     metrics without changing them — Bite placement (biteConsistency, biteDepth, biteShape, deadSpace, siteTargets,
+     planVsActual, stitchOrder, stitchDensity), Knot quality (stitchOutcome, airKnot, unevenPull, knotPlacement,
+     pullDirection, wrapPlacement, tailLength), Tissue handling (crushScore, edgePresentation, rotationScore,
+     sawingPulls, cutThrough, driverGrip, threadCrimp), Closure result (gapScan, stepOff, edgeShear, healingOutlook),
+     Efficiency (motion metrics, firstPassRate, needleHandling, tipCollisions, knotTimer). Each domain would show the
+     worst finding first and a bronze/silver/gold tier from the existing skill tiers. OK, or a different grouping?
 - **Knot engines (for Lance's comparison):** register engines in
   `KNOT_ENGINES` (`src/knot/engines.ts`); each must implement `KnotEngine`.
   Compare with `KNOT_TRIALS=1 npx vitest run src/knot/engineTrials.test.ts`
@@ -66,6 +72,12 @@ entry when finishing.
      stereo with them. Needs real-camera testing by Lance.
 
 ## Log
+
+### 2026-11-30 — Claude — Daily summary (step-back)
+
+- Shipped today: CI in 4 parallel shards (~6 min); test hooks instead of source rewriting; real-time knot stepping by default (0.307); drills (needle targeting, knot speed round), game layer, scores/leaderboard, mode picker, results panel, celebrations (0.308); synthetic 3D ring cameras and tracking/stereo benchmarks; edge-line corner refinement (`?cornerRefine=edges`, ~4× better synthetic depth); stereo delay estimate shown in the status (`?stereoDelay=auto` off); metric definitions document.
+- Open: freezing (sleep mode, opt-in) mixed results; forcing signal paused pending a real recorded pass; calibration-rotation check out of CI.
+- Step-back: (1) slowing us: the dev server dies often here (restart in every command), and deploys get cancelled by doc-only pushes — batch doc notes with code commits. (2) simpler: several stereo/tracking questions need real-camera data rather than more synthetic tuning. (3) right problem: yes; hardware checks from Lance now unlock most remaining tracking work.
 
 ### 2026-11-30 — Claude — Step 6: metric definitions document (generated)
 
