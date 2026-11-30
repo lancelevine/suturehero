@@ -2,6 +2,7 @@
 // Usage: node scripts/ci-browser-checks.mjs [check-name ...]
 //   CHROMIUM_PATH   browser binary (CI: /usr/bin/google-chrome)
 //   CI_CHECK_RETRIES  extra attempts for a failing check (default 1; a pass on retry is reported as flaky)
+//   CI_SHARD        "k/n": run only shard k of n (CI runs the shards on separate machines in parallel)
 // Each check runs alone, with a time limit; the script exits non-zero if any check fails.
 import {spawn} from 'node:child_process';
 
@@ -63,7 +64,33 @@ const SERVER_START_TIMEOUT_MS = 60_000;
 const CHECK_TIMEOUT_MS = 6 * 60_000;
 const RETRIES = Number(process.env.CI_CHECK_RETRIES ?? 1);
 
-const checks = process.argv.slice(2).length ? process.argv.slice(2) : DEFAULT_CHECKS;
+/** Seconds per check in CI (run 2026-11-28), used to balance shards; unlisted checks count as 15 s. */
+const CHECK_SECONDS = {
+  'check-running-lock': 261, 'check-practice-setup': 186, 'check-sandbox': 122, 'check-free-tying': 97,
+  'check-layout': 93, 'check-calibration-ui': 91, 'check-tracking-lab': 76, 'check-guided-thread': 72,
+  'check-hall-sensor': 47, 'check-stereo-capture-quality': 44, 'check-predictive-decode': 28,
+  'check-render-recovery': 28, 'check-guided-calibration': 26, 'check-production-mode': 24,
+  'check-rotation-frame': 24, 'check-performance': 23, 'check-calibration-rotation': 22,
+  'check-tracking-panels': 20, 'check-calibration-preview': 18,
+};
+const DEFAULT_CHECK_SECONDS = 15;
+
+/** Longest-first greedy split of checks into `count` shards of similar total time; returns shard `index` (1-based). */
+export function shardChecks(names, index, count) {
+  const shards = Array.from({length: count}, () => ({seconds: 0, names: []}));
+  const bySeconds = [...names].sort((a, b) => (CHECK_SECONDS[b] ?? DEFAULT_CHECK_SECONDS) - (CHECK_SECONDS[a] ?? DEFAULT_CHECK_SECONDS));
+  for (const name of bySeconds) {
+    const lightest = shards.reduce((best, shard) => (shard.seconds < best.seconds ? shard : best));
+    lightest.names.push(name);
+    lightest.seconds += CHECK_SECONDS[name] ?? DEFAULT_CHECK_SECONDS;
+  }
+  return shards[index - 1].names;
+}
+
+const requested = process.argv.slice(2).length ? process.argv.slice(2) : DEFAULT_CHECKS;
+const shardMatch = /^(\d+)\/(\d+)$/.exec(process.env.CI_SHARD ?? '');
+const checks = shardMatch ? shardChecks(requested, Number(shardMatch[1]), Number(shardMatch[2])) : requested;
+if (shardMatch) console.log(`Shard ${shardMatch[1]}/${shardMatch[2]}: ${checks.length} checks`);
 const url = `http://127.0.0.1:${PORT}/`;
 
 const server = spawn('npx', ['vite', '--port', String(PORT), '--strictPort', '--host', '127.0.0.1'], {stdio: ['ignore', 'pipe', 'pipe']});

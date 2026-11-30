@@ -61,6 +61,12 @@ entry when finishing.
 
 ## Log
 
+### 2026-11-30 — Claude — Step 0: CI browser checks run in 4 parallel shards
+
+- Step-back (start of step 0): biggest drag is ~28 min serial CI browser checks per deploy, then source-patching checks and flaky tests.
+- `scripts/ci-browser-checks.mjs`: `CI_SHARD=k/n` runs a longest-first balanced shard (`CHECK_SECONDS` from the 2026-11-28 run). `.github/workflows/deploy.yml`: browser-checks is a 4-shard matrix; deploy still needs all of them.
+- Expected ~7 min of checks per shard instead of ~28 min (shards 421/418/431/422 s by recorded times); all 45 checks covered once (checked locally).
+
 ### 2026-11-30 — Claude — Plan agreed with Lance (docs only)
 
 - `ROADMAP.md`: *Work order* section (11 steps) and a dated block of new features (drills, game layer, mode picker, scores, benchmark, study mode, vessel back-wall view).

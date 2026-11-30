@@ -69,11 +69,16 @@ jobs:
   # Browser checks (scripts/ci-browser-checks.mjs): the app in a real, software-rendered
   # Chrome. A push that breaks layout, Sandbox, Production mode, jaw sensors, the iPhone
   # start or the Tracking Lab does not deploy.
+  # Split into balanced shards that run on separate machines at the same time.
   browser-checks:
     runs-on: ubuntu-latest
     permissions:
       contents: read
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
     steps:
       - name: Check out source
         uses: actions/checkout@v4
@@ -95,6 +100,7 @@ jobs:
       - name: Run browser checks
         env:
           CHROMIUM_PATH: /usr/bin/google-chrome
+          CI_SHARD: ${{ matrix.shard }}/4
         run: ARUCO_LIBRARY_DIR="$RUNNER_TEMP/aruco/package/src" node scripts/ci-browser-checks.mjs
 
   deploy:
