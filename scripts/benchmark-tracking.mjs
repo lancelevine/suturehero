@@ -13,6 +13,8 @@ const DISTANCES_MM=[200,300,400,500];
 const LATERAL_MM=[-50,0,50];
 const TILTS_DEG=[0,25];
 const SETTLE_MS=1200;
+/** Hand tremor while settling (mm, sideways): keeps the app's stationary hold from freezing an old distance. */
+const JITTER_MM=0.4;
 const LATENCY_STEP_MM=20;
 const LATENCY_TRIALS=5;
 const LATENCY_TIMEOUT_MS=2000;
@@ -37,7 +39,12 @@ try{
   const T=await import('/node_modules/three/build/three.module.js');
   const q=new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),pose.tiltDeg*Math.PI/180);
   window.__ringCamera.setPose({x:pose.x,y:pose.y,z:pose.z},q);
-  await new Promise(r=>setTimeout(r,settleMs));
+  const started=performance.now();
+  while(performance.now()-started<settleMs){
+   const wobble=pose.jitterMm*Math.sin((performance.now()-started)/1000*2*Math.PI*8);
+   window.__ringCamera.setPose({x:pose.x+wobble,y:pose.y,z:pose.z},q);
+   await new Promise(r=>setTimeout(r,16));
+  }
   const target=window.__sutureHeroTracking.liveTargets.get('forceps'),depth=window.__sutureHeroTracking.filterMeasurements.get('forceps');
   if(!target||performance.now()-target.lastSeen>500)return {lost:true};
   const face=target.id-10;
@@ -50,7 +57,7 @@ try{
 
  const rows=[];
  for(const z of DISTANCES_MM)for(const x of LATERAL_MM)for(const tiltDeg of TILTS_DEG){
-  const pose={x,y:0,z,tiltDeg};
+  const pose={x,y:0,z,tiltDeg,jitterMm:JITTER_MM};
   rows.push({...pose,...await measure(pose,SETTLE_MS)});
  }
 
@@ -58,7 +65,7 @@ try{
  const latencies=[];
  for(let trial=0;trial<LATENCY_TRIALS;trial++){
   const from=trial%2?LATENCY_STEP_MM:0,to=trial%2?0:LATENCY_STEP_MM;
-  await measure({x:from,y:0,z:300,tiltDeg:0},SETTLE_MS);
+  await measure({x:from,y:0,z:300,tiltDeg:0,jitterMm:0},SETTLE_MS);
   latencies.push(await page.evaluate(async([to,from,timeout])=>{
    const start=performance.now();window.__ringCamera.setPose({x:to,y:0,z:300});
    const startX=window.__sutureHeroTracking.liveTargets.get('forceps')?.pose.position.x??from;
@@ -83,6 +90,7 @@ try{
   markerErrorMm:{mean:mean(tracked.map(r=>r.markerError)),max:Math.max(...tracked.map(r=>r.markerError))},
   markerDepthErrorMm:{mean:mean(tracked.map(r=>r.markerDepthError))},
   lateralErrorMm:{mean:mean(tracked.map(r=>r.lateralError))},
+  centreDistanceErrorMm:{mean:mean(tracked.filter(r=>r.distanceError!==null).map(r=>r.distanceError)),meanAbs:mean(tracked.filter(r=>r.distanceError!==null).map(r=>Math.abs(r.distanceError)))},
   centreDistanceErrorPct:{mean:mean(tracked.filter(r=>r.distanceError!==null).map(r=>100*r.distanceError/r.centreDistance))},
   latencyMs:{median:median(latencies.filter(v=>v!==null)),samples:latencies},
   errors,

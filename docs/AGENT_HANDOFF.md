@@ -67,6 +67,12 @@ entry when finishing.
 
 ## Log
 
+### 2026-11-30 — Claude — Benchmark now measures the depth the app uses; edges ≈ 4× better
+
+- Step-back: the benchmark scored the chosen marker's pose, but the app's depth is the tracker-centre distance from `measureTrackerDistance`, which is held while the instrument is still; a perfectly still synthetic ring froze stale values. `benchmark-tracking.mjs` now adds ±0.4 mm sideways tremor while settling and reports `centreDistanceErrorMm`.
+- Re-run (synthetic, single camera; both baselines in `docs/benchmarks/`): tracker-centre distance error mean 28.6 mm (Harris) → 7.1 mm (edges, mean abs 8.5); front-facing at 200/300/400/500 mm 9/19/29/56 → 0.4/6/10/18 mm; sideways 2.7 → 1.5 mm. Latency 136 vs 158 ms (sandbox noise; the edge fit costs ~0.04 ms per marker in a unit timing).
+- Proposal (reversible, waiting on Lance's real-camera try): make `cornerRefine=edges` the default once it reads closer on real frames.
+
 ### 2026-11-30 — Claude — Edge-line corner refinement wired in behind ?cornerRefine=edges
 
 - `WorkerDetector.ts` sends `cornerRefine` in the worker `init` (from `?cornerRefine=edges`; default `harris`, unchanged). `arucoWorker.ts` has a classic-worker copy of `edgeLineCorners.ts`. `benchmark-tracking.mjs` takes `BENCH_QUERY`.
