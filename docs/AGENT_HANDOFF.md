@@ -80,7 +80,7 @@ entry when finishing.
 ### 2026-11-30 — Claude — Rig build guide draft (step 10)
 
 - New `docs/hardware/RIG_BUILD_GUIDE.md`: parts, marker rings, Hall jaw sensor wiring (from the firmware), camera placement, first check. Gaps marked "(Lance to fill in)": ring mounting, sensor/magnet placement, platform files, camera spacing. Docs only.
-- Follow-up found: README *Camera tracking* still describes camera jaw balls, which were removed in build 0.205; needs updating.
+- README *Camera tracking* updated: camera jaw balls (removed in 0.205) replaced by the Hall-sensor board; links the rig guide.
 
 ### 2026-11-30 — Claude — Step 10 started: problem-report button (build 0.319)
 
