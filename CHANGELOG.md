@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.318 — Welcome tour moves on by itself
+
+- The welcome tour now moves past *Set up the camera* once the setup checklist shows the camera ready, and past *Check instrument tracking* once neutral poses are set. The stitch and score steps still use *Next*.
+
 ## Build 0.317 — Reopen the welcome tour
 
 - *? Guide* now has a **Show welcome tour** button that reopens the four-step first-run walkthrough (camera, calibration, one guided stitch, first score) after it was finished or skipped.

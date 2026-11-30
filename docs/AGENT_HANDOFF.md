@@ -76,6 +76,10 @@ entry when finishing.
 
 ## Log
 
+### 2026-11-30 — Claude — Welcome tour advances from the setup checklist (build 0.318)
+
+- `advanceFirstRun` + `doneWhen` selectors in `src/ui/firstRun.ts`: the card checks the status strip's `data-status-item`/`data-ok` once a second. Checked: unit test, tsc, size test, browser (a ready camera item moves the card to step 2). Lance: on real hardware, start the camera and set neutral with the tour open and see it move on.
+
 ### 2026-11-30 — Claude — Step 9 started: reopen the welcome tour (build 0.317)
 
 - Step back before step 9: (1) Slowing us down: the guided-calibration CI flake (reruns) and the lack of a DOM test environment, so UI modules get browser scripts instead of unit tests. (2) Simpler: most of step 9 already exists (first-run card `src/ui/firstRun.ts`, setup checklist strip `src/ui/StatusStrip.ts`); extend those rather than build a new wizard. (3) Right problem: yes, but the tour can only be judged on real hardware by a trainee; Lance's first-use feedback matters more than more steps.

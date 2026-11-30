@@ -7,11 +7,24 @@
 export const FIRST_RUN_KEY = 'suturehero.firstRun.v1';
 
 export const FIRST_RUN_STEPS = [
-  { title: 'Set up the camera', text: 'Open Camera and start your camera so the instruments can be tracked.', target: '#camera-tracking-toggle', action: 'Open Camera' },
-  { title: 'Check instrument tracking', text: 'Open Calibrate, show each instrument’s marker and set its neutral pose.', target: '#workspace-calibrate-toggle', action: 'Open Calibrate' },
+  { title: 'Set up the camera', text: 'Open Camera and start your camera so the instruments can be tracked.', target: '#camera-tracking-toggle', action: 'Open Camera', doneWhen: '[data-status-item="cameras"][data-ok="true"]' },
+  { title: 'Check instrument tracking', text: 'Open Calibrate, show each instrument’s marker and set its neutral pose.', target: '#workspace-calibrate-toggle', action: 'Open Calibrate', doneWhen: '[data-status-item="neutral"][data-ok="true"]' },
   { title: 'Place one guided stitch', text: 'Start the guided exercise and follow the instructions under the scene.', target: '#begin-pass', action: 'Start guided exercise' },
   { title: 'See your first score', text: 'Open Analysis for time, path, smoothness, accuracy and more.', target: '#workspace-analysis-toggle', action: 'Open Analysis' },
 ] as const;
+
+/** How often the open walkthrough checks whether its step is done (ms). */
+export const FIRST_RUN_POLL_MS = 1000;
+
+/** The step to show: moves past every step whose `doneWhen` element exists (setup checklist, 2026-11-30). */
+export function advanceFirstRun(step: number, exists: (selector: string) => boolean) {
+  while (step < FIRST_RUN_STEPS.length - 1) {
+    const current = FIRST_RUN_STEPS[step];
+    if (!('doneWhen' in current) || !exists(current.doneWhen)) break;
+    step++;
+  }
+  return step;
+}
 
 interface StorageLike {
   getItem(key: string): string | null;
@@ -62,6 +75,18 @@ export function mountFirstRun(host: HTMLElement, storage: StorageLike | null, au
   });
   render();
   host.append(card);
+  // Steps the setup checklist can confirm move on by themselves.
+  const timer = setInterval(() => {
+    if (!card.isConnected) {
+      clearInterval(timer);
+      return;
+    }
+    const next = advanceFirstRun(step, (selector) => document.querySelector(selector) !== null);
+    if (next !== step) {
+      step = next;
+      render();
+    }
+  }, FIRST_RUN_POLL_MS);
   return card;
 }
 

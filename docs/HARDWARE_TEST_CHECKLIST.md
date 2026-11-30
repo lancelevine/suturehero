@@ -240,3 +240,5 @@ Moved here from the handoff Status block on 2026-11-27; details are in
 - [ ] Build 0.308: Modes button (workspace header) — cards open the right mode; set a profile name and see drill bests follow it.
 - [ ] 2026-11-30: Tracking Lab with `?cornerRefine=edges` — hold the forceps ring at a measured 20 / 30 / 40 cm from the camera; does the reported distance match better than without it?
 - [ ] 2026-11-30: stereo with both OV9281s — the stereo status shows "Camera 2 delay ≈ N ms" after moving an instrument; is the number steady (within ~10 ms)? Then add `?stereoDelay=auto` and compare how jumpy stereo is while moving.
+
+- [ ] Build 0.318: reopen the welcome tour (? Guide → Show welcome tour), start the camera, then set neutral poses; the tour should move to step 2, then step 3, by itself.

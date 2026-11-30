@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { finishFirstRun, FIRST_RUN_STEPS, shouldShowFirstRun } from './firstRun';
+import { advanceFirstRun, finishFirstRun, FIRST_RUN_STEPS, shouldShowFirstRun } from './firstRun';
 
 const memory = () => {
   const data = new Map<string, string>();
@@ -15,3 +15,11 @@ it('shows the walkthrough once, never to automated browsers', () => {
   expect(shouldShowFirstRun(storage, false)).toBe(false);
 });
 
+
+it('moves past steps the setup checklist confirms, and stops at manual ones', () => {
+  const done = new Set(['[data-status-item="cameras"][data-ok="true"]']);
+  expect(advanceFirstRun(0, (s) => done.has(s))).toBe(1);
+  done.add('[data-status-item="neutral"][data-ok="true"]');
+  expect(advanceFirstRun(0, (s) => done.has(s))).toBe(2);
+  expect(advanceFirstRun(2, () => true)).toBe(2);
+});
