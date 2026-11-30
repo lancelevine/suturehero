@@ -58,6 +58,18 @@ camera, which agents cannot test). Add those items to `docs/HARDWARE_TEST_CHECKL
   locally before every commit. Documentation-only changes need a diff check,
   not application tests or a build.
 
+## Large reworks and open decisions (agreed 2026-11-30)
+
+- Follow the *Work order* at the top of `ROADMAP.md`.
+- Build large reworks (knot physics, stereo, forcing) behind a switch with the
+  old behaviour as the default. Make the new one the default only after its
+  checks pass, and keep the old one selectable for a while.
+- Decide reversible things yourself and log them. Anything irreversible,
+  clinical, or changing what a score means goes on a *Questions for Lance* list
+  in the handoff Status; work on something else meanwhile.
+- Keep adding features; replace outdated code when a feature supersedes it.
+
+
 ## Checks appropriate to the change
 
 Use **Node 24** (see `.nvmrc`). Some physics tests are sensitive to tiny

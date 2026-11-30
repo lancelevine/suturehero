@@ -1,11 +1,29 @@
 # SutureHero Roadmap
 
 A living list of where SutureHero is headed. Updated as ideas are discussed.
-Last updated: 2026-11-27
+Last updated: 2026-11-30
 
 ## Vision
 
 **Practice. Play. Get better.** A clean, high-tech surgical skills trainer: suturing challenges, skill analytics and microsurgery training, growing over time to cover more types of surgery than just suturing.
+
+## Work order (agreed with Lance 2026-11-30)
+
+Agents work down this list in order; feature details are in the sections below.
+
+1. **Knot rework:** simulate only the throw being tied; freeze each seated throw into a drawn knot built from the real thread path (eased in over ~0.1–0.2 s, tails stay live; hard pulls slide loose throws, bad knots can slip, grabbing the knot returns it to physics). Record throw type and loop topology when a throw seats; results must not depend on frame rate (Demo at 15/20/30/60 fps). Check every heavy simulation step: does it need to be live?
+2. **First drills and game layer:** needle targeting and knot speed round; mode picker; target highway, Perfect/Good/Off grading, streaks and multiplier, performance meter, difficulty tiers, results screen; celebration effects (off in Exam and research sessions, with a setting); score history with profiles and an on-device leaderboard; consistent versioned saved data.
+3. **Tracking accuracy and latency benchmark:** tip error in mm and hand-to-screen delay on synthetic cameras, the baseline stereo must beat.
+4. **Stereo redesign:** each camera tracks independently with capture timestamps; estimates fused over time instead of frame pairing; smooth single-camera carry-over; guided calibration with a printed board (also fixes the mono field-of-view guess).
+5. **Forcing signal from geometry** (off-curve distance, angle, speed); then switch the broken-needle complication back on.
+6. **Scoring consolidation** into a core metric set, plus a metric definitions document (what, how, units, validated vs approximate).
+7. **Visual pass on the 3D view toward the mockup:** close-up default camera, realistic moist skin and wound, polished instruments, softer light, lighter graphics option. Camera and calibration panels stay visible; only light layout touches.
+8. **Vessel wall layers** with visible back-wall stitches and patency flow in the scene.
+9. **Guided setup for trainees** (expert panels kept) and a **first-run tutorial**.
+10. **Study mode with anonymized export**, rig build guide, problem-report button.
+11. Remaining roadmap features and drills, then the expansion items. Replace outdated code whenever a feature supersedes it.
+
+Later, Lance to decide: shared online leaderboard (needs a hosted service), open source/licence, ethics approval for study data.
 
 ## Short term
 
@@ -119,6 +137,17 @@ Last updated: 2026-11-27
 - **Where you load the needle changes how it behaves:** loaded near the point leaves too little arc to clear the far edge so the tip stays buried; loaded back near the thread end acts as a long lever that flexes more and bends at the swage.
 - **Tails cut too short let knots work loose:** monofilament springs straight, so under the wound's pull a knot with stubby tails slowly slides and unravels, nylon and Prolene most; long enough tails stay put.
 - **Knots that wander:** pulling one strand harder while snugging slides the loop through its tract, so the knot creeps to that side and can end up on the incision; shows why the knot placement check scored it there.
+
+### Added 2026-11-30 (planned with Lance)
+- **Skill drills:** peg transfer, ring walk, tip tracing, needle targeting (moving targets), needle loading race, thread the rings, knot speed round, microscope steady-hand.
+- **Game layer:** target highway, per-action grading, streaks and multiplier, performance meter, difficulty tiers (Easy–Expert), results screen, rhythm cues for running stitches, career mode from the curriculum, section practice, head-to-head with ghost, sound. Accuracy always outweighs speed.
+- **Mode picker:** one screen of cards for Practice, Guided course, Drills, Microsurgery, Daily challenge, Cases and Exam, each with best result.
+- **Celebrations:** fireworks and star bursts on completions and personal bests.
+- **Scores and leaderboard:** per-device profiles, score history charts, on-device leaderboard (same rules and scoring version only); shared online board later.
+- **Tracking accuracy and latency benchmark.**
+- **Guided setup and first-run tutorial.**
+- **Study mode, anonymized export, metric definitions document, rig build guide, problem reports.**
+- **Vessel layers extension:** back-wall stitches drawn through both walls, pulling the back wall up and narrowing the lumen; patency flow shown in the scene.
 
 ## Mid term
 

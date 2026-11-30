@@ -7,6 +7,8 @@ entry when finishing.
 ## Status
 
 - **In progress:** none (Claude's autonomous work stopped 2026-11-28 at Lance's request).
+- **Plan:** *Work order* at the top of `ROADMAP.md` (agreed 2026-11-30). When working on its own, Claude posts a short daily summary in its session.
+- **Questions for Lance:** (none yet)
 - **Knot engines (for Lance's comparison):** register engines in
   `KNOT_ENGINES` (`src/knot/engines.ts`); each must implement `KnotEngine`.
   Compare with `KNOT_TRIALS=1 npx vitest run src/knot/engineTrials.test.ts`
@@ -58,6 +60,12 @@ entry when finishing.
      stereo with them. Needs real-camera testing by Lance.
 
 ## Log
+
+### 2026-11-30 — Claude — Plan agreed with Lance (docs only)
+
+- `ROADMAP.md`: *Work order* section (11 steps) and a dated block of new features (drills, game layer, mode picker, scores, benchmark, study mode, vessel back-wall view).
+- `AGENTS.md`: rules for large reworks behind switches and the *Questions for Lance* list.
+- Checked: diff only.
 
 ### 2026-11-28 — Claude — Second camera start/stop moved out of tracking.ts (refactor)
 
