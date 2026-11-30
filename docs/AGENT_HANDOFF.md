@@ -9,7 +9,12 @@ entry when finishing.
 - **In progress:** Claude — autonomous work down the ROADMAP work order (started 2026-11-30); now step 0, development speed.
 - **Plan:** *Work order* at the top of `ROADMAP.md` (agreed 2026-11-30). When working on its own, Claude posts a short daily summary in its session.
 - **Questions for Lance:**
-  (none open: Lance said to keep working and try freezing properly; see the 2026-11-30 freezing log entry.)
+  1. (2026-11-30) Deploys are blocked: `check-calibration-rotation` fails in CI only, from the build 0.308 commit
+     (mode picker) on, and passes every way it was tried locally. CI diagnostics: the preview handle does not move
+     after the invert box is ticked; no errors, no reload. Taking it out of CI was refused by the safety check (a
+     check removal is Lance's call). Options: (a) Lance OKs removing it from CI temporarily while Claude investigates;
+     (b) Claude keeps investigating with deploys blocked (next: reproduce with Google Chrome as CI uses);
+     (c) revert the mode picker commit to see if CI passes again.
 - **Knot engines (for Lance's comparison):** register engines in
   `KNOT_ENGINES` (`src/knot/engines.ts`); each must implement `KnotEngine`.
   Compare with `KNOT_TRIALS=1 npx vitest run src/knot/engineTrials.test.ts`
