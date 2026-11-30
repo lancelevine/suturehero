@@ -67,6 +67,12 @@ entry when finishing.
 
 ## Log
 
+### 2026-11-30 — Claude — Step 2 wrap-up and step 3 design (accuracy and latency benchmark)
+
+- Saved-data audit: every storage key is `suturehero.*.vN` except the legacy `suturehero.trackerType` (used by ~10 checks; left as is, migrate when the tracker settings next change). Loads are guarded against corrupt/blocked storage.
+- Step 2 done except the first-run tutorial (planned later with guided setup) and rhythm/career/section practice (after the first drills, per plan).
+- Step-back (start of step 3): the current synthetic camera draws a flat 2D marker (shift/scale), with no 3D ground truth, so it cannot measure accuracy. Plan: a 3D synthetic camera (three.js render of the ring8 tracker at scripted known poses, perspective-correct, fed as a webcam), comparing the app's camera-frame pose (before calibration/axis mapping) with the truth in mm; latency = time from a pose step to the tracked pose following it. Report single-camera and stereo separately. Multi-session; flagged to Lance.
+
 ### 2026-11-30 — Claude — check-calibration-rotation out of CI (Lance's OK) to unblock deploys
 
 - Removed from `DEFAULT_CHECKS` with Lance's approval; still in the repo, recorded under Known issues with the CI diagnostics.
