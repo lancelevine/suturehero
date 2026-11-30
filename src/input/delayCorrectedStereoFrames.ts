@@ -48,6 +48,14 @@ export class DelayCorrectedStereoFrames extends StereoFrames {
   }
 }
 
+/** Status text for the Tracking Lab: the estimated delay of camera 2 and whether it is being applied. */
+export function describeStereoDelay(frames: Pick<DelayCorrectedStereoFrames, 'delayMs' | 'lastEstimate' | 'correct'>): string {
+  if (frames.delayMs === null) return 'Camera 2 delay: not estimated yet (move an instrument)';
+  const confidence = frames.lastEstimate ? ` · match ${frames.lastEstimate.correlation.toFixed(2)}` : ' · last estimate not trusted';
+  const applied = frames.correct ? 'corrected' : 'not corrected (add ?stereoDelay=auto)';
+  return `Camera 2 delay ≈ ${Math.round(frames.delayMs)} ms${confidence} · ${applied}`;
+}
+
 /** `?stereoDelay=auto` turns the correction on (default off until checked on the real cameras). */
 export function createStereoFrames(search = typeof location === 'undefined' ? '' : location.search) {
   return new DelayCorrectedStereoFrames(new URLSearchParams(search).get('stereoDelay') === 'auto');

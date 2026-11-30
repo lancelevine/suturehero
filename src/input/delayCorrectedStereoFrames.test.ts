@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { MarkerObservation } from './arucoTracking';
-import { createStereoFrames, DelayCorrectedStereoFrames } from './delayCorrectedStereoFrames';
+import { createStereoFrames, DelayCorrectedStereoFrames, describeStereoDelay } from './delayCorrectedStereoFrames';
 
 const square = (x: number, y: number): MarkerObservation => ({ id: 11, corners: [{ x, y }, { x: x + 20, y }, { x: x + 20, y: y + 20 }, { x, y: y + 20 }] });
 const motion = (t: number) => 480 + 150 * Math.sin(t / 300) + 50 * Math.sin(t / 110);
@@ -32,5 +32,11 @@ describe('delay-corrected stereo frames', () => {
   it('is off unless ?stereoDelay=auto', () => {
     expect(createStereoFrames('').correct).toBe(false);
     expect(createStereoFrames('?stereoDelay=auto').correct).toBe(true);
+  });
+
+  it('describes the estimate for the Tracking Lab', () => {
+    expect(describeStereoDelay({ delayMs: null, lastEstimate: null, correct: false })).toMatch(/not estimated yet/);
+    expect(describeStereoDelay({ delayMs: 18.4, lastEstimate: { delayMs: 18, correlation: 0.912, samples: 500 }, correct: false })).toBe('Camera 2 delay ≈ 18 ms · match 0.91 · not corrected (add ?stereoDelay=auto)');
+    expect(describeStereoDelay({ delayMs: 18.4, lastEstimate: null, correct: true })).toBe('Camera 2 delay ≈ 18 ms · last estimate not trusted · corrected');
   });
 });

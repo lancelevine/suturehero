@@ -67,6 +67,12 @@ entry when finishing.
 
 ## Log
 
+### 2026-11-30 — Claude — Stereo status shows camera 2's estimated delay
+
+- The Tracking Lab's stereo triangulation status now ends with "Camera 2 delay ≈ N ms · match 0.xx · corrected / not corrected" (`describeStereoDelay`, +1 test). User-visible in stereo mode only; correction itself still off unless `?stereoDelay=auto`.
+- Checked: tsc, unit tests, size test, check-stereo-motion, -shortcut, -rig-faces, -capture-quality.
+- Lance (with both OV9281s, stereo on): move an instrument for a few seconds and note the delay and match value; is it steady? Then try `?stereoDelay=auto` and compare how jumpy stereo is while moving (hardware checklist).
+
 ### 2026-11-30 — Claude — Stereo delay correction wired (?stereoDelay=auto, off); not validated in the sandbox
 
 - `src/input/delayCorrectedStereoFrames.ts` (+2 tests): StereoFrames that feeds `CameraDelayEstimator` and, with `?stereoDelay=auto`, stores camera 2's frames at `at − delay` (re-estimated every 500 ms, smoothed). `tracking.ts` creates it via `createStereoFrames()`; dev hook also exposes `stereoFrames`. New `scripts/benchmark-stereo.mjs` (CAMERA2_DELAY_MS, BENCH_QUERY).

@@ -1,6 +1,6 @@
 import {createSecondCamera} from './input/secondCamera';
 import {devTestFlag} from './input/testHooks';
-import {createStereoFrames} from './input/delayCorrectedStereoFrames';
+import {createStereoFrames,describeStereoDelay} from './input/delayCorrectedStereoFrames';
 import {markerSidePx} from './input/trackerDistance';
 import {visibilityFlag} from './ui/visibilityFlag';
 import {setText} from './ui/setText';
@@ -759,7 +759,7 @@ function animate(now:number){const loopStarted=performance.now();perf.tick('Trac
      accept:(name,rigid,at)=>stereoPositions.accept(name,stereoPracticePosition(rigid.translation),rigid.quaternion,at,rigid.translation),
     });
     latestPairingFailure=step.pairingFailure;
-    setText(stereoSetup.triangulationStatus,step.status);
+    setText(stereoSetup.triangulationStatus,step.status+' · '+describeStereoDelay(stereoFrames));
   }
  }
  updateStereoViewIndicator(now);
