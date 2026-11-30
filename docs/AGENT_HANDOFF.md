@@ -6,7 +6,7 @@ entry when finishing.
 
 ## Status
 
-- **In progress:** none (Claude's autonomous work stopped 2026-11-28 at Lance's request).
+- **In progress:** Claude — autonomous work down the ROADMAP work order (started 2026-11-30); now step 0, development speed.
 - **Plan:** *Work order* at the top of `ROADMAP.md` (agreed 2026-11-30). When working on its own, Claude posts a short daily summary in its session.
 - **Questions for Lance:** (none yet)
 - **Knot engines (for Lance's comparison):** register engines in
