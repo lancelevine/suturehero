@@ -176,21 +176,37 @@ function throwSegments(model: KnotEngine, { left, right }: Tools, wraps: number,
   ];
 }
 
-/** Lower both hands to the skin and pull to seat the knot. */
+/** Extra time (s) the hands keep holding if the throw has not seated yet, as a person would. */
+const SEAT_EXTRA_HOLD_SECONDS = 3;
+
+/**
+ * Lower both hands to the skin and pull to seat the knot. After `seconds`, keep holding until
+ * one more throw has seated (up to SEAT_EXTRA_HOLD_SECONDS): on slow frame rates a throw can
+ * tighten higher up the thread and need longer to reach the skin.
+ */
 function lowerAndPull(model: KnotEngine, { left, right }: Tools, seconds = 3): Segment {
   let starts: THREE.Vector3[] = [];
+  let seatedAtStart = 0;
+  let elapsed = 0;
+  const total = seconds + SEAT_EXTRA_HOLD_SECONDS;
   return {
     caption: 'Lower the hands and tighten the knot down onto the skin',
-    seconds,
-    start: () => (starts = [left.root.position.clone(), right.root.position.clone()]),
+    seconds: total,
+    start: () => {
+      starts = [left.root.position.clone(), right.root.position.clone()];
+      seatedAtStart = model.seatedThrows;
+      elapsed = 0;
+    },
     apply: (t) => {
+      elapsed = t * total;
       // Pull down and apart, then keep the tension a moment so the throw seats.
-      const k = humanEase(Math.min(1, (t * seconds) / (3 * TIGHTEN_PULL_SHARE)));
+      const k = humanEase(Math.min(1, elapsed / (3 * TIGHTEN_PULL_SHARE)));
       [left, right].forEach((tool, i) => {
         const target = new THREE.Vector3(starts[i].x + (i ? 0.5 : -0.8), model.entry.y + 0.05, model.entry.z + 0.05);
         tool.root.position.copy(starts[i]).lerp(target, k);
       });
     },
+    done: () => elapsed >= seconds && model.seatedThrows > seatedAtStart,
   };
 }
 

@@ -62,6 +62,13 @@ entry when finishing.
 
 ## Log
 
+### 2026-11-30 — Claude — Step 1: frozen throws and slow-frame stepping (behind ?knotFreeze=1)
+
+- `src/knot/frozenThrows.ts` (+6 tests): seated throws below the newest are anchored in place; a grip near one unfreezes it. Wired into `FreeKnotPractice` (`frozenThrows`, KNOT_FREEZE=1 in tests). With the switch: frames up to 1/15 s simulated in real time (8 steps) and up to 16 wrap substeps (`MAX_*_REWORK`).
+- Demo (`freeKnotDemo.ts`): "lower and tighten" keeps holding up to 3 s more until a throw seats (a person would). Default Demo test still passes.
+- `KnotTissueSeat`: diagnostic `radius`/`lateral` fields. Trial (`demoFps.trial.test.ts`, Node 24, switch on): 20/30/60 fps secure surgeon's knot with 2 throws frozen; 15 fps now reads surgeon's (was square) but does not seat: the knot lands on the skin 0.45 from the stitch line (limit 0.14), i.e. the first throw tightens too far along the working strand.
+- Step-back (area failed twice): no speed gain yet, because frozen points still enter contact checks. Next: skip contact among frozen points; then decide whether 15 fps is worth chasing or 20 fps is the floor. Default (switch off) unchanged: 208 suture/knot/gameplay/demo tests pass.
+
 ### 2026-11-30 — Claude — Step 1 (knot rework): baseline and design
 
 - Step-back: this sandbox had only Node 22, so physics tests here could disagree with CI (the Demo test fails on 22, passes on 24). `AGENTS.md` now says how to get Node 24.

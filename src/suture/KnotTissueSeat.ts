@@ -18,6 +18,9 @@ export class KnotTissueSeat {
   load=0;
   contact=false;
   clearance=Infinity;
+  /** Diagnostics: knot loop radius and sideways distance from the stitch line (scene units). */
+  radius=0;
+  lateral=Infinity;
   private tracked?:SeatKnot;
   update(knot:SeatKnot|undefined,long:ThreadStrand,short:ThreadStrand,entry:THREE.Vector3,exit:THREE.Vector3,surfaceAt:(p:THREE.Vector3)=>number){
     if(knot!==this.tracked){this.reset();this.tracked=knot;}
@@ -29,9 +32,11 @@ export class KnotTissueSeat {
     }
     center.divideScalar(knot.last-knot.first+1);
     const a=new THREE.Vector3(entry.x,0,entry.z),b=new THREE.Vector3(exit.x,0,exit.z),p=new THREE.Vector3(center.x,0,center.z);
-    const near=new THREE.Line3(a,b).closestPointToPoint(p,true,new THREE.Vector3()).distanceTo(p)<=(this.contact?.16:.14);
+    this.lateral=new THREE.Line3(a,b).closestPointToPoint(p,true,new THREE.Vector3()).distanceTo(p);
+    const near=this.lateral<=(this.contact?.16:.14);
     let radius=0;for(let i=knot.first;i<=knot.last;i++)radius=Math.max(radius,long.points[i].distanceTo(center));
     this.clearance=bottom;
+    this.radius=radius;
     // Use a slightly wider exit band once bearing is established. Solver
     // jitter at an entry threshold must not toggle closure on every substep;
     // a genuine lift, lateral departure or penetration still releases load.

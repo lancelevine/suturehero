@@ -1,6 +1,7 @@
 import {TRACT_HALF_WIDTH} from '../tissue/sutureTract';
 import {StrandTension,limitSlackTakeUp} from '../suture/StrandTension';
 import {throwsAreStacked} from '../suture/KnotStack';
+import {FrozenThrows,knotFreezeRequested} from '../knot/frozenThrows';
 import {postIsTaut} from '../suture/PostTension';
 import {KnotTissueSeat,stitchSupport} from '../suture/KnotTissueSeat';
 import {THREAD_RADIUS} from '../suture/threadMaterial';
@@ -32,6 +33,11 @@ interface Grip {strand:ThreadStrand;index:number;local:THREE.Vector3}
 // 30 fps while the hands moved at full speed, so the thread lagged and wound round the driver
 // (a single fast throw read as a double). Frames slower than 30 fps still fall behind.
 export const MAX_TIME_STEPS=4;
+/** With the knot rework switch (?knotFreeze=1): cover frames down to 15 fps in real time (8 × 1/120 s). */
+export const MAX_TIME_STEPS_REWORK=8;
+export const MAX_FRAME_SECONDS_REWORK=1/15;
+/** With the rework switch: room for the 0.2 mm-per-step wrap limit at 15 fps (four 60 fps frames of hand motion). */
+export const MAX_STEPS_PER_UPDATE_REWORK=16;
 export const MAX_PIN_MOVE_PER_STEP=0.008;
 export const MAX_STEPS_PER_UPDATE=8;
 /** The thread counts as being wrapped once it is this many turns around the driver (≈ 54°). */
@@ -51,6 +57,8 @@ export class FreeKnotPractice {
   readonly passage=new TailPassage();
   retainedThrow=new FreeThrow();
   readonly earlierThrows:FreeThrow[]=[];
+  /** Seated throws below the newest one, anchored in place (src/knot/frozenThrows.ts; ?knotFreeze=1). */
+  readonly frozenThrows=Object.assign(new FrozenThrows(),{enabled:knotFreezeRequested()});
   sequence?:KnotTechniqueSequence|InferredKnotSequence;
   postTaut=false;
   readonly tissueSeat=new KnotTissueSeat();
@@ -327,8 +335,11 @@ export class FreeKnotPractice {
     for(const tool of tools) {
       const grip=this.grips.get(tool.id);if(grip)pins.get(grip.strand)!.set(grip.index,tool.root.localToWorld(grip.local.clone()));
     }
-    this.accumulator+=Math.max(0,Math.min(dt,0.05));
-    const step=1/120,timeSteps=Math.min(MAX_TIME_STEPS,Math.floor((this.accumulator+1e-10)/step));
+    this.frozenThrows.update([...this.earlierThrows,this.retainedThrow].filter(t=>t.active),this.seatedThrowCount,this.long,this.short,this.grips.values());
+    this.frozenThrows.addPins(pins,this.long,this.short);
+    const rework=this.frozenThrows.enabled;
+    this.accumulator+=Math.max(0,Math.min(dt,rework?MAX_FRAME_SECONDS_REWORK:0.05));
+    const step=1/120,timeSteps=Math.min(rework?MAX_TIME_STEPS_REWORK:MAX_TIME_STEPS,Math.floor((this.accumulator+1e-10)/step));
     // The thread only follows a held point so far per step: when an instrument moves fast
     // (a quick hand, a low frame rate, a camera-tracking jump) take more, smaller steps, or the
     // thread lags and a wrap around the driver comes up short (2026-11-15 speed measurements).
@@ -346,7 +357,7 @@ export class FreeKnotPractice {
     // Only while the thread is wound on the driver: that is where it lagged. Fast repositioning
     // of a gripped thread elsewhere keeps its tested single-step behaviour.
     const wrapping=Math.abs(this.winding)>=WRAPPING_WINDING;
-    const steps=timeSteps===0?0:Math.min(MAX_STEPS_PER_UPDATE,Math.max(timeSteps,wrapping?motionSteps:0));
+    const steps=timeSteps===0?0:Math.min(rework?MAX_STEPS_PER_UPDATE_REWORK:MAX_STEPS_PER_UPDATE,Math.max(timeSteps,wrapping?motionSteps:0));
     // Keep the display responsive on slower machines; discard overdue work
     // rather than running many expensive contact solves in the next frame.
     this.accumulator=Math.min(this.accumulator,timeSteps*step+step*.999);
@@ -469,5 +480,5 @@ export class FreeKnotPractice {
     }
     return false;
   }
-  reset() {this.short=new ThreadStrand(1.2,40);this.fragments.length=0;this.cutMessage='';this.trimmedTails.clear();this.earlierThrows.length=0;this.retainedThrow=new FreeThrow();this.tissueSeat.reset();this.sequence=undefined;this.recorded=false;this.seatingArmed=false;this.groundedThrows.clear();this.bearingTime=0;this.tension.long.reset();this.tension.short.reset();this.gripRequests.clear();this.postTaut=false;this.feedback='';this.passage.reset();this.contact=new InstrumentThreadContact();this.active=false;this.grips.clear();this.lastOpen.clear();this.winding=0;this.driverOnTissue=false;this.accumulator=0;this.lastJaw.clear();}
+  reset() {this.frozenThrows.clear();this.short=new ThreadStrand(1.2,40);this.fragments.length=0;this.cutMessage='';this.trimmedTails.clear();this.earlierThrows.length=0;this.retainedThrow=new FreeThrow();this.tissueSeat.reset();this.sequence=undefined;this.recorded=false;this.seatingArmed=false;this.groundedThrows.clear();this.bearingTime=0;this.tension.long.reset();this.tension.short.reset();this.gripRequests.clear();this.postTaut=false;this.feedback='';this.passage.reset();this.contact=new InstrumentThreadContact();this.active=false;this.grips.clear();this.lastOpen.clear();this.winding=0;this.driverOnTissue=false;this.accumulator=0;this.lastJaw.clear();}
 }
