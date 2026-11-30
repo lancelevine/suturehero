@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.316 — Back-walled stitches drawn across the lumen
+
+- Microsurgery: a saved stitch that caught the back wall is now drawn as a dark thread across the lumen from the front wall to the back wall, visible through the cut ends. Illustrative: the walls are not pulled together (`src/scene/BackWallMarks.ts`).
+
 ## Build 0.315 — Patency test shown in the vessel
 
 - Microsurgery: pressing *Patency test* now also shows the result in the scene. Patent: blood fills both vessel ends. A stitch that caught the back wall: blood stops at the anastomosis behind a dark clot. Leaks: drops of blood at each wide gap between stitches. Illustrative only, not a flow simulation. Saving another stitch or resetting clears it (`src/scene/PatencyFlow.ts`).

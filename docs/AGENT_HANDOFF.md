@@ -76,6 +76,10 @@ entry when finishing.
 
 ## Log
 
+### 2026-11-30 — Claude — Back-walled stitches drawn across the lumen (build 0.316)
+
+- New `src/scene/BackWallMarks.ts` (+ test), added on stitch save when the bite caught the back wall; cleared on reset. Checked: unit tests, tsc, size test, page loads without errors in microsurgery. Not done: pulling the back wall up / narrowing the lumen (needs wall-mesh deformation; follow-up). Lance: catch the back wall on purpose, save, and look into the cut end.
+
 ### 2026-11-30 — Claude — Patency test shown in the scene (build 0.315)
 
 - New `src/scene/PatencyFlow.ts` (+ test): blood fill, clot or leak drops from the patency result; wired to the Patency test button in `src/main.ts` (cleared on stitch save and reset). Checked: unit tests, tsc, size test, check-layout, and a browser screenshot of the leak case. Lance: run an anastomosis, press Patency test, and see whether the three outcomes read clearly.

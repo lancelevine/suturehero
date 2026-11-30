@@ -90,7 +90,7 @@ import {WrapPlacementCheck,describeWraps} from './gameplay/wrapPlacement';
 import {classifyPull,describePulls,type PullVerdict} from './gameplay/pullDirection';
 import {BURIED_WARNING,tipBuried} from './gameplay/buriedTip';
 import {SawingPullCheck} from './gameplay/sawingPulls';
-import {PatencyLog,patencyTest} from './gameplay/patencyTest';import {PatencyFlow} from './scene/PatencyFlow';
+import {PatencyLog,patencyTest} from './gameplay/patencyTest';import {PatencyFlow} from './scene/PatencyFlow';import {BackWallMarks} from './scene/BackWallMarks';
 import {mountVesselChecks} from './ui/vesselChecks';
 import {LoadingCheck,RegraspCheck} from './suture/gripPosition';
 import {BlindBiteCheck} from './scene/blindBite';
@@ -133,7 +133,7 @@ const app=document.querySelector<HTMLDivElement>('#app')!;
 /** User-facing build number: bump for each user-visible change (AGENTS.md → Versioning). */
 /** Camera-driven instruments stay inside this box (scene units); allocated once, not per frame. */
 const CAMERA_POSE_MIN=new THREE.Vector3(-4,.15,-3),CAMERA_POSE_MAX=new THREE.Vector3(4,4,4);
-const APP_BUILD='0.315';
+const APP_BUILD='0.316';
 app.innerHTML=practicePageMarkup({build:APP_BUILD,buildInfo:__SUTUREHERO_BUILD__,revision:__SUTUREHERO_REVISION__});
 const workspaceLayout=mountWorkspaceLayout(app);
 mountCalibrationPanel(workspaceLayout.calibrationHost);
@@ -201,19 +201,19 @@ try {
     vesselStitchesView.root.updateWorldMatrix(true,false);
     vesselStitchesView.root.children.at(-1)?.applyMatrix4(vesselStitchesView.root.matrixWorld.clone().invert());
     {const prof=microProfile(resolveMicroTarget(microSelect.value));vesselBites.push(vesselBite(session.pass.entry.x,session.pass.exit.x,prof.gap,prof.outerRadius-prof.innerRadius));}
-    vesselAngles.push(vesselFrame.angle);patency.saveStitch();patencyFlow.clear();session.saveVesselStitch();resetCourseTools();vesselFrame.turnBy(2*Math.PI/vesselGoal());
+    vesselAngles.push(vesselFrame.angle);patency.saveStitch();if(patency.backWalled.at(-1))backWallMarks.add(vesselFrame.angle,microProfile(resolveMicroTarget(microSelect.value)));patencyFlow.clear();session.saveVesselStitch();resetCourseTools();vesselFrame.turnBy(2*Math.PI/vesselGoal());
   });
   document.querySelector('.workspace-view-tools')?.prepend(saveVesselButton);vesselTurnButtons.push(saveVesselButton);
   // Patency test (gameplay/patencyTest.ts): release the clamp and see leaks or a back-walled vessel.
   const patency=new PatencyLog();
   const patencyButton=document.createElement('button');patencyButton.type='button';patencyButton.textContent='Patency test';patencyButton.hidden=true;patencyButton.className='vessel-turn';patencyButton.title='Release the clamp: shows leaks between stitches and any stitch that caught the back wall';
-  const patencyFlow=new PatencyFlow();patencyButton.addEventListener('click',()=>{patency.run(vesselAngles,vesselGoal());patencyFlow.show(patencyTest(vesselAngles,patency.backWalled,vesselGoal()),vesselAngles,microProfile(resolveMicroTarget(microSelect.value)));patencyButton.blur();});
+  const patencyFlow=new PatencyFlow(),backWallMarks=new BackWallMarks();patencyButton.addEventListener('click',()=>{patency.run(vesselAngles,vesselGoal());patencyFlow.show(patencyTest(vesselAngles,patency.backWalled,vesselGoal()),vesselAngles,microProfile(resolveMicroTarget(microSelect.value)));patencyButton.blur();});
   document.querySelector('.workspace-view-tools')?.prepend(patencyButton);vesselTurnButtons.push(patencyButton);
   // Stay suture plan marks on the vessel ends (src/scene/StaySutureMarks.ts).
   const stayMarks=new StaySutureMarks();
   const stayPlan=()=>{const v=document.querySelector<HTMLSelectElement>('#stay-plan')?.value;return (v==='180'||v==='120'?v:'none') as StayPlan;};
   // Vessel, clamp and stay marks turn together about the vessel axis (src/scene/VesselFrame.ts).
-  const vesselFrame=new VesselFrame();vesselFrame.root.add(patencyFlow.root,artery.root,aclandClamp.root,stayMarks.root);
+  const vesselFrame=new VesselFrame();vesselFrame.root.add(patencyFlow.root,backWallMarks.root,artery.root,aclandClamp.root,stayMarks.root);
   // Saved vessel stitches stay on the vessel and turn with it (anastomosis plan step 2).
   // Saved stitch positions (vessel turn angle at each save) and the suggested count by circumference (src/gameplay/vesselStitchCount.ts).
   const vesselAngles:number[]=[];
@@ -341,7 +341,7 @@ try {
     nerveTwist=micro?startingTwist():0;artery.setFascicleTwist(nerveTwist);
     dilation=1;intimaTorn=false;artery.setDilation(1);dilateButton.hidden=!micro||microSelect.value==='nerve';
     for(const button of nerveButtons)button.hidden=!micro;
-    vesselFrame.setAxisHeight(microProfile(resolveMicroTarget(microSelect.value)).centerY);vesselFrame.setAngle(0);vesselStitchesView.clear();vesselAngles.length=0;patency.clear();patencyFlow.clear();vesselBites.length=0;vesselChecks.reset();
+    vesselFrame.setAxisHeight(microProfile(resolveMicroTarget(microSelect.value)).centerY);vesselFrame.setAngle(0);vesselStitchesView.clear();vesselAngles.length=0;patency.clear();patencyFlow.clear();backWallMarks.clear();vesselBites.length=0;vesselChecks.reset();
     for(const button of vesselTurnButtons)button.hidden=!micro;
     (document.querySelector('#stay-field') as HTMLElement).hidden=!micro;
     stayMarks.update(microProfile(resolveMicroTarget(microSelect.value)),stayPlan(),micro);
