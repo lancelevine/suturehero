@@ -247,3 +247,4 @@ Moved here from the handoff Status block on 2026-11-27; details are in
 - [ ] Build 0.345: microsurgery, Dilate left a few times only; the note should report each end, and the lumen at the join should stay narrow until the right end is dilated too.
 - [ ] Build 0.350: Sandbox, practise ~15 s, press Clip of replay; the downloaded video should show the slow-motion replay with the title, timer and instructions.
 - [ ] Build 0.358: Sandbox, after a pass let the thread hook over the forceps shaft and pull; the scorecard's Tissue handling should count "Thread caught on an instrument". Normal passes should not count it.
+- [ ] Build 0.349: after a few normal passes (pulling the thread through as usual), does the scorecard count "Thread dragged across the field"? It should only count when the taut thread lies on the skin well away (>1 cm) from the wound. If normal pulls count, the rule is too strict.

@@ -76,7 +76,7 @@ entry when finishing.
 
 - Lance chose this rework. New `src/gameplay/threadCatch.ts` (+ test): `caughtOn` finds ≥ 2 thread points within capsule radius + 0.01 of an instrument not holding the needle; `ThreadCatchCheck` counts each pulled (tension ≥ 0.9) catch lasting ≥ 0.3 s. Read-only: `InstrumentThreadContact.shapes` getter added (no physics change). Updated per frame in `main.ts` for the Sandbox needle thread (not during free knot tying); `threadCatch` in Tissue handling.
 - Checked: unit tests (gameplay, suture contact), tsc, size, docs, check-sandbox, check-free-tying, check-profiler; a check-sandbox run read the count afterwards: 0 catches in normal passes (no false alarms there). Firing on a real catch is covered by unit tests only.
-- Found: the same run counted 2 thread *drags* (0.349), possibly false alarms from the scripted pulls; to look at next.
+- Found: the same run counted 2 thread *drags* (0.349). check-sandbox teleports the needle and driver (`grasp.release`, needle repositioned each drive), which snaps the thread taut with its tail on the skin, so these are most likely test artifacts, not evidence of false alarms in real use. Thresholds left unchanged; to judge on hardware (checklist item added).
 - Lance: catch the thread on the forceps shaft on purpose while pulling, see the scorecard count it.
 
 ### 2026-12-01 — Claude — Step back: small items done
