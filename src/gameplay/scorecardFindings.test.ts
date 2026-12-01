@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { TISSUE_LAYERS } from '../tissue/anatomy';
 import { buildScorecard } from './scorecard';
 import { suggestedSpacingMm } from './stitchDensity';
+import { motionFinding } from './scorecardFindings';
 import { countFinding, crushFinding, edgePresentationFinding, rotationFinding, stitchOutcomeFinding, tailLengthFinding } from './scorecardFindings';
 import { airKnotFinding, countLevel, knotPlacementFinding, threadCrimpFinding, unevenPullFinding } from './scorecardFindings';
 import { gapScanFinding, planFinding, pullFinding, siteTargetsFinding, wrapFinding } from './scorecardFindings';
@@ -122,5 +123,14 @@ describe('scorecard findings', () => {
     expect(edgePresentationFinding({ everted: 0, flat: 0 })).toBeNull();
     expect(edgePresentationFinding({ everted: 7, flat: 3 })!.level).toBe('fair');
     expect(countFinding('tipCollisions', 2, 'Tip collisions')).toEqual({ metric: 'tipCollisions', level: 'poor', text: 'Tip collisions: 2' });
+  });
+
+  it('grades motion by the weakest skill tier', () => {
+    expect(motionFinding(undefined)).toBeNull();
+    const base = { seconds: 10, pathLengthCm: 1, path: [], ideal: null, speed: [] };
+    expect(motionFinding({ ...base, smoothness: 0.95, accuracyMm: 0.4, jawsControl: 0.95 })!.level).toBe('good');
+    const finding = motionFinding({ ...base, smoothness: 0.95, accuracyMm: 1.2, jawsControl: null })!;
+    expect(finding.level).toBe('fair');
+    expect(finding.text).toContain('Accuracy');
   });
 });

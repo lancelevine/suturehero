@@ -133,7 +133,7 @@ const app=document.querySelector<HTMLDivElement>('#app')!;
 /** User-facing build number: bump for each user-visible change (AGENTS.md → Versioning). */
 /** Camera-driven instruments stay inside this box (scene units); allocated once, not per frame. */
 const CAMERA_POSE_MIN=new THREE.Vector3(-4,.15,-3),CAMERA_POSE_MAX=new THREE.Vector3(4,4,4);
-const APP_BUILD='0.335';
+const APP_BUILD='0.336';
 app.innerHTML=practicePageMarkup({build:APP_BUILD,buildInfo:__SUTUREHERO_BUILD__,revision:__SUTUREHERO_REVISION__});
 const workspaceLayout=mountWorkspaceLayout(app);
 mountCalibrationPanel(workspaceLayout.calibrationHost);
@@ -393,7 +393,7 @@ try {
   // Running stitch: locks and tie-off (ui/runningStitchNotes.ts).
   const {tieOff:tieOffNote,lock:lockNote}=mountRunningStitch(view.scene,session,needle).notes;
   // Needle handling and tying notes (ui/tyingNotes.ts).
-  const tyingNotes=mountTyingNotes(session,tools,grasp);pageFindings.register(()=>session.freeKnot.active?unevenPullFinding(tyingNotes.checks.uneven.episodes):null).register(()=>session.freeKnot.active?threadCrimpFinding(tyingNotes.checks.crimp):null);
+  const tyingNotes=mountTyingNotes(session,tools,grasp);pageFindings.register(()=>session.freePass.passes.length?countFinding('driverGrip',tyingNotes.checks.driverGrip.episodes,'Loose driver grip'):null).register(()=>session.freeKnot.active?unevenPullFinding(tyingNotes.checks.uneven.episodes):null).register(()=>session.freeKnot.active?threadCrimpFinding(tyingNotes.checks.crimp):null);
   const {twist:twistNote,crimp:crimpNote,driverGrip:driverGripNote,stretch:stretchNote,unevenPull:unevenPullNote,knotTime:knotTimeNote}=tyingNotes.notes;
   // Expert ghost replay (ui/ghostReplay.ts).
   const ghostReplay=mountGhostReplay({scene:view.scene,toolsHost:document.querySelector('.workspace-view-tools'),tools,now:()=>session.clock.secondsSoFar,demoRunning:()=>!!demo?.running});

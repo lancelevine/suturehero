@@ -72,6 +72,10 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-01 — Claude — Scorecard: cut-through, driver grip, motion (build 0.336)
+
+- `tyingNotes` counts loose-driver-grip warnings (`checks.driverGrip.episodes`; not reset on a new session yet); `motionFinding` (weakest skill tier). 30 of 31 adapters; only knotTimer left (needs a standard to grade against: personal best?). Checked: unit tests, tsc, size, docs, check-sandbox.
+
 ### 2026-12-01 — Claude — Scorecard: six more (build 0.335)
 
 - `crushFinding`, `rotationFinding`, `edgePresentationFinding`, `countFinding` (sawingPulls, tipCollisions, needleHandling drops) registered in `main.ts`. 27 of 31 adapters. Left: cutThrough, driverGrip, skillAnalysis (motion), knotTimer. Checked: unit tests, tsc, size, docs, check-sandbox.

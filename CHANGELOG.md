@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.336 — Scorecard: cut-through, driver grip, motion
+
+- The scorecard also grades cut-throughs and loose driver grips (Tissue handling) and motion (Efficiency: the weakest of the smoothness, accuracy and jaws-control tiers).
+
 ## Build 0.335 — Scorecard: tissue handling and efficiency
 
 - The scorecard now also grades crushing grips, needle rotation and edge presentation (Tissue handling), sawing pulls, and tip collisions and needle drops (Efficiency).

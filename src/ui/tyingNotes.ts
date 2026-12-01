@@ -26,6 +26,7 @@ export function mountTyingNotes(session: PracticeSession, tools: readonly Instru
   const twist = new ThreadTwist();
   const crimp = new ThreadCrimpCheck();
   const uneven = new UnevenPullCheck();
+  const driverGripState = { episodes: 0, warned: false };
   const timer = new KnotTimer();
   const storage = (() => { try { return localStorage; } catch { return null; } })();
   let bestKnot = loadBestKnot(storage);
@@ -44,7 +45,13 @@ export function mountTyingNotes(session: PracticeSession, tools: readonly Instru
       if (free.active) for (const tool of tools) crimp.update(tool.id, free.grips.has(tool.id) && tool.jawSensed, tool.openness);
       return free.active ? describeCrimps(crimp) : '';
     },
-    driverGrip: () => driverGripWarning({ sensed: driver.jawSensed, holdingNeedle: grasp.holder === driver, inTissue: session.freePass.inTissue || session.pass.phase === 'passing', openness: driver.openness, fineNeedle: session.environment.id === 'microsurgery' }),
+    driverGrip: () => {
+      const warning = driverGripWarning({ sensed: driver.jawSensed, holdingNeedle: grasp.holder === driver, inTissue: session.freePass.inTissue || session.pass.phase === 'passing', openness: driver.openness, fineNeedle: session.environment.id === 'microsurgery' });
+      // Count each new loose-grip warning for the scorecard.
+      if (warning && !driverGripState.warned) driverGripState.episodes++;
+      driverGripState.warned = Boolean(warning);
+      return warning;
+    },
     stretch: () => {
       const free = session.freeKnot;
       if (!onSkin() || !free.active) return '';
@@ -69,5 +76,5 @@ export function mountTyingNotes(session: PracticeSession, tools: readonly Instru
       return describeKnotTime(timer, now, bestKnot, !!free.sequence?.locked, free.seatedThrows >= throws && throws > 0);
     },
   };
-  return { notes, resetTwist: () => twist.reset(), checks: { uneven, crimp } };
+  return { notes, resetTwist: () => twist.reset(), checks: { uneven, crimp, driverGrip: driverGripState } };
 }

@@ -21,6 +21,8 @@ import { describeKnotPlacement, type KnotSide } from './knotPlacement';
 import { describePulls, type PullVerdict } from './pullDirection';
 import { describeWraps, type WrapPlacementCheck } from './wrapPlacement';
 import type { TargetResult } from './sandboxSummary';
+import type { SkillReport } from './skillAnalysis';
+import { skillTier } from './skillTiers';
 import { comparePlan, describePlan, PLAN_TOLERANCE_MM } from './planVsActual';
 import { WOUND_ENDS } from './stitchOrder';
 import { describeStitchDensity, gradeStitchDensity } from './stitchDensity';
@@ -231,4 +233,21 @@ export function edgePresentationFinding(counts: Record<string, number>): Finding
 /** A count of events this session to a finding (none good, one fair, more poor). */
 export function countFinding(metric: string, count: number, label: string): Finding {
   return { metric, level: countLevel(count), text: `${label}: ${count}` };
+}
+
+/** Motion (Skill Analysis): the worst of the smoothness, accuracy and jaws-control tiers; gold or
+ * silver good, bronze fair, below bronze poor. */
+export function motionFinding(report: SkillReport | undefined): Finding | null {
+  if (!report) return null;
+  const labels = ['Smoothness', 'Accuracy', 'Jaws control'];
+  const rank = { gold: 3, silver: 2, bronze: 1 } as const;
+  const measured = labels.filter((label) => {
+    const value = label === 'Smoothness' ? report.smoothness : label === 'Accuracy' ? report.accuracyMm : report.jawsControl;
+    return value !== null && value !== undefined;
+  });
+  if (!measured.length) return null;
+  const tiers = measured.map((label) => ({ label, tier: skillTier(label, report) }));
+  const worst = tiers.reduce((a, b) => ((a.tier ? rank[a.tier] : 0) <= (b.tier ? rank[b.tier] : 0) ? a : b));
+  const level: FindingLevel = !worst.tier ? 'poor' : worst.tier === 'bronze' ? 'fair' : 'good';
+  return { metric: 'skillAnalysis', level, text: `Motion: weakest is ${worst.label} (${worst.tier ?? 'below bronze'})` };
 }
