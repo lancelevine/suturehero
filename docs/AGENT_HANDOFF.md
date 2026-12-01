@@ -72,6 +72,11 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-01 — Claude — Scorecard core (decision 1), not yet shown in the app
+
+- New `src/gameplay/scorecard.ts` (+ test): the five areas as Lance approved (`skillAnalysis` stands for the motion metrics), `buildScorecard(findings)` sorts worst first and gives a tier from the share of good findings (gold ≥ 90 %, silver ≥ 70 %, bronze ≥ 50 %; practice targets). METRICS.md regenerated. Checked: unit test, tsc, docs test.
+- Next (several sessions): give each of the 31 metrics a `Finding` adapter (good/fair/poor + text), then a Scorecard panel. No metric changes.
+
 ### 2026-12-01 — Claude — Lance's answers applied: happy-dom, CI list
 
 - Added `happy-dom` 20.14.6 (dev only) and the first DOM unit test, `src/ui/firstRun.dom.test.ts` (welcome-tour reopen). Removed `check-guided-calibration` from `DEFAULT_CHECKS`/`CHECK_SECONDS` in `scripts/ci-browser-checks.mjs` (Lance OK); it still runs by name locally.

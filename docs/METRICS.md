@@ -8,7 +8,7 @@ simulator, not a validated benchmark, unless a line says otherwise. Distances ar
 millimetres in the simulator (27 mm per scene unit for skin; ~2.5 mm per unit under the microscope).
 Never treat these numbers as clinical assessments.
 
-74 metrics.
+75 metrics.
 
 ## airKnot
 
@@ -464,6 +464,12 @@ Tuning values (illustrative):
 
 - `SAWING_TENSION` = 1.35
 - `SAWING_MIN_SECONDS` = 0.1
+
+## scorecard
+
+Source: `src/gameplay/scorecard.ts`
+
+Core scorecard (Lance, 2026-12-01): groups the existing metrics into five areas without changing them. Each area shows its worst finding first and a bronze/silver/gold tier from the share of its findings that are fine. Tier cut-offs are practice targets in this sim, not validated standards.
 
 ## siteTargets
 
