@@ -12,6 +12,7 @@ import { biteShape, describeBiteShapes } from '../gameplay/biteShape';
 import { describeBiteDepths } from '../gameplay/biteDepth';
 import { describeDeadSpace } from '../gameplay/deadSpace';
 import { describeEndStitches } from '../gameplay/endStitchDepth';
+import { weeklyCsv } from '../gameplay/weeklyReport';
 import { describeEdgeShear } from '../gameplay/edgeShear';
 import { describeNextDrill } from '../gameplay/nextDrill';
 import { describeFirstPass } from '../gameplay/firstPassRate';
@@ -96,7 +97,7 @@ export function mountSandboxSummaryPanel(host: HTMLElement, source: SandboxSourc
   panel.innerHTML = `<h3>Sandbox session</h3><div class="sandbox-warmup"><button type="button" data-action="warmup">Start 5-minute warm-up</button><span class="sandbox-warmup-status" role="status"></span></div><p class="sandbox-summary-line" role="status"></p><ul class="sandbox-scorecard" aria-label="Scorecard"></ul><p class="sandbox-spacing"></p><p class="sandbox-bites"></p><p class="sandbox-depths"></p><p class="sandbox-shapes"></p><p class="sandbox-patterns"></p><p class="sandbox-thread"></p><p class="sandbox-hands"></p><ul class="sandbox-targets"></ul>
 <details><summary>Instructor targets</summary><form class="sandbox-target-form">${TARGET_FIELDS.map((f) => `<label>${f.label} <input type="number" name="${f.key}" step="${f.step}" min="0"></label>`).join('')}<button type="button" data-action="defaults">Defaults</button></form></details>
 <label class="sandbox-trainee">Trainee name or ID <input type="text" name="trainee" maxlength="80" autocomplete="off"></label>
-<div class="sandbox-summary-actions"><button type="button" data-action="save">Save session to progress</button><button type="button" data-action="export">Export session JSON</button><button type="button" data-action="stitches-csv">Export stitches CSV</button><button type="button" data-action="progress-csv">Export progress CSV</button></div><p class="sandbox-trend"></p><div class="closure-gallery" aria-label="Closure gallery"></div>
+<div class="sandbox-summary-actions"><button type="button" data-action="save">Save session to progress</button><button type="button" data-action="export">Export session JSON</button><button type="button" data-action="stitches-csv">Export stitches CSV</button><button type="button" data-action="progress-csv">Export progress CSV</button><button type="button" data-action="weekly-csv" title="Saved sessions grouped by week (sessions, passes, tears, mean bite, secure knots)">Weekly report (CSV)</button></div><p class="sandbox-trend"></p><div class="closure-gallery" aria-label="Closure gallery"></div>
 <small>Approximate practice measures (mm on the practice scale); not a validated assessment.</small>`;
   host.append(panel);
   const form = panel.querySelector<HTMLFormElement>('.sandbox-target-form')!;
@@ -175,6 +176,8 @@ export function mountSandboxSummaryPanel(host: HTMLElement, source: SandboxSourc
       download(stitchesCsv(source.stitchRecords(), trainee(), source.build()), 'text/csv', fileName('stitches', 'csv'));
     } else if (action === 'progress-csv') {
       download(sessionsCsv(loadProgress(storage)), 'text/csv', fileName('progress', 'csv'));
+    } else if (action === 'weekly-csv') {
+      download(weeklyCsv(loadProgress(storage), trainee()), 'text/csv', fileName('weekly', 'csv'));
     }
   });
   let key = '';

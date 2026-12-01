@@ -8,7 +8,7 @@ simulator, not a validated benchmark, unless a line says otherwise. Distances ar
 millimetres in the simulator (27 mm per scene unit for skin; ~2.5 mm per unit under the microscope).
 Never treat these numbers as clinical assessments.
 
-80 metrics.
+81 metrics.
 
 ## airKnot
 
@@ -788,6 +788,12 @@ Tuning values (illustrative):
 
 - `STITCHES_PER_MM_DIAMETER` = 8
 - `EVEN_SPACING_TOLERANCE` = 0.25
+
+## weeklyReport
+
+Source: `src/gameplay/weeklyReport.ts`
+
+Weekly skills report (roadmap: exportable skills report, 2026-12-01): saved Sandbox sessions grouped by ISO week, for a program director or researcher to see the trend. Means are over the sessions in the week that measured them. Approximate practice-scene values.
 
 ## wrapPlacement
 

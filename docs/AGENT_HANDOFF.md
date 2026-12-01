@@ -74,6 +74,10 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-01 — Claude — Weekly skills report (build 0.353)
+
+- New `src/gameplay/weeklyReport.ts` (+ test): ISO-week grouping of saved Sandbox sessions, CSV with the export identity (name or study code). Button *Weekly report (CSV)* in the Sandbox summary. Checked: unit tests, tsc, size, docs, check-sandbox, check-layout.
+
 ### 2026-12-01 — Claude — End-stitch depth (build 0.352)
 
 - New `src/gameplay/endStitchDepth.ts` (+ test): the completed pass within 0.25 units of each apex, graded with the dead-space rule; shown on the Sandbox depth line. "Closing the wound ends" item complete in first version. Checked: unit test, tsc, size, docs, check-sandbox (asserts on that line).
