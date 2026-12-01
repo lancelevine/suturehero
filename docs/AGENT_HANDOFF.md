@@ -8,7 +8,8 @@ entry when finishing.
 
 - **In progress:** Claude — autonomous work down the ROADMAP work order (started 2026-11-30); now step 0, development speed.
 - **Plan:** *Work order* at the top of `ROADMAP.md` (agreed 2026-11-30). When working on its own, Claude posts a short daily summary in its session.
-- **Questions for Lance:** (none open; Lance chose thread catching next, 2026-12-01)
+- **Questions for Lance:**
+  1. (2026-12-01) Thread catching is done (0.358–0.359; tangles in 0.360 behind `?threadTangle=1`). Next rework: slip-knot conversion, moving wound, or needle drag by point type? Or slow the scheduled resumes until hardware feedback?
 - **Decisions (Lance, 2026-12-01, second set):** study exports keep dates only (done, 0.356); microscope tremor shown at 4× (done, 0.356); the 20-pass endurance run is enough (no longer wound); 3 throws stays the secure-knot rule for every material ("3 is good if done perfectly"); rig-guide gaps deferred; Lance works through the hardware checklist when he can.
 - **Decisions (Lance, 2026-12-01):** (1) five-domain scorecard: yes, to build — Bite placement (biteConsistency, biteDepth, biteShape, deadSpace, siteTargets, planVsActual, stitchOrder, stitchDensity), Knot quality (stitchOutcome, airKnot, unevenPull, knotPlacement, pullDirection, wrapPlacement, tailLength), Tissue handling (crushScore, edgePresentation, rotationScore, sawingPulls, cutThrough, driverGrip, threadCrimp), Closure result (gapScan, stepOff, edgeShear, healingOutlook), Efficiency (motion metrics, firstPassRate, needleHandling, tipCollisions, knotTimer); each shows its worst finding first and a bronze/silver/gold tier from the existing skill tiers, without changing the metrics; (2) vessel layer shares 30/60/10 and messages: approved;
   (3) `happy-dom` dev dependency: yes (added, pinned 20.14.6; DOM tests are `*.dom.test.ts`); (4) `check-guided-calibration` out of
@@ -72,9 +73,13 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-01 — Claude — Code review of builds 0.355–0.360
+
+- `/code-review low` 14be7ea..HEAD (rotation per bite, study dates, 4× tremor, first-pass by site, thread catching, tangles): no findings.
+
 ### 2026-12-01 — Claude — CI: check-marker-rest failed once
 
-- The 0.359 deploy run failed on `check-marker-rest` ("stationary pose must survive visibility/overlap changes", twice with the CI retry). 0.359 only changed thread-catching code in `main.ts`; the check passes 3/3 locally. Treated as a CI flake for now; the 0.360 run (same code) will show whether it repeats.
+- The 0.359 deploy run failed on `check-marker-rest` ("stationary pose must survive visibility/overlap changes", twice with the CI retry). 0.359 only changed thread-catching code in `main.ts`; the check passes 3/3 locally. Treated as a CI flake: the 0.360 run (same code) passed.
 
 ### 2026-12-01 — Claude — Thread tangles behind a switch (build 0.360)
 
