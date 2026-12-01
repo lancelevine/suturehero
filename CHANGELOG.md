@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.323 — Speed drift in endurance mode
+
+- Endurance mode's line also shows the time per pass for the first five against the last five (e.g. `20 → 40 s per pass (slowing)`). The first pass's time counts from the start of the session.
+
 ## Build 0.322 — Tremor drift in endurance mode
 
 - Endurance mode's line now also shows tip tremor for the first five passes against the last five (e.g. `tremor 0.10 → 0.30 mm (getting worse)`), next to the precision drift. Approximate.

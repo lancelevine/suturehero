@@ -124,7 +124,7 @@ import {describePlan} from './gameplay/planVsActual';
 import {PlanMarks} from './scene/PlanMarks';
 import {mountFirstRun,mountFirstRunReplay} from './ui/firstRun';import {mountProblemReport} from './ui/problemReport';
 import {MistakeLog,mountReplayTimeline} from './ui/replayTimeline';
-import {describeEndurance,EnduranceTremor} from './gameplay/endurance';
+import {describeEndurance,EnduranceDrift} from './gameplay/endurance';
 import {TAPER_IN_SKIN_TEAR_FACTOR} from './gameplay/PracticeSession';
 import {describeDilation,dilateStep} from './gameplay/vesselDilation';
 import {describeLumenNarrowing,lumenNarrowingPercent} from './gameplay/lumenNarrowing';
@@ -133,7 +133,7 @@ const app=document.querySelector<HTMLDivElement>('#app')!;
 /** User-facing build number: bump for each user-visible change (AGENTS.md → Versioning). */
 /** Camera-driven instruments stay inside this box (scene units); allocated once, not per frame. */
 const CAMERA_POSE_MIN=new THREE.Vector3(-4,.15,-3),CAMERA_POSE_MAX=new THREE.Vector3(4,4,4);
-const APP_BUILD='0.322';
+const APP_BUILD='0.323';
 app.innerHTML=practicePageMarkup({build:APP_BUILD,buildInfo:__SUTUREHERO_BUILD__,revision:__SUTUREHERO_REVISION__});
 const workspaceLayout=mountWorkspaceLayout(app);
 mountCalibrationPanel(workspaceLayout.calibrationHost);
@@ -694,7 +694,7 @@ try {
   const nerveNote=()=>session.environment.id!=='microsurgery'?'':(microSelect.value==='nerve'?describeNerveAlignment(nerveTwist):describeVesselTwist(nerveTwist))+' · ';
   const unequalNote=()=>unequalExercise&&session.environment.id==='skin'?describeUnequalEdges(session.freePass.passes)+' · ':'';
   const planNote=()=>{if(!plannedZ.length||session.environment.id!=='skin')return '';const actual=session.freePass.passes.filter(p=>p.exit&&!p.torn).map(p=>(p.entry.z+p.exit!.z)/2);const text=describePlan(plannedZ,actual);return text?text+' · ':'';};
-  const enduranceTremor=new EnduranceTremor(),enduranceNote=()=>enduranceExercise&&session.environment.id==='skin'?describeEndurance(session.freePass.passes,enduranceTremor.update(session.freePass.passes.filter(p=>p.exit).length,skillRecorder.tremorTotals()))+' · ':'';
+  const enduranceDrift=new EnduranceDrift(),enduranceNote=()=>{if(!enduranceExercise||session.environment.id!=='skin')return '';const drift=enduranceDrift.update(session.freePass.passes.filter(p=>p.exit).length,skillRecorder.tremorTotals(),session.clock.secondsSoFar);return describeEndurance(session.freePass.passes,drift.tremorPerPass,drift.secondsPerPass)+' · ';};
   const backWallNote=()=>{if(session.environment.id!=='microsurgery'||session.pass.phase!=='passing')return '';const bite=vesselBiteNote({centreY:session.pass.center.y,radius:session.pass.radius},microProfile(resolveMicroTarget(microSelect.value)),stayShape(artery.stayTension).height);if(bite.backWall)patency.markCaught();return bite.text?bite.text+' · ':'';};
   const stitchStepElements=Array.from(document.querySelectorAll<HTMLElement>('[data-stitch-step]'));
   let markedStitchStep=-1;

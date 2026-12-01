@@ -80,6 +80,10 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-01 — Claude — Speed drift in endurance mode (build 0.323)
+
+- `EnduranceTremor` became `EnduranceDrift` (`src/gameplay/endurance.ts`): also records seconds per pass (session clock); `describeEndurance` adds first-5 vs last-5 time. The first pass's time includes setup from session start (known limitation). Checked: unit test, tsc, docs test, size test.
+
 ### 2026-12-01 — Claude — Tremor drift in endurance mode (build 0.322, step 11)
 
 - `EnduranceTremor` in `src/gameplay/endurance.ts` splits the running session tremor (`SkillRecorder.tremorTotals()`) into per-pass values; `describeEndurance` adds first-5 vs last-5 tremor. METRICS.md regenerated. Checked: unit tests, tsc, docs test, size test. Not done: speed drift, graphs, longer incision.
