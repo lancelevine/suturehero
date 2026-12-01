@@ -72,6 +72,10 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-01 — Claude — Endurance drift graphs (build 0.343)
+
+- New `src/ui/sparkline.ts` and `src/ui/enduranceChart.ts` (+ DOM test), mounted after `#exercise-readout` while an endurance run is on. Checked: DOM unit test, tsc, size, check-layout, check-sandbox, check-mode-picker, check-practice-setup, check-targeting. Not seen by eye during a real endurance run.
+
 ### 2026-12-01 — Claude — Scorecard trends (build 0.342)
 
 - New `src/gameplay/scorecardHistory.ts` (+ test, key `suturehero.scorecardHistory.v1`, last 50): tiers saved with *Save session to progress*; `renderScorecard` marks ↑/↓/= against sessions saved before the page opened. Checked: unit tests, tsc, size, docs, check-sandbox (the only check touching the save button / scorecard).

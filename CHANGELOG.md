@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.343 — Endurance drift graphs
+
+- During an endurance run, three small line graphs under the instruction line show precision (entry/exit symmetry), tremor and time for each pass, with the first and last values.
+
 ## Build 0.342 — Scorecard trends
 
 - *Save session to progress* now also saves each scorecard area's tier. The Sandbox scorecard marks each area ↑, ↓ or = against your last saved session (kept in this browser, last 50 sessions).

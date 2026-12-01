@@ -37,3 +37,6 @@ button:disabled{opacity:.45;cursor:default;background:transparent}.toolbar{flex-
 .sandbox-scorecard [data-tier="silver"] .scorecard-tier{color:#c9d3dd}
 .sandbox-scorecard [data-tier="bronze"] .scorecard-tier{color:#d4915b}
 .sandbox-scorecard [data-tier="pending"]{opacity:.6}
+/* Endurance drift graphs (src/ui/enduranceChart.ts, 2026-12-01). */
+.endurance-chart{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:11px;margin:4px 0}
+.endurance-chart .sparkline-row{display:flex;align-items:center;gap:6px}
