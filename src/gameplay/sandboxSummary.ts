@@ -12,6 +12,8 @@ import { reviewStitchOrder, type StitchOrderReview } from './stitchOrder';
 export interface SandboxStitchInfo {
   siteZ: number;
   review: readonly string[];
+  /** Height difference between the two edges at the tied stitch (scene units; stepOff.ts). */
+  mismatch?: number;
 }
 
 export interface SandboxSummary {

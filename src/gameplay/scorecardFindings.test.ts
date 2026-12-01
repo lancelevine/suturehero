@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { TISSUE_LAYERS } from '../tissue/anatomy';
 import { buildScorecard } from './scorecard';
-import { biteConsistencyFinding, biteShapeFinding, edgeShearFinding, healingOutlookFinding, passFindings, shareLevel, stitchOrderFinding } from './scorecardFindings';
+import { biteConsistencyFinding, biteShapeFinding, edgeShearFinding, healingOutlookFinding, passFindings, shareLevel, stepOffFinding, stitchOrderFinding } from './scorecardFindings';
 
 describe('scorecard findings', () => {
   it('grades a share of fine passes', () => {
@@ -41,5 +41,11 @@ describe('scorecard findings', () => {
     expect(healingOutlookFinding({ reviews: [], spacingMm: [] })).toBeNull();
     expect(healingOutlookFinding({ reviews: [['Edges everted']], spacingMm: [] })!.level).toBe('good');
     expect(healingOutlookFinding({ reviews: [['gap open', 'inverted']], spacingMm: [] })!.level).toBe('poor');
+  });
+
+  it('grades step-offs by the share of level stitches', () => {
+    expect(stepOffFinding([], 10)).toBeNull();
+    expect(stepOffFinding([{ mismatch: 0 }, { mismatch: 0.01 }], 10)!.level).toBe('good');
+    expect(stepOffFinding([{ mismatch: 0 }, { mismatch: 0.2 }], 10)!.level).toBe('poor');
   });
 });

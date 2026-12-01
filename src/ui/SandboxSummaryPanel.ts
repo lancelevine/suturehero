@@ -1,6 +1,6 @@
 import { describeBiteHands } from '../gameplay/biteHand';
 import { buildScorecard } from '../gameplay/scorecard';
-import { biteConsistencyFinding, biteShapeFinding, edgeShearFinding, healingOutlookFinding, passFindings, stitchOrderFinding } from '../gameplay/scorecardFindings';
+import { biteConsistencyFinding, biteShapeFinding, edgeShearFinding, healingOutlookFinding, passFindings, stepOffFinding, stitchOrderFinding } from '../gameplay/scorecardFindings';
 import { renderScorecard } from './scorecardView';
 import { describeThreadBudget } from '../gameplay/threadBudget';
 import { describePatterns, recognisePatterns } from '../gameplay/stitchPatterns';
@@ -206,6 +206,7 @@ export function mountSandboxSummaryPanel(host: HTMLElement, source: SandboxSourc
         s.stitchOrder ? stitchOrderFinding(s.stitchOrder) : null,
         biteShapeFinding(done.map((p) => biteShape(p.depth, Math.hypot(p.exit!.x - p.entry.x, p.exit!.z - p.entry.z)))),
         edgeShearFinding(passes.map((p) => ({ entryEdgeMm: p.entryEdge * SCENE_MM_PER_UNIT, exitEdgeMm: p.exitEdge === null ? null : p.exitEdge * SCENE_MM_PER_UNIT }))),
+        stepOffFinding(source.stitches(), SCENE_MM_PER_UNIT),
         healingOutlookFinding({ reviews: source.stitches().map((st) => st.review), spacingMm: s.spacingMm }),
       ].filter((f) => f !== null);
       renderScorecard(panel.querySelector<HTMLElement>('.sandbox-scorecard')!, buildScorecard(findings));

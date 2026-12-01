@@ -12,6 +12,7 @@ import { describeBiteConsistency, type BiteConsistency } from './biteConsistency
 import { describeStitchOrder, type StitchOrderReview } from './stitchOrder';
 import { describeBiteShapes, type BiteShape } from './biteShape';
 import { describeEdgeShear, edgeShiftMm, MAX_SHIFT_MM } from './edgeShear';
+import { describeStepOffs, STEP_OFF_MM } from './stepOff';
 import { describeHealingOutlook, healingOutlook, type OutlookInput } from './healingOutlook';
 
 /** Share of passes that must be fine for "good" and for "fair". */
@@ -87,4 +88,11 @@ export function healingOutlookFinding(input: OutlookInput): Finding | null {
   if (!result) return null;
   const level: FindingLevel = result.issues.length === 0 ? 'good' : result.issues.length === 1 ? 'fair' : 'poor';
   return { metric: 'healingOutlook', level, text: describeHealingOutlook(input) };
+}
+
+/** Step-off: share of tied stitches whose edges are level within STEP_OFF_MM. */
+export function stepOffFinding(sites: ReadonlyArray<{ mismatch?: number }>, mmPerUnit: number): Finding | null {
+  if (!sites.length) return null;
+  const level = sites.filter((site) => Math.abs(site.mismatch ?? 0) * mmPerUnit <= STEP_OFF_MM).length;
+  return { metric: 'stepOff', level: shareLevel(level / sites.length), text: describeStepOffs(sites) };
 }

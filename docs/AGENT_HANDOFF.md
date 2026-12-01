@@ -72,6 +72,11 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-01 — Claude — Scorecard: step-off (build 0.326)
+
+- `SandboxStitchInfo.mismatch` (passed from `main.ts`), `stepOffFinding` in the Sandbox scorecard. 9 of 31 adapters. Checked: unit tests, tsc, size, docs, check-sandbox.
+- CI: `check-running-lock` timed out once (360 s) on the 0.324 run and passed on 0.325; watch for repeats.
+
 ### 2026-12-01 — Claude — Scorecard: healing outlook (build 0.325)
 
 - `healingOutlookFinding` (0 issues good, 1 fair, more poor) wired into the Sandbox scorecard. 8 of 31 adapters. stepOff/gapScan need the tied sites' mismatch passed to the Sandbox panel (next). Checked: unit tests, tsc, size test, docs test.

@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.326 — Scorecard: step-off
+
+- The scorecard's Closure result area also grades step-offs: the share of tied stitches whose edges are level within 0.5 mm.
+
 ## Build 0.325 — Scorecard: closure result
 
 - The scorecard's Closure result area now uses the healing outlook (illustrative, not clinical): no issues Gold-level good, one issue fair, more poor.
