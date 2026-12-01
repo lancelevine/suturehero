@@ -72,6 +72,10 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-01 — Claude — Thread catching while tying (build 0.359)
+
+- `main.ts`: while a free knot is active, `ThreadCatchCheck` reads both strands against the forceps only (driver wraps are intended), "pulled" = either strand's demand ≥ `HARD_DEMAND`; finding also shown while tying. A check-free-tying run counted 0 catches (no false alarms in the scripted tie). Checked: tsc, size, check-free-tying, check-sandbox.
+
 ### 2026-12-01 — Claude — Thread catching on instruments (build 0.358)
 
 - Lance chose this rework. New `src/gameplay/threadCatch.ts` (+ test): `caughtOn` finds ≥ 2 thread points within capsule radius + 0.01 of an instrument not holding the needle; `ThreadCatchCheck` counts each pulled (tension ≥ 0.9) catch lasting ≥ 0.3 s. Read-only: `InstrumentThreadContact.shapes` getter added (no physics change). Updated per frame in `main.ts` for the Sandbox needle thread (not during free knot tying); `threadCatch` in Tissue handling.

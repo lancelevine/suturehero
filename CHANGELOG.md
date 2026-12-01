@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.359 — Thread catching while tying
+
+- Thread catching now also covers knot tying: a loaded strand lying against the forceps when they are not gripping it counts. Wraps on the needle driver are part of the instrument tie and are not counted.
+
 ## Build 0.358 — Thread catching on instruments
 
 - The scorecard's Tissue handling area counts the thread catching on an instrument: the pulled thread lying against an instrument that is not holding it (shaft or jaws) for at least 0.3 s. Sandbox needle thread only for now, not while tying. Approximate; does not change the thread physics.
