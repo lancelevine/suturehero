@@ -57,3 +57,11 @@ it('keeps whole-session tremor beyond the history window', () => {
   expect(report.tremorMm).toBeCloseTo(0);
   expect(report.sessionTremorMm).toBeGreaterThan(0);
 });
+
+it('reports tip path per needle entry', () => {
+  const recorder = new SkillRecorder();
+  expect(recorder.report(0, []).pathPerPassCm).toBeNull();
+  recorder.add({ t: 0, x: 0, z: 0, holding: false, safeHold: true });
+  recorder.add({ t: 0.05, x: 100, z: 0, holding: false, safeHold: true });
+  expect(recorder.report(0, [], [{ x: 0, z: 0 }, { x: 1, z: 0 }]).pathPerPassCm).toBeCloseTo(5);
+});

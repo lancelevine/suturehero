@@ -32,6 +32,7 @@ export function skillRows(report: SkillReport): Array<{ label: string; value: st
   return [
     { label: 'Time', value: formatClock(report.seconds), help: 'Time since the practice session started', good: false },
     { label: 'Path length', value: `${report.pathLengthCm.toFixed(1)} cm`, help: 'Distance the needle-driver tip has travelled', good: false },
+    ...(report.pathPerPassCm === undefined ? [] : [{ label: 'Path per stitch', value: report.pathPerPassCm === null ? '–' : `${report.pathPerPassCm.toFixed(1)} cm`, help: 'Needle-driver tip travel per needle entry (economy of motion; lower is more economical)', good: false }]),
     { label: 'Smoothness', value: pct(report.smoothness), help: 'Share of movement without abrupt speed changes', good: (report.smoothness ?? 0) >= 0.8 },
     { label: 'Accuracy', value: report.accuracyMm === null ? '–' : `${report.accuracyMm.toFixed(1)} mm`, help: 'Mean entry/exit symmetry of completed needle passes', good: report.accuracyMm !== null && report.accuracyMm <= 1 },
     { label: 'Jaws control', value: pct(report.jawsControl), help: 'Share of forceps hold time without over-stretching or slipping the skin', good: (report.jawsControl ?? 0) >= 0.8 },

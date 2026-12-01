@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.344 — Path per stitch
+
+- Skill Analysis adds **Path per stitch**: needle-driver tip travel divided by the needle entries made (economy of motion; lower is more economical). Approximate.
+
 ## Build 0.343 — Endurance drift graphs
 
 - During an endurance run, three small line graphs under the instruction line show precision (entry/exit symmetry), tremor and time for each pass, with the first and last values.

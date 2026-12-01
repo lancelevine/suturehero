@@ -72,6 +72,10 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-01 — Claude — Path per stitch (build 0.344)
+
+- `SkillReport.pathPerPassCm` (whole path / needle entries) shown in Skill Analysis. Checked: unit tests (src/ui, skillAnalysis), tsc, size, docs, check-sandbox (no check reads the Skill Analysis panel).
+
 ### 2026-12-01 — Claude — Endurance drift graphs (build 0.343)
 
 - New `src/ui/sparkline.ts` and `src/ui/enduranceChart.ts` (+ DOM test), mounted after `#exercise-readout` while an endurance run is on. Checked: DOM unit test, tsc, size, check-layout, check-sandbox, check-mode-picker, check-practice-setup, check-targeting. Not seen by eye during a real endurance run.

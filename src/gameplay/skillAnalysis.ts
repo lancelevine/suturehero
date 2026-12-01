@@ -43,6 +43,8 @@ export interface SkillReport {
   tremorMm?: number | null;
   /** Tip tremor over the whole session (mm RMS, same measure as `tremorMm`); null before enough samples. */
   sessionTremorMm?: number | null;
+  /** Tip path per needle entry (cm): economy of motion per stitch; null before the first entry. */
+  pathPerPassCm?: number | null;
   /** Seconds the tip stayed below MOVING_SPEED_MM_S (economy of motion). */
   idleSeconds?: number;
   /** Driver/forceps tip bumps outside needle handoffs (src/gameplay/tipCollisions.ts), when counted. */
@@ -158,6 +160,8 @@ export class SkillRecorder {
     return {
       seconds,
       pathLengthCm: this.totalPathMm / 10,
+      // Economy of motion per stitch (roadmap, 2026-12-01): whole path over the entries made.
+      pathPerPassCm: waypoints.length ? this.totalPathMm / 10 / waypoints.length : null,
       smoothness: moving ? smooth / moving : null,
       accuracyMm: mean(passSymmetriesMm),
       jawsControl: held.length ? held.filter((s) => s.safeHold).length / held.length : null,
