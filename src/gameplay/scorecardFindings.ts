@@ -14,6 +14,8 @@ import { describeBiteShapes, type BiteShape } from './biteShape';
 import { describeEdgeShear, edgeShiftMm, MAX_SHIFT_MM } from './edgeShear';
 import type { OpenSpan } from './gapScan';
 import { AIR_KNOT_WARNING } from './airKnot';
+import { UNEVEN_WARNING } from './unevenPull';
+import { describeCrimps, type ThreadCrimpCheck } from './threadCrimp';
 import { describeKnotPlacement, type KnotSide } from './knotPlacement';
 import { describePulls, type PullVerdict } from './pullDirection';
 import { describeWraps, type WrapPlacementCheck } from './wrapPlacement';
@@ -172,4 +174,19 @@ export function knotPlacementFinding(sides: readonly KnotSide[]): Finding | null
   let level = shareLevel(off / sides.length);
   if (bothSides && level === 'good') level = 'fair';
   return { metric: 'knotPlacement', level, text: describeKnotPlacement(sides) };
+}
+
+/** Count of episodes to a level: none good, one fair, more poor. */
+export function countLevel(count: number): FindingLevel {
+  return count === 0 ? 'good' : count === 1 ? 'fair' : 'poor';
+}
+
+/** Uneven pull episodes in the current knot (call while a knot is being tied). */
+export function unevenPullFinding(episodes: number): Finding {
+  return { metric: 'unevenPull', level: countLevel(episodes), text: episodes ? `${UNEVEN_WARNING} (${episodes}×)` : 'Strand pull: both ends pulled evenly' };
+}
+
+/** Crimping grips on the thread in the current knot. */
+export function threadCrimpFinding(check: Pick<ThreadCrimpCheck, 'crimps'>): Finding {
+  return { metric: 'threadCrimp', level: countLevel(check.crimps), text: describeCrimps(check as ThreadCrimpCheck) || 'Thread grip: no crimping grips' };
 }

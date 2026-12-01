@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.332 — Scorecard: uneven pull and thread crimping
+
+- While tying, the scorecard grades uneven strand pulls (Knot quality) and crimping grips on the thread (Tissue handling): none good, one fair, more poor.
+
 ## Build 0.331 — Scorecard: air knot and knot placement
 
 - The scorecard's Knot quality area also grades air knots (current knot, from the second throw) and knot placement (share of knots off the incision; knots on both sides are at best fair).

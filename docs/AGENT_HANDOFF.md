@@ -72,6 +72,10 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-01 — Claude — Scorecard: uneven pull, thread crimp (build 0.332)
+
+- `mountTyingNotes` now also returns `checks: { uneven, crimp }`; `unevenPullFinding`, `threadCrimpFinding` (`countLevel`: 0 good, 1 fair, more poor) registered while a knot is active. 19 of 31 adapters. Checked: unit tests, tsc, size, docs, check-sandbox, check-free-tying.
+
 ### 2026-12-01 — Claude — Scorecard: air knot, knot placement (build 0.331)
 
 - `airKnotFinding`, `knotPlacementFinding`, registered in `main.ts`. 17 of 31 adapters. Left in Knot quality: stitchOutcome, unevenPull (inside `tyingNotes`), tailLength. Checked: unit tests, tsc, size, docs, check-sandbox.

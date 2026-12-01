@@ -69,5 +69,5 @@ export function mountTyingNotes(session: PracticeSession, tools: readonly Instru
       return describeKnotTime(timer, now, bestKnot, !!free.sequence?.locked, free.seatedThrows >= throws && throws > 0);
     },
   };
-  return { notes, resetTwist: () => twist.reset() };
+  return { notes, resetTwist: () => twist.reset(), checks: { uneven, crimp } };
 }

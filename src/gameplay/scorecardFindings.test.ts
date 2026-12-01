@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { TISSUE_LAYERS } from '../tissue/anatomy';
 import { buildScorecard } from './scorecard';
 import { suggestedSpacingMm } from './stitchDensity';
-import { airKnotFinding, knotPlacementFinding } from './scorecardFindings';
+import { airKnotFinding, countLevel, knotPlacementFinding, threadCrimpFinding, unevenPullFinding } from './scorecardFindings';
 import { gapScanFinding, planFinding, pullFinding, siteTargetsFinding, wrapFinding } from './scorecardFindings';
 import { FindingRegistry } from './findingRegistry';
 import { biteConsistencyFinding, biteShapeFinding, edgeShearFinding, healingOutlookFinding, passFindings, shareLevel, stepOffFinding, stitchDensityFinding, stitchOrderFinding } from './scorecardFindings';
@@ -93,5 +93,12 @@ describe('scorecard findings', () => {
     expect(knotPlacementFinding(['left', 'left'])!.level).toBe('good');
     expect(knotPlacementFinding(['left', 'right'])!.level).toBe('fair');
     expect(knotPlacementFinding(['on the incision', 'left'])!.level).toBe('poor');
+  });
+
+  it('grades uneven pulls and thread crimps by count', () => {
+    expect(countLevel(0)).toBe('good');
+    expect(unevenPullFinding(1).level).toBe('fair');
+    expect(threadCrimpFinding({ crimps: 3 }).level).toBe('poor');
+    expect(threadCrimpFinding({ crimps: 0 }).text).toContain('no crimping');
   });
 });
