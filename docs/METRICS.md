@@ -8,7 +8,7 @@ simulator, not a validated benchmark, unless a line says otherwise. Distances ar
 millimetres in the simulator (27 mm per scene unit for skin; ~2.5 mm per unit under the microscope).
 Never treat these numbers as clinical assessments.
 
-81 metrics.
+82 metrics.
 
 ## airKnot
 
@@ -766,6 +766,12 @@ Tuning values (illustrative):
 
 - `ADVENTITIA_REACH` = 0.08
 - `CLOSED_OPENNESS` = 0.2
+
+## vesselKnots
+
+Source: `src/gameplay/vesselKnots.ts`
+
+Vessel knot placement (roadmap: "Knot placement check", 2026-12-01): a microvascular knot must sit outside the lumen, on the adventitia; a knot inside the vessel is thrombogenic. The knot is located where the strands cross (knotPlacement.ts) and compared with the vessel's inner radius about its axis (along x at the vessel's centre height, z = 0). Approximate, from the thread simulation.
 
 ## vesselLayers
 

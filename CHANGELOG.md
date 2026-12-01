@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.354 — Vessel knots outside the lumen
+
+- Microsurgery: each saved stitch's knot is located where the strands cross and checked against the vessel's inner wall; the instruction line reports how many knots are outside the lumen (knots inside are a clot risk). Approximate.
+
 ## Build 0.353 — Weekly skills report
 
 - The Sandbox summary has a **Weekly report (CSV)** button: saved sessions grouped by week (sessions, passes, tears, mean bite, share of secure knots), with the trainee name or study code.

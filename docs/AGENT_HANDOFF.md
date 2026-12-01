@@ -74,6 +74,10 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-01 — Claude — Vessel knots outside the lumen (build 0.354)
+
+- New `src/gameplay/vesselKnots.ts` (+ test); on *Save stitch & turn* the knot point (strand crossing, `knotPlacement.knotPoint`) is graded against the inner radius about the vessel axis; note `vessel-knots` on the instruction line. Checked: unit test, tsc, size, docs, check-guided-thread, check-practice-setup. Not seen with a real tied vessel knot.
+
 ### 2026-12-01 — Claude — Weekly skills report (build 0.353)
 
 - New `src/gameplay/weeklyReport.ts` (+ test): ISO-week grouping of saved Sandbox sessions, CSV with the export identity (name or study code). Button *Weekly report (CSV)* in the Sandbox summary. Checked: unit tests, tsc, size, docs, check-sandbox, check-layout.
