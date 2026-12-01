@@ -72,6 +72,10 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-01 — Claude — CI: check-marker-rest failed once
+
+- The 0.359 deploy run failed on `check-marker-rest` ("stationary pose must survive visibility/overlap changes", twice with the CI retry). 0.359 only changed thread-catching code in `main.ts`; the check passes 3/3 locally. Treated as a CI flake for now; the 0.360 run (same code) will show whether it repeats.
+
 ### 2026-12-01 — Claude — Thread tangles behind a switch (build 0.360)
 
 - New `src/gameplay/threadTangle.ts` (+ test): non-neighbouring thread points (≥ 8 apart) closer than 2× thread radius + 0.004 while pulled (tension ≥ 0.9) for ≥ 0.3 s count once; Sandbox needle thread only; `threadTangle` in Tissue handling. A check-sandbox run counted 1 tangle (likely the teleported needle folding the thread, unconfirmed), so it is off by default (`?threadTangle=1`, `threadTangleRequested`) and adds nothing to the scorecard unless switched on. Checked: unit tests (gameplay), tsc, size, docs, check-sandbox, check-free-tying.
