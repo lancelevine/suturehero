@@ -433,6 +433,10 @@ Source: `src/gameplay/rotationScore.ts`
 
 "Rotate, don't push" (roadmap). While the needle is in tissue, time spent following the needle's curve (rotating the wrist) versus forcing it off the curve (pushing straight), which widens the puncture. Uses the free pass's forcing warning, so it is approximate.
 
+Tuning values (illustrative):
+
+- `ROTATED_BITE_SHARE` = 0.8
+
 ## runningLock
 
 Source: `src/gameplay/runningLock.ts`

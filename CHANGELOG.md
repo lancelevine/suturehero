@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.355 — Rotation per bite
+
+- Sandbox: after each bite, the extra notes show how much of it followed the needle's curve (rotated) rather than being pushed, and how many bites so far were rotated (at least 80 %). Approximate.
+
 ## Build 0.354 — Vessel knots outside the lumen
 
 - Microsurgery: each saved stitch's knot is located where the strands cross and checked against the vessel's inner wall; the instruction line reports how many knots are outside the lumen (knots inside are a clot risk). Approximate.

@@ -74,6 +74,10 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-01 — Claude — Rotation per bite (build 0.355)
+
+- `BiteRotation`, `describeLastBiteRotation` in `src/gameplay/rotationScore.ts` (+ test, `ROTATED_BITE_SHARE` 0.8); updated per frame in `main.ts`, shown as a detail note in the Sandbox. Checked: unit tests, tsc, size, docs, check-sandbox, check-layout.
+
 ### 2026-12-01 — Claude — Code review of builds 0.347–0.354
 
 - `/code-review low` 252fce9..HEAD (ellipse, path trend, thread drag, replay clip, apex marks, end-stitch depth, weekly report, vessel knots): no findings.

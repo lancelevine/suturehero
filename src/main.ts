@@ -69,7 +69,7 @@ import {TipCollisionCounter} from './gameplay/tipCollisions';
 import {flipBlocker,FLIP_WARNING_SECONDS} from './gameplay/flipCheck';
 import {SterileFieldCheck} from './gameplay/sterileField';
 import {CrushScore} from './gameplay/crushScore';
-import {RotationScore} from './gameplay/rotationScore';
+import {BiteRotation,describeLastBiteRotation,RotationScore} from './gameplay/rotationScore';
 import {MAGNIFICATION_STEPS,nextMagnification} from './scene/magnification';
 import {mountGhostReplay} from './ui/ghostReplay';
 import {mountClipButton} from './ui/clipRecorder';
@@ -133,7 +133,7 @@ const app=document.querySelector<HTMLDivElement>('#app')!;
 /** User-facing build number: bump for each user-visible change (AGENTS.md → Versioning). */
 /** Camera-driven instruments stay inside this box (scene units); allocated once, not per frame. */
 const CAMERA_POSE_MIN=new THREE.Vector3(-4,.15,-3),CAMERA_POSE_MAX=new THREE.Vector3(4,4,4);
-const APP_BUILD='0.354';
+const APP_BUILD='0.355';
 app.innerHTML=practicePageMarkup({build:APP_BUILD,buildInfo:__SUTUREHERO_BUILD__,revision:__SUTUREHERO_REVISION__});
 const workspaceLayout=mountWorkspaceLayout(app);
 mountCalibrationPanel(workspaceLayout.calibrationHost);
@@ -622,10 +622,10 @@ try {
   const blindBites=new BlindBiteCheck();
   const edgePresentation=new EdgePresentationCheck();
   const needleHandling=new NeedleHandlingCheck();
-  const sawingPulls=new SawingPullCheck();const rotationScore=new RotationScore();const sterileTip=new THREE.Vector3();const crushScore=new CrushScore();const threadDrag=new ThreadDragCheck();const sterileField=new SterileFieldCheck();pageFindings.register(()=>session.freePass.passes.length?countFinding('threadDrag',threadDrag.count,'Thread dragged across the field'):null);pageFindings.register(()=>crushFinding(crushScore.crushShare)).register(()=>rotationFinding(rotationScore.rotatingShare)).register(()=>edgePresentationFinding(edgePresentation.counts)).register(()=>session.freePass.passes.length?countFinding('sawingPulls',sawingPulls.count,'Sawing pulls'):null).register(()=>session.freePass.passes.length?countFinding('tipCollisions',tipCollisions.count,'Tip collisions'):null).register(()=>session.freePass.passes.length?countFinding('needleHandling',needleHandling.drops,'Needle drops'):null);let sawingClock=0;
+  const sawingPulls=new SawingPullCheck();const rotationScore=new RotationScore(),biteRotation=new BiteRotation();const sterileTip=new THREE.Vector3();const crushScore=new CrushScore();const threadDrag=new ThreadDragCheck();const sterileField=new SterileFieldCheck();pageFindings.register(()=>session.freePass.passes.length?countFinding('threadDrag',threadDrag.count,'Thread dragged across the field'):null);pageFindings.register(()=>crushFinding(crushScore.crushShare)).register(()=>rotationFinding(rotationScore.rotatingShare)).register(()=>edgePresentationFinding(edgePresentation.counts)).register(()=>session.freePass.passes.length?countFinding('sawingPulls',sawingPulls.count,'Sawing pulls'):null).register(()=>session.freePass.passes.length?countFinding('tipCollisions',tipCollisions.count,'Tip collisions'):null).register(()=>session.freePass.passes.length?countFinding('needleHandling',needleHandling.drops,'Needle drops'):null);let sawingClock=0;
   let skillClock=0;
   const sampleSkill=()=>{
-   const t=session.clock.secondsSoFar;if(t<skillClock){skillRecorder.clear();threadDrag.reset();cutTails.length=0;tyingNotes.checks.driverGrip.episodes=0;tipCollisions.reset();regraspCheck.reset();loadingCheck.reset();blindBites.reset();edgePresentation.reset();needleHandling.reset();sawingPulls.reset();rotationScore.reset();crushScore.reset();sterileField.reset();}skillClock=t;
+   const t=session.clock.secondsSoFar;if(t<skillClock){skillRecorder.clear();biteRotation.reset();threadDrag.reset();cutTails.length=0;tyingNotes.checks.driverGrip.episodes=0;tipCollisions.reset();regraspCheck.reset();loadingCheck.reset();blindBites.reset();edgePresentation.reset();needleHandling.reset();sawingPulls.reset();rotationScore.reset();crushScore.reset();sterileField.reset();}skillClock=t;
    tools[1].root.updateWorldMatrix(true,false);
    const tip=tools[1].root.localToWorld(skillTip.copy(DRIVER_TIP_LOCAL)).multiplyScalar(SCENE_MM_PER_UNIT);
    const hold=session.eversion;
@@ -637,7 +637,7 @@ try {
    regraspCheck.update(needle.points,grasp.heldPoint,session.freePass.inTissue);
    loadingCheck.update(needle.points,grasp.heldPoint,grasp.holder?.kind==='needle-driver',session.freePass.inTissue);
    needleHandling.update(grasp.holder?.kind??null,session.freePass.inTissue,t);
-   sawingPulls.update(session.freeThread.tension,session.freePass.threadedPasses().length>0,Math.max(0,t-sawingClock));if(session.sandbox&&session.grasp)threadDrag.update(session.grasp.needle.strand.points,SKIN_SURFACE_Y,session.freeThread.tension,Math.max(0,t-sawingClock));rotationScore.update(session.freePass.inTissue,session.freePass.forcingWarning,Math.max(0,t-sawingClock));crushScore.update(hold.held&&tools[0].jawSensed,tools[0].openness,Math.max(0,t-sawingClock));for(const tool of tools){tool.root.updateWorldMatrix(true,false);sterileField.update(tool.id,tool.root.localToWorld(sterileTip.set(0,0,.05)),tool.minimumHeight);}sawingClock=t;
+   sawingPulls.update(session.freeThread.tension,session.freePass.threadedPasses().length>0,Math.max(0,t-sawingClock));if(session.sandbox&&session.grasp)threadDrag.update(session.grasp.needle.strand.points,SKIN_SURFACE_Y,session.freeThread.tension,Math.max(0,t-sawingClock));rotationScore.update(session.freePass.inTissue,session.freePass.forcingWarning,Math.max(0,t-sawingClock));biteRotation.update(session.freePass.inTissue,session.freePass.forcingWarning,Math.max(0,t-sawingClock));crushScore.update(hold.held&&tools[0].jawSensed,tools[0].openness,Math.max(0,t-sawingClock));for(const tool of tools){tool.root.updateWorldMatrix(true,false);sterileField.update(tool.id,tool.root.localToWorld(sterileTip.set(0,0,.05)),tool.minimumHeight);}sawingClock=t;
    edgePresentation.update(session.freePass.inTissue,{held:hold.held,ready:hold.ready,lift:hold.lift,traction:hold.traction.state});
    blindBites.update(session.freePass.passes.map(p=>p.exit),view.camera,[tools[0].root,tools[1].root,scissors.root]);
    tipCollisions.update(tip.distanceTo(forcepsTip),needleMm.distanceTo(tip)<NEEDLE_HANDOFF_MM&&needleMm.distanceTo(forcepsTip)<NEEDLE_HANDOFF_MM);
@@ -699,7 +699,7 @@ try {
   let markedStitchStep=-1;
   // Instruction-line notes (ui/instructionNotes.ts): each feature registers here instead of a chain in the render loop.
   const instructionNotes=new InstructionNotes()
-   .register('drill','coach',drillNote).register('stellate','coach',stellateNote).register('vessel-knots','coach',()=>session.environment.id==='microsurgery'?describeVesselKnots(vesselKnotSides):'').register('ellipse','coach',ellipseNote).register('setup-check','warning',setupCheckNote).register('driver-grip','warning',driverGripNote)
+   .register('drill','coach',drillNote).register('stellate','coach',stellateNote).register('bite-rotation','detail',()=>session.sandbox?describeLastBiteRotation(biteRotation.bites):'').register('vessel-knots','coach',()=>session.environment.id==='microsurgery'?describeVesselKnots(vesselKnotSides):'').register('ellipse','coach',ellipseNote).register('setup-check','warning',setupCheckNote).register('driver-grip','warning',driverGripNote)
    .register('stretch','detail',stretchNote).register('undermined','detail',underminedNote)
    .register('patency','warning',()=>patency.text&&session.environment.id==='microsurgery'?patency.text:'')
    .register('buried-tip','warning',buriedTipNote).register('stay-tension','warning',stayTensionNote)
