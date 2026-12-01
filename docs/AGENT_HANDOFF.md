@@ -72,6 +72,10 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-01 — Claude — Scorecard: site targets and plan vs actual (build 0.329)
+
+- `siteTargetsFinding`, `planFinding`; `main.ts` passes `plannedZ`. 13 of 31 adapters; Bite placement and Closure result complete. Checked: unit tests, tsc, size, docs, check-sandbox.
+
 ### 2026-12-01 — Claude — Scorecard: gap scan (build 0.328)
 
 - `gapScanFinding` (closed share of the wound length); `main.ts` passes its existing `openSpans` to the Sandbox panel. 11 of 31 adapters; Closure result complete. Checked: unit tests, tsc, size, docs, check-sandbox.

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { TISSUE_LAYERS } from '../tissue/anatomy';
 import { buildScorecard } from './scorecard';
 import { suggestedSpacingMm } from './stitchDensity';
-import { gapScanFinding } from './scorecardFindings';
+import { gapScanFinding, planFinding, siteTargetsFinding } from './scorecardFindings';
 import { biteConsistencyFinding, biteShapeFinding, edgeShearFinding, healingOutlookFinding, passFindings, shareLevel, stepOffFinding, stitchDensityFinding, stitchOrderFinding } from './scorecardFindings';
 
 describe('scorecard findings', () => {
@@ -63,5 +63,15 @@ describe('scorecard findings', () => {
     const finding = gapScanFinding([{ from: -1.1, to: 0, widest: 0.1 }], 10);
     expect(finding.level).toBe('poor');
     expect(finding.text).toContain('widest 1.0 mm');
+  });
+
+  it('grades site targets and plan vs actual', () => {
+    expect(siteTargetsFinding([{ label: 'Bite', met: null, detail: '' }])).toBeNull();
+    const targets = siteTargetsFinding([{ label: 'Bite', met: true, detail: '' }, { label: 'Tears', met: false, detail: '' }])!;
+    expect(targets.level).toBe('poor');
+    expect(targets.text).toContain('missed Tears');
+    expect(planFinding([], [0])).toBeNull();
+    expect(planFinding([0, 0.5], [0, 0.5])!.level).toBe('good');
+    expect(planFinding([0, 0.5], [0.9])!.level).toBe('poor');
   });
 });

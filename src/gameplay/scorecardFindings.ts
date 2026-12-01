@@ -13,6 +13,8 @@ import { describeStitchOrder, type StitchOrderReview } from './stitchOrder';
 import { describeBiteShapes, type BiteShape } from './biteShape';
 import { describeEdgeShear, edgeShiftMm, MAX_SHIFT_MM } from './edgeShear';
 import type { OpenSpan } from './gapScan';
+import type { TargetResult } from './sandboxSummary';
+import { comparePlan, describePlan, PLAN_TOLERANCE_MM } from './planVsActual';
 import { WOUND_ENDS } from './stitchOrder';
 import { describeStitchDensity, gradeStitchDensity } from './stitchDensity';
 import { describeStepOffs, STEP_OFF_MM } from './stepOff';
@@ -117,4 +119,22 @@ export function gapScanFinding(open: readonly OpenSpan[], mmPerUnit: number, end
     ? `Gap scan: ${open.length} open stretch${open.length === 1 ? '' : 'es'}, widest ${widestMm.toFixed(1)} mm`
     : 'Gap scan: edges meet along the whole wound';
   return { metric: 'gapScan', level: shareLevel(closedShare), text };
+}
+
+/** Site targets: share of the site-tuned Sandbox targets met (unmeasured targets are left out). */
+export function siteTargetsFinding(results: readonly TargetResult[]): Finding | null {
+  const measured = results.filter((r) => r.met !== null);
+  if (!measured.length) return null;
+  const missed = measured.filter((r) => !r.met);
+  const text = missed.length
+    ? `Site targets: ${measured.length - missed.length}/${measured.length} met · missed ${missed.slice(0, 3).map((r) => r.label).join(', ')}`
+    : `Site targets: all ${measured.length} met`;
+  return { metric: 'siteTargets', level: shareLevel((measured.length - missed.length) / measured.length), text };
+}
+
+/** Plan vs actual: share of planned spots hit within PLAN_TOLERANCE_MM (no plan: no finding). */
+export function planFinding(plannedZ: readonly number[], actualZ: readonly number[]): Finding | null {
+  if (!plannedZ.length || !actualZ.length) return null;
+  const hits = comparePlan(plannedZ, actualZ).offsetsMm.filter((o) => o !== null && o <= PLAN_TOLERANCE_MM).length;
+  return { metric: 'planVsActual', level: shareLevel(hits / plannedZ.length), text: describePlan(plannedZ, actualZ) };
 }
