@@ -12,6 +12,7 @@ import { describeBiteConsistency, type BiteConsistency } from './biteConsistency
 import { describeStitchOrder, type StitchOrderReview } from './stitchOrder';
 import { describeBiteShapes, type BiteShape } from './biteShape';
 import { describeEdgeShear, edgeShiftMm, MAX_SHIFT_MM } from './edgeShear';
+import { describeHealingOutlook, healingOutlook, type OutlookInput } from './healingOutlook';
 
 /** Share of passes that must be fine for "good" and for "fair". */
 export const GOOD_SHARE = 0.9;
@@ -78,4 +79,12 @@ export function edgeShearFinding(passes: ReadonlyArray<{ entryEdgeMm: number; ex
   if (!done.length) return null;
   const centred = done.filter((p) => Math.abs(edgeShiftMm(p.entryEdgeMm, p.exitEdgeMm!)) <= MAX_SHIFT_MM).length;
   return { metric: 'edgeShear', level: shareLevel(centred / done.length), text: describeEdgeShear(passes) };
+}
+
+/** Healing outlook (illustrative): no issues good, one fair, more poor. */
+export function healingOutlookFinding(input: OutlookInput): Finding | null {
+  const result = healingOutlook(input);
+  if (!result) return null;
+  const level: FindingLevel = result.issues.length === 0 ? 'good' : result.issues.length === 1 ? 'fair' : 'poor';
+  return { metric: 'healingOutlook', level, text: describeHealingOutlook(input) };
 }
