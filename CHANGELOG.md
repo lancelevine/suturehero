@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.349 — Thread dragging
+
+- The scorecard's Tissue handling area also counts thread dragged across the field: the thread pulled taut while lying on the skin more than about 1 cm from the wound. Approximate.
+
 ## Build 0.348 — Path-per-stitch trend
 
 - Saving a Sandbox session also keeps its path per stitch; the summary's trend line shows it from the first to the latest saved session (lower is more economical).

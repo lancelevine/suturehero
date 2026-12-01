@@ -72,6 +72,10 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-01 — Claude — Thread dragging check (build 0.349)
+
+- New `src/gameplay/threadDrag.ts` (+ test): taut thread (tension ≥ 0.9) with ≥ 3 points on the skin more than ~10 mm from the wound line for ≥ 0.3 s counts once. Updated per frame in `main.ts` from the needle strand's world points; registered as `threadDrag` in **Tissue handling** (an addition to Lance's approved grouping; reversible). Checked: unit tests (gameplay), tsc, size, docs, check-sandbox, check-free-tying. Thresholds are practice guesses; not seen on hardware.
+
 ### 2026-12-01 — Claude — Path-per-stitch trend (build 0.348)
 
 - `ScorecardEntry.pathPerPassCm`, `describePathTrend` (`src/gameplay/scorecardHistory.ts`); saved with *Save session to progress*, shown on the Sandbox trend line. Economy of motion item complete in first version. Checked: unit tests, tsc, size, docs, check-sandbox.

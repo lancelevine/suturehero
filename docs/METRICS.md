@@ -8,7 +8,7 @@ simulator, not a validated benchmark, unless a line says otherwise. Distances ar
 millimetres in the simulator (27 mm per scene unit for skin; ~2.5 mm per unit under the microscope).
 Never treat these numbers as clinical assessments.
 
-78 metrics.
+79 metrics.
 
 ## airKnot
 
@@ -675,6 +675,20 @@ Tuning values (illustrative):
 Source: `src/gameplay/threadCrimp.ts`
 
 Thread damaged by instruments (roadmap). Clamping the suture with the jaws squeezed fully shut crimps it, leaving a weak spot. Counts each crimping grip on the thread (per instrument) while tying; severity from jaw openness (Hall sensor when connected). The crimp does not yet weaken the simulated thread.
+
+## threadDrag
+
+Source: `src/gameplay/threadDrag.ts`
+
+Thread dragging across the field (roadmap: thread management scoring, 2026-12-01): counts each time the thread is pulled taut while several of its points lie on the skin well away from the wound line, where it would drag across the field. Approximate: from the simulated strand points and the flat practice skin; the wound runs along z at x = 0.
+
+Tuning values (illustrative):
+
+- `ON_SKIN_HEIGHT` = 0.02
+- `FIELD_DISTANCE` = 0.37
+- `DRAG_MIN_POINTS` = 3
+- `DRAG_TENSION` = 0.9
+- `DRAG_MIN_SECONDS` = 0.3
 
 ## tipCollisions
 
