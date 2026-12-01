@@ -24,6 +24,8 @@ interface Capsule {toolId:string;driver:boolean;a:THREE.Vector3;b:THREE.Vector3;
 /** Substep-interpolated, conservatively sampled swept segment/capsule contact. Instrument bodies remain kinematic. */
 export class InstrumentThreadContact {
   private capsules:Capsule[]=[];
+  /** The instrument capsules from the last `configure` (read-only; used by the thread-catching check, 2026-12-01). */
+  get shapes():ReadonlyArray<Readonly<Pick<Capsule,'toolId'|'a'|'b'|'radius'>>>{return this.capsules;}
   /** Metal still occupying a passed loop delays retention until it slips free. */
   supportsOpening(toolId:string,points:readonly THREE.Vector3[],normal:THREE.Vector3){
     const opening=new MaterialOpening(points,normal);

@@ -8,7 +8,7 @@ simulator, not a validated benchmark, unless a line says otherwise. Distances ar
 millimetres in the simulator (27 mm per scene unit for skin; ~2.5 mm per unit under the microscope).
 Never treat these numbers as clinical assessments.
 
-82 metrics.
+83 metrics.
 
 ## airKnot
 
@@ -684,6 +684,19 @@ Tuning values (illustrative):
 
 - `STRAND_UNITS` = 3.8
 - `LOW_THREAD_SHARE` = 0.25
+
+## threadCatch
+
+Source: `src/gameplay/threadCatch.ts`
+
+Thread catching on instruments (roadmap: thread management scoring, 2026-12-01): counts each time the pulled thread lies against an instrument that is not holding it (it has caught on a shaft or jaw and is being dragged around it). Read-only: uses the same instrument capsules as the thread contact model (InstrumentThreadContact.shapes) and does not change the physics. Approximate. First version: the needle thread in the Sandbox, not the strands while tying a knot.
+
+Tuning values (illustrative):
+
+- `CATCH_MARGIN` = 0.01
+- `CATCH_MIN_POINTS` = 2
+- `CATCH_TENSION` = 0.9
+- `CATCH_MIN_SECONDS` = 0.3
 
 ## threadCrimp
 

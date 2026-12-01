@@ -8,8 +8,7 @@ entry when finishing.
 
 - **In progress:** Claude — autonomous work down the ROADMAP work order (started 2026-11-30); now step 0, development speed.
 - **Plan:** *Work order* at the top of `ROADMAP.md` (agreed 2026-11-30). When working on its own, Claude posts a short daily summary in its session.
-- **Questions for Lance:**
-  1. (2026-12-01) The small step-11 items are done; what is left are reworks (slip-knot conversion in the knot model, a moving wound for timed challenges, thread catching on instruments, needle drag by point type). Which one first, or should the scheduled resumes slow down until the hardware checklist gives feedback?
+- **Questions for Lance:** (none open; Lance chose thread catching next, 2026-12-01)
 - **Decisions (Lance, 2026-12-01, second set):** study exports keep dates only (done, 0.356); microscope tremor shown at 4× (done, 0.356); the 20-pass endurance run is enough (no longer wound); 3 throws stays the secure-knot rule for every material ("3 is good if done perfectly"); rig-guide gaps deferred; Lance works through the hardware checklist when he can.
 - **Decisions (Lance, 2026-12-01):** (1) five-domain scorecard: yes, to build — Bite placement (biteConsistency, biteDepth, biteShape, deadSpace, siteTargets, planVsActual, stitchOrder, stitchDensity), Knot quality (stitchOutcome, airKnot, unevenPull, knotPlacement, pullDirection, wrapPlacement, tailLength), Tissue handling (crushScore, edgePresentation, rotationScore, sawingPulls, cutThrough, driverGrip, threadCrimp), Closure result (gapScan, stepOff, edgeShear, healingOutlook), Efficiency (motion metrics, firstPassRate, needleHandling, tipCollisions, knotTimer); each shows its worst finding first and a bronze/silver/gold tier from the existing skill tiers, without changing the metrics; (2) vessel layer shares 30/60/10 and messages: approved;
   (3) `happy-dom` dev dependency: yes (added, pinned 20.14.6; DOM tests are `*.dom.test.ts`); (4) `check-guided-calibration` out of
@@ -72,6 +71,13 @@ entry when finishing.
      stereo with them. Needs real-camera testing by Lance.
 
 ## Log
+
+### 2026-12-01 — Claude — Thread catching on instruments (build 0.358)
+
+- Lance chose this rework. New `src/gameplay/threadCatch.ts` (+ test): `caughtOn` finds ≥ 2 thread points within capsule radius + 0.01 of an instrument not holding the needle; `ThreadCatchCheck` counts each pulled (tension ≥ 0.9) catch lasting ≥ 0.3 s. Read-only: `InstrumentThreadContact.shapes` getter added (no physics change). Updated per frame in `main.ts` for the Sandbox needle thread (not during free knot tying); `threadCatch` in Tissue handling.
+- Checked: unit tests (gameplay, suture contact), tsc, size, docs, check-sandbox, check-free-tying, check-profiler; a check-sandbox run read the count afterwards: 0 catches in normal passes (no false alarms there). Firing on a real catch is covered by unit tests only.
+- Found: the same run counted 2 thread *drags* (0.349), possibly false alarms from the scripted pulls; to look at next.
+- Lance: catch the thread on the forceps shaft on purpose while pulling, see the scorecard count it.
 
 ### 2026-12-01 — Claude — Step back: small items done
 
