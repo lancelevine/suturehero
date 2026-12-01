@@ -8,7 +8,7 @@ simulator, not a validated benchmark, unless a line says otherwise. Distances ar
 millimetres in the simulator (27 mm per scene unit for skin; ~2.5 mm per unit under the microscope).
 Never treat these numbers as clinical assessments.
 
-77 metrics.
+78 metrics.
 
 ## airKnot
 
@@ -489,6 +489,16 @@ Tuning values (illustrative):
 - `FAIR_SHARE` = 0.6
 - `KNOT_TIME_GOOD` = 1.1
 - `KNOT_TIME_FAIR` = 1.25
+
+## scorecardHistory
+
+Source: `src/gameplay/scorecardHistory.ts`
+
+Scorecard history (2026-12-01): each saved Sandbox session's tier per area, kept in this browser, so the scorecard can show whether an area went up or down since the last saved session.
+
+Tuning values (illustrative):
+
+- `MAX_SCORECARD_HISTORY` = 50
 
 ## siteTargets
 

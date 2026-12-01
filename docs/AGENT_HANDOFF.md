@@ -72,6 +72,10 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-01 — Claude — Scorecard trends (build 0.342)
+
+- New `src/gameplay/scorecardHistory.ts` (+ test, key `suturehero.scorecardHistory.v1`, last 50): tiers saved with *Save session to progress*; `renderScorecard` marks ↑/↓/= against sessions saved before the page opened. Checked: unit tests, tsc, size, docs, check-sandbox (the only check touching the save button / scorecard).
+
 ### 2026-12-01 — Claude — Scorecard in the guided course (build 0.341)
 
 - New `src/ui/courseScorecard.ts` (+ test), mounted after `#course-review` in `main.ts`; shown once the course is finished, refreshed each second, from the course stitches plus `pageFindings`. Checked: unit test, tsc, size, check-knot, check-course-export (the checks that touch #course-review).

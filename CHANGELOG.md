@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.342 — Scorecard trends
+
+- *Save session to progress* now also saves each scorecard area's tier. The Sandbox scorecard marks each area ↑, ↓ or = against your last saved session (kept in this browser, last 50 sessions).
+
 ## Build 0.341 — Scorecard in the guided course
 
 - When the guided course is finished, the five-area scorecard appears under the stitch review: knot security, step-off and healing outlook from the course stitches, plus the knot, tissue-handling and efficiency checks.

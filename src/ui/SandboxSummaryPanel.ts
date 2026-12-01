@@ -3,6 +3,8 @@ import { buildScorecard } from '../gameplay/scorecard';
 import { biteConsistencyFinding, biteShapeFinding, edgeShearFinding, healingOutlookFinding, gapScanFinding, countFinding, motionFinding, passFindings, planFinding, stitchOutcomeFinding, siteTargetsFinding, stepOffFinding, stitchDensityFinding, stitchOrderFinding } from '../gameplay/scorecardFindings';
 import { renderScorecard } from './scorecardView';
 import { pageFindings } from '../gameplay/findingRegistry';
+import { appendScorecard, loadScorecardHistory } from '../gameplay/scorecardHistory';
+import type { DomainCard } from '../gameplay/scorecard';
 import type { OpenSpan } from '../gameplay/gapScan';
 import { describeThreadBudget } from '../gameplay/threadBudget';
 import { describePatterns, recognisePatterns } from '../gameplay/stitchPatterns';
@@ -157,6 +159,7 @@ export function mountSandboxSummaryPanel(host: HTMLElement, source: SandboxSourc
       render(true);
     } else if (action === 'save') {
       appendProgress(storage, saved());
+      if (lastCards) appendScorecard(storage, lastCards);
       render(true);
       const results = checkTargets(current(), siteTunedTargets(targets, PRACTICE_SETUP.skin.site?.id));
       void source.snapshot?.().then((image) => {
@@ -193,6 +196,9 @@ export function mountSandboxSummaryPanel(host: HTMLElement, source: SandboxSourc
       return figure;
     }));
   };
+  let lastCards: DomainCard[] | null = null;
+  // Trend arrows compare with sessions saved before this page opened (not with a save made just now).
+  const scorecardBase = loadScorecardHistory(storage);
   const render = (force = false) => {
     panel.hidden = !source.active();
     if (panel.hidden) return;
@@ -223,7 +229,8 @@ export function mountSandboxSummaryPanel(host: HTMLElement, source: SandboxSourc
         healingOutlookFinding({ reviews: source.stitches().map((st) => st.review), spacingMm: s.spacingMm }),
         ...pageFindings.collect(),
       ].filter((f) => f !== null);
-      renderScorecard(panel.querySelector<HTMLElement>('.sandbox-scorecard')!, buildScorecard(findings));
+      lastCards = buildScorecard(findings);
+      renderScorecard(panel.querySelector<HTMLElement>('.sandbox-scorecard')!, lastCards, scorecardBase);
     }
     panel.querySelector('.sandbox-hands')!.textContent = describeBiteHands(source.passes(), new URLSearchParams(location.search).get('hand') === 'left');
     panel.querySelector('.sandbox-thread')!.textContent = describeThreadBudget(source.passes());
