@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.341 — Scorecard in the guided course
+
+- When the guided course is finished, the five-area scorecard appears under the stitch review: knot security, step-off and healing outlook from the course stitches, plus the knot, tissue-handling and efficiency checks.
+
 ## Build 0.340 — Back wall pulled up
 
 - A stitch that caught the back wall now also shows a fold of back wall pulled up toward the front wall under it, narrowing the vessel opening there (illustrative; the wall itself is not reshaped).

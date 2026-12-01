@@ -72,6 +72,10 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-01 — Claude — Scorecard in the guided course (build 0.341)
+
+- New `src/ui/courseScorecard.ts` (+ test), mounted after `#course-review` in `main.ts`; shown once the course is finished, refreshed each second, from the course stitches plus `pageFindings`. Checked: unit test, tsc, size, check-knot, check-course-export (the checks that touch #course-review).
+
 ### 2026-12-01 — Claude — Step back before step 11
 
 - (1) Slowing us: UI checks I don't think to run (0.339 broke check-course-export); fix: before pushing a UI change, grep `scripts/check-*.mjs` for the changed component's selectors and run those checks. `check-running-lock` timed out once; watching. (2) Simpler: step 11 is a long list of partly done features; finish ones that reuse what exists (the scorecard outside the Sandbox, trends from saved sessions) before new systems. (3) Right problem: the biggest unknown is still how all of this feels on real hardware; nothing replaces Lance's hand tests (HARDWARE_TEST_CHECKLIST.md has many open items from 0.315–0.340).
