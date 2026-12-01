@@ -8,7 +8,7 @@ simulator, not a validated benchmark, unless a line says otherwise. Distances ar
 millimetres in the simulator (27 mm per scene unit for skin; ~2.5 mm per unit under the microscope).
 Never treat these numbers as clinical assessments.
 
-83 metrics.
+84 metrics.
 
 ## airKnot
 
@@ -717,6 +717,18 @@ Tuning values (illustrative):
 - `DRAG_MIN_POINTS` = 3
 - `DRAG_TENSION` = 0.9
 - `DRAG_MIN_SECONDS` = 0.3
+
+## threadTangle
+
+Source: `src/gameplay/threadTangle.ts`
+
+Thread tangles (roadmap: thread management scoring, 2026-12-01): the loose needle thread touching itself between points far apart along it (a loop has crossed or snagged on itself), while it is being pulled. Counted once per episode. Not used while tying, where the strands cross on purpose. Approximate, from the simulated strand points.
+
+Tuning values (illustrative):
+
+- `TANGLE_MIN_GAP` = 8
+- `TANGLE_TENSION` = 0.9
+- `TANGLE_MIN_SECONDS` = 0.3
 
 ## tipCollisions
 

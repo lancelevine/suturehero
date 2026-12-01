@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.360 — Thread tangles (behind a switch)
+
+- New thread-tangle check: the pulled needle thread touching itself between points far apart along it (a loop crossing or snagging). Off by default; turn on with `?threadTangle=1` to try it, because a scripted test run counted one tangle that may be a false alarm.
+
 ## Build 0.359 — Thread catching while tying
 
 - Thread catching now also covers knot tying: a loaded strand lying against the forceps when they are not gripping it counts. Wraps on the needle driver are part of the instrument tie and are not counted.

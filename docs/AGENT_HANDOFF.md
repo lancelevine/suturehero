@@ -72,6 +72,11 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-01 — Claude — Thread tangles behind a switch (build 0.360)
+
+- New `src/gameplay/threadTangle.ts` (+ test): non-neighbouring thread points (≥ 8 apart) closer than 2× thread radius + 0.004 while pulled (tension ≥ 0.9) for ≥ 0.3 s count once; Sandbox needle thread only; `threadTangle` in Tissue handling. A check-sandbox run counted 1 tangle (likely the teleported needle folding the thread, unconfirmed), so it is off by default (`?threadTangle=1`, `threadTangleRequested`) and adds nothing to the scorecard unless switched on. Checked: unit tests (gameplay), tsc, size, docs, check-sandbox, check-free-tying.
+- Lance: with `?threadTangle=1`, make normal passes (should not count), then deliberately loop the thread over itself and pull (should count). Thread management item is now complete in first version apart from that check.
+
 ### 2026-12-01 — Claude — Thread catching while tying (build 0.359)
 
 - `main.ts`: while a free knot is active, `ThreadCatchCheck` reads both strands against the forceps only (driver wraps are intended), "pulled" = either strand's demand ≥ `HARD_DEMAND`; finding also shown while tying. A check-free-tying run counted 0 catches (no false alarms in the scripted tie). Checked: tsc, size, check-free-tying, check-sandbox.
