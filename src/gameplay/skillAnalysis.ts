@@ -120,6 +120,11 @@ export class SkillRecorder {
     while (this.samples.length && sample.t - this.samples[0].t > HISTORY_SECONDS) this.samples.shift();
   }
 
+  /** Running whole-session tremor totals, for per-stretch tremor (endurance drift). */
+  tremorTotals() {
+    return { sumSq: this.tremorSumSq, count: this.tremorCount };
+  }
+
   clear() {
     this.samples = [];
     this.totalPathMm = 0;

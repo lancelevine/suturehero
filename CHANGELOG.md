@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.322 — Tremor drift in endurance mode
+
+- Endurance mode's line now also shows tip tremor for the first five passes against the last five (e.g. `tremor 0.10 → 0.30 mm (getting worse)`), next to the precision drift. Approximate.
+
 ## Build 0.321 — Session tremor
 
 - Skill Analysis adds **Session tremor**: the same tip-jitter measure as *Tremor*, but over the whole session instead of the last 5 s (kept beyond the 2-minute path history). Approximate; mainly for microsurgery.

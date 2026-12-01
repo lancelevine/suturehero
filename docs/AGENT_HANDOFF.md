@@ -80,6 +80,10 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-01 — Claude — Tremor drift in endurance mode (build 0.322, step 11)
+
+- `EnduranceTremor` in `src/gameplay/endurance.ts` splits the running session tremor (`SkillRecorder.tremorTotals()`) into per-pass values; `describeEndurance` adds first-5 vs last-5 tremor. METRICS.md regenerated. Checked: unit tests, tsc, docs test, size test. Not done: speed drift, graphs, longer incision.
+
 ### 2026-11-30 — Claude — Per-session tremor (build 0.321, step 11)
 
 - `SkillRecorder` keeps a running whole-session tremor sum (`sessionTremorMm`, `src/gameplay/skillAnalysis.ts`), shown as *Session tremor* in Skill Analysis with the same green limit. Not done: microscope scaling (needs a decision on magnification). Checked: unit test (survives the 120 s history window), tsc, gameplay/ui/docs tests, size test.

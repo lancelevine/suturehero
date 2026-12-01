@@ -157,11 +157,12 @@ Tuning values (illustrative):
 
 Source: `src/gameplay/endurance.ts`
 
-Endurance mode (roadmap, 2026-11-28): a long run of stitches, showing how precision drifts from the first passes to the last (entry/exit symmetry, mm). Speed and tremor are in Skill Analysis.
+Endurance mode (roadmap, 2026-11-28): a long run of stitches, showing how precision drifts from the first passes to the last (entry/exit symmetry, mm), and tip tremor (mm RMS, approximate) per pass (2026-12-01). Speed is in Skill Analysis.
 
 Tuning values (illustrative):
 
 - `ENDURANCE_GOAL` = 20
+- `TREMOR_STEADY_MM` = 0.02
 
 ## examMode
 
