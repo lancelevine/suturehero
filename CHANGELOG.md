@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.361 — Square knots that slip (behind a switch)
+
+- With `?slipKnot=1`, pulling one strand much harder than the other while snugging now turns the square knot into a sliding half hitch: the knot no longer counts as locked, slides like a sliding knot, and the instruction line says to add an opposing throw. Off by default until tried on hardware.
+
 ## Build 0.360 — Thread tangles (behind a switch)
 
 - New thread-tangle check: the pulled needle thread touching itself between points far apart along it (a loop crossing or snagging). Off by default; turn on with `?threadTangle=1` to try it, because a scripted test run counted one tangle that may be a false alarm.

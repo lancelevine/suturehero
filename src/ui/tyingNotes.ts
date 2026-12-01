@@ -3,6 +3,10 @@ import { describeKnotTime, KnotTimer, loadBestKnot, saveBestKnot } from '../game
 import type { PracticeSession } from '../gameplay/PracticeSession';
 import { describeCrimps, ThreadCrimpCheck } from '../gameplay/threadCrimp';
 import { UNEVEN_WARNING, UnevenPullCheck } from '../gameplay/unevenPull';
+import { SlipKnotConverter, slipKnotRequested } from '../suture/slipKnot';
+
+/** Shown once the knot has flipped into a slip knot (behind ?slipKnot=1). */
+const SLIP_MESSAGE = 'The square knot slipped into a sliding half hitch · add an opposing throw to lock it';
 import type { Instrument } from '../instruments/Instrument';
 import { PRACTICE_SETUP } from '../setup/PracticeSetup';
 import type { NeedleGrasp } from '../suture/NeedleGrasp';
@@ -26,6 +30,8 @@ export function mountTyingNotes(session: PracticeSession, tools: readonly Instru
   const twist = new ThreadTwist();
   const crimp = new ThreadCrimpCheck();
   const uneven = new UnevenPullCheck();
+  const slip = new SlipKnotConverter();
+  const slipOn = slipKnotRequested();
   const driverGripState = { episodes: 0, warned: false };
   const timer = new KnotTimer();
   const storage = (() => { try { return localStorage; } catch { return null; } })();
@@ -61,8 +67,11 @@ export function mountTyingNotes(session: PracticeSession, tools: readonly Instru
     unevenPull: () => {
       const free = session.freeKnot;
       const dt = step('uneven');
-      if (!onSkin() || !free.active) { uneven.reset(); return ''; }
+      if (!onSkin() || !free.active) { uneven.reset(); slip.reset(); return ''; }
       uneven.update(free.tension.long.demand, free.tension.short.demand, free.grips.size >= 2 && !!free.sequence?.throws.length, dt);
+      // Slip-knot conversion (suture/slipKnot.ts), behind ?slipKnot=1: a one-sided pull flips the square knot.
+      if (slipOn) slip.update(uneven.episodes, free.sequence as Parameters<SlipKnotConverter['update']>[1]);
+      if (slipOn && slip.conversions) return `${uneven.warning ? UNEVEN_WARNING + ' · ' : ''}${SLIP_MESSAGE}`;
       return uneven.warning ? UNEVEN_WARNING : '';
     },
     knotTime: () => {

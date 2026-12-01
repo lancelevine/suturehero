@@ -1,5 +1,5 @@
 export type KnotTechnique='surgeon'|'sliding';
-export interface ThrowRecord {wraps:number;direction:number;postHeld:boolean}
+export interface ThrowRecord {wraps:number;direction:number;postHeld:boolean;/** Turned into a sliding half hitch by an uneven pull (slipKnot.ts, 2026-12-01). */converted?:boolean}
 /** Technique rules, independent of input and strand/contact solving. */
 export class KnotTechniqueSequence {
   readonly throws:ThrowRecord[]=[];

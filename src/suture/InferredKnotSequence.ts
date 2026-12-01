@@ -20,6 +20,8 @@ export class InferredKnotSequence {
  }
  get sliding(){return !this.locked&&(this.technique==='single'||this.technique==='sliding');}
  acceptsGeometry(wraps:number,direction:number){return Number.isInteger(wraps)&&wraps>=1&&(direction===1||direction===-1);}
+ /** Square knot pulled one-sided (roadmap, 2026-12-01): the latest throw becomes a half hitch running the same way as the throw before, so it no longer locks. Returns whether a throw was converted. */
+ convertLast(){const last=this.throws.at(-1),before=this.throws.at(-2);if(!last||!before||last.converted||last.direction===before.direction)return false;last.direction=before.direction;last.converted=true;return true;}
  seat(record:ThrowRecord){if(!this.acceptsGeometry(record.wraps,record.direction))return false;this.throws.push({...record});return true;}
  get instruction():string{
   if(!this.throws.length)return 'Wrap once or twice · The starting knot is detected from your thread';

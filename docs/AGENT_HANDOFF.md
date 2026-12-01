@@ -8,8 +8,7 @@ entry when finishing.
 
 - **In progress:** Claude — autonomous work down the ROADMAP work order (started 2026-11-30); now step 0, development speed.
 - **Plan:** *Work order* at the top of `ROADMAP.md` (agreed 2026-11-30). When working on its own, Claude posts a short daily summary in its session.
-- **Questions for Lance:**
-  1. (2026-12-01) Thread catching is done (0.358–0.359; tangles in 0.360 behind `?threadTangle=1`). Next rework: slip-knot conversion, moving wound, or needle drag by point type? Or slow the scheduled resumes until hardware feedback?
+- **Questions for Lance:** (none open; Lance: keep going on the reworks without asking, 2026-12-01. Order: slip knots, needle drag, moving wound, each behind a switch.)
 - **Decisions (Lance, 2026-12-01, second set):** study exports keep dates only (done, 0.356); microscope tremor shown at 4× (done, 0.356); the 20-pass endurance run is enough (no longer wound); 3 throws stays the secure-knot rule for every material ("3 is good if done perfectly"); rig-guide gaps deferred; Lance works through the hardware checklist when he can.
 - **Decisions (Lance, 2026-12-01):** (1) five-domain scorecard: yes, to build — Bite placement (biteConsistency, biteDepth, biteShape, deadSpace, siteTargets, planVsActual, stitchOrder, stitchDensity), Knot quality (stitchOutcome, airKnot, unevenPull, knotPlacement, pullDirection, wrapPlacement, tailLength), Tissue handling (crushScore, edgePresentation, rotationScore, sawingPulls, cutThrough, driverGrip, threadCrimp), Closure result (gapScan, stepOff, edgeShear, healingOutlook), Efficiency (motion metrics, firstPassRate, needleHandling, tipCollisions, knotTimer); each shows its worst finding first and a bronze/silver/gold tier from the existing skill tiers, without changing the metrics; (2) vessel layer shares 30/60/10 and messages: approved;
   (3) `happy-dom` dev dependency: yes (added, pinned 20.14.6; DOM tests are `*.dom.test.ts`); (4) `check-guided-calibration` out of
@@ -72,6 +71,12 @@ entry when finishing.
      stereo with them. Needs real-camera testing by Lance.
 
 ## Log
+
+### 2026-12-01 — Claude — Slip-knot conversion behind a switch (build 0.361)
+
+- Lance asked to keep going on the reworks. New `src/suture/slipKnot.ts` (+ test): `SlipKnotConverter` watches `UnevenPullCheck.episodes`; on a new episode with ≥ 2 throws it calls `InferredKnotSequence.convertLast()` (new), which sets the latest throw's direction to match the previous one and marks it `converted`, so `locked` becomes false and the knot follows the existing sliding-knot behaviour until an opposing throw locks it. Wired in `src/ui/tyingNotes.ts`; off unless `?slipKnot=1`. `KnotTechniqueSequence` (prescribed techniques) not converted yet.
+- Checked: unit tests (src/suture, 160), tyingNotes test, tsc, size, check-free-tying normally and with `?slipKnot=1`.
+- Lance: with `?slipKnot=1`, tie a square knot pulling one strand hard and the other slack; the note should say the knot slipped, and adding an opposing throw should lock it again.
 
 ### 2026-12-01 — Claude — Code review of builds 0.355–0.360
 
