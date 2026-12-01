@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.339 — Study mode
+
+- Next to the trainee name in the results exports there is now a **Study mode (anonymous code)** checkbox. While it is on, every export (file name and contents) uses a random participant code such as `P-7K3Q9X` instead of the name. The code is random, not derived from the name, and is kept in this browser. Exports still contain dates and times.
+
 ## Build 0.338 — Scorecard complete
 
 - The scorecard's Efficiency area also grades the last knot time against your best in this browser (within 10 % good, 25 % fair). All 31 metrics now feed the five areas.

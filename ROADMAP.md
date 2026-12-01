@@ -21,7 +21,7 @@ Agents work down this list in order; feature details are in the sections below.
 7. **Visual pass on the 3D view toward the mockup:** close-up default camera, realistic moist skin and wound, polished instruments, softer light, lighter graphics option. Camera and calibration panels stay visible; only light layout touches.
 8. **Vessel wall layers** with visible back-wall stitches and patency flow in the scene.
 9. **Guided setup for trainees** (expert panels kept) and a **first-run tutorial**.
-10. **Study mode with anonymized export**, rig build guide, problem-report button.
+10. **Study mode with anonymized export**, rig build guide, problem-report button. *(Study mode first version 0.339: random participant code replaces the name in exports; problem report 0.319; rig guide draft 2026-11-30.)*
 11. Remaining roadmap features and drills, then the expansion items. Replace outdated code whenever a feature supersedes it.
 
 Later, Lance to decide: shared online leaderboard (needs a hosted service), open source/licence, ethics approval for study data.

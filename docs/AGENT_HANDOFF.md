@@ -72,6 +72,11 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-01 — Claude — Study mode (build 0.339)
+
+- New `src/ui/studyMode.ts` (+ test): random participant code (`P-` + 6 unambiguous characters, `crypto.getRandomValues`), stored in `suturehero.study.v1`. `bindTraineeInput` (`src/ui/traineeExport.ts`) adds the *Study mode* checkbox and returns the code instead of the name while on, so Sandbox and course exports (file names and data) use it. DOM test `traineeExport.dom.test.ts`. Checked: unit tests (src/ui), tsc, size, check-sandbox, check-layout.
+- Still identifying-adjacent: exports keep dates/times; no other personal fields found. Lance: tell me if timestamps should be reduced to dates in study mode.
+
 ### 2026-12-01 — Claude — Scorecard complete: knot time (build 0.338)
 
 - `knotTimeFinding` against the personal best (`KNOT_TIME_GOOD` 1.1, `KNOT_TIME_FAIR` 1.25; Lance did not choose, so the proposed default; easy to change to a fixed target). `tyingNotes` exposes `checks.knotTime()`. 31 of 31 metrics feed the scorecard. Checked: unit tests, tsc, size, docs, check-sandbox.

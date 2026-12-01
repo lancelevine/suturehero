@@ -243,3 +243,4 @@ Moved here from the handoff Status block on 2026-11-27; details are in
 
 - [ ] Build 0.318: reopen the welcome tour (? Guide → Show welcome tour), start the camera, then set neutral poses; the tour should move to step 2, then step 3, by itself.
 - [ ] Build 0.324: Sandbox summary scorecard: after a few passes, do the five areas, tiers and worst findings read clearly (colours legible)?
+- [ ] Build 0.339: tick Study mode next to the trainee name, export a Sandbox session and a course; the files should show the P-code, not the name.
