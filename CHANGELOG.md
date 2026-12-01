@@ -5,6 +5,11 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.340 — Back wall pulled up
+
+- A stitch that caught the back wall now also shows a fold of back wall pulled up toward the front wall under it, narrowing the vessel opening there (illustrative; the wall itself is not reshaped).
+- Fix: the course export's trainee field is found by name (the Study mode checkbox had confused a browser check).
+
 ## Build 0.339 — Study mode
 
 - Next to the trainee name in the results exports there is now a **Study mode (anonymous code)** checkbox. While it is on, every export (file name and contents) uses a random participant code such as `P-7K3Q9X` instead of the name. The code is random, not derived from the name, and is kept in this browser. Exports still contain dates and times.

@@ -72,6 +72,10 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-01 — Claude — Back wall pulled up (build 0.340, step 8 leftover)
+
+- `BackWallMarks.add` also draws a back-wall fold (`FOLD_LIFT_SHARE` 0.45 of the lumen) under each back-walled stitch. Simpler than deforming the vessel mesh; illustrative. Step 8 is now done in first version. Checked: unit test, tsc. Not seen by eye (needs a real back-walled stitch). Lance: catch the back wall, save, look into the cut end.
+
 ### 2026-12-01 — Claude — Fixed check-course-export after study mode
 
 - Build 0.339's deploy failed: `check-course-export` used `.course-export input`, which also matched the new Study mode checkbox. The check and `src/ui/courseExport.ts` now select `input[name="course-trainee"]`. Not a threshold change. Lesson: run the checks that touch a changed UI component (I ran check-sandbox/check-layout but not check-course-export). Checked: check-course-export, tsc.
