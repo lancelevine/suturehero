@@ -72,6 +72,10 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-01 — Claude — Scorecard adapters, first three (not in the UI yet)
+
+- New `src/gameplay/scorecardFindings.ts` (+ test): `shareLevel` (≥ 90 % fine = good, ≥ 60 % = fair; practice targets) and `passFindings` for biteDepth, deadSpace, firstPassRate, reusing each metric's own text. 3 of 31 adapters done. Checked: unit tests, tsc, docs test.
+
 ### 2026-12-01 — Claude — Scorecard core (decision 1), not yet shown in the app
 
 - New `src/gameplay/scorecard.ts` (+ test): the five areas as Lance approved (`skillAnalysis` stands for the motion metrics), `buildScorecard(findings)` sorts worst first and gives a tier from the share of good findings (gold ≥ 90 %, silver ≥ 70 %, bronze ≥ 50 %; practice targets). METRICS.md regenerated. Checked: unit test, tsc, docs test.
