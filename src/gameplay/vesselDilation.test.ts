@@ -1,4 +1,4 @@
-import { expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { describeDilation, dilateStep, dilationState } from './vesselDilation';
 
 it('grades dilation and tears the intima when overdone', () => {
@@ -10,4 +10,21 @@ it('grades dilation and tears the intima when overdone', () => {
   for (let i = 0; i < 4; i++) state = dilateStep(state.dilation, state.torn);
   expect(state.torn).toBe(true);
   expect(describeDilation(state.dilation, state.torn)).toMatch(/^Intima torn/);
+});
+
+describe('VesselEnds', () => {
+  it('dilates each end on its own; the join follows the smaller end, a tear in either counts', async () => {
+    const { VesselEnds, DILATION_STEP } = await import('./vesselDilation');
+    const ends = new VesselEnds();
+    ends.dilate('left');
+    expect(ends.ends.left.dilation).toBeCloseTo(1 + DILATION_STEP);
+    expect(ends.joinDilation).toBe(1);
+    expect(ends.describe()).toMatch(/^Left end: .* · right end: Dilate the vessel ends/);
+    ends.dilate('right');
+    expect(ends.describe()).toMatch(/^Both ends:/);
+    for (let i = 0; i < 10; i++) ends.dilate('right');
+    expect(ends.torn).toBe(true);
+    ends.reset();
+    expect(ends.torn).toBe(false);
+  });
 });

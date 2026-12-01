@@ -39,3 +39,38 @@ export function describeDilation(dilation: number, torn: boolean) {
       return `Intima torn (${pct}%) · clot risk · switch target to start again`;
   }
 }
+
+export type VesselEnd = 'left' | 'right';
+
+/** Both vessel ends, dilated one at a time (roadmap: per-end dilation, 2026-12-01). The lumen at the
+ * join is limited by the less-dilated end; a tear in either end's intima counts. */
+export class VesselEnds {
+  readonly ends: Record<VesselEnd, { dilation: number; torn: boolean }> = { left: { dilation: 1, torn: false }, right: { dilation: 1, torn: false } };
+
+  dilate(end: VesselEnd) {
+    this.ends[end] = dilateStep(this.ends[end].dilation, this.ends[end].torn);
+    return this.ends[end].dilation;
+  }
+
+  reset() {
+    this.ends.left = { dilation: 1, torn: false };
+    this.ends.right = { dilation: 1, torn: false };
+  }
+
+  /** The join's dilation: the smaller of the two ends. */
+  get joinDilation() {
+    return Math.min(this.ends.left.dilation, this.ends.right.dilation);
+  }
+
+  get torn() {
+    return this.ends.left.torn || this.ends.right.torn;
+  }
+
+  describe() {
+    const { left, right } = this.ends;
+    if (dilationState(left.dilation, left.torn) === dilationState(right.dilation, right.torn) && left.dilation === right.dilation) {
+      return `Both ends: ${describeDilation(left.dilation, left.torn)}`;
+    }
+    return `Left end: ${describeDilation(left.dilation, left.torn)} · right end: ${describeDilation(right.dilation, right.torn)}`;
+  }
+}

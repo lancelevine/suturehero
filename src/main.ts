@@ -126,14 +126,14 @@ import {mountFirstRun,mountFirstRunReplay} from './ui/firstRun';import {mountPro
 import {MistakeLog,mountReplayTimeline} from './ui/replayTimeline';
 import {describeEndurance,EnduranceDrift} from './gameplay/endurance';
 import {TAPER_IN_SKIN_TEAR_FACTOR} from './gameplay/PracticeSession';
-import {describeDilation,dilateStep} from './gameplay/vesselDilation';
+import {VesselEnds} from './gameplay/vesselDilation';
 import {describeLumenNarrowing,lumenNarrowingPercent} from './gameplay/lumenNarrowing';
 import {describeVesselBites,vesselBite} from './gameplay/vesselBite';
 const app=document.querySelector<HTMLDivElement>('#app')!;
 /** User-facing build number: bump for each user-visible change (AGENTS.md → Versioning). */
 /** Camera-driven instruments stay inside this box (scene units); allocated once, not per frame. */
 const CAMERA_POSE_MIN=new THREE.Vector3(-4,.15,-3),CAMERA_POSE_MAX=new THREE.Vector3(4,4,4);
-const APP_BUILD='0.344';
+const APP_BUILD='0.345';
 app.innerHTML=practicePageMarkup({build:APP_BUILD,buildInfo:__SUTUREHERO_BUILD__,revision:__SUTUREHERO_REVISION__});
 const workspaceLayout=mountWorkspaceLayout(app);
 mountCalibrationPanel(workspaceLayout.calibrationHost);
@@ -161,11 +161,9 @@ try {
   // Adjustable Acland double clamp on the vessel (src/scene/AclandClamp.ts, src/environments/MicroTargets.ts).
   const aclandClamp=new AclandClamp();
   let nerveTwist=0;
-  // Vessel dilation step (src/gameplay/vesselDilation.ts): one Dilate button for both ends.
-  let dilation=1,intimaTorn=false;
-  const dilateButton=document.createElement('button');dilateButton.type='button';dilateButton.textContent='Dilate ends';dilateButton.hidden=true;dilateButton.className='vessel-turn';
-  dilateButton.addEventListener('click',()=>{({dilation,torn:intimaTorn}=dilateStep(dilation,intimaTorn));artery.setDilation(dilation);dilateButton.blur();});
-  document.querySelector('.workspace-view-tools')?.prepend(dilateButton);
+  // Vessel dilation step (src/gameplay/vesselDilation.ts): a Dilate button per end (2026-12-01).
+  const vesselEnds=new VesselEnds();
+  const dilateButtons=(['right','left'] as const).map(end=>{const button=document.createElement('button');button.type='button';button.textContent=`Dilate ${end}`;button.hidden=true;button.className='vessel-turn';button.addEventListener('click',()=>{artery.setDilation(vesselEnds.dilate(end),end==='left'?-1:1);button.blur();});document.querySelector('.workspace-view-tools')?.prepend(button);return button;});
   const nerveButtons=([['Turn right end −10°',-TWIST_STEP_DEGREES],['Turn right end +10°',TWIST_STEP_DEGREES]] as const).map(([label,step])=>{
    const button=document.createElement('button');button.type='button';button.textContent=label;button.hidden=true;button.className='vessel-turn';
    button.addEventListener('click',()=>{nerveTwist=normaliseTwist(nerveTwist+step);artery.setFascicleTwist(nerveTwist);});document.querySelector('.workspace-view-tools')?.prepend(button);return button;});
@@ -339,7 +337,7 @@ try {
     aclandClamp.update(microProfile(resolveMicroTarget(microSelect.value)),micro&&microSelect.value!=='nerve');
     // Nerve repair: a fresh random fascicle twist on the right end each time (src/gameplay/nerveAlignment.ts).
     nerveTwist=micro?startingTwist():0;artery.setFascicleTwist(nerveTwist);
-    dilation=1;intimaTorn=false;artery.setDilation(1);dilateButton.hidden=!micro||microSelect.value==='nerve';
+    vesselEnds.reset();artery.setDilation(1);for(const button of dilateButtons)button.hidden=!micro||microSelect.value==='nerve';
     for(const button of nerveButtons)button.hidden=!micro;
     vesselFrame.setAxisHeight(microProfile(resolveMicroTarget(microSelect.value)).centerY);vesselFrame.setAngle(0);vesselStitchesView.clear();vesselAngles.length=0;patency.clear();patencyFlow.clear();backWallMarks.clear();vesselBites.length=0;vesselChecks.reset();
     for(const button of vesselTurnButtons)button.hidden=!micro;
@@ -678,7 +676,7 @@ try {
   const vesselGraspNote=vesselChecks.notes.handling;
   const vesselNote=()=>{if(session.environment.id!=='microsurgery'||!vesselAngles.length)return '';
    // After the last suggested stitch: estimated lumen narrowing at the join (src/gameplay/lumenNarrowing.ts).
-   const done=vesselAngles.length>=vesselGoal()?describeLumenNarrowing(lumenNarrowingPercent({dilation,stitches:vesselAngles.length,suggested:vesselGoal(),inverted:session.vesselEversions.filter(e=>e<-0.002).length}))+' · ':'';
+   const done=vesselAngles.length>=vesselGoal()?describeLumenNarrowing(lumenNarrowingPercent({dilation:vesselEnds.joinDilation,stitches:vesselAngles.length,suggested:vesselGoal(),inverted:session.vesselEversions.filter(e=>e<-0.002).length}))+' · ':'';
    return done+describeVesselCount(vesselAngles,vesselDiameterMm())+' · '+describeVesselBites(vesselBites)+' · '+describeVesselEversion(session.vesselEversions)+' · ';};
   // Air knot (src/gameplay/airKnot.ts): first throw not seated before the next, from any knot engine.
   const airKnot=new AirKnotWatcher(),cutTails:number[]=[];pageFindings.register(()=>tailLengthFinding(cutTails));pageFindings.register(()=>session.freeKnot.active&&(session.freeKnot.sequence?.throws.length??0)>=2?airKnotFinding(airKnot.flagged):null).register(()=>knotPlacementFinding(knotSides));
@@ -690,7 +688,7 @@ try {
    if(microSelect.value==='vein')return session.eversion.held?'Vein held open · take the bite now · ':'Vein collapsed · hold the wall open with forceps counterpressure before each bite · ';
    if(microSelect.value==='diseased-artery')return 'Diseased artery: take inside-out bites that pin the plaque and intima to the wall · ';
    return '';};
-  const dilationNote=()=>session.environment.id==='microsurgery'&&microSelect.value!=='nerve'?describeDilation(dilation,intimaTorn)+' · ':'';
+  const dilationNote=()=>session.environment.id==='microsurgery'&&microSelect.value!=='nerve'?vesselEnds.describe()+' · ':'';
   const nerveNote=()=>session.environment.id!=='microsurgery'?'':(microSelect.value==='nerve'?describeNerveAlignment(nerveTwist):describeVesselTwist(nerveTwist))+' · ';
   const unequalNote=()=>unequalExercise&&session.environment.id==='skin'?describeUnequalEdges(session.freePass.passes)+' · ':'';
   const planNote=()=>{if(!plannedZ.length||session.environment.id!=='skin')return '';const actual=session.freePass.passes.filter(p=>p.exit&&!p.torn).map(p=>(p.entry.z+p.exit!.z)/2);const text=describePlan(plannedZ,actual);return text?text+' · ':'';};

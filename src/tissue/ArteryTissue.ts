@@ -95,9 +95,10 @@ export class ArteryTissue {
   this.root.name=this.target+'-workspace';
  }
  /** Vessel dilation (src/gameplay/vesselDilation.ts): widen both lumens, kept just inside the outer wall. */
- setDilation(factor:number){
+ /** Lumen stretch of both ends, or of one end (`side` -1 = left, 1 = right; per-end dilation 2026-12-01). */
+ setDilation(factor:number,side?:-1|1){
   const profile=microProfile(this.target),scale=Math.min(factor,profile.outerRadius/profile.innerRadius*.97);
-  for(const child of this.root.children)if(/^lumen-/.test(child.name)){child.scale.set(1,scale,scale);child.position.set(0,profile.centerY*(1-scale),0);}
+  for(const child of this.root.children)if(/^lumen-/.test(child.name)&&(side===undefined||child.name===`lumen-${side}`)){child.scale.set(1,scale,scale);child.position.set(0,profile.centerY*(1-scale),0);}
  }
  /** Nerve repair: turn the right end's fascicle bundles about the nerve axis (degrees). */
  setFascicleTwist(degrees:number){

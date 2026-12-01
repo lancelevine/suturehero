@@ -72,6 +72,10 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-01 — Claude — Per-end vessel dilation (build 0.345)
+
+- `VesselEnds` in `src/gameplay/vesselDilation.ts` (+ test); `ArteryTissue.setDilation(factor, side?)`; `main.ts` has *Dilate left* / *Dilate right* in place of *Dilate ends*. Lumen narrowing uses the smaller end. Checked: unit tests, tsc, size, docs, check-guided-thread, check-practice-setup, check-layout (no check uses the Dilate buttons). Lance: dilate one end only and see the note and the narrowing.
+
 ### 2026-12-01 — Claude — Path per stitch (build 0.344)
 
 - `SkillReport.pathPerPassCm` (whole path / needle entries) shown in Skill Analysis. Checked: unit tests (src/ui, skillAnalysis), tsc, size, docs, check-sandbox (no check reads the Skill Analysis panel).

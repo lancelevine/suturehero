@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.345 — Dilate each vessel end
+
+- Microsurgery: *Dilate ends* is replaced by **Dilate left** and **Dilate right**; each end opens on its own, the note reports both, the lumen at the join follows the less-dilated end, and over-dilating either end tears its intima.
+
 ## Build 0.344 — Path per stitch
 
 - Skill Analysis adds **Path per stitch**: needle-driver tip travel divided by the needle entries made (economy of motion; lower is more economical). Approximate.
