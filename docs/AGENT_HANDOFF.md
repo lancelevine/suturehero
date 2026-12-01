@@ -72,6 +72,10 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-01 — Claude — Scorecard: stitch density (build 0.327)
+
+- `stitchDensityFinding` in the Sandbox scorecard. 10 of 31 adapters. Checked: unit tests, tsc, size, docs.
+
 ### 2026-12-01 — Claude — Scorecard: step-off (build 0.326)
 
 - `SandboxStitchInfo.mismatch` (passed from `main.ts`), `stepOffFinding` in the Sandbox scorecard. 9 of 31 adapters. Checked: unit tests, tsc, size, docs, check-sandbox.

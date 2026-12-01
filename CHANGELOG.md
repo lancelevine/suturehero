@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.327 — Scorecard: stitch density
+
+- The scorecard's Bite placement area also grades stitch density: the share of gaps whose spacing suits the skin's tension.
+
 ## Build 0.326 — Scorecard: step-off
 
 - The scorecard's Closure result area also grades step-offs: the share of tied stitches whose edges are level within 0.5 mm.

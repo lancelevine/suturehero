@@ -12,6 +12,7 @@ import { describeBiteConsistency, type BiteConsistency } from './biteConsistency
 import { describeStitchOrder, type StitchOrderReview } from './stitchOrder';
 import { describeBiteShapes, type BiteShape } from './biteShape';
 import { describeEdgeShear, edgeShiftMm, MAX_SHIFT_MM } from './edgeShear';
+import { describeStitchDensity, gradeStitchDensity } from './stitchDensity';
 import { describeStepOffs, STEP_OFF_MM } from './stepOff';
 import { describeHealingOutlook, healingOutlook, type OutlookInput } from './healingOutlook';
 
@@ -95,4 +96,12 @@ export function stepOffFinding(sites: ReadonlyArray<{ mismatch?: number }>, mmPe
   if (!sites.length) return null;
   const level = sites.filter((site) => Math.abs(site.mismatch ?? 0) * mmPerUnit <= STEP_OFF_MM).length;
   return { metric: 'stepOff', level: shareLevel(level / sites.length), text: describeStepOffs(sites) };
+}
+
+/** Stitch density: share of gaps whose spacing matches the suggestion for the site's tension. */
+export function stitchDensityFinding(stitchZ: readonly number[], siteTension: number, mmPerUnit: number): Finding | null {
+  const gaps = gradeStitchDensity(stitchZ, siteTension, mmPerUnit);
+  if (!gaps.length) return null;
+  const matched = gaps.filter((g) => g.matched).length;
+  return { metric: 'stitchDensity', level: shareLevel(matched / gaps.length), text: describeStitchDensity(stitchZ, siteTension, mmPerUnit) };
 }
