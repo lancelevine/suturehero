@@ -9,19 +9,11 @@ entry when finishing.
 - **In progress:** Claude — autonomous work down the ROADMAP work order (started 2026-11-30); now step 0, development speed.
 - **Plan:** *Work order* at the top of `ROADMAP.md` (agreed 2026-11-30). When working on its own, Claude posts a short daily summary in its session.
 - **Questions for Lance:**
-  1. (2026-11-30) Scoring consolidation: proposed core scorecard of five domains, each summarising existing
-     metrics without changing them — Bite placement (biteConsistency, biteDepth, biteShape, deadSpace, siteTargets,
-     planVsActual, stitchOrder, stitchDensity), Knot quality (stitchOutcome, airKnot, unevenPull, knotPlacement,
-     pullDirection, wrapPlacement, tailLength), Tissue handling (crushScore, edgePresentation, rotationScore,
-     sawingPulls, cutThrough, driverGrip, threadCrimp), Closure result (gapScan, stepOff, edgeShear, healingOutlook),
-     Efficiency (motion metrics, firstPassRate, needleHandling, tipCollisions, knotTimer). Each domain would show the
-     worst finding first and a bronze/silver/gold tier from the existing skill tiers. OK, or a different grouping?
-  2. (2026-11-30) Vessel layers: wall shares adventitia 30 % / media 60 % / intima 10 % (illustrative), and the
-     messages "adventitia only: will pull out on tying" / "intima missed: can lift an intimal flap". Right?
-  3. (2026-11-30) May I add `happy-dom` as a dev-only dependency? It gives UI modules (`src/ui/*`) real unit tests instead of one-off browser scripts; the agent sandbox would not install it without your OK.
-  4. (2026-11-30) Take `check-guided-calibration` out of CI for now? Failed 6× today in CI (reruns pass, passes locally); two fixes tried and reverted (see Known issues).
-  5. (2026-11-30) Study mode anonymisation: what may an export contain (participant code instead of name? derived how? timestamps?).
-  6. (2026-11-30) Should extra needle holes in the vessel (re-bites) count as leaks in the patency test? That changes what "patent" means.
+  (none open; answers of 2026-12-01 recorded under *Decisions*)
+- **Decisions (Lance, 2026-12-01):** (1) five-domain scorecard: yes, to build; (2) vessel layer shares 30/60/10 and messages: approved;
+  (3) `happy-dom` dev dependency: yes (added, pinned 20.14.6; DOM tests are `*.dom.test.ts`); (4) `check-guided-calibration` out of
+  CI for now: done (run it locally when touching calibration); (5) study-mode anonymisation: proceed with the agent's proposal
+  (participant code instead of name; see the study-mode entry); (6) extra vessel needle holes do **not** count as patency leaks.
 - **Knot engines (for Lance's comparison):** register engines in
   `KNOT_ENGINES` (`src/knot/engines.ts`); each must implement `KnotEngine`.
   Compare with `KNOT_TRIALS=1 npx vitest run src/knot/engineTrials.test.ts`
@@ -79,6 +71,11 @@ entry when finishing.
      stereo with them. Needs real-camera testing by Lance.
 
 ## Log
+
+### 2026-12-01 — Claude — Lance's answers applied: happy-dom, CI list
+
+- Added `happy-dom` 20.14.6 (dev only) and the first DOM unit test, `src/ui/firstRun.dom.test.ts` (welcome-tour reopen). Removed `check-guided-calibration` from `DEFAULT_CHECKS`/`CHECK_SECONDS` in `scripts/ci-browser-checks.mjs` (Lance OK); it still runs by name locally.
+- Recorded decisions 1–6 in Status. Next: five-domain scorecard, then study mode.
 
 ### 2026-12-01 — Claude — Speed drift in endurance mode (build 0.323)
 
