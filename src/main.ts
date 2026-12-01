@@ -133,7 +133,7 @@ const app=document.querySelector<HTMLDivElement>('#app')!;
 /** User-facing build number: bump for each user-visible change (AGENTS.md → Versioning). */
 /** Camera-driven instruments stay inside this box (scene units); allocated once, not per frame. */
 const CAMERA_POSE_MIN=new THREE.Vector3(-4,.15,-3),CAMERA_POSE_MAX=new THREE.Vector3(4,4,4);
-const APP_BUILD='0.336';
+const APP_BUILD='0.337';
 app.innerHTML=practicePageMarkup({build:APP_BUILD,buildInfo:__SUTUREHERO_BUILD__,revision:__SUTUREHERO_REVISION__});
 const workspaceLayout=mountWorkspaceLayout(app);
 mountCalibrationPanel(workspaceLayout.calibrationHost);
@@ -626,7 +626,7 @@ try {
   const sawingPulls=new SawingPullCheck();const rotationScore=new RotationScore();const sterileTip=new THREE.Vector3();const crushScore=new CrushScore();const sterileField=new SterileFieldCheck();pageFindings.register(()=>crushFinding(crushScore.crushShare)).register(()=>rotationFinding(rotationScore.rotatingShare)).register(()=>edgePresentationFinding(edgePresentation.counts)).register(()=>session.freePass.passes.length?countFinding('sawingPulls',sawingPulls.count,'Sawing pulls'):null).register(()=>session.freePass.passes.length?countFinding('tipCollisions',tipCollisions.count,'Tip collisions'):null).register(()=>session.freePass.passes.length?countFinding('needleHandling',needleHandling.drops,'Needle drops'):null);let sawingClock=0;
   let skillClock=0;
   const sampleSkill=()=>{
-   const t=session.clock.secondsSoFar;if(t<skillClock){skillRecorder.clear();cutTails.length=0;tipCollisions.reset();regraspCheck.reset();loadingCheck.reset();blindBites.reset();edgePresentation.reset();needleHandling.reset();sawingPulls.reset();rotationScore.reset();crushScore.reset();sterileField.reset();}skillClock=t;
+   const t=session.clock.secondsSoFar;if(t<skillClock){skillRecorder.clear();cutTails.length=0;tyingNotes.checks.driverGrip.episodes=0;tipCollisions.reset();regraspCheck.reset();loadingCheck.reset();blindBites.reset();edgePresentation.reset();needleHandling.reset();sawingPulls.reset();rotationScore.reset();crushScore.reset();sterileField.reset();}skillClock=t;
    tools[1].root.updateWorldMatrix(true,false);
    const tip=tools[1].root.localToWorld(skillTip.copy(DRIVER_TIP_LOCAL)).multiplyScalar(SCENE_MM_PER_UNIT);
    const hold=session.eversion;

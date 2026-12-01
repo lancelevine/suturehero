@@ -72,6 +72,10 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-01 — Claude — Code review of the scorecard commits (build 0.337)
+
+- `/code-review low` over ef8e029~1..HEAD: fixed the driver-grip episode count not resetting on a new session. Rejected: "knot placement graded backwards" (knots off the incision are the goal, so the share off is right). Checked: tsc, size test, check-sandbox.
+
 ### 2026-12-01 — Claude — Scorecard: cut-through, driver grip, motion (build 0.336)
 
 - `tyingNotes` counts loose-driver-grip warnings (`checks.driverGrip.episodes`; not reset on a new session yet); `motionFinding` (weakest skill tier). 30 of 31 adapters; only knotTimer left (needs a standard to grade against: personal best?). Checked: unit tests, tsc, size, docs, check-sandbox.
