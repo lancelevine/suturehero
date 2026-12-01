@@ -4,6 +4,7 @@ import { describeThicknessPass, sideDepths, THIN_SIDE_DROP } from '../gameplay/e
 import { describePurseString, gradePurseString } from '../gameplay/purseString';
 import { CornerFlapMarks } from '../scene/CornerFlapMarks';
 import { PurseStringRing } from '../scene/PurseStringRing';
+import { EllipseMarks } from '../scene/EllipseMarks';
 import { StellateMarks } from '../scene/StellateMarks';
 import { PRACTICE_SETUP, UNDERMINED_GAP_FACTOR } from '../setup/PracticeSetup';
 import { SCENE_MM_PER_UNIT } from '../setup/sceneScale';
@@ -31,6 +32,10 @@ export function mountWoundExercises({ scene, tissue, session, onSkin }: WoundExe
   const stellateMarks = new StellateMarks(SKIN_SURFACE_Y);
   stellateMarks.root.visible = stellate;
   scene.add(stellateMarks.root);
+  const ellipse = mountReloadToggle({ id: 'ellipse-wound', param: 'wound', value: 'ellipse', labelOn: 'Single cut wound', labelOff: 'Elliptical excision', title: 'Practise closing an elliptical excision: start in the middle, and watch the ends for dog-ears' });
+  const ellipseMarks = new EllipseMarks(SKIN_SURFACE_Y);
+  ellipseMarks.root.visible = ellipse;
+  scene.add(ellipseMarks.root);
   const undermined = !!PRACTICE_SETUP.skin.undermined;
   mountReloadToggle({ id: 'undermine', param: 'undermined', value: '1', labelOn: 'Undo undermining', labelOff: 'Undermine edges', title: 'Free the wound edges before closing: they come together under less tension' });
   const purse = mountReloadToggle({ id: 'purse-exercise', param: 'exercise', value: 'purse', labelOn: 'End purse-string', labelOff: 'Purse-string exercise' });
@@ -50,6 +55,7 @@ export function mountWoundExercises({ scene, tissue, session, onSkin }: WoundExe
       if (!last?.exit) return 'Thin-edge exercise: the left edge is about 1 mm thinner · take the bite deeper on that side so the edges sit level';
       return describeThicknessPass(sideDepths(last.tract, (x) => SKIN_SURFACE_Y - (x < 0 ? THIN_SIDE_DROP : 0)), SCENE_MM_PER_UNIT);
     },
+    ellipse: () => (ellipse && onSkin() ? 'Elliptical excision: first stitch in the middle, then halve the gaps · keep bites even toward the ends (purple rings) so no dog-ear forms' : ''),
     stellate: () => (stellate && onSkin() ? 'Stellate wound: close each limb tip with a corner stitch first, then the limbs and main cut with simple stitches' : ''),
     undermined: () => (undermined && onSkin() ? `Edges undermined · the wound closes under ${Math.round((1 - UNDERMINED_GAP_FACTOR) * 100)}% less pull` : ''),
     purse: () => (purse && onSkin() ? describePurseString(gradePurseString(session.freePass.passes.filter((p) => p.exit).map((p) => ({ entry: p.entry, exit: p.exit! })))) : ''),

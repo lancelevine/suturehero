@@ -72,6 +72,10 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-01 — Claude — Elliptical excision (build 0.347)
+
+- New `src/scene/EllipseMarks.ts` (+ test); toggle and note in `src/ui/woundExercises.ts` (`?wound=ellipse`), note registered in `main.ts`. The outline spans the scored wound (`WOUND_ENDS`), shorter than the drawn cut; the dog-ear rings are small at the default zoom. Not scored. Checked: unit tests, tsc, size, check-layout, check-practice-setup, browser screenshot (outline and advice visible, no errors).
+
 ### 2026-12-01 — Claude — Code review of builds 0.338–0.345 (build 0.346)
 
 - `/code-review low` 1278545..HEAD: one finding, fixed: the course scorecard keyed its redraw on the stitch count only; now on the findings themselves. Checked: tsc, course scorecard unit test, size.

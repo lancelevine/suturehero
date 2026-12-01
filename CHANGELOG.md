@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.347 — Elliptical excision
+
+- New wound option *Elliptical excision* (Setup): a 3:1 ellipse outline is marked around the scored part of the wound, with rings at both ends where dog-ears form, and closing advice on the instruction line (middle first, then halve the gaps; keep bites even toward the ends). Marked only, not scored.
+
 ## Build 0.346 — Course scorecard refresh
 
 - The guided-course scorecard now updates when any check changes after the course is finished, not only when a stitch is added.
