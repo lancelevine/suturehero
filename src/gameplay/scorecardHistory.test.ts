@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import { buildScorecard } from './scorecard';
-import { appendScorecard, loadScorecardHistory, MAX_SCORECARD_HISTORY, tierTrend } from './scorecardHistory';
+import { appendScorecard, describePathTrend, loadScorecardHistory, MAX_SCORECARD_HISTORY, tierTrend } from './scorecardHistory';
 
 const memory = () => {
   const data = new Map<string, string>();
@@ -18,4 +18,14 @@ it('saves measured areas and compares the next session with the last one', () =>
   expect(tierTrend(history, 'Efficiency', 'gold')).toBeNull();
   for (let i = 0; i < MAX_SCORECARD_HISTORY + 3; i++) appendScorecard(storage, cards);
   expect(loadScorecardHistory(storage)).toHaveLength(MAX_SCORECARD_HISTORY);
+});
+
+it('describes the path-per-stitch trend across saved sessions', () => {
+  const storage = memory();
+  const cards = buildScorecard([]);
+  appendScorecard(storage, cards, new Date(), 12);
+  expect(describePathTrend(loadScorecardHistory(storage))).toBe('');
+  appendScorecard(storage, cards, new Date());
+  appendScorecard(storage, cards, new Date(), 9);
+  expect(describePathTrend(loadScorecardHistory(storage))).toBe('Path per stitch over 2 saved sessions: 12.0 → 9.0 cm (more economical)');
 });

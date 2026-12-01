@@ -72,6 +72,10 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-01 — Claude — Path-per-stitch trend (build 0.348)
+
+- `ScorecardEntry.pathPerPassCm`, `describePathTrend` (`src/gameplay/scorecardHistory.ts`); saved with *Save session to progress*, shown on the Sandbox trend line. Economy of motion item complete in first version. Checked: unit tests, tsc, size, docs, check-sandbox.
+
 ### 2026-12-01 — Claude — Elliptical excision (build 0.347)
 
 - New `src/scene/EllipseMarks.ts` (+ test); toggle and note in `src/ui/woundExercises.ts` (`?wound=ellipse`), note registered in `main.ts`. The outline spans the scored wound (`WOUND_ENDS`), shorter than the drawn cut; the dog-ear rings are small at the default zoom. Not scored. Checked: unit tests, tsc, size, check-layout, check-practice-setup, browser screenshot (outline and advice visible, no errors).
