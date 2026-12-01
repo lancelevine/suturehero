@@ -75,6 +75,10 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-01 — Claude — Profiled check-guided-calibration (time-boxed)
+
+- CPU profile of the check at 6× throttling (CDP `Profiler`, 20 s after the guide starts): ~87 % of main-thread time is "(program)" (browser-native: style/layout/paint and software WebGL), only ~12 % JavaScript (thread physics ~6 %, three.js ~4 %, main.ts ~1 %). So app JS is not the bottleneck, which matches the two failed fixes. Next idea (not done): a Performance trace (`Tracing.start`) to split "(program)" into layout vs paint vs GL, and/or let the check pause the practice scene through a dev hook so it tests the calibration UI alone. The check stays out of CI meanwhile.
+
 ### 2026-12-01 — Claude — Rotation per bite (build 0.355)
 
 - `BiteRotation`, `describeLastBiteRotation` in `src/gameplay/rotationScore.ts` (+ test, `ROTATED_BITE_SHARE` 0.8); updated per frame in `main.ts`, shown as a detail note in the Sandbox. Checked: unit tests, tsc, size, docs, check-sandbox, check-layout.
