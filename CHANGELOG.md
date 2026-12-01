@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.335 — Scorecard: tissue handling and efficiency
+
+- The scorecard now also grades crushing grips, needle rotation and edge presentation (Tissue handling), sawing pulls, and tip collisions and needle drops (Efficiency).
+
 ## Build 0.334 — Scorecard: knot security
 
 - The scorecard's Knot quality area also grades knot security: the share of tied stitches whose knot is rated secure. Knot quality is now complete.

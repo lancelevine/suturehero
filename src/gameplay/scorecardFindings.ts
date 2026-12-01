@@ -206,3 +206,29 @@ export function stitchOutcomeFinding(stitches: number, secureKnots: number): Fin
   if (!stitches) return null;
   return { metric: 'stitchOutcome', level: shareLevel(secureKnots / stitches), text: `Knot security: ${secureKnots}/${stitches} secure` };
 }
+
+const percent = (share: number) => `${Math.round(share * 100)}%`;
+
+/** Crush: share of tissue-holding time with the forceps jaws not squeezed shut. */
+export function crushFinding(crushShare: number | null): Finding | null {
+  if (crushShare === null) return null;
+  return { metric: 'crushScore', level: shareLevel(1 - crushShare), text: `Tissue grip: crushing ${percent(crushShare)} of holding time` };
+}
+
+/** Rotation: share of needle-in-tissue time spent rotating along the curve rather than pushing. */
+export function rotationFinding(rotatingShare: number | null): Finding | null {
+  if (rotatingShare === null) return null;
+  return { metric: 'rotationScore', level: shareLevel(rotatingShare), text: `Needle drive: rotating ${percent(rotatingShare)} of the time in tissue` };
+}
+
+/** Edge presentation: share of needle entries made with the edge everted by the forceps. */
+export function edgePresentationFinding(counts: Record<string, number>): Finding | null {
+  const total = Object.values(counts).reduce((a, b) => a + b, 0);
+  if (!total) return null;
+  return { metric: 'edgePresentation', level: shareLevel((counts.everted ?? 0) / total), text: `Edge presentation: ${counts.everted ?? 0}/${total} entries with the edge everted` };
+}
+
+/** A count of events this session to a finding (none good, one fair, more poor). */
+export function countFinding(metric: string, count: number, label: string): Finding {
+  return { metric, level: countLevel(count), text: `${label}: ${count}` };
+}

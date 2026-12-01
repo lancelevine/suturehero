@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { TISSUE_LAYERS } from '../tissue/anatomy';
 import { buildScorecard } from './scorecard';
 import { suggestedSpacingMm } from './stitchDensity';
-import { stitchOutcomeFinding, tailLengthFinding } from './scorecardFindings';
+import { countFinding, crushFinding, edgePresentationFinding, rotationFinding, stitchOutcomeFinding, tailLengthFinding } from './scorecardFindings';
 import { airKnotFinding, countLevel, knotPlacementFinding, threadCrimpFinding, unevenPullFinding } from './scorecardFindings';
 import { gapScanFinding, planFinding, pullFinding, siteTargetsFinding, wrapFinding } from './scorecardFindings';
 import { FindingRegistry } from './findingRegistry';
@@ -113,5 +113,14 @@ describe('scorecard findings', () => {
     expect(stitchOutcomeFinding(0, 0)).toBeNull();
     expect(stitchOutcomeFinding(4, 4)!.level).toBe('good');
     expect(stitchOutcomeFinding(4, 1)!.level).toBe('poor');
+  });
+
+  it('grades tissue handling and counted events', () => {
+    expect(crushFinding(null)).toBeNull();
+    expect(crushFinding(0.05)!.level).toBe('good');
+    expect(rotationFinding(0.5)!.level).toBe('poor');
+    expect(edgePresentationFinding({ everted: 0, flat: 0 })).toBeNull();
+    expect(edgePresentationFinding({ everted: 7, flat: 3 })!.level).toBe('fair');
+    expect(countFinding('tipCollisions', 2, 'Tip collisions')).toEqual({ metric: 'tipCollisions', level: 'poor', text: 'Tip collisions: 2' });
   });
 });

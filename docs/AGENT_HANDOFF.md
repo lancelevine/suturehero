@@ -72,6 +72,10 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-01 — Claude — Scorecard: six more (build 0.335)
+
+- `crushFinding`, `rotationFinding`, `edgePresentationFinding`, `countFinding` (sawingPulls, tipCollisions, needleHandling drops) registered in `main.ts`. 27 of 31 adapters. Left: cutThrough, driverGrip, skillAnalysis (motion), knotTimer. Checked: unit tests, tsc, size, docs, check-sandbox.
+
 ### 2026-12-01 — Claude — Scorecard: knot security (build 0.334)
 
 - `stitchOutcomeFinding` from the Sandbox summary's secure-knot count. 21 of 31 adapters; Knot quality complete (with Bite placement and Closure result). Left: Tissue handling (crushScore, edgePresentation, rotationScore, sawingPulls, cutThrough, driverGrip) and Efficiency (skillAnalysis, needleHandling, tipCollisions, knotTimer). Checked: unit tests, tsc, size, docs.
