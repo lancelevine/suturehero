@@ -34,7 +34,7 @@ export function mountCourseExport(after: Element, source: CourseExportSource) {
 <button type="button" data-action="course-csv">Export course stitches CSV</button>
 <small>Approximate practice measures; not a validated assessment.</small>`;
   after.after(block);
-  const trainee = bindTraineeInput(block.querySelector<HTMLInputElement>('input')!, browserStorage());
+  const trainee = bindTraineeInput(block.querySelector<HTMLInputElement>('input[name="course-trainee"]')!, browserStorage());
   block.querySelector('button')!.addEventListener('click', () => {
     downloadText(stitchesCsv(source.stitches(), trainee(), source.build()), 'text/csv', exportFileName('course', trainee(), 'csv'));
   });

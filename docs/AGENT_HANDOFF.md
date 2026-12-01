@@ -72,6 +72,10 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-01 — Claude — Fixed check-course-export after study mode
+
+- Build 0.339's deploy failed: `check-course-export` used `.course-export input`, which also matched the new Study mode checkbox. The check and `src/ui/courseExport.ts` now select `input[name="course-trainee"]`. Not a threshold change. Lesson: run the checks that touch a changed UI component (I ran check-sandbox/check-layout but not check-course-export). Checked: check-course-export, tsc.
+
 ### 2026-12-01 — Claude — Study mode (build 0.339)
 
 - New `src/ui/studyMode.ts` (+ test): random participant code (`P-` + 6 unambiguous characters, `crypto.getRandomValues`), stored in `suturehero.study.v1`. `bindTraineeInput` (`src/ui/traineeExport.ts`) adds the *Study mode* checkbox and returns the code instead of the name while on, so Sandbox and course exports (file names and data) use it. DOM test `traineeExport.dom.test.ts`. Checked: unit tests (src/ui), tsc, size, check-sandbox, check-layout.

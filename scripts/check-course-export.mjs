@@ -23,7 +23,7 @@ try{
  // Shown in the Stitch plan section (collapsed by default) once a stitch is saved.
  await page.waitForFunction(()=>!document.querySelector('.course-export').hidden,null,{timeout:5000});
  // The trainee field may sit in a collapsed section: set it as its own change handler would.
- await block.locator('input').evaluate(e=>{e.value='Resident, B';e.dispatchEvent(new Event('change'));});
+ await block.locator('input[name="course-trainee"]').evaluate(e=>{e.value='Resident, B';e.dispatchEvent(new Event('change'));});
  assert.equal(await page.evaluate(()=>localStorage.getItem('suturehero.trainee.v1')),'Resident, B');
  const [download]=await Promise.all([page.waitForEvent('download'),block.locator('button').evaluate(b=>b.click())]);
  assert.match(download.suggestedFilename(),/^suturehero-course-Resident_B-.*\.csv$/);
