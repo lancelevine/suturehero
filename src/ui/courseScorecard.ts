@@ -31,14 +31,17 @@ export function mountCourseScorecard(after: Element, source: CourseScorecardSour
   list.setAttribute('aria-label', 'Course scorecard');
   list.hidden = true;
   after.after(list);
-  let shownFor = -1;
+  let shownKey = '';
   const refresh = () => {
     const finished = source.finished();
     list.hidden = !finished;
-    const count = source.stitches().length;
-    if (!finished || count === shownFor) return;
-    shownFor = count;
-    renderScorecard(list, buildScorecard(courseFindings(source, pageFindings.collect())));
+    if (!finished) return;
+    // Redraw whenever any finding changes, not only the stitch count (code review 2026-12-01).
+    const findings = courseFindings(source, pageFindings.collect());
+    const key = JSON.stringify(findings);
+    if (key === shownKey) return;
+    shownKey = key;
+    renderScorecard(list, buildScorecard(findings));
   };
   setInterval(refresh, COURSE_SCORECARD_REFRESH_MS);
   return list;

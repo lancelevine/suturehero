@@ -72,6 +72,10 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-01 — Claude — Code review of builds 0.338–0.345 (build 0.346)
+
+- `/code-review low` 1278545..HEAD: one finding, fixed: the course scorecard keyed its redraw on the stitch count only; now on the findings themselves. Checked: tsc, course scorecard unit test, size.
+
 ### 2026-12-01 — Claude — Per-end vessel dilation (build 0.345)
 
 - `VesselEnds` in `src/gameplay/vesselDilation.ts` (+ test); `ArteryTissue.setDilation(factor, side?)`; `main.ts` has *Dilate left* / *Dilate right* in place of *Dilate ends*. Lumen narrowing uses the smaller end. Checked: unit tests, tsc, size, docs, check-guided-thread, check-practice-setup, check-layout (no check uses the Dilate buttons). Lance: dilate one end only and see the note and the narrowing.

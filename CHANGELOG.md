@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.346 — Course scorecard refresh
+
+- The guided-course scorecard now updates when any check changes after the course is finished, not only when a stitch is added.
+
 ## Build 0.345 — Dilate each vessel end
 
 - Microsurgery: *Dilate ends* is replaced by **Dilate left** and **Dilate right**; each end opens on its own, the note reports both, the lumen at the join follows the less-dilated end, and over-dilating either end tears its intima.
