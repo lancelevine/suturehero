@@ -200,3 +200,9 @@ export function tailLengthFinding(tailsMm: readonly number[]): Finding | null {
   const text = `Tails: ${ok}/${tailsMm.length} within ${TAIL_MM.min}–${TAIL_MM.max} mm${off ? ` · last ${tailsMm[tailsMm.length - 1].toFixed(0)} mm` : ''}`;
   return { metric: 'tailLength', level: shareLevel(ok / tailsMm.length), text };
 }
+
+/** Stitch outcome: share of tied stitches whose knot is rated secure (stitchOutcome.ts). */
+export function stitchOutcomeFinding(stitches: number, secureKnots: number): Finding | null {
+  if (!stitches) return null;
+  return { metric: 'stitchOutcome', level: shareLevel(secureKnots / stitches), text: `Knot security: ${secureKnots}/${stitches} secure` };
+}

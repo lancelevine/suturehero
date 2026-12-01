@@ -1,6 +1,6 @@
 import { describeBiteHands } from '../gameplay/biteHand';
 import { buildScorecard } from '../gameplay/scorecard';
-import { biteConsistencyFinding, biteShapeFinding, edgeShearFinding, healingOutlookFinding, gapScanFinding, passFindings, planFinding, siteTargetsFinding, stepOffFinding, stitchDensityFinding, stitchOrderFinding } from '../gameplay/scorecardFindings';
+import { biteConsistencyFinding, biteShapeFinding, edgeShearFinding, healingOutlookFinding, gapScanFinding, passFindings, planFinding, stitchOutcomeFinding, siteTargetsFinding, stepOffFinding, stitchDensityFinding, stitchOrderFinding } from '../gameplay/scorecardFindings';
 import { renderScorecard } from './scorecardView';
 import { pageFindings } from '../gameplay/findingRegistry';
 import type { OpenSpan } from '../gameplay/gapScan';
@@ -213,6 +213,7 @@ export function mountSandboxSummaryPanel(host: HTMLElement, source: SandboxSourc
         biteShapeFinding(done.map((p) => biteShape(p.depth, Math.hypot(p.exit!.x - p.entry.x, p.exit!.z - p.entry.z)))),
         edgeShearFinding(passes.map((p) => ({ entryEdgeMm: p.entryEdge * SCENE_MM_PER_UNIT, exitEdgeMm: p.exitEdge === null ? null : p.exitEdge * SCENE_MM_PER_UNIT }))),
         stepOffFinding(source.stitches(), SCENE_MM_PER_UNIT),
+        stitchOutcomeFinding(s.stitches, s.secureKnots),
         siteTargetsFinding(checkTargets(s, siteTunedTargets(targets, PRACTICE_SETUP.skin.site?.id))),
         source.plannedZ ? planFinding(source.plannedZ(), done.filter((p) => !p.torn).map((p) => (p.entry.z + p.exit!.z) / 2)) : null,
         source.openSpans && source.stitches().length >= 2 ? gapScanFinding(source.openSpans(), SCENE_MM_PER_UNIT) : null,

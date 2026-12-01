@@ -72,6 +72,10 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-01 — Claude — Scorecard: knot security (build 0.334)
+
+- `stitchOutcomeFinding` from the Sandbox summary's secure-knot count. 21 of 31 adapters; Knot quality complete (with Bite placement and Closure result). Left: Tissue handling (crushScore, edgePresentation, rotationScore, sawingPulls, cutThrough, driverGrip) and Efficiency (skillAnalysis, needleHandling, tipCollisions, knotTimer). Checked: unit tests, tsc, size, docs.
+
 ### 2026-12-01 — Claude — Scorecard: tail length (build 0.333)
 
 - `main.ts` keeps `cutTails` (cleared with the skill recorder on a new session); `tailLengthFinding`. 20 of 31 adapters. Checked: unit tests, tsc, size, docs, check-sandbox.
