@@ -72,6 +72,10 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-01 — Claude — Scorecard: air knot, knot placement (build 0.331)
+
+- `airKnotFinding`, `knotPlacementFinding`, registered in `main.ts`. 17 of 31 adapters. Left in Knot quality: stitchOutcome, unevenPull (inside `tyingNotes`), tailLength. Checked: unit tests, tsc, size, docs, check-sandbox.
+
 ### 2026-12-01 — Claude — Scorecard: pull direction, wraps; finding registry (build 0.330)
 
 - New `src/gameplay/findingRegistry.ts` (`pageFindings`): checks that live in `main.ts` register a finding function; the Sandbox scorecard collects them (main.ts is at its 885-line limit, so registrations go on existing lines). `pullFinding`, `wrapFinding`. 15 of 31 adapters. Limitation: both checks reset per knot, so they describe the current/last knot only. Checked: unit tests, tsc, size, docs, check-sandbox, check-free-tying.

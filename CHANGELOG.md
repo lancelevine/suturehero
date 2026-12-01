@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.331 — Scorecard: air knot and knot placement
+
+- The scorecard's Knot quality area also grades air knots (current knot, from the second throw) and knot placement (share of knots off the incision; knots on both sides are at best fair).
+
 ## Build 0.330 — Scorecard: pull direction and wraps
 
 - The scorecard's Knot quality area now grades pull direction (share of throws pulled straight across) and wrap placement (wraps made far out or slipping off) for the current knot.

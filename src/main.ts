@@ -1,5 +1,5 @@
 import {knotEngineEntry} from './knot/engines';
-import {SkillRecorder} from './gameplay/skillAnalysis';import {pageFindings} from './gameplay/findingRegistry';import {pullFinding,wrapFinding} from './gameplay/scorecardFindings';
+import {SkillRecorder} from './gameplay/skillAnalysis';import {pageFindings} from './gameplay/findingRegistry';import {airKnotFinding,knotPlacementFinding,pullFinding,wrapFinding} from './gameplay/scorecardFindings';
 import {mountSkillAnalysisPanel} from './ui/SkillAnalysisPanel';
 import {IdealSuturePath} from './scene/IdealSuturePath';
 import {SKIN_SURFACE_Y} from './tissue/FreeNeedlePass';
@@ -133,7 +133,7 @@ const app=document.querySelector<HTMLDivElement>('#app')!;
 /** User-facing build number: bump for each user-visible change (AGENTS.md → Versioning). */
 /** Camera-driven instruments stay inside this box (scene units); allocated once, not per frame. */
 const CAMERA_POSE_MIN=new THREE.Vector3(-4,.15,-3),CAMERA_POSE_MAX=new THREE.Vector3(4,4,4);
-const APP_BUILD='0.330';
+const APP_BUILD='0.331';
 app.innerHTML=practicePageMarkup({build:APP_BUILD,buildInfo:__SUTUREHERO_BUILD__,revision:__SUTUREHERO_REVISION__});
 const workspaceLayout=mountWorkspaceLayout(app);
 mountCalibrationPanel(workspaceLayout.calibrationHost);
@@ -681,7 +681,7 @@ try {
    const done=vesselAngles.length>=vesselGoal()?describeLumenNarrowing(lumenNarrowingPercent({dilation,stitches:vesselAngles.length,suggested:vesselGoal(),inverted:session.vesselEversions.filter(e=>e<-0.002).length}))+' · ':'';
    return done+describeVesselCount(vesselAngles,vesselDiameterMm())+' · '+describeVesselBites(vesselBites)+' · '+describeVesselEversion(session.vesselEversions)+' · ';};
   // Air knot (src/gameplay/airKnot.ts): first throw not seated before the next, from any knot engine.
-  const airKnot=new AirKnotWatcher();
+  const airKnot=new AirKnotWatcher();pageFindings.register(()=>session.freeKnot.active&&(session.freeKnot.sequence?.throws.length??0)>=2?airKnotFinding(airKnot.flagged):null).register(()=>knotPlacementFinding(knotSides));
   const airKnotNote=()=>{const free=session.freeKnot;if(!free.active){airKnot.reset();return '';}airKnot.update(free.sequence?.throws.length??0,free.seatedThrows,free.sequence?.sliding??false);return airKnot.flagged?AIR_KNOT_WARNING+' · ':'';};
   const landmarkNote=()=>{if(!landmarkExercise||session.environment.id!=='skin')return '';const first=session.freePass.passes.find(p=>p.exit&&!p.torn);const z=session.course.completed[0]?.site.siteZ??(first?(first.entry.z+first.exit!.z)/2:null);return describeLandmark(z)+' · ';};
   const tensionHoldNote=()=>{if(!session.sandbox||session.freeKnot.active)return '';const text=describeTensionHold(session.freeThread.loopSlackUnits());return text?text+' · ':'';};

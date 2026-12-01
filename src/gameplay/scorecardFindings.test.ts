@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { TISSUE_LAYERS } from '../tissue/anatomy';
 import { buildScorecard } from './scorecard';
 import { suggestedSpacingMm } from './stitchDensity';
+import { airKnotFinding, knotPlacementFinding } from './scorecardFindings';
 import { gapScanFinding, planFinding, pullFinding, siteTargetsFinding, wrapFinding } from './scorecardFindings';
 import { FindingRegistry } from './findingRegistry';
 import { biteConsistencyFinding, biteShapeFinding, edgeShearFinding, healingOutlookFinding, passFindings, shareLevel, stepOffFinding, stitchDensityFinding, stitchOrderFinding } from './scorecardFindings';
@@ -83,5 +84,14 @@ describe('scorecard findings', () => {
     expect(wrapFinding({ wraps: 2, farWraps: 1, slips: 1 })!.level).toBe('poor');
     const registry = new FindingRegistry().register(() => null).register(() => pullFinding(['across']));
     expect(registry.collect().map((f) => f.metric)).toEqual(['pullDirection']);
+  });
+
+  it('grades air knots and knot placement', () => {
+    expect(airKnotFinding(true).level).toBe('poor');
+    expect(airKnotFinding(false).level).toBe('good');
+    expect(knotPlacementFinding([])).toBeNull();
+    expect(knotPlacementFinding(['left', 'left'])!.level).toBe('good');
+    expect(knotPlacementFinding(['left', 'right'])!.level).toBe('fair');
+    expect(knotPlacementFinding(['on the incision', 'left'])!.level).toBe('poor');
   });
 });

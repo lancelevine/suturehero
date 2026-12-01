@@ -13,6 +13,8 @@ import { describeStitchOrder, type StitchOrderReview } from './stitchOrder';
 import { describeBiteShapes, type BiteShape } from './biteShape';
 import { describeEdgeShear, edgeShiftMm, MAX_SHIFT_MM } from './edgeShear';
 import type { OpenSpan } from './gapScan';
+import { AIR_KNOT_WARNING } from './airKnot';
+import { describeKnotPlacement, type KnotSide } from './knotPlacement';
 import { describePulls, type PullVerdict } from './pullDirection';
 import { describeWraps, type WrapPlacementCheck } from './wrapPlacement';
 import type { TargetResult } from './sandboxSummary';
@@ -153,4 +155,21 @@ export function wrapFinding(check: Pick<WrapPlacementCheck, 'wraps' | 'farWraps'
   if (!text) return null;
   const problems = check.farWraps + check.slips;
   return { metric: 'wrapPlacement', level: problems === 0 ? 'good' : problems === 1 ? 'fair' : 'poor', text };
+}
+
+/** Air knot in the current knot (only once a second throw is down). */
+export function airKnotFinding(flagged: boolean): Finding {
+  return flagged
+    ? { metric: 'airKnot', level: 'poor', text: AIR_KNOT_WARNING }
+    : { metric: 'airKnot', level: 'good', text: 'Air knot: none · first throw seated' };
+}
+
+/** Knot placement: share of knots off the incision; knots on both sides are at best fair. */
+export function knotPlacementFinding(sides: readonly KnotSide[]): Finding | null {
+  if (!sides.length) return null;
+  const off = sides.filter((s) => s !== 'on the incision').length;
+  const bothSides = sides.includes('left') && sides.includes('right');
+  let level = shareLevel(off / sides.length);
+  if (bothSides && level === 'good') level = 'fair';
+  return { metric: 'knotPlacement', level, text: describeKnotPlacement(sides) };
 }
