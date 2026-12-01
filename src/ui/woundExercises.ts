@@ -5,6 +5,10 @@ import { describePurseString, gradePurseString } from '../gameplay/purseString';
 import { CornerFlapMarks } from '../scene/CornerFlapMarks';
 import { PurseStringRing } from '../scene/PurseStringRing';
 import { EllipseMarks } from '../scene/EllipseMarks';
+import { ApexMarks } from '../scene/ApexMarks';
+
+/** How often the apex marks follow the environment (ms). */
+const APEX_VISIBILITY_MS = 500;
 import { StellateMarks } from '../scene/StellateMarks';
 import { PRACTICE_SETUP, UNDERMINED_GAP_FACTOR } from '../setup/PracticeSetup';
 import { SCENE_MM_PER_UNIT } from '../setup/sceneScale';
@@ -33,6 +37,10 @@ export function mountWoundExercises({ scene, tissue, session, onSkin }: WoundExe
   stellateMarks.root.visible = stellate;
   scene.add(stellateMarks.root);
   const ellipse = mountReloadToggle({ id: 'ellipse-wound', param: 'wound', value: 'ellipse', labelOn: 'Single cut wound', labelOff: 'Elliptical excision', title: 'Practise closing an elliptical excision: start in the middle, and watch the ends for dog-ears' });
+  // Wound apex marks (scene/ApexMarks.ts): always on the skin, hidden in microsurgery.
+  const apexMarks = new ApexMarks(SKIN_SURFACE_Y);
+  scene.add(apexMarks.root);
+  setInterval(() => { apexMarks.root.visible = onSkin(); }, APEX_VISIBILITY_MS);
   const ellipseMarks = new EllipseMarks(SKIN_SURFACE_Y);
   ellipseMarks.root.visible = ellipse;
   scene.add(ellipseMarks.root);

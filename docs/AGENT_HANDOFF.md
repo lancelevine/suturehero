@@ -74,6 +74,10 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-01 — Claude — Wound apex marks (build 0.351)
+
+- New `src/scene/ApexMarks.ts` (+ test), added in `src/ui/woundExercises.ts`, visible on skin only. First tries were invisible (too small, below the wound-edge shading); now radius 0.1, lifted 0.016 like the ideal path; seen in a screenshot. Checked: unit test, tsc, size, check-layout, check-sandbox.
+
 ### 2026-12-01 — Claude — Clip of the replay (build 0.350)
 
 - `mountClipButton(host, canvas, overlay, replay?)` in `src/ui/clipRecorder.ts`: a second button starts `ReplayController` and records the playback (same 15 s recorder, overlay drawn in). Checked: unit tests, tsc, size, check-status-strip, check-layout, check-sandbox. Recording itself can't be checked in the sandbox browser (MediaRecorder output not inspected). Lance: practise a few seconds in the Sandbox, press Clip of replay, open the video.

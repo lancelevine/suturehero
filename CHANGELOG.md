@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.351 — Wound apex marks
+
+- Small orange rings mark both ends (apices) of the scored skin wound, where the end stitches should sit at or just past the apex.
+
 ## Build 0.350 — Clip of the replay
 
 - New **Clip of replay** button next to *Record 15 s clip*: plays back the last moments (the slow-motion Sandbox replay) and records that playback, with the title, timer and instructions, as a video download.
