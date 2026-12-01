@@ -39,3 +39,9 @@ it('summarises needle drops and load time', () => {
   expect(needleHandlingText({ drops: 0, loads: [] })).toBe('–');
   expect(needleHandlingText({ drops: 1, loads: [2, 3] })).toBe('1 drop · load 2.5 s');
 });
+
+it('shows tremor as seen under magnification', async () => {
+  const { magnified } = await import('./SkillAnalysisPanel');
+  expect(magnified(0.05)).toBe('');
+  expect(magnified(0.05, 4)).toBe(' (0.20 mm seen at 4×)');
+});

@@ -533,6 +533,7 @@ Skill Analysis (2026-11-27, mockup): practice motion measures from the needle dr
 Tuning values (illustrative):
 
 - `HISTORY_SECONDS` = 120
+- `MICROSCOPE_MAGNIFICATION` = 4
 - `SAMPLE_HZ` = 20
 - `ABRUPT_SPEED_CHANGE_MM_S` = 60
 - `MOVING_SPEED_MM_S` = 5

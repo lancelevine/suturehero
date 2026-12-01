@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { expect, it } from 'vitest';
-import { bindTraineeInput } from './traineeExport';
+import { bindTraineeInput, exportFileName } from './traineeExport';
 
 const memory = () => {
   const data = new Map<string, string>();
@@ -24,4 +24,11 @@ it('exports the participant code instead of the name while study mode is on', ()
   box.checked = false;
   box.dispatchEvent(new Event('change'));
   expect(identity()).toBe('Jane Doe');
+});
+
+it('names study-mode files with the date only', () => {
+  localStorage.setItem('suturehero.study.v1', JSON.stringify({ enabled: true, code: 'P-ABCDEF' }));
+  expect(exportFileName('session', 'P-ABCDEF', 'json', new Date('2026-12-01T09:13:15Z'))).toBe('suturehero-session-P-ABCDEF-2026-12-01.json');
+  localStorage.removeItem('suturehero.study.v1');
+  expect(exportFileName('session', '', 'json', new Date('2026-12-01T09:13:15Z'))).toBe('suturehero-session-2026-12-01T09-13-15-000Z.json');
 });

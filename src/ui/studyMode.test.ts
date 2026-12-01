@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { CODE_LENGTH, exportIdentity, newParticipantCode, readStudy, setStudy } from './studyMode';
+import { CODE_LENGTH, datesOnly, exportIdentity, newParticipantCode, readStudy, setStudy } from './studyMode';
 
 const memory = () => {
   const data = new Map<string, string>();
@@ -20,4 +20,9 @@ it('keeps one code and swaps it in for the name only while study mode is on', ()
   const off = setStudy(storage, false);
   expect(off.code).toBe(on.code);
   expect(exportIdentity('Jane Doe', off)).toBe('Jane Doe');
+});
+
+it('keeps dates and drops times of day', () => {
+  expect(datesOnly('{"at":"2026-12-01T09:13:15.648Z","b":"2026-11-30T23:59"}')).toBe('{"at":"2026-12-01","b":"2026-11-30"}');
+  expect(datesOnly('week 2026-W49, 12.5 s')).toBe('week 2026-W49, 12.5 s');
 });

@@ -43,3 +43,20 @@ export function setStudy(storage: StorageLike, enabled: boolean): StudySettings 
 export function exportIdentity(trainee: string, study: StudySettings | null) {
   return study?.enabled ? study.code : trainee;
 }
+
+/** ISO date-times (e.g. 2026-12-01T09:13:15.648Z) in export text. */
+const ISO_DATE_TIME = /(\d{4}-\d{2}-\d{2})T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:\d{2})?/g;
+
+/** Study mode keeps dates but drops times of day from exports (Lance, 2026-12-01). */
+export function datesOnly(text: string) {
+  return text.replace(ISO_DATE_TIME, '$1');
+}
+
+/** Study settings from this browser's storage (null when blocked or unset). */
+export function browserStudy(): StudySettings | null {
+  try {
+    return readStudy(typeof localStorage === 'undefined' ? null : localStorage);
+  } catch {
+    return null;
+  }
+}

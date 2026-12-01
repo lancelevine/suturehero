@@ -6,6 +6,8 @@
 
 /** Seconds of history kept for the path and speed charts. */
 export const HISTORY_SECONDS = 120;
+/** Magnification assumed for microsurgery tremor readings (Lance, 2026-12-01). */
+export const MICROSCOPE_MAGNIFICATION = 4;
 /** Samples per second recorded (the display runs faster; this keeps the history small). */
 export const SAMPLE_HZ = 20;
 /** A speed change larger than this between samples counts as abrupt (mm/s). */
@@ -43,6 +45,8 @@ export interface SkillReport {
   tremorMm?: number | null;
   /** Tip tremor over the whole session (mm RMS, same measure as `tremorMm`); null before enough samples. */
   sessionTremorMm?: number | null;
+  /** Optical magnification the trainee works under (microsurgery), to show tremor as it looks; absent or 1 = naked eye. */
+  viewMagnification?: number;
   /** Tip path per needle entry (cm): economy of motion per stitch; null before the first entry. */
   pathPerPassCm?: number | null;
   /** Seconds the tip stayed below MOVING_SPEED_MM_S (economy of motion). */

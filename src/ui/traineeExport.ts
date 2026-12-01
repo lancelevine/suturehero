@@ -2,7 +2,7 @@
  * Shared pieces of the results exports (2026-11-26): the trainee name or ID (one saved value,
  * kept in step across every field that shows it) and downloading a text file.
  */
-import { exportIdentity, readStudy, setStudy, type StudySettings } from './studyMode';
+import { browserStudy, datesOnly, exportIdentity, readStudy, setStudy, type StudySettings } from './studyMode';
 
 export const TRAINEE_STORAGE_KEY = 'suturehero.trainee.v1';
 
@@ -64,13 +64,16 @@ export function bindTraineeInput(input: HTMLInputElement, storage: StorageLike) 
 
 /** File name for an export: suturehero-<kind>[-<trainee>]-<timestamp>.<extension>. */
 export function exportFileName(kind: string, trainee: string, extension: string, at = new Date()) {
-  const stamp = at.toISOString().replace(/[:.]/g, '-');
+  // Study mode: the file name carries the date only (no time of day).
+  const stamp = browserStudy()?.enabled ? at.toISOString().slice(0, 10) : at.toISOString().replace(/[:.]/g, '-');
   return `suturehero-${kind}${trainee ? '-' + trainee.replace(/[^\w-]+/g, '_') : ''}-${stamp}.${extension}`;
 }
 
 export function downloadText(text: string, type: string, name: string) {
   const link = document.createElement('a');
-  link.href = URL.createObjectURL(new Blob([text], { type }));
+  // Study mode: times of day are removed from the exported text, dates kept.
+  const content = browserStudy()?.enabled ? datesOnly(text) : text;
+  link.href = URL.createObjectURL(new Blob([content], { type }));
   link.download = name;
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);

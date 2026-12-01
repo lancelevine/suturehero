@@ -25,6 +25,11 @@ export function needleHandlingText(handling: { drops: number; loads: readonly nu
   return `${drops} · load ${mean.toFixed(1)} s`;
 }
 
+/** Tremor as it looks under the microscope (Lance: assume 4×, 2026-12-01); '' at naked eye. */
+export function magnified(mm: number, magnification = 1) {
+  return magnification > 1 ? ` (${(mm * magnification).toFixed(2)} mm seen at ${magnification}×)` : '';
+}
+
 /** Tip tremor at or below this (mm) shows green. */
 export const TREMOR_GOOD_MM = 0.1;
 
@@ -46,8 +51,8 @@ export function skillRows(report: SkillReport): Array<{ label: string; value: st
     ...(report.edgePresentation === undefined ? [] : [{ label: 'Edge presented', value: report.edgePresentation.total ? `${report.edgePresentation.everted}/${report.edgePresentation.total}` : '–', help: 'Needle entries made while the forceps held the edge gently everted (not flat, over-pulled or unheld)', good: report.edgePresentation.total > 0 && report.edgePresentation.everted === report.edgePresentation.total }]),
     ...(report.needleHandling === undefined ? [] : [{ label: 'Needle handling', value: needleHandlingText(report.needleHandling), help: 'Needle drops outside the tissue, and the mean time from forceps pickup to the driver holding the needle', good: report.needleHandling.drops === 0 && report.needleHandling.loads.length > 0 }]),
     ...(report.needleLoading === undefined ? [] : [{ label: 'Needle loading', value: report.needleLoading.total ? `${report.needleLoading.good}/${report.needleLoading.total}` : '–', help: 'Driver loads about two-thirds back from the needle tip', good: report.needleLoading.total > 0 && report.needleLoading.good === report.needleLoading.total }]),
-    ...(report.tremorMm === undefined ? [] : [{ label: 'Tremor', value: report.tremorMm === null ? '–' : `${report.tremorMm.toFixed(2)} mm`, help: 'Tip jitter over the last 5 s (RMS about the smoothed path; mainly for microsurgery)', good: report.tremorMm !== null && report.tremorMm <= TREMOR_GOOD_MM }]),
-    ...(report.sessionTremorMm === undefined ? [] : [{ label: 'Session tremor', value: report.sessionTremorMm === null ? '–' : `${report.sessionTremorMm.toFixed(2)} mm`, help: 'Tip jitter over the whole session (same measure as Tremor)', good: report.sessionTremorMm !== null && report.sessionTremorMm <= TREMOR_GOOD_MM }]),
+    ...(report.tremorMm === undefined ? [] : [{ label: 'Tremor', value: report.tremorMm === null ? '–' : `${report.tremorMm.toFixed(2)} mm${magnified(report.tremorMm, report.viewMagnification)}`, help: 'Tip jitter over the last 5 s (RMS about the smoothed path; mainly for microsurgery)', good: report.tremorMm !== null && report.tremorMm <= TREMOR_GOOD_MM }]),
+    ...(report.sessionTremorMm === undefined ? [] : [{ label: 'Session tremor', value: report.sessionTremorMm === null ? '–' : `${report.sessionTremorMm.toFixed(2)} mm${magnified(report.sessionTremorMm, report.viewMagnification)}`, help: 'Tip jitter over the whole session (same measure as Tremor)', good: report.sessionTremorMm !== null && report.sessionTremorMm <= TREMOR_GOOD_MM }]),
     ...(report.idleSeconds === undefined ? [] : [{ label: 'Idle time', value: `${Math.round(report.idleSeconds)} s (${report.seconds > 0 ? Math.round((report.idleSeconds / report.seconds) * 100) : 0}%)`, help: 'Time the needle-driver tip was nearly still (economy of motion)', good: report.seconds > 0 && report.idleSeconds / report.seconds < 0.3 }]),
   ];
 }

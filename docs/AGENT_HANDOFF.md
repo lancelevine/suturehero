@@ -8,11 +8,8 @@ entry when finishing.
 
 - **In progress:** Claude — autonomous work down the ROADMAP work order (started 2026-11-30); now step 0, development speed.
 - **Plan:** *Work order* at the top of `ROADMAP.md` (agreed 2026-11-30). When working on its own, Claude posts a short daily summary in its session.
-- **Questions for Lance:**
-  1. (2026-12-01) Study mode: cut export timestamps down to dates only?
-  2. (2026-12-01) Microscope tremor scaling: which magnification to assume (e.g. 10×), so microsurgery tremor reads as the trainee sees it?
-  3. (2026-12-01) Longer endurance incision (20–30 stitches): the wound length is shared by everything (scoring, drawing, gap scan); OK to build a longer wound behind a switch, or is the 20-pass run on the current wound enough?
-  4. (2026-12-01) Material-specific throw counts: a knot counts as secure at 3 throws for every suture today (`SECURE_THROWS`). Use e.g. Prolene/nylon 5, Monocryl 4, silk 3? Changes what "secure" means, so your call; give the numbers you teach.
+- **Questions for Lance:** (none open)
+- **Decisions (Lance, 2026-12-01, second set):** study exports keep dates only (done, 0.356); microscope tremor shown at 4× (done, 0.356); the 20-pass endurance run is enough (no longer wound); 3 throws stays the secure-knot rule for every material ("3 is good if done perfectly"); rig-guide gaps deferred; Lance works through the hardware checklist when he can.
 - **Decisions (Lance, 2026-12-01):** (1) five-domain scorecard: yes, to build — Bite placement (biteConsistency, biteDepth, biteShape, deadSpace, siteTargets, planVsActual, stitchOrder, stitchDensity), Knot quality (stitchOutcome, airKnot, unevenPull, knotPlacement, pullDirection, wrapPlacement, tailLength), Tissue handling (crushScore, edgePresentation, rotationScore, sawingPulls, cutThrough, driverGrip, threadCrimp), Closure result (gapScan, stepOff, edgeShear, healingOutlook), Efficiency (motion metrics, firstPassRate, needleHandling, tipCollisions, knotTimer); each shows its worst finding first and a bronze/silver/gold tier from the existing skill tiers, without changing the metrics; (2) vessel layer shares 30/60/10 and messages: approved;
   (3) `happy-dom` dev dependency: yes (added, pinned 20.14.6; DOM tests are `*.dom.test.ts`); (4) `check-guided-calibration` out of
   CI for now: done (run it locally when touching calibration); (5) study-mode anonymisation: proceed with the agent's proposal
@@ -74,6 +71,12 @@ entry when finishing.
      stereo with them. Needs real-camera testing by Lance.
 
 ## Log
+
+### 2026-12-01 — Claude — Lance's second answers applied (build 0.356)
+
+- Study mode: `datesOnly` / `browserStudy` in `src/ui/studyMode.ts`; `downloadText` and `exportFileName` (`src/ui/traineeExport.ts`) drop times of day while study mode is on. Other downloads (motion metrics, profiler, clips) don't carry the trainee and are unchanged.
+- Tremor: `MICROSCOPE_MAGNIFICATION` 4 (`src/gameplay/skillAnalysis.ts`), `magnified()` in `src/ui/SkillAnalysisPanel.ts`; microsurgery tremor rows show the 4× value next to the real one.
+- Checked: unit + DOM tests, tsc, size, docs, check-sandbox, check-course-export, check-practice-setup.
 
 ### 2026-12-01 — Claude — check-guided-calibration back in CI (scene paused)
 

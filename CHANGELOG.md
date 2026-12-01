@@ -5,6 +5,11 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.356 — Study dates only; tremor at 4×
+
+- Study mode: exports (file names and contents) keep dates but drop the time of day.
+- Microsurgery: Skill Analysis tremor rows also show the tremor as it looks at 4× magnification, next to the real value.
+
 ## Build 0.355 — Rotation per bite
 
 - Sandbox: after each bite, the extra notes show how much of it followed the needle's curve (rotated) rather than being pushed, and how many bites so far were rotated (at least 80 %). Approximate.
