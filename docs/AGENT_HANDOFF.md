@@ -74,6 +74,10 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-01 — Claude — Code review of builds 0.347–0.354
+
+- `/code-review low` 252fce9..HEAD (ellipse, path trend, thread drag, replay clip, apex marks, end-stitch depth, weekly report, vessel knots): no findings.
+
 ### 2026-12-01 — Claude — Vessel knots outside the lumen (build 0.354)
 
 - New `src/gameplay/vesselKnots.ts` (+ test); on *Save stitch & turn* the knot point (strand crossing, `knotPlacement.knotPoint`) is graded against the inner radius about the vessel axis; note `vessel-knots` on the instruction line. Checked: unit test, tsc, size, docs, check-guided-thread, check-practice-setup. Not seen with a real tied vessel knot.
