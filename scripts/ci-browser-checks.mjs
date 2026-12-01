@@ -31,6 +31,7 @@ const DEFAULT_CHECKS = [
   'check-driver-depth',
   'check-dual-camera-fit',
   'check-full-scan',
+  'check-guided-calibration',
   'check-marker-motion',
   'check-marker-recognition',
   'check-marker-rest',
@@ -73,7 +74,7 @@ const CHECK_SECONDS = {
   'check-running-lock': 261, 'check-practice-setup': 186, 'check-sandbox': 122, 'check-free-tying': 97,
   'check-layout': 93, 'check-calibration-ui': 91, 'check-tracking-lab': 76, 'check-guided-thread': 72,
   'check-hall-sensor': 47, 'check-stereo-capture-quality': 44, 'check-predictive-decode': 28,
-  'check-render-recovery': 28, 'check-production-mode': 24,
+  'check-render-recovery': 28, 'check-guided-calibration': 26, 'check-production-mode': 24,
   'check-rotation-frame': 24, 'check-performance': 23, 'check-calibration-rotation': 22,
   'check-tracking-panels': 20, 'check-calibration-preview': 18, 'check-targeting': 50,
 };

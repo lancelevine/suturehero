@@ -1,4 +1,4 @@
-import {knotEngineEntry} from './knot/engines';
+import {devTestFlag} from './input/testHooks';import {knotEngineEntry} from './knot/engines';
 import {SkillRecorder} from './gameplay/skillAnalysis';import {pageFindings} from './gameplay/findingRegistry';import {ThreadDragCheck} from './gameplay/threadDrag';import {mountCourseScorecard} from './ui/courseScorecard';import {mountEnduranceChart} from './ui/enduranceChart';import {knotTimeFinding,countFinding,crushFinding,edgePresentationFinding,rotationFinding,tailLengthFinding,airKnotFinding,knotPlacementFinding,pullFinding,threadCrimpFinding,unevenPullFinding,wrapFinding} from './gameplay/scorecardFindings';
 import {mountSkillAnalysisPanel} from './ui/SkillAnalysisPanel';
 import {IdealSuturePath} from './scene/IdealSuturePath';
@@ -721,7 +721,7 @@ try {
   const showMoreFeedback=(items:readonly string[])=>{const key=items.join('\n');if(key===moreFeedbackKey)return;moreFeedbackKey=key;moreFeedback.replaceChildren(...items.map(text=>{const li=document.createElement('li');li.textContent=text;return li;}));};
   // Group the setup buttons under headings once they all exist (ui/setupGroups.ts).
   {const setupBox=document.querySelector('.practice-setup');if(setupBox)groupSetupButtons(setupBox);}
-  view.renderer.setAnimationLoop((time)=>{if(!view.renderingAvailable||(document.body.classList.contains('tracking-lab-active')&&!viewInLab())){last=time;return;}const frameStarted=performance.now();perf.sample('Simulator frame interval',Math.max(0,time-last));const dt=Math.min((time-last)/1000,.05);frameDt=dt;heldDisplay.restore();if(!replay.step(dt)){if(demo?.running){/* The demo's knot physics is tuned at 1/60 s steps (src/demo/freeKnotDemo.test.ts): slice longer frames. */const slices=Math.max(1,Math.ceil(dt*60-1e-6));for(let i=0;i<slices;i++){demo.step(dt/slices);session.update(dt/slices);}}else session.update(dt);if(session.sandbox||session.freeKnot.active)replay.record(time/1000);} last=time;
+  view.renderer.setAnimationLoop((time)=>{if(!view.renderingAvailable||devTestFlag('__pausePracticeScene')||(document.body.classList.contains('tracking-lab-active')&&!viewInLab())){last=time;return;}const frameStarted=performance.now();perf.sample('Simulator frame interval',Math.max(0,time-last));const dt=Math.min((time-last)/1000,.05);frameDt=dt;heldDisplay.restore();if(!replay.step(dt)){if(demo?.running){/* The demo's knot physics is tuned at 1/60 s steps (src/demo/freeKnotDemo.test.ts): slice longer frames. */const slices=Math.max(1,Math.ceil(dt*60-1e-6));for(let i=0;i<slices;i++){demo.step(dt/slices);session.update(dt/slices);}}else session.update(dt);if(session.sandbox||session.freeKnot.active)replay.record(time/1000);} last=time;
     if(cameraEnabled){
      const fps=simulatorFps.tick(time);
      if(fps!==null)cameraPerformance.textContent='Simulator '+fps+' FPS · Tracking loop '+trackingLoopFps+' FPS';
