@@ -72,6 +72,10 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-01 — Claude — Scorecard shown in the Sandbox summary (build 0.324)
+
+- Step back: building all 31 adapters before showing anything was the slow path; the scorecard now shows with the 7 adapters done and fills in as more are added. New `src/ui/scorecardView.ts` (+ `scorecardView.dom.test.ts`, happy-dom), wired in `src/ui/SandboxSummaryPanel.ts`; styles in `src/style.css`. Checked: DOM unit test, tsc, size test, check-sandbox. Not checked by eye: tier colours on the panel background. Lance: open the Sandbox, make a few passes, look at the scorecard.
+
 ### 2026-12-01 — Claude — Scorecard adapters, first three (not in the UI yet)
 
 - New `src/gameplay/scorecardFindings.ts` (+ test): `shareLevel` (≥ 90 % fine = good, ≥ 60 % = fair; practice targets) and `passFindings` for biteDepth, deadSpace, firstPassRate, reusing each metric's own text. 7 of 31 adapters done (also biteConsistency, stitchOrder, biteShape, edgeShear). Checked: unit tests, tsc, docs test.

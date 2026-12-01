@@ -1,4 +1,7 @@
 import { describeBiteHands } from '../gameplay/biteHand';
+import { buildScorecard } from '../gameplay/scorecard';
+import { biteConsistencyFinding, biteShapeFinding, edgeShearFinding, passFindings, stitchOrderFinding } from '../gameplay/scorecardFindings';
+import { renderScorecard } from './scorecardView';
 import { describeThreadBudget } from '../gameplay/threadBudget';
 import { describePatterns, recognisePatterns } from '../gameplay/stitchPatterns';
 import { biteShape, describeBiteShapes } from '../gameplay/biteShape';
@@ -81,7 +84,7 @@ export function mountSandboxSummaryPanel(host: HTMLElement, source: SandboxSourc
   const panel = document.createElement('section');
   panel.className = 'sandbox-summary';
   panel.setAttribute('aria-label', 'Sandbox session summary');
-  panel.innerHTML = `<h3>Sandbox session</h3><div class="sandbox-warmup"><button type="button" data-action="warmup">Start 5-minute warm-up</button><span class="sandbox-warmup-status" role="status"></span></div><p class="sandbox-summary-line" role="status"></p><p class="sandbox-spacing"></p><p class="sandbox-bites"></p><p class="sandbox-depths"></p><p class="sandbox-shapes"></p><p class="sandbox-patterns"></p><p class="sandbox-thread"></p><p class="sandbox-hands"></p><ul class="sandbox-targets"></ul>
+  panel.innerHTML = `<h3>Sandbox session</h3><div class="sandbox-warmup"><button type="button" data-action="warmup">Start 5-minute warm-up</button><span class="sandbox-warmup-status" role="status"></span></div><p class="sandbox-summary-line" role="status"></p><ul class="sandbox-scorecard" aria-label="Scorecard"></ul><p class="sandbox-spacing"></p><p class="sandbox-bites"></p><p class="sandbox-depths"></p><p class="sandbox-shapes"></p><p class="sandbox-patterns"></p><p class="sandbox-thread"></p><p class="sandbox-hands"></p><ul class="sandbox-targets"></ul>
 <details><summary>Instructor targets</summary><form class="sandbox-target-form">${TARGET_FIELDS.map((f) => `<label>${f.label} <input type="number" name="${f.key}" step="${f.step}" min="0"></label>`).join('')}<button type="button" data-action="defaults">Defaults</button></form></details>
 <label class="sandbox-trainee">Trainee name or ID <input type="text" name="trainee" maxlength="80" autocomplete="off"></label>
 <div class="sandbox-summary-actions"><button type="button" data-action="save">Save session to progress</button><button type="button" data-action="export">Export session JSON</button><button type="button" data-action="stitches-csv">Export stitches CSV</button><button type="button" data-action="progress-csv">Export progress CSV</button></div><p class="sandbox-trend"></p><div class="closure-gallery" aria-label="Closure gallery"></div>
@@ -193,6 +196,19 @@ export function mountSandboxSummaryPanel(host: HTMLElement, source: SandboxSourc
     key = nextKey;
     const n = (v: number | null, digits = 1, unit = ' mm') => (v === null ? '–' : `${v.toFixed(digits)}${unit}`);
     panel.querySelector('.sandbox-summary-line')!.textContent = `${s.passes} pass${s.passes === 1 ? '' : 'es'} · ${s.tears} torn · ${s.cutThroughs} cut through · mean bite ${n(s.meanBiteMm)} · depth ${n(s.meanDepthMm)} · entry ${n(s.meanEntryAngleDeg, 0, '°')} · ${s.stitches} tied (${s.secureKnots} secure)`;
+    {
+      // Five-area scorecard (Lance, 2026-12-01): grows as more metrics get adapters.
+      const passes = source.passes();
+      const done = passes.filter((p) => p.exit);
+      const findings = [
+        ...passFindings({ passes, mmPerUnit: SCENE_MM_PER_UNIT, firstPass: source.firstPass?.() }),
+        s.biteConsistency ? biteConsistencyFinding(s.biteConsistency) : null,
+        s.stitchOrder ? stitchOrderFinding(s.stitchOrder) : null,
+        biteShapeFinding(done.map((p) => biteShape(p.depth, Math.hypot(p.exit!.x - p.entry.x, p.exit!.z - p.entry.z)))),
+        edgeShearFinding(passes.map((p) => ({ entryEdgeMm: p.entryEdge * SCENE_MM_PER_UNIT, exitEdgeMm: p.exitEdge === null ? null : p.exitEdge * SCENE_MM_PER_UNIT }))),
+      ].filter((f) => f !== null);
+      renderScorecard(panel.querySelector<HTMLElement>('.sandbox-scorecard')!, buildScorecard(findings));
+    }
     panel.querySelector('.sandbox-hands')!.textContent = describeBiteHands(source.passes(), new URLSearchParams(location.search).get('hand') === 'left');
     panel.querySelector('.sandbox-thread')!.textContent = describeThreadBudget(source.passes());
     panel.querySelector('.sandbox-patterns')!.textContent = describePatterns(recognisePatterns(source.passes()));

@@ -30,3 +30,10 @@ button:disabled{opacity:.45;cursor:default;background:transparent}.toolbar{flex-
 .demo-caption{position:absolute;left:50%;bottom:44px;transform:translateX(-50%);max-width:min(90%,760px);padding:10px 18px;border-radius:8px;background:rgba(10,24,20,.78);color:#f4fbf7;font-size:clamp(14px,1.8vw,22px);font-weight:500;text-align:center;pointer-events:none;z-index:5;box-shadow:0 4px 18px rgba(0,0,0,.25)}
 #demo{font-weight:600}
 .workspace-view-tools{flex-wrap:wrap;justify-content:flex-end;max-width:62%}
+/* Five-area scorecard in the Sandbox summary (src/ui/scorecardView.ts, 2026-12-01). */
+.sandbox-scorecard{list-style:none;margin:.4rem 0;padding:0;display:grid;gap:.2rem;font-size:.85rem}
+.sandbox-scorecard .scorecard-tier{font-weight:600}
+.sandbox-scorecard [data-tier="gold"] .scorecard-tier{color:#f2c94c}
+.sandbox-scorecard [data-tier="silver"] .scorecard-tier{color:#c9d3dd}
+.sandbox-scorecard [data-tier="bronze"] .scorecard-tier{color:#d4915b}
+.sandbox-scorecard [data-tier="pending"]{opacity:.6}

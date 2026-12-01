@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.324 — Scorecard (first version)
+
+- The Sandbox summary starts with a five-area scorecard: Bite placement, Knot quality, Tissue handling, Closure result and Efficiency, each with a Gold/Silver/Bronze tier and its worst finding. So far it covers bite depth, dead space, first-pass rate, bite consistency, stitch order, bite shape and edge shear; the other areas show “not measured yet” until their metrics are added. Tiers are practice targets, not validated standards.
+
 ## Build 0.323 — Speed drift in endurance mode
 
 - Endurance mode's line also shows the time per pass for the first five against the last five (e.g. `20 → 40 s per pass (slowing)`). The first pass's time counts from the start of the session.

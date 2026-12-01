@@ -242,3 +242,4 @@ Moved here from the handoff Status block on 2026-11-27; details are in
 - [ ] 2026-11-30: stereo with both OV9281s — the stereo status shows "Camera 2 delay ≈ N ms" after moving an instrument; is the number steady (within ~10 ms)? Then add `?stereoDelay=auto` and compare how jumpy stereo is while moving.
 
 - [ ] Build 0.318: reopen the welcome tour (? Guide → Show welcome tour), start the camera, then set neutral poses; the tour should move to step 2, then step 3, by itself.
+- [ ] Build 0.324: Sandbox summary scorecard: after a few passes, do the five areas, tiers and worst findings read clearly (colours legible)?
