@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { TISSUE_LAYERS } from '../tissue/anatomy';
 import { buildScorecard } from './scorecard';
-import { passFindings, shareLevel } from './scorecardFindings';
+import { biteConsistencyFinding, biteShapeFinding, edgeShearFinding, passFindings, shareLevel, stitchOrderFinding } from './scorecardFindings';
 
 describe('scorecard findings', () => {
   it('grades a share of fine passes', () => {
@@ -26,5 +26,14 @@ describe('scorecard findings', () => {
     const bite = buildScorecard(findings).find((c) => c.domain === 'Bite placement')!;
     expect(bite.worst?.metric).toBe('biteDepth');
     expect(passFindings({ passes: [], mmPerUnit: 10 })).toEqual([]);
+  });
+
+  it('grades bite consistency, stitch order, bite shape and edge shear', () => {
+    expect(biteConsistencyFinding({ medianMm: 4, bites: 10, outliers: [] })!.level).toBe('good');
+    expect(biteConsistencyFinding({ medianMm: null, bites: 0, outliers: [] })).toBeNull();
+    expect(stitchOrderFinding({ followed: 1, total: 4, firstMiss: 2 })!.level).toBe('poor');
+    expect(biteShapeFinding(['flask', 'flask', 'straight'])!.level).toBe('fair');
+    expect(edgeShearFinding([{ entryEdgeMm: 4, exitEdgeMm: 4 }, { entryEdgeMm: 4, exitEdgeMm: null }])!.level).toBe('good');
+    expect(edgeShearFinding([{ entryEdgeMm: 6, exitEdgeMm: 2 }])!.level).toBe('poor');
   });
 });

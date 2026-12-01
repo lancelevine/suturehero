@@ -74,7 +74,7 @@ entry when finishing.
 
 ### 2026-12-01 — Claude — Scorecard adapters, first three (not in the UI yet)
 
-- New `src/gameplay/scorecardFindings.ts` (+ test): `shareLevel` (≥ 90 % fine = good, ≥ 60 % = fair; practice targets) and `passFindings` for biteDepth, deadSpace, firstPassRate, reusing each metric's own text. 3 of 31 adapters done. Checked: unit tests, tsc, docs test.
+- New `src/gameplay/scorecardFindings.ts` (+ test): `shareLevel` (≥ 90 % fine = good, ≥ 60 % = fair; practice targets) and `passFindings` for biteDepth, deadSpace, firstPassRate, reusing each metric's own text. 7 of 31 adapters done (also biteConsistency, stitchOrder, biteShape, edgeShear). Checked: unit tests, tsc, docs test.
 
 ### 2026-12-01 — Claude — Scorecard core (decision 1), not yet shown in the app
 

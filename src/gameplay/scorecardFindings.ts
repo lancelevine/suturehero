@@ -8,6 +8,10 @@ import { depthVerdict, describeBiteDepths } from './biteDepth';
 import { describeDeadSpace, leavesDeadSpace } from './deadSpace';
 import { describeFirstPass, firstPassRate } from './firstPassRate';
 import type { Finding, FindingLevel } from './scorecard';
+import { describeBiteConsistency, type BiteConsistency } from './biteConsistency';
+import { describeStitchOrder, type StitchOrderReview } from './stitchOrder';
+import { describeBiteShapes, type BiteShape } from './biteShape';
+import { describeEdgeShear, edgeShiftMm, MAX_SHIFT_MM } from './edgeShear';
 
 /** Share of passes that must be fine for "good" and for "fair". */
 export const GOOD_SHARE = 0.9;
@@ -48,4 +52,30 @@ export function passFindings(input: PassFindingInput): Finding[] {
     }
   }
   return findings;
+}
+
+/** Bite consistency: share of bites within tolerance of the median. */
+export function biteConsistencyFinding(result: BiteConsistency): Finding | null {
+  if (!result.bites) return null;
+  return { metric: 'biteConsistency', level: shareLevel((result.bites - result.outliers.length) / result.bites), text: describeBiteConsistency(result) };
+}
+
+/** Stitch order: share of stitches that halved the largest gap. */
+export function stitchOrderFinding(review: StitchOrderReview): Finding | null {
+  if (!review.total) return null;
+  return { metric: 'stitchOrder', level: shareLevel(review.followed / review.total), text: describeStitchOrder(review) };
+}
+
+/** Bite shape: share of flask-shaped bites. */
+export function biteShapeFinding(shapes: readonly BiteShape[]): Finding | null {
+  if (!shapes.length) return null;
+  return { metric: 'biteShape', level: shareLevel(shapes.filter((s) => s === 'flask').length / shapes.length), text: describeBiteShapes(shapes) };
+}
+
+/** Edge shear: share of passes that keep the wound line within MAX_SHIFT_MM. */
+export function edgeShearFinding(passes: ReadonlyArray<{ entryEdgeMm: number; exitEdgeMm: number | null }>): Finding | null {
+  const done = passes.filter((p) => p.exitEdgeMm !== null);
+  if (!done.length) return null;
+  const centred = done.filter((p) => Math.abs(edgeShiftMm(p.entryEdgeMm, p.exitEdgeMm!)) <= MAX_SHIFT_MM).length;
+  return { metric: 'edgeShear', level: shareLevel(centred / done.length), text: describeEdgeShear(passes) };
 }
