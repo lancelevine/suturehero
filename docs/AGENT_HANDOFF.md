@@ -10,7 +10,7 @@ entry when finishing.
 - **Plan:** *Work order* at the top of `ROADMAP.md` (agreed 2026-11-30). When working on its own, Claude posts a short daily summary in its session.
 - **Questions for Lance:**
   (none open; answers of 2026-12-01 recorded under *Decisions*)
-- **Decisions (Lance, 2026-12-01):** (1) five-domain scorecard: yes, to build; (2) vessel layer shares 30/60/10 and messages: approved;
+- **Decisions (Lance, 2026-12-01):** (1) five-domain scorecard: yes, to build — Bite placement (biteConsistency, biteDepth, biteShape, deadSpace, siteTargets, planVsActual, stitchOrder, stitchDensity), Knot quality (stitchOutcome, airKnot, unevenPull, knotPlacement, pullDirection, wrapPlacement, tailLength), Tissue handling (crushScore, edgePresentation, rotationScore, sawingPulls, cutThrough, driverGrip, threadCrimp), Closure result (gapScan, stepOff, edgeShear, healingOutlook), Efficiency (motion metrics, firstPassRate, needleHandling, tipCollisions, knotTimer); each shows its worst finding first and a bronze/silver/gold tier from the existing skill tiers, without changing the metrics; (2) vessel layer shares 30/60/10 and messages: approved;
   (3) `happy-dom` dev dependency: yes (added, pinned 20.14.6; DOM tests are `*.dom.test.ts`); (4) `check-guided-calibration` out of
   CI for now: done (run it locally when touching calibration); (5) study-mode anonymisation: proceed with the agent's proposal
   (participant code instead of name; see the study-mode entry); (6) extra vessel needle holes do **not** count as patency leaks.
