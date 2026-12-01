@@ -251,3 +251,15 @@ export function motionFinding(report: SkillReport | undefined): Finding | null {
   const level: FindingLevel = !worst.tier ? 'poor' : worst.tier === 'bronze' ? 'fair' : 'good';
   return { metric: 'skillAnalysis', level, text: `Motion: weakest is ${worst.label} (${worst.tier ?? 'below bronze'})` };
 }
+
+/** Knot time against the trainee's own best in this browser: within this share of it is good, within
+ * the second fair (Lance did not set a fixed target; personal best chosen 2026-12-01, changeable). */
+export const KNOT_TIME_GOOD = 1.1;
+export const KNOT_TIME_FAIR = 1.25;
+
+export function knotTimeFinding(lastSeconds: number | null, bestSeconds: number | null): Finding | null {
+  if (lastSeconds === null || bestSeconds === null) return null;
+  const ratio = lastSeconds / bestSeconds;
+  const level: FindingLevel = ratio <= KNOT_TIME_GOOD ? 'good' : ratio <= KNOT_TIME_FAIR ? 'fair' : 'poor';
+  return { metric: 'knotTimer', level, text: `Knot time: ${lastSeconds.toFixed(1)} s (best ${bestSeconds.toFixed(1)} s)` };
+}

@@ -487,6 +487,8 @@ Tuning values (illustrative):
 
 - `GOOD_SHARE` = 0.9
 - `FAIR_SHARE` = 0.6
+- `KNOT_TIME_GOOD` = 1.1
+- `KNOT_TIME_FAIR` = 1.25
 
 ## siteTargets
 

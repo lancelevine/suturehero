@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.338 — Scorecard complete
+
+- The scorecard's Efficiency area also grades the last knot time against your best in this browser (within 10 % good, 25 % fair). All 31 metrics now feed the five areas.
+
 ## Build 0.337 — Scorecard fix
 
 - The loose-driver-grip count now starts again with each new session.

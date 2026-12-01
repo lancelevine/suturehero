@@ -72,6 +72,11 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-01 — Claude — Scorecard complete: knot time (build 0.338)
+
+- `knotTimeFinding` against the personal best (`KNOT_TIME_GOOD` 1.1, `KNOT_TIME_FAIR` 1.25; Lance did not choose, so the proposed default; easy to change to a fixed target). `tyingNotes` exposes `checks.knotTime()`. 31 of 31 metrics feed the scorecard. Checked: unit tests, tsc, size, docs, check-sandbox.
+- Next: study mode (participant code, anonymised export), then the step 8 leftover (back wall pulled up, lumen narrowing).
+
 ### 2026-12-01 — Claude — Code review of the scorecard commits (build 0.337)
 
 - `/code-review low` over ef8e029~1..HEAD: fixed the driver-grip episode count not resetting on a new session. Rejected: "knot placement graded backwards" (knots off the incision are the goal, so the share off is right). Checked: tsc, size test, check-sandbox.
