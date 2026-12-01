@@ -8,7 +8,8 @@ entry when finishing.
 
 - **In progress:** Claude — autonomous work down the ROADMAP work order (started 2026-11-30); now step 0, development speed.
 - **Plan:** *Work order* at the top of `ROADMAP.md` (agreed 2026-11-30). When working on its own, Claude posts a short daily summary in its session.
-- **Questions for Lance:** (none open)
+- **Questions for Lance:**
+  1. (2026-12-01) The small step-11 items are done; what is left are reworks (slip-knot conversion in the knot model, a moving wound for timed challenges, thread catching on instruments, needle drag by point type). Which one first, or should the scheduled resumes slow down until the hardware checklist gives feedback?
 - **Decisions (Lance, 2026-12-01, second set):** study exports keep dates only (done, 0.356); microscope tremor shown at 4× (done, 0.356); the 20-pass endurance run is enough (no longer wound); 3 throws stays the secure-knot rule for every material ("3 is good if done perfectly"); rig-guide gaps deferred; Lance works through the hardware checklist when he can.
 - **Decisions (Lance, 2026-12-01):** (1) five-domain scorecard: yes, to build — Bite placement (biteConsistency, biteDepth, biteShape, deadSpace, siteTargets, planVsActual, stitchOrder, stitchDensity), Knot quality (stitchOutcome, airKnot, unevenPull, knotPlacement, pullDirection, wrapPlacement, tailLength), Tissue handling (crushScore, edgePresentation, rotationScore, sawingPulls, cutThrough, driverGrip, threadCrimp), Closure result (gapScan, stepOff, edgeShear, healingOutlook), Efficiency (motion metrics, firstPassRate, needleHandling, tipCollisions, knotTimer); each shows its worst finding first and a bronze/silver/gold tier from the existing skill tiers, without changing the metrics; (2) vessel layer shares 30/60/10 and messages: approved;
   (3) `happy-dom` dev dependency: yes (added, pinned 20.14.6; DOM tests are `*.dom.test.ts`); (4) `check-guided-calibration` out of
@@ -71,6 +72,10 @@ entry when finishing.
      stereo with them. Needs real-camera testing by Lance.
 
 ## Log
+
+### 2026-12-01 — Claude — Step back: small items done
+
+- (1) Slowing us: nothing new; CI is green with check-guided-calibration back. (2) Simpler: no small step-11 items remain; the rest change physics or geometry and need a switch and real effort. (3) Right problem: 40+ features since 0.315 are untested on hardware; more features without feedback risks building on wrong assumptions. Asked Lance which rework is worth it, or whether to slow down until he has tested.
 
 ### 2026-12-01 — Claude — First-pass rate by site (build 0.357)
 
