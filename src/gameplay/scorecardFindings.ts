@@ -13,6 +13,8 @@ import { describeStitchOrder, type StitchOrderReview } from './stitchOrder';
 import { describeBiteShapes, type BiteShape } from './biteShape';
 import { describeEdgeShear, edgeShiftMm, MAX_SHIFT_MM } from './edgeShear';
 import type { OpenSpan } from './gapScan';
+import { describePulls, type PullVerdict } from './pullDirection';
+import { describeWraps, type WrapPlacementCheck } from './wrapPlacement';
 import type { TargetResult } from './sandboxSummary';
 import { comparePlan, describePlan, PLAN_TOLERANCE_MM } from './planVsActual';
 import { WOUND_ENDS } from './stitchOrder';
@@ -137,4 +139,18 @@ export function planFinding(plannedZ: readonly number[], actualZ: readonly numbe
   if (!plannedZ.length || !actualZ.length) return null;
   const hits = comparePlan(plannedZ, actualZ).offsetsMm.filter((o) => o !== null && o <= PLAN_TOLERANCE_MM).length;
   return { metric: 'planVsActual', level: shareLevel(hits / plannedZ.length), text: describePlan(plannedZ, actualZ) };
+}
+
+/** Pull direction: share of seated throws pulled straight across the wound (current knot). */
+export function pullFinding(verdicts: readonly PullVerdict[]): Finding | null {
+  if (!verdicts.length) return null;
+  return { metric: 'pullDirection', level: shareLevel(verdicts.filter((v) => v === 'across').length / verdicts.length), text: describePulls(verdicts) };
+}
+
+/** Wrap placement: wraps made far out or slipping off in the current knot (none good, one fair). */
+export function wrapFinding(check: Pick<WrapPlacementCheck, 'wraps' | 'farWraps' | 'slips'>): Finding | null {
+  const text = describeWraps(check as WrapPlacementCheck);
+  if (!text) return null;
+  const problems = check.farWraps + check.slips;
+  return { metric: 'wrapPlacement', level: problems === 0 ? 'good' : problems === 1 ? 'fair' : 'poor', text };
 }

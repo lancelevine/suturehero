@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.330 — Scorecard: pull direction and wraps
+
+- The scorecard's Knot quality area now grades pull direction (share of throws pulled straight across) and wrap placement (wraps made far out or slipping off) for the current knot.
+
 ## Build 0.329 — Scorecard: site targets and plan
 
 - The scorecard's Bite placement area also grades the site-tuned Sandbox targets (share met) and, when stitches were planned, how many planned spots were hit within 1 mm.

@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { TISSUE_LAYERS } from '../tissue/anatomy';
 import { buildScorecard } from './scorecard';
 import { suggestedSpacingMm } from './stitchDensity';
-import { gapScanFinding, planFinding, siteTargetsFinding } from './scorecardFindings';
+import { gapScanFinding, planFinding, pullFinding, siteTargetsFinding, wrapFinding } from './scorecardFindings';
+import { FindingRegistry } from './findingRegistry';
 import { biteConsistencyFinding, biteShapeFinding, edgeShearFinding, healingOutlookFinding, passFindings, shareLevel, stepOffFinding, stitchDensityFinding, stitchOrderFinding } from './scorecardFindings';
 
 describe('scorecard findings', () => {
@@ -73,5 +74,14 @@ describe('scorecard findings', () => {
     expect(planFinding([], [0])).toBeNull();
     expect(planFinding([0, 0.5], [0, 0.5])!.level).toBe('good');
     expect(planFinding([0, 0.5], [0.9])!.level).toBe('poor');
+  });
+
+  it('grades pulls and wraps, and collects registered findings', () => {
+    expect(pullFinding([])).toBeNull();
+    expect(pullFinding(['across', 'across', 'upward'])!.level).toBe('fair');
+    expect(wrapFinding({ wraps: 0, farWraps: 0, slips: 0 })).toBeNull();
+    expect(wrapFinding({ wraps: 2, farWraps: 1, slips: 1 })!.level).toBe('poor');
+    const registry = new FindingRegistry().register(() => null).register(() => pullFinding(['across']));
+    expect(registry.collect().map((f) => f.metric)).toEqual(['pullDirection']);
   });
 });

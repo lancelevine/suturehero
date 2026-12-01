@@ -1,5 +1,5 @@
 import {knotEngineEntry} from './knot/engines';
-import {SkillRecorder} from './gameplay/skillAnalysis';
+import {SkillRecorder} from './gameplay/skillAnalysis';import {pageFindings} from './gameplay/findingRegistry';import {pullFinding,wrapFinding} from './gameplay/scorecardFindings';
 import {mountSkillAnalysisPanel} from './ui/SkillAnalysisPanel';
 import {IdealSuturePath} from './scene/IdealSuturePath';
 import {SKIN_SURFACE_Y} from './tissue/FreeNeedlePass';
@@ -133,7 +133,7 @@ const app=document.querySelector<HTMLDivElement>('#app')!;
 /** User-facing build number: bump for each user-visible change (AGENTS.md → Versioning). */
 /** Camera-driven instruments stay inside this box (scene units); allocated once, not per frame. */
 const CAMERA_POSE_MIN=new THREE.Vector3(-4,.15,-3),CAMERA_POSE_MAX=new THREE.Vector3(4,4,4);
-const APP_BUILD='0.329';
+const APP_BUILD='0.330';
 app.innerHTML=practicePageMarkup({build:APP_BUILD,buildInfo:__SUTUREHERO_BUILD__,revision:__SUTUREHERO_REVISION__});
 const workspaceLayout=mountWorkspaceLayout(app);
 mountCalibrationPanel(workspaceLayout.calibrationHost);
@@ -180,7 +180,7 @@ try {
   const pullNoteTying=()=>{if(session.environment.id!=='skin')return '';const seated=session.freeKnot.seatedThrows;
    if(seated<seenSeated)throwPulls.length=0;
    if(seated>seenSeated){tools[0].root.updateWorldMatrix(true,false);tools[1].root.updateWorldMatrix(true,false);throwPulls.push(classifyPull(tools[0].root.localToWorld(pullTipA.set(0,0,.05)),tools[1].root.localToWorld(pullTipB.set(0,0,.05))));}
-   seenSeated=seated;const text=session.freeKnot.active?describePulls(throwPulls):'';return text?text+' · ':'';};
+   seenSeated=seated;const text=session.freeKnot.active?describePulls(throwPulls):'';return text?text+' · ':'';};pageFindings.register(()=>pullFinding(throwPulls)).register(()=>wrapFinding(wrapCheck));
   // Needle dulling (gameplay/needleWear.ts): each new free pass wears the needle; Fresh needle resets it.
   const freshNeedleButton=document.createElement('button');freshNeedleButton.type='button';freshNeedleButton.textContent='Fresh needle';freshNeedleButton.hidden=true;freshNeedleButton.className='vessel-turn';freshNeedleButton.title='Swap in a new needle (resets needle wear)';
   freshNeedleButton.addEventListener('click',()=>session.needleWear.fresh());document.querySelector('.workspace-view-tools')?.prepend(freshNeedleButton);

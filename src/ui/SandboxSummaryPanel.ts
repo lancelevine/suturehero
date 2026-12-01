@@ -2,6 +2,7 @@ import { describeBiteHands } from '../gameplay/biteHand';
 import { buildScorecard } from '../gameplay/scorecard';
 import { biteConsistencyFinding, biteShapeFinding, edgeShearFinding, healingOutlookFinding, gapScanFinding, passFindings, planFinding, siteTargetsFinding, stepOffFinding, stitchDensityFinding, stitchOrderFinding } from '../gameplay/scorecardFindings';
 import { renderScorecard } from './scorecardView';
+import { pageFindings } from '../gameplay/findingRegistry';
 import type { OpenSpan } from '../gameplay/gapScan';
 import { describeThreadBudget } from '../gameplay/threadBudget';
 import { describePatterns, recognisePatterns } from '../gameplay/stitchPatterns';
@@ -217,6 +218,7 @@ export function mountSandboxSummaryPanel(host: HTMLElement, source: SandboxSourc
         source.openSpans && source.stitches().length >= 2 ? gapScanFinding(source.openSpans(), SCENE_MM_PER_UNIT) : null,
         s.stitchZ ? stitchDensityFinding(s.stitchZ, PRACTICE_SETUP.skin.site?.tension ?? 1, SCENE_MM_PER_UNIT) : null,
         healingOutlookFinding({ reviews: source.stitches().map((st) => st.review), spacingMm: s.spacingMm }),
+        ...pageFindings.collect(),
       ].filter((f) => f !== null);
       renderScorecard(panel.querySelector<HTMLElement>('.sandbox-scorecard')!, buildScorecard(findings));
     }

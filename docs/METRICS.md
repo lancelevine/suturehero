@@ -8,7 +8,7 @@ simulator, not a validated benchmark, unless a line says otherwise. Distances ar
 millimetres in the simulator (27 mm per scene unit for skin; ~2.5 mm per unit under the microscope).
 Never treat these numbers as clinical assessments.
 
-76 metrics.
+77 metrics.
 
 ## airKnot
 
@@ -170,6 +170,12 @@ Tuning values (illustrative):
 Source: `src/gameplay/examMode.ts`
 
 Exam mode (roadmap: "Exam mode scored like OSATS"). A timed Sandbox run with no hints: the coaching text and guide overlays are hidden, and only the clock is shown until the time is up or the trainee finishes; then the OSATS-style rubric is the result.
+
+## findingRegistry
+
+Source: `src/gameplay/findingRegistry.ts`
+
+Scorecard findings from checks that live in main.ts (2026-12-01): each check registers a function that returns its current finding (or null), and the Sandbox scorecard collects them. Keeps the metric state where it is instead of threading it through the panel's source interface.
 
 ## firstPassRate
 
