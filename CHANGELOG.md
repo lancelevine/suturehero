@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.328 — Scorecard: gap scan
+
+- The scorecard's Closure result area also uses the gap scan (from two tied stitches): the share of the wound whose edges meet, with the widest open stretch.
+
 ## Build 0.327 — Scorecard: stitch density
 
 - The scorecard's Bite placement area also grades stitch density: the share of gaps whose spacing suits the skin's tension.

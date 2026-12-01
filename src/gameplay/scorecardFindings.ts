@@ -12,6 +12,8 @@ import { describeBiteConsistency, type BiteConsistency } from './biteConsistency
 import { describeStitchOrder, type StitchOrderReview } from './stitchOrder';
 import { describeBiteShapes, type BiteShape } from './biteShape';
 import { describeEdgeShear, edgeShiftMm, MAX_SHIFT_MM } from './edgeShear';
+import type { OpenSpan } from './gapScan';
+import { WOUND_ENDS } from './stitchOrder';
 import { describeStitchDensity, gradeStitchDensity } from './stitchDensity';
 import { describeStepOffs, STEP_OFF_MM } from './stepOff';
 import { describeHealingOutlook, healingOutlook, type OutlookInput } from './healingOutlook';
@@ -104,4 +106,15 @@ export function stitchDensityFinding(stitchZ: readonly number[], siteTension: nu
   if (!gaps.length) return null;
   const matched = gaps.filter((g) => g.matched).length;
   return { metric: 'stitchDensity', level: shareLevel(matched / gaps.length), text: describeStitchDensity(stitchZ, siteTension, mmPerUnit) };
+}
+
+/** Gap scan: share of the wound length whose edges meet. */
+export function gapScanFinding(open: readonly OpenSpan[], mmPerUnit: number, ends: { min: number; max: number } = WOUND_ENDS): Finding {
+  const openLength = open.reduce((sum, span) => sum + (span.to - span.from), 0);
+  const closedShare = 1 - openLength / (ends.max - ends.min);
+  const widestMm = Math.max(0, ...open.map((span) => span.widest)) * mmPerUnit;
+  const text = open.length
+    ? `Gap scan: ${open.length} open stretch${open.length === 1 ? '' : 'es'}, widest ${widestMm.toFixed(1)} mm`
+    : 'Gap scan: edges meet along the whole wound';
+  return { metric: 'gapScan', level: shareLevel(closedShare), text };
 }

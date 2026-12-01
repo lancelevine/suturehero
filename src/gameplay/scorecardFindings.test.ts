@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { TISSUE_LAYERS } from '../tissue/anatomy';
 import { buildScorecard } from './scorecard';
 import { suggestedSpacingMm } from './stitchDensity';
+import { gapScanFinding } from './scorecardFindings';
 import { biteConsistencyFinding, biteShapeFinding, edgeShearFinding, healingOutlookFinding, passFindings, shareLevel, stepOffFinding, stitchDensityFinding, stitchOrderFinding } from './scorecardFindings';
 
 describe('scorecard findings', () => {
@@ -55,5 +56,12 @@ describe('scorecard findings', () => {
     const gapUnits = suggestedSpacingMm(0, 1) / 10;
     expect(stitchDensityFinding([-gapUnits / 2, gapUnits / 2], 1, 10)!.level).toBe('good');
     expect(stitchDensityFinding([0, gapUnits * 3], 1, 10)!.level).toBe('poor');
+  });
+
+  it('grades the gap scan by the share of the wound that is closed', () => {
+    expect(gapScanFinding([], 10).level).toBe('good');
+    const finding = gapScanFinding([{ from: -1.1, to: 0, widest: 0.1 }], 10);
+    expect(finding.level).toBe('poor');
+    expect(finding.text).toContain('widest 1.0 mm');
   });
 });
