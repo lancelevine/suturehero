@@ -133,7 +133,7 @@ const app=document.querySelector<HTMLDivElement>('#app')!;
 /** User-facing build number: bump for each user-visible change (AGENTS.md → Versioning). */
 /** Camera-driven instruments stay inside this box (scene units); allocated once, not per frame. */
 const CAMERA_POSE_MIN=new THREE.Vector3(-4,.15,-3),CAMERA_POSE_MAX=new THREE.Vector3(4,4,4);
-const APP_BUILD='0.349';
+const APP_BUILD='0.350';
 app.innerHTML=practicePageMarkup({build:APP_BUILD,buildInfo:__SUTUREHERO_BUILD__,revision:__SUTUREHERO_REVISION__});
 const workspaceLayout=mountWorkspaceLayout(app);
 mountCalibrationPanel(workspaceLayout.calibrationHost);
@@ -399,7 +399,7 @@ try {
   let clipAfterRender=()=>{};
   const viewSnapshot=createViewSnapshot(()=>captureCanvas(view.renderer.domElement));
   const requestSnapshot=viewSnapshot.request,takeSnapshot=viewSnapshot.afterRender;
-  {const host=document.querySelector('.workspace-view-tools');if(host)clipAfterRender=mountClipButton(host,view.renderer.domElement,()=>({title:frameQuery('#exercise-title')?.textContent?.trim()??'',timer:document.querySelector('.practice-hud-timer, .hud-timer')?.textContent?.trim()??'',instruction:frameQuery('#exercise-readout')?.textContent?.trim()??''})).afterRender;}
+  {const host=document.querySelector('.workspace-view-tools');if(host)clipAfterRender=mountClipButton(host,view.renderer.domElement,()=>({title:frameQuery('#exercise-title')?.textContent?.trim()??'',timer:document.querySelector('.practice-hud-timer, .hud-timer')?.textContent?.trim()??'',instruction:frameQuery('#exercise-readout')?.textContent?.trim()??''}),replay).afterRender;}
   // Complication events (ui/complications.ts).
   const complications=mountComplications({scene:view.scene,freePass:session.freePass,forceps:tools[0],sandbox:()=>session.sandbox,now:()=>session.clock.secondsSoFar,dropNeedle:()=>grasp.reset()});
   const bleederNote=complications.note;

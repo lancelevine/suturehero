@@ -31,7 +31,10 @@ export function wrapLines(text: string, width: number, measure: (s: string) => n
 
 /** Mounts a "Record 15 s clip" button that records `canvas` with the HUD text from `overlay()` drawn
  * over it, and downloads the result. Call the returned `afterRender()` right after each render. */
-export function mountClipButton(host: Element, canvas: HTMLCanvasElement, overlay: () => { title: string; timer: string; instruction: string } = () => ({ title: '', timer: '', instruction: '' })) {
+/** A recorded replay of the last moments (scene/ReplayController.ts), for the replay clip button. */
+export interface ClipReplay { start(): boolean; stop(): void }
+
+export function mountClipButton(host: Element, canvas: HTMLCanvasElement, overlay: () => { title: string; timer: string; instruction: string } = () => ({ title: '', timer: '', instruction: '' }), replay?: ClipReplay) {
   const composite = document.createElement('canvas');
   const context = composite.getContext('2d');
   let recording = false;
@@ -61,7 +64,18 @@ export function mountClipButton(host: Element, canvas: HTMLCanvasElement, overla
     button.disabled = true;
     button.title = 'Clip recording is not supported in this browser';
   }
-  button.addEventListener('click', () => {
+  const buttons: HTMLButtonElement[] = [button];
+  // Clip of the replay (roadmap: shareable highlight clips, 2026-12-01): plays back the recorded
+  // last moments and records that playback instead of what happens next.
+  const replayButton = document.createElement('button');
+  replayButton.type = 'button';
+  replayButton.className = 'vessel-turn';
+  replayButton.textContent = 'Clip of replay';
+  replayButton.title = 'Play back the last moments and record that replay as a video';
+  replayButton.disabled = button.disabled;
+  if (replay) buttons.push(replayButton);
+  const labels = new Map<HTMLButtonElement, string>(buttons.map((b) => [b, b.textContent ?? '']));
+  const record = (active: HTMLButtonElement, done: () => void) => {
     if (!Recorder || !mime) return;
     recording = true;
     afterRender();
@@ -71,25 +85,34 @@ export function mountClipButton(host: Element, canvas: HTMLCanvasElement, overla
     recorder.ondataavailable = (event) => { if (event.data.size) chunks.push(event.data); };
     recorder.onstop = () => {
       recording = false;
+      done();
       stream.getTracks().forEach((track) => track.stop());
       const link = document.createElement('a');
       link.href = URL.createObjectURL(new Blob(chunks, { type: 'video/webm' }));
       link.download = clipFileName(new Date());
       link.click();
       setTimeout(() => URL.revokeObjectURL(link.href), 1000);
-      button.disabled = false;
-      button.textContent = `Record ${CLIP_SECONDS} s clip`;
+      for (const b of buttons) { b.disabled = false; b.textContent = labels.get(b) ?? ''; }
     };
     recorder.start();
-    button.disabled = true;
+    for (const b of buttons) b.disabled = true;
     let left = CLIP_SECONDS;
-    button.textContent = `Recording… ${left} s`;
+    active.textContent = `Recording… ${left} s`;
     const timer = setInterval(() => {
       left--;
-      button.textContent = `Recording… ${left} s`;
+      active.textContent = `Recording… ${left} s`;
       if (left <= 0) { clearInterval(timer); recorder.stop(); }
     }, 1000);
+  };
+  button.addEventListener('click', () => record(button, () => {}));
+  replayButton.addEventListener('click', () => {
+    if (!replay?.start()) {
+      replayButton.title = 'Nothing recorded to replay yet: practise for a few seconds first';
+      return;
+    }
+    record(replayButton, () => replay.stop());
   });
+  if (replay) host.prepend(replayButton);
   host.prepend(button);
   return { button, afterRender };
 }

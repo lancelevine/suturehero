@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.350 — Clip of the replay
+
+- New **Clip of replay** button next to *Record 15 s clip*: plays back the last moments (the slow-motion Sandbox replay) and records that playback, with the title, timer and instructions, as a video download.
+
 ## Build 0.349 — Thread dragging
 
 - The scorecard's Tissue handling area also counts thread dragged across the field: the thread pulled taut while lying on the skin more than about 1 cm from the wound. Approximate.

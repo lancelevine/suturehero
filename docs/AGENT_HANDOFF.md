@@ -74,6 +74,10 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-01 — Claude — Clip of the replay (build 0.350)
+
+- `mountClipButton(host, canvas, overlay, replay?)` in `src/ui/clipRecorder.ts`: a second button starts `ReplayController` and records the playback (same 15 s recorder, overlay drawn in). Checked: unit tests, tsc, size, check-status-strip, check-layout, check-sandbox. Recording itself can't be checked in the sandbox browser (MediaRecorder output not inspected). Lance: practise a few seconds in the Sandbox, press Clip of replay, open the video.
+
 ### 2026-12-01 — Claude — Scoped thread catching; questions added
 
 - Thread catching on instruments: the contact model (`src/suture/InstrumentThreadContact.ts`) belongs to the free-knot simulation and does not report contacts; detecting catching without changing knot physics is a larger job, not started. Added three questions (timestamps, microscope magnification, longer endurance wound).

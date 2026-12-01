@@ -245,3 +245,4 @@ Moved here from the handoff Status block on 2026-11-27; details are in
 - [ ] Build 0.324: Sandbox summary scorecard: after a few passes, do the five areas, tiers and worst findings read clearly (colours legible)?
 - [ ] Build 0.339: tick Study mode next to the trainee name, export a Sandbox session and a course; the files should show the P-code, not the name.
 - [ ] Build 0.345: microsurgery, Dilate left a few times only; the note should report each end, and the lumen at the join should stay narrow until the right end is dilated too.
+- [ ] Build 0.350: Sandbox, practise ~15 s, press Clip of replay; the downloaded video should show the slow-motion replay with the title, timer and instructions.
