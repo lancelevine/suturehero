@@ -72,6 +72,10 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-01 — Claude — Step back before step 11
+
+- (1) Slowing us: UI checks I don't think to run (0.339 broke check-course-export); fix: before pushing a UI change, grep `scripts/check-*.mjs` for the changed component's selectors and run those checks. `check-running-lock` timed out once; watching. (2) Simpler: step 11 is a long list of partly done features; finish ones that reuse what exists (the scorecard outside the Sandbox, trends from saved sessions) before new systems. (3) Right problem: the biggest unknown is still how all of this feels on real hardware; nothing replaces Lance's hand tests (HARDWARE_TEST_CHECKLIST.md has many open items from 0.315–0.340).
+
 ### 2026-12-01 — Claude — Back wall pulled up (build 0.340, step 8 leftover)
 
 - `BackWallMarks.add` also draws a back-wall fold (`FOLD_LIFT_SHARE` 0.45 of the lumen) under each back-walled stitch. Simpler than deforming the vessel mesh; illustrative. Step 8 is now done in first version. Checked: unit test, tsc. Not seen by eye (needs a real back-walled stitch). Lance: catch the back wall, save, look into the cut end.
