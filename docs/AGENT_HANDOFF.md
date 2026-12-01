@@ -74,6 +74,10 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-01 — Claude — End-stitch depth (build 0.352)
+
+- New `src/gameplay/endStitchDepth.ts` (+ test): the completed pass within 0.25 units of each apex, graded with the dead-space rule; shown on the Sandbox depth line. "Closing the wound ends" item complete in first version. Checked: unit test, tsc, size, docs, check-sandbox (asserts on that line).
+
 ### 2026-12-01 — Claude — Wound apex marks (build 0.351)
 
 - New `src/scene/ApexMarks.ts` (+ test), added in `src/ui/woundExercises.ts`, visible on skin only. First tries were invisible (too small, below the wound-edge shading); now radius 0.1, lifted 0.016 like the ideal path; seen in a screenshot. Checked: unit test, tsc, size, check-layout, check-sandbox.

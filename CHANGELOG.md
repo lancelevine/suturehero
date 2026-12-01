@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.352 — End-stitch depth
+
+- The Sandbox summary's depth line now says whether the stitch nearest each wound end (within ~7 mm of the apex) reaches the deep dermis, or is too shallow and leaves the end open underneath.
+
 ## Build 0.351 — Wound apex marks
 
 - Small orange rings mark both ends (apices) of the scored skin wound, where the end stitches should sit at or just past the apex.

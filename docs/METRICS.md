@@ -8,7 +8,7 @@ simulator, not a validated benchmark, unless a line says otherwise. Distances ar
 millimetres in the simulator (27 mm per scene unit for skin; ~2.5 mm per unit under the microscope).
 Never treat these numbers as clinical assessments.
 
-79 metrics.
+80 metrics.
 
 ## airKnot
 
@@ -152,6 +152,16 @@ Edges of different thickness (roadmap). In this exercise the left wound edge is 
 Tuning values (illustrative):
 
 - `THIN_SIDE_DROP` = 0.04
+
+## endStitchDepth
+
+Source: `src/gameplay/endStitchDepth.ts`
+
+End-stitch depth (roadmap: "Closing the wound ends", 2026-12-01): the completed pass nearest each wound apex should be placed near the apex and reach the deep dermis, or the end of the wound stays open underneath. Uses the dead-space rule (deadSpace.ts). Approximate, practice scene.
+
+Tuning values (illustrative):
+
+- `END_STITCH_REACH` = 0.25
 
 ## endurance
 

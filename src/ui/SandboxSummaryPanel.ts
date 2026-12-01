@@ -11,6 +11,7 @@ import { describePatterns, recognisePatterns } from '../gameplay/stitchPatterns'
 import { biteShape, describeBiteShapes } from '../gameplay/biteShape';
 import { describeBiteDepths } from '../gameplay/biteDepth';
 import { describeDeadSpace } from '../gameplay/deadSpace';
+import { describeEndStitches } from '../gameplay/endStitchDepth';
 import { describeEdgeShear } from '../gameplay/edgeShear';
 import { describeNextDrill } from '../gameplay/nextDrill';
 import { describeFirstPass } from '../gameplay/firstPassRate';
@@ -236,7 +237,7 @@ export function mountSandboxSummaryPanel(host: HTMLElement, source: SandboxSourc
     panel.querySelector('.sandbox-thread')!.textContent = describeThreadBudget(source.passes());
     panel.querySelector('.sandbox-patterns')!.textContent = describePatterns(recognisePatterns(source.passes()));
     panel.querySelector('.sandbox-shapes')!.textContent = describeBiteShapes(source.passes().filter((p) => p.exit).map((p) => biteShape(p.depth, Math.hypot(p.exit!.x - p.entry.x, p.exit!.z - p.entry.z))));
-    panel.querySelector('.sandbox-depths')!.textContent = [source.firstPass ? describeFirstPass(source.passes().length, source.firstPass().backOuts, source.firstPass().undone) : '', describeBiteDepths(source.passes().map((p) => ({ deepestLayer: p.deepestLayer, depthMm: p.depth * SCENE_MM_PER_UNIT })))].filter(Boolean).join(' · ') + (source.passes().length ? ' · ' + describeDeadSpace(source.passes().map((p) => p.depth), SCENE_MM_PER_UNIT) : '');
+    panel.querySelector('.sandbox-depths')!.textContent = [source.firstPass ? describeFirstPass(source.passes().length, source.firstPass().backOuts, source.firstPass().undone) : '', describeBiteDepths(source.passes().map((p) => ({ deepestLayer: p.deepestLayer, depthMm: p.depth * SCENE_MM_PER_UNIT })))].filter(Boolean).join(' · ') + (source.passes().length ? ' · ' + describeDeadSpace(source.passes().map((p) => p.depth), SCENE_MM_PER_UNIT) : '') + (source.passes().some((p) => p.exit) ? ' · ' + describeEndStitches(source.passes()) : '');
     panel.querySelector('.sandbox-bites')!.textContent = [s.biteConsistency ? describeBiteConsistency(s.biteConsistency) : '', describeEdgeShear(source.passes().map((p) => ({ entryEdgeMm: p.entryEdge * SCENE_MM_PER_UNIT, exitEdgeMm: p.exitEdge === null ? null : p.exitEdge * SCENE_MM_PER_UNIT })))].filter(Boolean).join(' · ');
     panel.querySelector('.sandbox-spacing')!.textContent = describeSpacing(s.spacingMm) + (s.stitchOrder?.total ? ' · ' + describeStitchOrder(s.stitchOrder) : '') + (s.stitchZ && s.stitchZ.length > 1 ? ' · ' + describeStitchDensity(s.stitchZ, PRACTICE_SETUP.skin.site?.tension ?? 1, SCENE_MM_PER_UNIT) : '');
     {
