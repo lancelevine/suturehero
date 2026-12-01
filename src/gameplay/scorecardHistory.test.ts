@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import { buildScorecard } from './scorecard';
-import { appendScorecard, describePathTrend, loadScorecardHistory, MAX_SCORECARD_HISTORY, tierTrend } from './scorecardHistory';
+import { appendScorecard, describeFirstPassBySite, describePathTrend, loadScorecardHistory, MAX_SCORECARD_HISTORY, tierTrend } from './scorecardHistory';
 
 const memory = () => {
   const data = new Map<string, string>();
@@ -28,4 +28,14 @@ it('describes the path-per-stitch trend across saved sessions', () => {
   appendScorecard(storage, cards, new Date());
   appendScorecard(storage, cards, new Date(), 9);
   expect(describePathTrend(loadScorecardHistory(storage))).toBe('Path per stitch over 2 saved sessions: 12.0 → 9.0 cm (more economical)');
+});
+
+it('reports the first-pass rate per site across saved sessions', () => {
+  const storage = memory();
+  const cards = buildScorecard([]);
+  expect(describeFirstPassBySite(loadScorecardHistory(storage))).toBe('');
+  appendScorecard(storage, cards, new Date(), null, { firstPassRate: 0.6, site: 'face' });
+  appendScorecard(storage, cards, new Date(), null, { firstPassRate: 0.8, site: 'forearm' });
+  appendScorecard(storage, cards, new Date(), null, { firstPassRate: 0.9, site: 'face' });
+  expect(describeFirstPassBySite(loadScorecardHistory(storage))).toBe('First-pass rate by site: face 60% → 90%, forearm 80%');
 });

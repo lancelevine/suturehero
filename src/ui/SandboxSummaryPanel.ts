@@ -3,7 +3,7 @@ import { buildScorecard } from '../gameplay/scorecard';
 import { biteConsistencyFinding, biteShapeFinding, edgeShearFinding, healingOutlookFinding, gapScanFinding, countFinding, motionFinding, passFindings, planFinding, stitchOutcomeFinding, siteTargetsFinding, stepOffFinding, stitchDensityFinding, stitchOrderFinding } from '../gameplay/scorecardFindings';
 import { renderScorecard } from './scorecardView';
 import { pageFindings } from '../gameplay/findingRegistry';
-import { appendScorecard, describePathTrend, loadScorecardHistory } from '../gameplay/scorecardHistory';
+import { appendScorecard, describeFirstPassBySite, describePathTrend, loadScorecardHistory } from '../gameplay/scorecardHistory';
 import type { DomainCard } from '../gameplay/scorecard';
 import type { OpenSpan } from '../gameplay/gapScan';
 import { describeThreadBudget } from '../gameplay/threadBudget';
@@ -15,7 +15,7 @@ import { describeEndStitches } from '../gameplay/endStitchDepth';
 import { weeklyCsv } from '../gameplay/weeklyReport';
 import { describeEdgeShear } from '../gameplay/edgeShear';
 import { describeNextDrill } from '../gameplay/nextDrill';
-import { describeFirstPass } from '../gameplay/firstPassRate';
+import { describeFirstPass, firstPassRate } from '../gameplay/firstPassRate';
 import { describeHealingOutlook } from '../gameplay/healingOutlook';
 import { describeLanger, langerAngle } from '../environments/langerLines';
 import { addToGallery, galleryCaption, loadGallery } from '../gameplay/closureGallery';
@@ -161,7 +161,9 @@ export function mountSandboxSummaryPanel(host: HTMLElement, source: SandboxSourc
       render(true);
     } else if (action === 'save') {
       appendProgress(storage, saved());
-      if (lastCards) appendScorecard(storage, lastCards, new Date(), (source.skillReport?.() as SkillReport | undefined)?.pathPerPassCm ?? null);
+      const firstPass = source.firstPass?.();
+      const rate = firstPass ? firstPassRate(source.passes().length, firstPass.backOuts, firstPass.undone) : null;
+      if (lastCards) appendScorecard(storage, lastCards, new Date(), (source.skillReport?.() as SkillReport | undefined)?.pathPerPassCm ?? null, { firstPassRate: rate, site: PRACTICE_SETUP.skin.site?.id });
       render(true);
       const results = checkTargets(current(), siteTunedTargets(targets, PRACTICE_SETUP.skin.site?.id));
       void source.snapshot?.().then((image) => {
@@ -253,7 +255,7 @@ export function mountSandboxSummaryPanel(host: HTMLElement, source: SandboxSourc
     const skill = source.skillReport?.() as SkillReport | undefined;
     const rubricNote = s.passes > 0 && skill && typeof skill.seconds === 'number' ? describeRubric(osatsRubric(skill, s.tears + s.cutThroughs)) : '';
     panel.querySelector('.sandbox-targets')!.innerHTML = targetResults.map((r) => `<li class="${r.met === null ? 'pending' : r.met ? 'met' : 'missed'}">${r.met === null ? '○' : r.met ? '✓' : '✗'} ${r.label} · ${r.detail}</li>`).join('') + (drillNote ? `<li class="next-drill">→ ${drillNote}</li>` : '') + (rubricNote ? `<li class="osats-rubric">${rubricNote}</li>` : '');
-    panel.querySelector('.sandbox-trend')!.textContent = [describeTrend(loadProgress(storage), targets), describePathTrend(loadScorecardHistory(storage))].filter(Boolean).join(' · ');
+    panel.querySelector('.sandbox-trend')!.textContent = [describeTrend(loadProgress(storage), targets), describePathTrend(loadScorecardHistory(storage)), describeFirstPassBySite(loadScorecardHistory(storage))].filter(Boolean).join(' · ');
     renderGallery();
   };
   render(true);

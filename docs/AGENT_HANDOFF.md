@@ -72,6 +72,10 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-01 — Claude — First-pass rate by site (build 0.357)
+
+- `ScorecardEntry.firstPassRate/site`, `describeFirstPassBySite` (`src/gameplay/scorecardHistory.ts`); saved with *Save session to progress*, shown on the Sandbox trend line. Checked: unit tests, tsc, size, docs, check-sandbox.
+
 ### 2026-12-01 — Claude — Lance's second answers applied (build 0.356)
 
 - Study mode: `datesOnly` / `browserStudy` in `src/ui/studyMode.ts`; `downloadText` and `exportFileName` (`src/ui/traineeExport.ts`) drop times of day while study mode is on. Other downloads (motion metrics, profiler, clips) don't carry the trainee and are unchanged.

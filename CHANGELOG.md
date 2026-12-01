@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.357 — First-pass rate by site
+
+- Saving a Sandbox session also keeps its first-pass rate and skin site; the trend line shows the first-pass rate per site from the first to the latest saved session.
+
 ## Build 0.356 — Study dates only; tremor at 4×
 
 - Study mode: exports (file names and contents) keep dates but drop the time of day.
