@@ -1,5 +1,5 @@
 import {knotEngineEntry} from './knot/engines';
-import {SkillRecorder} from './gameplay/skillAnalysis';import {pageFindings} from './gameplay/findingRegistry';import {airKnotFinding,knotPlacementFinding,pullFinding,threadCrimpFinding,unevenPullFinding,wrapFinding} from './gameplay/scorecardFindings';
+import {SkillRecorder} from './gameplay/skillAnalysis';import {pageFindings} from './gameplay/findingRegistry';import {tailLengthFinding,airKnotFinding,knotPlacementFinding,pullFinding,threadCrimpFinding,unevenPullFinding,wrapFinding} from './gameplay/scorecardFindings';
 import {mountSkillAnalysisPanel} from './ui/SkillAnalysisPanel';
 import {IdealSuturePath} from './scene/IdealSuturePath';
 import {SKIN_SURFACE_Y} from './tissue/FreeNeedlePass';
@@ -133,7 +133,7 @@ const app=document.querySelector<HTMLDivElement>('#app')!;
 /** User-facing build number: bump for each user-visible change (AGENTS.md → Versioning). */
 /** Camera-driven instruments stay inside this box (scene units); allocated once, not per frame. */
 const CAMERA_POSE_MIN=new THREE.Vector3(-4,.15,-3),CAMERA_POSE_MAX=new THREE.Vector3(4,4,4);
-const APP_BUILD='0.332';
+const APP_BUILD='0.333';
 app.innerHTML=practicePageMarkup({build:APP_BUILD,buildInfo:__SUTUREHERO_BUILD__,revision:__SUTUREHERO_REVISION__});
 const workspaceLayout=mountWorkspaceLayout(app);
 mountCalibrationPanel(workspaceLayout.calibrationHost);
@@ -626,7 +626,7 @@ try {
   const sawingPulls=new SawingPullCheck();const rotationScore=new RotationScore();const sterileTip=new THREE.Vector3();const crushScore=new CrushScore();const sterileField=new SterileFieldCheck();let sawingClock=0;
   let skillClock=0;
   const sampleSkill=()=>{
-   const t=session.clock.secondsSoFar;if(t<skillClock){skillRecorder.clear();tipCollisions.reset();regraspCheck.reset();loadingCheck.reset();blindBites.reset();edgePresentation.reset();needleHandling.reset();sawingPulls.reset();rotationScore.reset();crushScore.reset();sterileField.reset();}skillClock=t;
+   const t=session.clock.secondsSoFar;if(t<skillClock){skillRecorder.clear();cutTails.length=0;tipCollisions.reset();regraspCheck.reset();loadingCheck.reset();blindBites.reset();edgePresentation.reset();needleHandling.reset();sawingPulls.reset();rotationScore.reset();crushScore.reset();sterileField.reset();}skillClock=t;
    tools[1].root.updateWorldMatrix(true,false);
    const tip=tools[1].root.localToWorld(skillTip.copy(DRIVER_TIP_LOCAL)).multiplyScalar(SCENE_MM_PER_UNIT);
    const hold=session.eversion;
@@ -681,7 +681,7 @@ try {
    const done=vesselAngles.length>=vesselGoal()?describeLumenNarrowing(lumenNarrowingPercent({dilation,stitches:vesselAngles.length,suggested:vesselGoal(),inverted:session.vesselEversions.filter(e=>e<-0.002).length}))+' · ':'';
    return done+describeVesselCount(vesselAngles,vesselDiameterMm())+' · '+describeVesselBites(vesselBites)+' · '+describeVesselEversion(session.vesselEversions)+' · ';};
   // Air knot (src/gameplay/airKnot.ts): first throw not seated before the next, from any knot engine.
-  const airKnot=new AirKnotWatcher();pageFindings.register(()=>session.freeKnot.active&&(session.freeKnot.sequence?.throws.length??0)>=2?airKnotFinding(airKnot.flagged):null).register(()=>knotPlacementFinding(knotSides));
+  const airKnot=new AirKnotWatcher(),cutTails:number[]=[];pageFindings.register(()=>tailLengthFinding(cutTails));pageFindings.register(()=>session.freeKnot.active&&(session.freeKnot.sequence?.throws.length??0)>=2?airKnotFinding(airKnot.flagged):null).register(()=>knotPlacementFinding(knotSides));
   const airKnotNote=()=>{const free=session.freeKnot;if(!free.active){airKnot.reset();return '';}airKnot.update(free.sequence?.throws.length??0,free.seatedThrows,free.sequence?.sliding??false);return airKnot.flagged?AIR_KNOT_WARNING+' · ':'';};
   const landmarkNote=()=>{if(!landmarkExercise||session.environment.id!=='skin')return '';const first=session.freePass.passes.find(p=>p.exit&&!p.torn);const z=session.course.completed[0]?.site.siteZ??(first?(first.entry.z+first.exit!.z)/2:null);return describeLandmark(z)+' · ';};
   const tensionHoldNote=()=>{if(!session.sandbox||session.freeKnot.active)return '';const text=describeTensionHold(session.freeThread.loopSlackUnits());return text?text+' · ':'';};
@@ -751,7 +751,7 @@ try {
     setDisabled((frameQuery('#position-scissors') as HTMLButtonElement),!canUseScissors());
     const cut=scissors.findCut(input.scissorsActive?(session.freeKnot.active?session.freeKnot.strands:[session.knotSlack.short,session.knotSlack.long]):[]);
     if(cut){
-      if(session.freeKnot.active){const free=session.freeKnot,tail=tailLengthMm(cut.coordinate,free.minimumCut(cut.strand),cut.strand.restLength,SCENE_MM_PER_UNIT);const done=free.cut(cut.strand,cut.coordinate);cutFeedback=free.cutMessage+(done?' · '+describeTail(tail):'');}
+      if(session.freeKnot.active){const free=session.freeKnot,tail=tailLengthMm(cut.coordinate,free.minimumCut(cut.strand),cut.strand.restLength,SCENE_MM_PER_UNIT);const done=free.cut(cut.strand,cut.coordinate);if(done)cutTails.push(tail);cutFeedback=free.cutMessage+(done?' · '+describeTail(tail):'');}
       else cutFeedback=session.knotSlack.cut(cut.strand,cut.coordinate)?'Suture cut · Knot retained':'Leave a free tail outside the knot';
     }
     playCues();noteMistakes(time/1000);replayTimeline.update(replay.replaying,replay.progress,mistakeLog.within(replay.window));

@@ -14,6 +14,7 @@ import { describeBiteShapes, type BiteShape } from './biteShape';
 import { describeEdgeShear, edgeShiftMm, MAX_SHIFT_MM } from './edgeShear';
 import type { OpenSpan } from './gapScan';
 import { AIR_KNOT_WARNING } from './airKnot';
+import { TAIL_MM } from './tailLength';
 import { UNEVEN_WARNING } from './unevenPull';
 import { describeCrimps, type ThreadCrimpCheck } from './threadCrimp';
 import { describeKnotPlacement, type KnotSide } from './knotPlacement';
@@ -189,4 +190,13 @@ export function unevenPullFinding(episodes: number): Finding {
 /** Crimping grips on the thread in the current knot. */
 export function threadCrimpFinding(check: Pick<ThreadCrimpCheck, 'crimps'>): Finding {
   return { metric: 'threadCrimp', level: countLevel(check.crimps), text: describeCrimps(check as ThreadCrimpCheck) || 'Thread grip: no crimping grips' };
+}
+
+/** Tail length: share of cut tails within TAIL_MM (this session). */
+export function tailLengthFinding(tailsMm: readonly number[]): Finding | null {
+  if (!tailsMm.length) return null;
+  const ok = tailsMm.filter((mm) => mm >= TAIL_MM.min && mm <= TAIL_MM.max).length;
+  const off = tailsMm.length - ok;
+  const text = `Tails: ${ok}/${tailsMm.length} within ${TAIL_MM.min}–${TAIL_MM.max} mm${off ? ` · last ${tailsMm[tailsMm.length - 1].toFixed(0)} mm` : ''}`;
+  return { metric: 'tailLength', level: shareLevel(ok / tailsMm.length), text };
 }

@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.333 — Scorecard: tail length
+
+- The scorecard's Knot quality area also grades cut tails: the share this session within 3–10 mm.
+
 ## Build 0.332 — Scorecard: uneven pull and thread crimping
 
 - While tying, the scorecard grades uneven strand pulls (Knot quality) and crimping grips on the thread (Tissue handling): none good, one fair, more poor.

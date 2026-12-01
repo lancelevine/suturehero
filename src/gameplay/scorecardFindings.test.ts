@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { TISSUE_LAYERS } from '../tissue/anatomy';
 import { buildScorecard } from './scorecard';
 import { suggestedSpacingMm } from './stitchDensity';
+import { tailLengthFinding } from './scorecardFindings';
 import { airKnotFinding, countLevel, knotPlacementFinding, threadCrimpFinding, unevenPullFinding } from './scorecardFindings';
 import { gapScanFinding, planFinding, pullFinding, siteTargetsFinding, wrapFinding } from './scorecardFindings';
 import { FindingRegistry } from './findingRegistry';
@@ -100,5 +101,11 @@ describe('scorecard findings', () => {
     expect(unevenPullFinding(1).level).toBe('fair');
     expect(threadCrimpFinding({ crimps: 3 }).level).toBe('poor');
     expect(threadCrimpFinding({ crimps: 0 }).text).toContain('no crimping');
+  });
+
+  it('grades cut tails by the share in range', () => {
+    expect(tailLengthFinding([])).toBeNull();
+    expect(tailLengthFinding([5, 6])!.level).toBe('good');
+    expect(tailLengthFinding([5, 20])!.text).toContain('1/2 within');
   });
 });

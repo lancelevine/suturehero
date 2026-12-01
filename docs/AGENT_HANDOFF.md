@@ -72,6 +72,10 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-01 — Claude — Scorecard: tail length (build 0.333)
+
+- `main.ts` keeps `cutTails` (cleared with the skill recorder on a new session); `tailLengthFinding`. 20 of 31 adapters. Checked: unit tests, tsc, size, docs, check-sandbox.
+
 ### 2026-12-01 — Claude — Scorecard: uneven pull, thread crimp (build 0.332)
 
 - `mountTyingNotes` now also returns `checks: { uneven, crimp }`; `unevenPullFinding`, `threadCrimpFinding` (`countLevel`: 0 good, 1 fair, more poor) registered while a knot is active. 19 of 31 adapters. Checked: unit tests, tsc, size, docs, check-sandbox, check-free-tying.
