@@ -1,5 +1,5 @@
 import {devTestFlag} from './input/testHooks';import {knotEngineEntry} from './knot/engines';
-import {SkillRecorder,MICROSCOPE_MAGNIFICATION} from './gameplay/skillAnalysis';import {pageFindings} from './gameplay/findingRegistry';import {ThreadDragCheck} from './gameplay/threadDrag';import {ThreadCatchCheck} from './gameplay/threadCatch';import {ThreadTangleCheck,threadTangleRequested} from './gameplay/threadTangle';import {HARD_DEMAND} from './gameplay/unevenPull';import {InstrumentThreadContact} from './suture/InstrumentThreadContact';import {mountCourseScorecard} from './ui/courseScorecard';import {mountEnduranceChart} from './ui/enduranceChart';import {knotTimeFinding,countFinding,crushFinding,edgePresentationFinding,rotationFinding,tailLengthFinding,airKnotFinding,knotPlacementFinding,pullFinding,threadCrimpFinding,unevenPullFinding,wrapFinding} from './gameplay/scorecardFindings';
+import {SkillRecorder,MICROSCOPE_MAGNIFICATION} from './gameplay/skillAnalysis';import {pageFindings} from './gameplay/findingRegistry';import {MovingWound} from './gameplay/movingWound';import {ThreadDragCheck} from './gameplay/threadDrag';import {ThreadCatchCheck} from './gameplay/threadCatch';import {ThreadTangleCheck,threadTangleRequested} from './gameplay/threadTangle';import {HARD_DEMAND} from './gameplay/unevenPull';import {InstrumentThreadContact} from './suture/InstrumentThreadContact';import {mountCourseScorecard} from './ui/courseScorecard';import {mountEnduranceChart} from './ui/enduranceChart';import {knotTimeFinding,countFinding,crushFinding,edgePresentationFinding,rotationFinding,tailLengthFinding,airKnotFinding,knotPlacementFinding,pullFinding,threadCrimpFinding,unevenPullFinding,wrapFinding} from './gameplay/scorecardFindings';
 import {mountSkillAnalysisPanel} from './ui/SkillAnalysisPanel';
 import {IdealSuturePath} from './scene/IdealSuturePath';
 import {SKIN_SURFACE_Y} from './tissue/FreeNeedlePass';
@@ -133,7 +133,7 @@ const app=document.querySelector<HTMLDivElement>('#app')!;
 /** User-facing build number: bump for each user-visible change (AGENTS.md → Versioning). */
 /** Camera-driven instruments stay inside this box (scene units); allocated once, not per frame. */
 const CAMERA_POSE_MIN=new THREE.Vector3(-4,.15,-3),CAMERA_POSE_MAX=new THREE.Vector3(4,4,4);
-const APP_BUILD='0.362';
+const APP_BUILD='0.363';
 app.innerHTML=practicePageMarkup({build:APP_BUILD,buildInfo:__SUTUREHERO_BUILD__,revision:__SUTUREHERO_REVISION__});
 const workspaceLayout=mountWorkspaceLayout(app);
 mountCalibrationPanel(workspaceLayout.calibrationHost);
@@ -570,6 +570,7 @@ try {
   };
   window.addEventListener(TRACKING_MESSAGE.jawOpening,(event)=>onJawTracking((event as CustomEvent).detail));
   let frameDt=1/60;
+  const movingWound=new MovingWound();
   const applyCameraPose=(name:CameraInstrument,object:THREE.Object3D)=>{
    const pose=cameraPoses.get(name);
    if(!pose||performance.now()-pose.seenAt>350)return;
@@ -578,7 +579,7 @@ try {
    // retaining the instrument's current depth and subsequent relative motion.
    // A shared-frame pose is the real tip in the common stereo workspace: no per-instrument offset.
    const desiredPosition=pose.shared?pose.position.clone():bridge.target(pose.position,object.position);
-   desiredPosition.clamp(CAMERA_POSE_MIN,CAMERA_POSE_MAX);
+   desiredPosition.clamp(CAMERA_POSE_MIN,CAMERA_POSE_MAX);if(movingWound.enabled)desiredPosition.sub(movingWound.offset);
    // Use the same neutral handle-up mounting orientation as the lab previews.
    const desiredRotation=trackedInstrumentRotation(pose.quaternion);
    // Suppress subpixel bridge jitter without introducing another long
@@ -729,7 +730,7 @@ try {
     for(const [name,model] of [['forceps',tools[0]],['needleDriver',tools[1]]] as const){
      const jaw=jawTracking.get(name);if(jaw&&time-jaw.seenAt<350)model.setTrackedOpening(jaw.opening);
     }
-    if(cameraEnabled){
+    if(cameraEnabled){movingWound.update(session.clock.secondsSoFar,view.camera,view.controls.target);
      applyCameraPose('forceps',tools[0].root);
      applyCameraPose('needleDriver',tools[1].root);
     }

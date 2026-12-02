@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.363 — Moving wound (behind a switch)
+
+- With `?movingWound=1` and camera tracking, the wound drifts slowly (about ±4 mm across and ±3 mm along) while the instruments still follow your hands, so you have to follow the target, as in Moving Target challenges. Off by default; keyboard control is unaffected.
+
 ## Build 0.362 — Cutting needles in vessels (behind a switch)
 
 - With `?needleDrag=1`, a cutting-point needle in microsurgery tears out of the vessel wall with less forcing (70 %), matching why vessels are sutured with taper points. Skin is unchanged (taper points already tear sooner there). Off by default.

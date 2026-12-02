@@ -72,6 +72,12 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-02 — Claude — Moving wound behind a switch (build 0.363)
+
+- New `src/gameplay/movingWound.ts` (+ test): drift ±0.15 / ±0.11 units (periods 9 s / 13 s). `applyCameraPose` in `main.ts` subtracts the drift from the tracked target; `MovingWound.update` shifts the view camera and orbit target by the per-frame change, so instruments stay locked to the hands on screen while the wound moves. Tissue, scoring, collision untouched. Off unless `?movingWound=1`; camera tracking only.
+- Checked: unit test, tsc, size, check-tracking-motion, check-camera-controls, check-layout (switch off). Switched-on path not run in a browser (needs a live camera pose stream); Lance to try.
+- All three reworks Lance asked for are now in, each behind a switch: `?slipKnot=1`, `?needleDrag=1`, `?movingWound=1` (plus `?threadTangle=1`).
+
 ### 2026-12-02 — Claude — Needle point in vessels behind a switch (build 0.362)
 
 - "Needle drag per point type": the instruments are tracked, not powered, so drag cannot slow the hand; the meaningful missing rule was the vessel case. New `src/tissue/needlePoint.ts` (+ test): `pointTearFactor` keeps the skin rule (taper 0.85) and, with `?needleDrag=1`, gives cutting points 0.7 of the tear limit in microsurgery. `PracticeSession.shapeFreePass` uses it; `TAPER_IN_SKIN_TEAR_FACTOR` re-exported for main.ts. The 0.7 is a practice guess.
