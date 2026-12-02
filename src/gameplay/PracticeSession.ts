@@ -9,7 +9,8 @@ import {ThreadGrasp,type JawState} from '../suture/ThreadGrasp';
 import {PRACTICE_SETUP} from '../setup/PracticeSetup';
 import {shapedSkinSurface} from '../tissue/freeSkinSurface';
 /** Taper-point needles in skin tear out at this share of the skin's tear limits (cutting points: 1). */
-export const TAPER_IN_SKIN_TEAR_FACTOR=.85;
+export {TAPER_IN_SKIN_TEAR_FACTOR} from '../tissue/needlePoint';
+import {pointTearFactor} from '../tissue/needlePoint';
 /** Tear limits are this much higher while the forceps hold the skin edge (counter-traction; approximate). */
 const COUNTER_TRACTION_TEAR_FACTOR=1.3;
 import {SKIN_SURFACE_Y} from '../tissue/FreeNeedlePass';
@@ -224,7 +225,8 @@ export class PracticeSession {
     // Counter-traction: holding the skin edge with the forceps steadies it, so it takes more forcing to tear.
     // Needle point (roadmap "Needle type and curve", 2026-11-28): a taper point has to push its way through skin,
     // so it tolerates less forcing off the curve before the bite tears out; a cutting point is unchanged.
-    const point=this.environment.id==='skin'&&PRACTICE_SETUP.needle.tip==='taper'?TAPER_IN_SKIN_TEAR_FACTOR:1;
+    // Vessel wall: with ?needleDrag=1 a cutting point tears out sooner (tissue/needlePoint.ts, 2026-12-01).
+    const point=pointTearFactor(this.environment.id,PRACTICE_SETUP.needle.tip);
     // Needle dulling (gameplay/needleWear.ts): a worn needle tears out with less forcing.
     this.needleWear.tip=PRACTICE_SETUP.needle.tip;
     const steadied=(this.eversion.held?COUNTER_TRACTION_TEAR_FACTOR:1)*point*this.needleWear.tearFactor,tear=PRACTICE_SETUP.skin.tear;

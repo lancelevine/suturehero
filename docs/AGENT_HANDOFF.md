@@ -72,6 +72,11 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-02 — Claude — Needle point in vessels behind a switch (build 0.362)
+
+- "Needle drag per point type": the instruments are tracked, not powered, so drag cannot slow the hand; the meaningful missing rule was the vessel case. New `src/tissue/needlePoint.ts` (+ test): `pointTearFactor` keeps the skin rule (taper 0.85) and, with `?needleDrag=1`, gives cutting points 0.7 of the tear limit in microsurgery. `PracticeSession.shapeFreePass` uses it; `TAPER_IN_SKIN_TEAR_FACTOR` re-exported for main.ts. The 0.7 is a practice guess.
+- Checked: unit tests (gameplay + needlePoint), tsc, size, check-sandbox, check-guided-thread.
+
 ### 2026-12-01 — Claude — Slip-knot conversion behind a switch (build 0.361)
 
 - Lance asked to keep going on the reworks. New `src/suture/slipKnot.ts` (+ test): `SlipKnotConverter` watches `UnevenPullCheck.episodes`; on a new episode with ≥ 2 throws it calls `InferredKnotSequence.convertLast()` (new), which sets the latest throw's direction to match the previous one and marks it `converted`, so `locked` becomes false and the knot follows the existing sliding-knot behaviour until an opposing throw locks it. Wired in `src/ui/tyingNotes.ts`; off unless `?slipKnot=1`. `KnotTechniqueSequence` (prescribed techniques) not converted yet.

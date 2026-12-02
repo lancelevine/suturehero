@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.362 — Cutting needles in vessels (behind a switch)
+
+- With `?needleDrag=1`, a cutting-point needle in microsurgery tears out of the vessel wall with less forcing (70 %), matching why vessels are sutured with taper points. Skin is unchanged (taper points already tear sooner there). Off by default.
+
 ## Build 0.361 — Square knots that slip (behind a switch)
 
 - With `?slipKnot=1`, pulling one strand much harder than the other while snugging now turns the square knot into a sliding half hitch: the knot no longer counts as locked, slides like a sliding knot, and the instruction line says to add an opposing throw. Off by default until tried on hardware.
