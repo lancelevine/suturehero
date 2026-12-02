@@ -12,6 +12,7 @@ import {shapedSkinSurface} from '../tissue/freeSkinSurface';
 export {TAPER_IN_SKIN_TEAR_FACTOR} from '../tissue/needlePoint';
 import {pointTearFactor} from '../tissue/needlePoint';
 import {curvatureDrop,curvatureFor} from '../tissue/siteCurvature';
+import {threadStiffRequested} from '../suture/threadStiffness';
 /** Tear limits are this much higher while the forceps hold the skin edge (counter-traction; approximate). */
 const COUNTER_TRACTION_TEAR_FACTOR=1.3;
 import {SKIN_SURFACE_Y} from '../tissue/FreeNeedlePass';
@@ -70,6 +71,8 @@ export class PracticeSession {
   selectedTechnique?:KnotTechnique;
   setEnvironment(id:EnvironmentId,target:MicroTarget='artery'){
     this.reset();this.vesselStitches=0;this.vesselEversions.length=0;this.environment=id==='microsurgery'?createMicroEnvironment(target):environments.skin;
+    // Resting-thread smoothing (suture/threadStiffness.ts) is for skin; in microsurgery it fought the tube contact and kept the thread hopping.
+    if(this.grasp)this.grasp.needle.strand.smoothShallowBends=id==='skin'&&threadStiffRequested();
     this.wound.initialGap=id==='microsurgery'?microProfile(target).gap:PRACTICE_SETUP.skin.gap??.1;
     this.eversion.edgeX=this.wound.initialGap/2;this.eversion.reset();
     this.pass.purchaseY=this.environment.purchaseY;this.wound.purchaseValidator=this.environment.loadBearing;

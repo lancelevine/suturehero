@@ -72,6 +72,11 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-02 — Claude — Fix the 0.367 thread change (deploy had failed)
+
+- 0.367's resting-thread rule broke two unit tests I had not run (I ran src/suture, src/knot, src/gameplay/Free*, but not src/tissue or the rest of src/gameplay): TubeThreadContact (microsurgery thread kept hopping, 0.0056 vs 0.002) and GuidedThreadSettling (guided skin thread never settled, 0.016 vs 0.003). The deploy failed, so 0.367 never went live. Fixes: the rule now applies in skin only (`PracticeSession.setEnvironment`), and its strength is 0.02 (0.03 still failed GuidedThreadSettling). The resting coil fix holds: mean bend 5.7° (old rule 18°), max 34°. Lesson: run every suite that touches the changed module's users (here src/tissue and all of src/gameplay), not only the obvious folder.
+- Checked: tissue, suture, gameplay, knot, demo, environments, ui, scene, docs unit tests (714), tsc, size.
+
 ### 2026-12-02 — Claude — Resting thread no longer coils (build 0.367)
 
 - Lance: resting suture looked "very coiled and fake, like little circles linked together" (screenshot: tight helix). Measured on the resting needle thread: mean bend 19°, 22 joints > 30°, 21 curvature flips. Cause: `ThreadStrand.projectBends` straightened shallow bends by pushing the two neighbours apart, which on slack thread compresses it into coils (making that stiffer made it worse: mean 37°). New rule for the needle thread only (`ThreadStrand.smoothShallowBends`, set on `SutureModel.strand`): move the middle point toward its neighbours' midpoint (0.06/iteration). Result: mean 5.6°, 3 joints > 30°, 3 flips. Applying it to knot strands broke most knot tests (wraps need the old rule), so knot strands keep it. New `src/suture/threadStiffness.ts`; on by default, `?threadStiff=0` / THREAD_STIFF=0 for the old rule.

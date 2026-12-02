@@ -3,11 +3,13 @@
  * circles linked together"). The strand's gentle straightening of shallow bends (ThreadStrand.projectBends)
  * pushed neighbours apart, which compressed slack thread into a tight helix. The new rule makes the needle's working thread (SutureModel.strand, not the knot strands, whose wraps need the
  * old rule) smooth shallow bends by moving the middle point toward its neighbours' midpoint, which
- * does not compress slack thread into coils. On by default; `?threadStiff=0` / THREAD_STIFF=0 for the old rule.
+ * does not compress slack thread into coils. Skin only (PracticeSession.setEnvironment): in microsurgery it
+ * fought the tube contact. 0.02 is the largest that still lets the guided thread settle (GuidedThreadSettling).
+ * On by default; `?threadStiff=0` / THREAD_STIFF=0 for the old rule.
  */
 /** Gentle straightening of shallow bends, per solver iteration (× suture bend factor). */
 export const SOFT_BEND_STIFFNESS = 0.015;
-export const STIFF_BEND_STIFFNESS = 0.06;
+export const STIFF_BEND_STIFFNESS = 0.02;
 
 export function threadStiffRequested(): boolean {
   const search = typeof location === 'undefined' ? '' : location.search;
