@@ -6,7 +6,7 @@ entry when finishing.
 
 ## Status
 
-- **In progress:** Claude — Lance's reworks (2026-12-02): (2) split main.ts into modules, then (3) knot freezing, then (4) curved body sites.
+- **In progress:** Claude — Lance's reworks (2026-12-02): (2) main.ts split done (first pass), (3) knot freezing evaluated (stays off), now (4) curved body sites.
 - **Plan:** *Work order* at the top of `ROADMAP.md` (agreed 2026-11-30). When working on its own, Claude posts a short daily summary in its session.
 - **Questions for Lance:** (none open; Lance: keep going on the reworks without asking, 2026-12-01. Order: slip knots, needle drag, moving wound, each behind a switch.)
 - **Decisions (Lance, 2026-12-01, second set):** study exports keep dates only (done, 0.356); microscope tremor shown at 4× (done, 0.356); the 20-pass endurance run is enough (no longer wound); 3 throws stays the secure-knot rule for every material ("3 is good if done perfectly"); rig-guide gaps deferred; Lance works through the hardware checklist when he can.
@@ -71,6 +71,11 @@ entry when finishing.
      stereo with them. Needs real-camera testing by Lance.
 
 ## Log
+
+### 2026-12-02 — Claude — Knot freezing evaluated: stays off (step 3)
+
+- With `KNOT_FREEZE=1` all 222 knot / free-tying / suture / demo tests now pass (the two former failures were fixed by the 2026-11-30 eligibility changes). But it brings no measured benefit: test runtime 33.0 s vs 33.4 s; jitter of seated throws in FreeKnotSettling mixed (largest 0.0046 → 0.0023 without regrasp, 0.0004 → 0.0030 with regrasp). Finished stitches are already static meshes (CompletedStitchesView), so only one live knot is ever simulated, which limits what freezing can save. Decision (reversible): keep `?knotFreeze=1` available but off; no further work unless a real slow-down appears on hardware.
+- main.ts split (step 2) stops after part 4 (885 → 778 lines). Remaining large piece: the per-frame animation loop (~160 dense lines); split it as a separate careful task if it becomes a bottleneck.
 
 ### 2026-12-02 — Claude — main.ts split, part 4
 
