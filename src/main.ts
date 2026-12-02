@@ -1,6 +1,5 @@
 import {devTestFlag} from './input/testHooks';import {knotEngineEntry} from './knot/engines';
-import {SkillRecorder,MICROSCOPE_MAGNIFICATION} from './gameplay/skillAnalysis';import {pageFindings} from './gameplay/findingRegistry';import {mountVesselEndTools} from './ui/vesselEndTools';import {mountKnotTechniqueNotes} from './ui/knotTechniqueNotes';import {MovingWound} from './gameplay/movingWound';import {ThreadDragCheck} from './gameplay/threadDrag';import {ThreadCatchCheck} from './gameplay/threadCatch';import {ThreadTangleCheck,threadTangleRequested} from './gameplay/threadTangle';import {HARD_DEMAND} from './gameplay/unevenPull';import {InstrumentThreadContact} from './suture/InstrumentThreadContact';import {mountCourseScorecard} from './ui/courseScorecard';import {mountEnduranceChart} from './ui/enduranceChart';import {knotTimeFinding,countFinding,crushFinding,edgePresentationFinding,rotationFinding,tailLengthFinding,airKnotFinding,knotPlacementFinding,pullFinding,threadCrimpFinding,unevenPullFinding,wrapFinding} from './gameplay/scorecardFindings';
-import {mountSkillAnalysisPanel} from './ui/SkillAnalysisPanel';
+import {pageFindings} from './gameplay/findingRegistry';import {mountSkillChecks} from './ui/skillChecks';import {mountVesselEndTools} from './ui/vesselEndTools';import {mountKnotTechniqueNotes} from './ui/knotTechniqueNotes';import {MovingWound} from './gameplay/movingWound';import {mountCourseScorecard} from './ui/courseScorecard';import {mountEnduranceChart} from './ui/enduranceChart';import {knotTimeFinding,countFinding,crushFinding,edgePresentationFinding,rotationFinding,tailLengthFinding,airKnotFinding,knotPlacementFinding,pullFinding,threadCrimpFinding,unevenPullFinding,wrapFinding} from './gameplay/scorecardFindings';
 import {IdealSuturePath} from './scene/IdealSuturePath';
 import {SKIN_SURFACE_Y} from './tissue/FreeNeedlePass';
 import {mountPracticeHud} from './ui/practiceHud';
@@ -65,11 +64,8 @@ import { practicePageMarkup } from './ui/practicePageMarkup';
 import { mountCourseExport } from './ui/courseExport';
 import { environmentTexts, exerciseProgress, exerciseReadout, exerciseTitle, freeKnotStateText, graspStatusText, knotActionLabel, sandboxTitle } from './ui/practiceMessages';
 import {FpsCounter} from './diagnostics/FrameRates';
-import {TipCollisionCounter} from './gameplay/tipCollisions';
 import {flipBlocker,FLIP_WARNING_SECONDS} from './gameplay/flipCheck';
-import {SterileFieldCheck} from './gameplay/sterileField';
-import {CrushScore} from './gameplay/crushScore';
-import {BiteRotation,describeLastBiteRotation,RotationScore} from './gameplay/rotationScore';
+import {describeLastBiteRotation} from './gameplay/rotationScore';
 import {MAGNIFICATION_STEPS,nextMagnification} from './scene/magnification';
 import {mountGhostReplay} from './ui/ghostReplay';
 import {mountClipButton} from './ui/clipRecorder';
@@ -86,13 +82,8 @@ import {langerAngle} from './environments/langerLines';
 import {LangerLinesView} from './scene/LangerLinesView';
 import {mountPracticeModes} from './ui/practiceModes';
 import {captureCanvas,createViewSnapshot} from './ui/viewSnapshot';
-import {SawingPullCheck} from './gameplay/sawingPulls';
 import {PatencyLog,patencyTest} from './gameplay/patencyTest';import {PatencyFlow} from './scene/PatencyFlow';import {describeVesselKnots,vesselKnotSide,type VesselKnotSide} from './gameplay/vesselKnots';import {BackWallMarks} from './scene/BackWallMarks';
 import {mountVesselChecks} from './ui/vesselChecks';
-import {LoadingCheck,RegraspCheck} from './suture/gripPosition';
-import {BlindBiteCheck} from './scene/blindBite';
-import {EdgePresentationCheck} from './gameplay/edgePresentation';
-import {NeedleHandlingCheck} from './gameplay/needleHandling';
 import {gapScan,type OpenSpan} from './gameplay/gapScan';
 import {guideConsistency} from './scene/IdealSuturePath';
 import {stitchSquareOffDeg} from './gameplay/sandboxSummary';
@@ -583,43 +574,8 @@ try {
     stitches:session.environment.id==='microsurgery'?session.vesselStitches:session.course.completed.length,course:session.course.active,
     micro:session.environment.id==='microsurgery'?{alignmentMm:(session.wound.initialGap*(1-session.wound.closure)+Math.abs(session.wound.edgeMismatch))*MICRO_MM_PER_UNIT,closure:session.wound.closure,goal:vesselGoal()}:undefined,bestSeconds:challengeBest()};
   });
-  // Skill Analysis: needle-driver tip motion and forceps hold, sampled each frame (src/gameplay/skillAnalysis.ts).
-  // Skill Analysis report for the session export (the Sandbox panel reads it when exporting).
-  let exportSkillReport:()=>unknown=()=>null;
-  const skillRecorder=new SkillRecorder();
-  /** Needle-driver tip in its local frame (scene units); reused vector for the per-frame sample. */
-  const DRIVER_TIP_LOCAL=new THREE.Vector3(0,0,.05),skillTip=new THREE.Vector3(),forcepsSkillTip=new THREE.Vector3(),needleSkillPoint=new THREE.Vector3();
-  /** The needle within this distance of both tips (mm) means a handoff, not a collision. */
-  const NEEDLE_HANDOFF_MM=15;
-  const tipCollisions=new TipCollisionCounter();
-  const regraspCheck=new RegraspCheck();
-  const loadingCheck=new LoadingCheck();
-  const blindBites=new BlindBiteCheck();
-  const edgePresentation=new EdgePresentationCheck();
-  const needleHandling=new NeedleHandlingCheck();
-  const sawingPulls=new SawingPullCheck();const rotationScore=new RotationScore(),biteRotation=new BiteRotation();const sterileTip=new THREE.Vector3();const crushScore=new CrushScore();const threadDrag=new ThreadDragCheck();const threadCatch=new ThreadCatchCheck(),catchShapes=new InstrumentThreadContact(),threadTangle=new ThreadTangleCheck(),tangleOn=threadTangleRequested();pageFindings.register(()=>tangleOn&&session.freePass.passes.length?countFinding('threadTangle',threadTangle.count,'Thread tangled on itself'):null);pageFindings.register(()=>session.freePass.passes.length||session.freeKnot.active||threadCatch.count?countFinding('threadCatch',threadCatch.count,'Thread caught on an instrument'):null);const sterileField=new SterileFieldCheck();pageFindings.register(()=>session.freePass.passes.length?countFinding('threadDrag',threadDrag.count,'Thread dragged across the field'):null);pageFindings.register(()=>crushFinding(crushScore.crushShare)).register(()=>rotationFinding(rotationScore.rotatingShare)).register(()=>edgePresentationFinding(edgePresentation.counts)).register(()=>session.freePass.passes.length?countFinding('sawingPulls',sawingPulls.count,'Sawing pulls'):null).register(()=>session.freePass.passes.length?countFinding('tipCollisions',tipCollisions.count,'Tip collisions'):null).register(()=>session.freePass.passes.length?countFinding('needleHandling',needleHandling.drops,'Needle drops'):null);let sawingClock=0;
-  let skillClock=0;
-  const sampleSkill=()=>{
-   const t=session.clock.secondsSoFar;if(t<skillClock){skillRecorder.clear();biteRotation.reset();threadDrag.reset();cutTails.length=0;tyingNotes.checks.driverGrip.episodes=0;tipCollisions.reset();regraspCheck.reset();loadingCheck.reset();blindBites.reset();edgePresentation.reset();needleHandling.reset();sawingPulls.reset();rotationScore.reset();crushScore.reset();sterileField.reset();}skillClock=t;
-   tools[1].root.updateWorldMatrix(true,false);
-   const tip=tools[1].root.localToWorld(skillTip.copy(DRIVER_TIP_LOCAL)).multiplyScalar(SCENE_MM_PER_UNIT);
-   const hold=session.eversion;
-   skillRecorder.add({t,x:tip.x,z:tip.z,holding:hold.held,safeHold:hold.held&&!['stretching','slipping','slipped'].includes(hold.traction.state)});
-   // Tip collisions (src/gameplay/tipCollisions.ts): a handoff is when the needle is near both tips.
-   tools[0].root.updateWorldMatrix(true,false);needle.root.updateWorldMatrix(true,false);
-   const forcepsTip=tools[0].root.localToWorld(forcepsSkillTip.copy(DRIVER_TIP_LOCAL)).multiplyScalar(SCENE_MM_PER_UNIT);
-   const needleMm=needle.root.getWorldPosition(needleSkillPoint).multiplyScalar(SCENE_MM_PER_UNIT);
-   regraspCheck.update(needle.points,grasp.heldPoint,session.freePass.inTissue);
-   loadingCheck.update(needle.points,grasp.heldPoint,grasp.holder?.kind==='needle-driver',session.freePass.inTissue);
-   needleHandling.update(grasp.holder?.kind??null,session.freePass.inTissue,t);
-   sawingPulls.update(session.freeThread.tension,session.freePass.threadedPasses().length>0,Math.max(0,t-sawingClock));if(session.sandbox&&session.grasp)threadDrag.update(session.grasp.needle.strand.points,SKIN_SURFACE_Y,session.freeThread.tension,Math.max(0,t-sawingClock));if(session.sandbox&&!session.freeKnot.active){catchShapes.configure(tools);threadCatch.update(needle.strand.points,catchShapes.shapes,new Set(grasp.holder?[grasp.holder.id]:[]),session.freeThread.tension,Math.max(0,t-sawingClock));if(tangleOn)threadTangle.update(needle.strand.points,session.freeThread.tension,Math.max(0,t-sawingClock));}else if(session.freeKnot.active){const free=session.freeKnot;catchShapes.configure([tools[0]]);threadCatch.update([...free.long.points,...free.short.points],catchShapes.shapes,new Set(free.grips.has('left')?['left']:[]),Math.max(free.tension.long.demand,free.tension.short.demand)>=HARD_DEMAND?1:0,Math.max(0,t-sawingClock));}rotationScore.update(session.freePass.inTissue,session.freePass.forcingWarning,Math.max(0,t-sawingClock));biteRotation.update(session.freePass.inTissue,session.freePass.forcingWarning,Math.max(0,t-sawingClock));crushScore.update(hold.held&&tools[0].jawSensed,tools[0].openness,Math.max(0,t-sawingClock));for(const tool of tools){tool.root.updateWorldMatrix(true,false);sterileField.update(tool.id,tool.root.localToWorld(sterileTip.set(0,0,.05)),tool.minimumHeight);}sawingClock=t;
-   edgePresentation.update(session.freePass.inTissue,{held:hold.held,ready:hold.ready,lift:hold.lift,traction:hold.traction.state});
-   blindBites.update(session.freePass.passes.map(p=>p.exit),view.camera,[tools[0].root,tools[1].root,scissors.root]);
-   tipCollisions.update(tip.distanceTo(forcepsTip),needleMm.distanceTo(tip)<NEEDLE_HANDOFF_MM&&needleMm.distanceTo(forcepsTip)<NEEDLE_HANDOFF_MM);
-  };
-  const passSymmetries=()=>session.freePass.passes.filter(p=>p.exitEdge!==null).map(p=>Math.abs(p.entryEdge-p.exitEdge!)*SCENE_MM_PER_UNIT);
-  mountSkillAnalysisPanel(document.querySelector<HTMLElement>('#skill-analysis-host')!,()=>({viewMagnification:session.environment.id==='microsurgery'?MICROSCOPE_MAGNIFICATION:1,...skillRecorder.report(session.clock.secondsSoFar,passSymmetries(),session.freePass.passes.map(p=>({x:p.entry.x*SCENE_MM_PER_UNIT,z:p.entry.z*SCENE_MM_PER_UNIT}))),tipCollisions:tipCollisions.count,sawingPulls:sawingPulls.count,rotatingShare:rotationScore.rotatingShare,crushShare:crushScore.crushShare,sterileBreaks:sterileField.touches,regrasps:{total:regraspCheck.regrasps,onTip:regraspCheck.tipGrabs},needleLoading:{total:loadingCheck.loads,good:loadingCheck.good},blindExits:{total:blindBites.exits,hidden:blindBites.hidden},edgePresentation:{total:edgePresentation.total,everted:edgePresentation.counts.everted},needleHandling:{drops:needleHandling.drops,regrabs:needleHandling.regrabs,loads:needleHandling.loads}}),()=>!!document.querySelector<HTMLDetailsElement>('#workspace-skill-analysis')?.open);
-  exportSkillReport=()=>{const r=skillRecorder.report(session.clock.secondsSoFar,passSymmetries());return {...r,path:undefined,ideal:undefined,speed:undefined,tipCollisions:tipCollisions.count,sawingPulls:sawingPulls.count,rotatingShare:rotationScore.rotatingShare,regrasps:{total:regraspCheck.regrasps,onTip:regraspCheck.tipGrabs},needleHandling:{drops:needleHandling.drops,regrabs:needleHandling.regrabs,loads:needleHandling.loads}};};
+  // Skill Analysis checks, per-frame sampling, scorecard findings, panel and export (ui/skillChecks.ts).
+  const {sampleSkill,exportSkillReport,skillRecorder,tipCollisions,regraspCheck,blindBites,biteRotation}=mountSkillChecks({getSession:()=>session,tools,needle,grasp,camera:view.camera,scissorsRoot:scissors.root,onRestart:()=>{cutTails.length=0;tyingNotes.checks.driverGrip.episodes=0;}});
   // Mistakes for the replay timeline (src/ui/replayTimeline.ts), on the replay's clock (s).
   const mistakeLog=new MistakeLog();
   const replayTimeline=mountReplayTimeline(document.querySelector<HTMLElement>('#viewport')!);

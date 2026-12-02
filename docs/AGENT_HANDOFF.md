@@ -72,6 +72,11 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-02 — Claude — main.ts split, part 3
+
+- The Skill Analysis checks (per-frame sampling, scorecard registrations, panel, export report) moved into `src/ui/skillChecks.ts` (`mountSkillChecks({getSession, tools, needle, grasp, camera, scissorsRoot, onRestart})`). Same code, laid out readably. One intended difference: thread catch and tangle counts now reset with a new session (the 0.358/0.360 edits meant to do this had silently not applied). main.ts 859 → 815; limit lowered to 815.
+- Checked: tsc, size, check-sandbox, check-free-tying, check-layout, check-knot, check-mode-picker; a probe read the scorecard findings after check-sandbox (all expected metrics present).
+
 ### 2026-12-02 — Claude — main.ts split, part 2
 
 - Dilate left/right and the nerve right-end turn buttons moved unchanged into `src/ui/vesselEndTools.ts` (`mountVesselEndTools(artery)` → `{vesselEnds, twist(), reset(micro, nerve, startingTwist)}`, + DOM test). main.ts 867 → 859; limit lowered to 859. Checked: tsc, DOM test, size, check-guided-thread, check-practice-setup, check-layout.
