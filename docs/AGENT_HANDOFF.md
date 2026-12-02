@@ -6,7 +6,7 @@ entry when finishing.
 
 ## Status
 
-- **In progress:** Claude — autonomous work down the ROADMAP work order (started 2026-11-30); now step 0, development speed.
+- **In progress:** Claude — Lance's reworks (2026-12-02): (2) split main.ts into modules, then (3) knot freezing, then (4) curved body sites.
 - **Plan:** *Work order* at the top of `ROADMAP.md` (agreed 2026-11-30). When working on its own, Claude posts a short daily summary in its session.
 - **Questions for Lance:** (none open; Lance: keep going on the reworks without asking, 2026-12-01. Order: slip knots, needle drag, moving wound, each behind a switch.)
 - **Decisions (Lance, 2026-12-01, second set):** study exports keep dates only (done, 0.356); microscope tremor shown at 4× (done, 0.356); the 20-pass endurance run is enough (no longer wound); 3 throws stays the secure-knot rule for every material ("3 is good if done perfectly"); rig-guide gaps deferred; Lance works through the hardware checklist when he can.
@@ -71,6 +71,10 @@ entry when finishing.
      stereo with them. Needs real-camera testing by Lance.
 
 ## Log
+
+### 2026-12-02 — Claude — main.ts split, part 1
+
+- Lance chose: (2) split main.ts, (3) finish knot freezing, (4) body sites with shape. Part 1: wrap placement, pull direction, buried tip and needle wear (with Fresh needle) moved unchanged into `src/ui/knotTechniqueNotes.ts` (`mountKnotTechniqueNotes(()=>session, tools)`, mounted where the code was, so button order is unchanged). main.ts 885 → 867 lines; limit in `src/fileSize.test.ts` lowered to 867. Checked: tsc, size, check-free-tying, check-sandbox, check-layout.
 
 ### 2026-12-02 — Claude — Scheduled resumes paused
 

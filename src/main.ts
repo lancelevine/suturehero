@@ -1,5 +1,5 @@
 import {devTestFlag} from './input/testHooks';import {knotEngineEntry} from './knot/engines';
-import {SkillRecorder,MICROSCOPE_MAGNIFICATION} from './gameplay/skillAnalysis';import {pageFindings} from './gameplay/findingRegistry';import {MovingWound} from './gameplay/movingWound';import {ThreadDragCheck} from './gameplay/threadDrag';import {ThreadCatchCheck} from './gameplay/threadCatch';import {ThreadTangleCheck,threadTangleRequested} from './gameplay/threadTangle';import {HARD_DEMAND} from './gameplay/unevenPull';import {InstrumentThreadContact} from './suture/InstrumentThreadContact';import {mountCourseScorecard} from './ui/courseScorecard';import {mountEnduranceChart} from './ui/enduranceChart';import {knotTimeFinding,countFinding,crushFinding,edgePresentationFinding,rotationFinding,tailLengthFinding,airKnotFinding,knotPlacementFinding,pullFinding,threadCrimpFinding,unevenPullFinding,wrapFinding} from './gameplay/scorecardFindings';
+import {SkillRecorder,MICROSCOPE_MAGNIFICATION} from './gameplay/skillAnalysis';import {pageFindings} from './gameplay/findingRegistry';import {mountKnotTechniqueNotes} from './ui/knotTechniqueNotes';import {MovingWound} from './gameplay/movingWound';import {ThreadDragCheck} from './gameplay/threadDrag';import {ThreadCatchCheck} from './gameplay/threadCatch';import {ThreadTangleCheck,threadTangleRequested} from './gameplay/threadTangle';import {HARD_DEMAND} from './gameplay/unevenPull';import {InstrumentThreadContact} from './suture/InstrumentThreadContact';import {mountCourseScorecard} from './ui/courseScorecard';import {mountEnduranceChart} from './ui/enduranceChart';import {knotTimeFinding,countFinding,crushFinding,edgePresentationFinding,rotationFinding,tailLengthFinding,airKnotFinding,knotPlacementFinding,pullFinding,threadCrimpFinding,unevenPullFinding,wrapFinding} from './gameplay/scorecardFindings';
 import {mountSkillAnalysisPanel} from './ui/SkillAnalysisPanel';
 import {IdealSuturePath} from './scene/IdealSuturePath';
 import {SKIN_SURFACE_Y} from './tissue/FreeNeedlePass';
@@ -86,9 +86,6 @@ import {langerAngle} from './environments/langerLines';
 import {LangerLinesView} from './scene/LangerLinesView';
 import {mountPracticeModes} from './ui/practiceModes';
 import {captureCanvas,createViewSnapshot} from './ui/viewSnapshot';
-import {WrapPlacementCheck,describeWraps} from './gameplay/wrapPlacement';
-import {classifyPull,describePulls,type PullVerdict} from './gameplay/pullDirection';
-import {BURIED_WARNING,tipBuried} from './gameplay/buriedTip';
 import {SawingPullCheck} from './gameplay/sawingPulls';
 import {PatencyLog,patencyTest} from './gameplay/patencyTest';import {PatencyFlow} from './scene/PatencyFlow';import {describeVesselKnots,vesselKnotSide,type VesselKnotSide} from './gameplay/vesselKnots';import {BackWallMarks} from './scene/BackWallMarks';
 import {mountVesselChecks} from './ui/vesselChecks';
@@ -168,23 +165,8 @@ try {
    const button=document.createElement('button');button.type='button';button.textContent=label;button.hidden=true;button.className='vessel-turn';
    button.addEventListener('click',()=>{nerveTwist=normaliseTwist(nerveTwist+step);artery.setFascicleTwist(nerveTwist);});document.querySelector('.workspace-view-tools')?.prepend(button);return button;});
   let flipWarning={text:'',until:0};
-  // Pull direction when tying (gameplay/pullDirection.ts): sampled from the tips as each throw seats.
-  const wrapCheck=new WrapPlacementCheck();const wrapTip=new THREE.Vector3(),wrapSite=new THREE.Vector3();let wrapSeated=0;
-  const wrapNote=()=>{const knot=session.freeKnot;if(session.environment.id!=='skin'||!knot.active){if(!knot.active)wrapCheck.reset();return '';}
-   if(knot.seatedThrows!==wrapSeated){wrapSeated=knot.seatedThrows;wrapCheck.nextThrow();}
-   tools[1].root.updateWorldMatrix(true,false);const tip=tools[1].root.localToWorld(wrapTip.set(0,0,.05));wrapSite.copy(knot.entry).add(knot.exit).multiplyScalar(.5);
-   wrapCheck.update(knot.winding,tip.distanceTo(wrapSite)*SCENE_MM_PER_UNIT,knot.gripLabel('right')==='short tail');const text=describeWraps(wrapCheck);return text?text+' · ':'';};
-  const throwPulls:PullVerdict[]=[];let seenSeated=0;const pullTipA=new THREE.Vector3(),pullTipB=new THREE.Vector3();
-  const pullNoteTying=()=>{if(session.environment.id!=='skin')return '';const seated=session.freeKnot.seatedThrows;
-   if(seated<seenSeated)throwPulls.length=0;
-   if(seated>seenSeated){tools[0].root.updateWorldMatrix(true,false);tools[1].root.updateWorldMatrix(true,false);throwPulls.push(classifyPull(tools[0].root.localToWorld(pullTipA.set(0,0,.05)),tools[1].root.localToWorld(pullTipB.set(0,0,.05))));}
-   seenSeated=seated;const text=session.freeKnot.active?describePulls(throwPulls):'';return text?text+' · ':'';};pageFindings.register(()=>pullFinding(throwPulls)).register(()=>wrapFinding(wrapCheck));
-  // Needle dulling (gameplay/needleWear.ts): each new free pass wears the needle; Fresh needle resets it.
-  const freshNeedleButton=document.createElement('button');freshNeedleButton.type='button';freshNeedleButton.textContent='Fresh needle';freshNeedleButton.hidden=true;freshNeedleButton.className='vessel-turn';freshNeedleButton.title='Swap in a new needle (resets needle wear)';
-  freshNeedleButton.addEventListener('click',()=>session.needleWear.fresh());document.querySelector('.workspace-view-tools')?.prepend(freshNeedleButton);
-  let wornPasses=0;
-  const buriedTipNote=()=>session.sandbox&&tipBuried(session.freePass.eyeAngle,!!session.freePass.current?.exit)?BURIED_WARNING+' · ':'';
-  const needleWearNote=()=>{if(!session.sandbox||session.environment.id!=='skin')return '';const count=session.freePass.passes.length;if(count>wornPasses)for(let i=wornPasses;i<count;i++)session.needleWear.addPass();wornPasses=count;freshNeedleButton.hidden=false;const holes=session.nearbyHoles;const text=[session.needleWear.describe(),holes?`${holes} old needle hole${holes===1?'':'s'} near this stitch · tissue cuts through ~${Math.round((1-session.holeStrength)*100)}% sooner`:''].filter(Boolean).join(' · ');return text?text+' · ':'';};
+  // Tying technique and needle condition notes (ui/knotTechniqueNotes.ts).
+  const {wrapNote,pullNoteTying,buriedTipNote,needleWearNote,freshNeedleButton}=mountKnotTechniqueNotes(()=>session,tools);
   // Turn / flip the vessel (microsurgery only): the next stitch site comes to the top, as with the double clamp.
   const vesselTurnButtons:HTMLButtonElement[]=([['Turn vessel 45°',Math.PI/4],['Flip vessel',Math.PI]] as const).map(([label,turn])=>{
    const button=document.createElement('button');button.type='button';button.textContent=label;button.hidden=true;button.className='vessel-turn';
