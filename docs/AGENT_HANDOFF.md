@@ -72,6 +72,10 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-02 — Claude — Scheduled resumes paused
+
+- Lance asked to disable all wakeups: the four hourly resume tasks (:13, :28, :43, :58) are disabled, not deleted, and can be re-enabled. Last deployed build 0.364. Waiting on Lance's hardware tests of the switched reworks (`?slipKnot=1`, `?needleDrag=1`, `?movingWound=1`, `?threadTangle=1`) and the checklist.
+
 ### 2026-12-02 — Claude — Code review of builds 0.361–0.363 (build 0.364)
 
 - `/code-review low` b98658e..HEAD: one finding, fixed: the slip-knot note stayed after the knot was locked again; now shown only while `free.sequence.locked` is false. Also: the 0.363 deploy failed because METRICS.md was not regenerated after adding `src/gameplay/movingWound.ts` (fixed in a03606b); remember to regenerate whenever a file is added to `src/gameplay/`.
