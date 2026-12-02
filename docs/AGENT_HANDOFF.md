@@ -72,6 +72,11 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-02 — Claude — main.ts split, part 4
+
+- The microsurgery anastomosis block moved unchanged into `src/ui/vesselAnastomosis.ts` (`mountVesselAnastomosis(...)`: vessel frame, Turn/Flip, Save stitch & turn, patency test with flow and back-wall marks, stay marks, saved angles/bites/knot sides, `reset(micro)`). No browser check covered these buttons, so a new DOM test (`vesselAnastomosis.dom.test.ts`) drives turn, blocked flip, save, patency and reset. main.ts 815 → 778; limit lowered to 778.
+- Checked: tsc, DOM test, size, check-guided-thread, check-practice-setup, check-layout, check-sandbox.
+
 ### 2026-12-02 — Claude — main.ts split, part 3
 
 - The Skill Analysis checks (per-frame sampling, scorecard registrations, panel, export report) moved into `src/ui/skillChecks.ts` (`mountSkillChecks({getSession, tools, needle, grasp, camera, scissorsRoot, onRestart})`). Same code, laid out readably. One intended difference: thread catch and tangle counts now reset with a new session (the 0.358/0.360 edits meant to do this had silently not applied). main.ts 859 → 815; limit lowered to 815.

@@ -1,5 +1,5 @@
 import {devTestFlag} from './input/testHooks';import {knotEngineEntry} from './knot/engines';
-import {pageFindings} from './gameplay/findingRegistry';import {mountSkillChecks} from './ui/skillChecks';import {mountVesselEndTools} from './ui/vesselEndTools';import {mountKnotTechniqueNotes} from './ui/knotTechniqueNotes';import {MovingWound} from './gameplay/movingWound';import {mountCourseScorecard} from './ui/courseScorecard';import {mountEnduranceChart} from './ui/enduranceChart';import {knotTimeFinding,countFinding,crushFinding,edgePresentationFinding,rotationFinding,tailLengthFinding,airKnotFinding,knotPlacementFinding,pullFinding,threadCrimpFinding,unevenPullFinding,wrapFinding} from './gameplay/scorecardFindings';
+import {pageFindings} from './gameplay/findingRegistry';import {mountVesselAnastomosis} from './ui/vesselAnastomosis';import {mountSkillChecks} from './ui/skillChecks';import {mountVesselEndTools} from './ui/vesselEndTools';import {mountKnotTechniqueNotes} from './ui/knotTechniqueNotes';import {MovingWound} from './gameplay/movingWound';import {mountCourseScorecard} from './ui/courseScorecard';import {mountEnduranceChart} from './ui/enduranceChart';import {knotTimeFinding,countFinding,crushFinding,edgePresentationFinding,rotationFinding,tailLengthFinding,airKnotFinding,knotPlacementFinding,pullFinding,threadCrimpFinding,unevenPullFinding,wrapFinding} from './gameplay/scorecardFindings';
 import {IdealSuturePath} from './scene/IdealSuturePath';
 import {SKIN_SURFACE_Y} from './tissue/FreeNeedlePass';
 import {mountPracticeHud} from './ui/practiceHud';
@@ -34,8 +34,6 @@ import {DEFAULT_BITE_WIDTH} from './tissue/BitePlan';
 import {CompletedStitchesView} from './scene/CompletedStitchesView';
 import {MICRO_TARGETS,microProfile,resolveMicroTarget,setClampSpread} from './environments/MicroTargets';
 import {AclandClamp} from './scene/AclandClamp';
-import {VesselFrame} from './scene/VesselFrame';
-import {StaySutureMarks,type StayPlan} from './scene/StaySutureMarks';
 import {Scissors} from './instruments/Scissors';
 import {InstrumentControls} from './input/InstrumentControls';
 import {FragmentView} from './scene/FragmentView';
@@ -64,7 +62,6 @@ import { practicePageMarkup } from './ui/practicePageMarkup';
 import { mountCourseExport } from './ui/courseExport';
 import { environmentTexts, exerciseProgress, exerciseReadout, exerciseTitle, freeKnotStateText, graspStatusText, knotActionLabel, sandboxTitle } from './ui/practiceMessages';
 import {FpsCounter} from './diagnostics/FrameRates';
-import {flipBlocker,FLIP_WARNING_SECONDS} from './gameplay/flipCheck';
 import {describeLastBiteRotation} from './gameplay/rotationScore';
 import {MAGNIFICATION_STEPS,nextMagnification} from './scene/magnification';
 import {mountGhostReplay} from './ui/ghostReplay';
@@ -82,7 +79,7 @@ import {langerAngle} from './environments/langerLines';
 import {LangerLinesView} from './scene/LangerLinesView';
 import {mountPracticeModes} from './ui/practiceModes';
 import {captureCanvas,createViewSnapshot} from './ui/viewSnapshot';
-import {PatencyLog,patencyTest} from './gameplay/patencyTest';import {PatencyFlow} from './scene/PatencyFlow';import {describeVesselKnots,vesselKnotSide,type VesselKnotSide} from './gameplay/vesselKnots';import {BackWallMarks} from './scene/BackWallMarks';
+import {describeVesselKnots} from './gameplay/vesselKnots';
 import {mountVesselChecks} from './ui/vesselChecks';
 import {gapScan,type OpenSpan} from './gameplay/gapScan';
 import {guideConsistency} from './scene/IdealSuturePath';
@@ -93,7 +90,7 @@ import {vesselBiteNote} from './gameplay/vesselLayers';
 import {AIR_KNOT_WARNING,AirKnotWatcher} from './gameplay/airKnot';
 import {describeVesselEversion} from './gameplay/stitchOutcome';
 import {describeKnotPlacement,knotPoint,knotSide,type KnotSide} from './gameplay/knotPlacement';
-import {describeVesselCount,suggestedStitchCount} from './gameplay/vesselStitchCount';
+import {describeVesselCount} from './gameplay/vesselStitchCount';
 import {describeLandmark} from './gameplay/landmark';
 import {describeTensionHold} from './gameplay/tensionHold';
 import {LandmarkLine} from './scene/LandmarkLine';
@@ -115,7 +112,7 @@ import {MistakeLog,mountReplayTimeline} from './ui/replayTimeline';
 import {describeEndurance,EnduranceDrift} from './gameplay/endurance';
 import {TAPER_IN_SKIN_TEAR_FACTOR} from './gameplay/PracticeSession';
 import {describeLumenNarrowing,lumenNarrowingPercent} from './gameplay/lumenNarrowing';
-import {describeVesselBites,vesselBite} from './gameplay/vesselBite';
+import {describeVesselBites} from './gameplay/vesselBite';
 const app=document.querySelector<HTMLDivElement>('#app')!;
 /** User-facing build number: bump for each user-visible change (AGENTS.md → Versioning). */
 /** Camera-driven instruments stay inside this box (scene units); allocated once, not per frame. */
@@ -149,44 +146,11 @@ try {
   const aclandClamp=new AclandClamp();
   // Vessel dilation per end and nerve-end turning (ui/vesselEndTools.ts).
   const endTools=mountVesselEndTools(artery),vesselEnds=endTools.vesselEnds;
-  let flipWarning={text:'',until:0};
   // Tying technique and needle condition notes (ui/knotTechniqueNotes.ts).
   const {wrapNote,pullNoteTying,buriedTipNote,needleWearNote,freshNeedleButton}=mountKnotTechniqueNotes(()=>session,tools);
-  // Turn / flip the vessel (microsurgery only): the next stitch site comes to the top, as with the double clamp.
-  const vesselTurnButtons:HTMLButtonElement[]=([['Turn vessel 45°',Math.PI/4],['Flip vessel',Math.PI]] as const).map(([label,turn])=>{
-   const button=document.createElement('button');button.type='button';button.textContent=label;button.hidden=true;button.className='vessel-turn';
-   button.addEventListener('click',()=>{const blocked=flipBlocker({needleInWall:session.pass.phase==='passing',untiedThread:session.pass.phase==='complete',wallHeld:session.eversion.held});if(blocked){flipWarning={text:blocked,until:performance.now()+FLIP_WARNING_SECONDS*1000};return;}vesselFrame.turnBy(turn);});document.querySelector('.workspace-view-tools')?.prepend(button);return button;});
-  // Save the tied vessel stitch (frozen on the vessel) and turn the vessel so the next site is on top.
-  const saveVesselButton=document.createElement('button');saveVesselButton.type='button';saveVesselButton.textContent='Save stitch & turn';saveVesselButton.hidden=true;saveVesselButton.className='vessel-turn';
-  saveVesselButton.addEventListener('click',()=>{
-    if(!session.canSaveVesselStitch)return;
-    const sources=session.freeKnot.active?[freeView.root]:[knotView.root];
-    vesselStitchesView.retain(sources,0);
-    // The frozen copy is in world coordinates; place it in the turned vessel frame so it turns with the vessel.
-    vesselStitchesView.root.updateWorldMatrix(true,false);
-    vesselStitchesView.root.children.at(-1)?.applyMatrix4(vesselStitchesView.root.matrixWorld.clone().invert());
-    {const prof=microProfile(resolveMicroTarget(microSelect.value));vesselBites.push(vesselBite(session.pass.entry.x,session.pass.exit.x,prof.gap,prof.outerRadius-prof.innerRadius));}
-    {const free=session.freeKnot.active,point=knotPoint((free?session.freeKnot.long:session.knotSlack.long).points,(free?session.freeKnot.short:session.knotSlack.short).points);if(point)vesselKnotSides.push(vesselKnotSide(point,microProfile(resolveMicroTarget(microSelect.value))));}
-    vesselAngles.push(vesselFrame.angle);patency.saveStitch();if(patency.backWalled.at(-1))backWallMarks.add(vesselFrame.angle,microProfile(resolveMicroTarget(microSelect.value)));patencyFlow.clear();session.saveVesselStitch();resetCourseTools();vesselFrame.turnBy(2*Math.PI/vesselGoal());
-  });
-  document.querySelector('.workspace-view-tools')?.prepend(saveVesselButton);vesselTurnButtons.push(saveVesselButton);
-  // Patency test (gameplay/patencyTest.ts): release the clamp and see leaks or a back-walled vessel.
-  const patency=new PatencyLog();
-  const patencyButton=document.createElement('button');patencyButton.type='button';patencyButton.textContent='Patency test';patencyButton.hidden=true;patencyButton.className='vessel-turn';patencyButton.title='Release the clamp: shows leaks between stitches and any stitch that caught the back wall';
-  const patencyFlow=new PatencyFlow(),backWallMarks=new BackWallMarks();patencyButton.addEventListener('click',()=>{patency.run(vesselAngles,vesselGoal());patencyFlow.show(patencyTest(vesselAngles,patency.backWalled,vesselGoal()),vesselAngles,microProfile(resolveMicroTarget(microSelect.value)));patencyButton.blur();});
-  document.querySelector('.workspace-view-tools')?.prepend(patencyButton);vesselTurnButtons.push(patencyButton);
-  // Stay suture plan marks on the vessel ends (src/scene/StaySutureMarks.ts).
-  const stayMarks=new StaySutureMarks();
-  const stayPlan=()=>{const v=document.querySelector<HTMLSelectElement>('#stay-plan')?.value;return (v==='180'||v==='120'?v:'none') as StayPlan;};
-  // Vessel, clamp and stay marks turn together about the vessel axis (src/scene/VesselFrame.ts).
-  const vesselFrame=new VesselFrame();vesselFrame.root.add(patencyFlow.root,backWallMarks.root,artery.root,aclandClamp.root,stayMarks.root);
-  // Saved vessel stitches stay on the vessel and turn with it (anastomosis plan step 2).
-  // Saved stitch positions (vessel turn angle at each save) and the suggested count by circumference (src/gameplay/vesselStitchCount.ts).
-  const vesselAngles:number[]=[],vesselKnotSides:VesselKnotSide[]=[];
-  const vesselBites:ReturnType<typeof vesselBite>[]=[];
-  const vesselDiameterMm=()=>2*microProfile(resolveMicroTarget(microSelect.value)).outerRadius*MICRO_MM_PER_UNIT;
-  const vesselGoal=()=>suggestedStitchCount(vesselDiameterMm());
-  const vesselStitchesView=new CompletedStitchesView();vesselFrame.root.add(vesselStitchesView.root);
+  // Vessel anastomosis: turning, saving stitches, patency test, stay marks (ui/vesselAnastomosis.ts).
+  const anastomosis=mountVesselAnastomosis({getSession:()=>session,vesselParts:[artery.root,aclandClamp.root],profile:()=>microProfile(resolveMicroTarget(microSelect.value)),knotRoot:()=>session.freeKnot.active?freeView.root:knotView.root,resetCourseTools:()=>resetCourseTools()});
+  const {frame:vesselFrame,angles:vesselAngles,knotSides:vesselKnotSides,bites:vesselBites,patency,goal:vesselGoal,diameterMm:vesselDiameterMm,saveButton:saveVesselButton}=anastomosis;
   view.scene.add(tissue.root,vesselFrame.root,needle.root,...tools.map(tool=>tool.root));
   const scissors=new Scissors();view.scene.add(scissors.root);
   const fragmentsView=new FragmentView();view.scene.add(fragmentsView.root);
@@ -305,10 +269,9 @@ try {
     aclandClamp.update(microProfile(resolveMicroTarget(microSelect.value)),micro&&microSelect.value!=='nerve');
     // Nerve repair: a fresh random fascicle twist on the right end each time (src/gameplay/nerveAlignment.ts).
     endTools.reset(micro,microSelect.value==='nerve',startingTwist());
-    vesselFrame.setAxisHeight(microProfile(resolveMicroTarget(microSelect.value)).centerY);vesselFrame.setAngle(0);vesselStitchesView.clear();vesselAngles.length=0;vesselKnotSides.length=0;patency.clear();patencyFlow.clear();backWallMarks.clear();vesselBites.length=0;vesselChecks.reset();
-    for(const button of vesselTurnButtons)button.hidden=!micro;
+    anastomosis.reset(micro);vesselChecks.reset();
     (document.querySelector('#stay-field') as HTMLElement).hidden=!micro;
-    stayMarks.update(microProfile(resolveMicroTarget(microSelect.value)),stayPlan(),micro);
+    anastomosis.updateStays(micro);
     (document.querySelector('#skin-type-field') as HTMLElement).hidden=micro;
     document.querySelector('.scene-heading h2')!.textContent=texts.heading;
     const tag=document.querySelector('.scene-tag')!;tag.textContent=texts.tag;tag.setAttribute('title',texts.tagTitle);
@@ -322,7 +285,7 @@ try {
     if(micro)view.microCloseUp();else view.resetCamera();
   };
   microSelect.addEventListener('change',()=>switchEnvironment('microsurgery'));
-  document.querySelector('#stay-plan')!.addEventListener('change',()=>stayMarks.update(microProfile(resolveMicroTarget(microSelect.value)),stayPlan(),session.environment.id==='microsurgery'));
+  document.querySelector('#stay-plan')!.addEventListener('change',()=>anastomosis.updateStays(session.environment.id==='microsurgery'));
   {const clampInput=document.querySelector<HTMLInputElement>('#clamp-spread')!,clampValue=document.querySelector<HTMLOutputElement>('#clamp-spread-value')!;
    clampInput.addEventListener('change',()=>{const factor=setClampSpread(Number(clampInput.value)/100);clampValue.textContent=`${Math.round(factor*100)}%`;switchEnvironment('microsurgery');});}
   document.querySelector('#switch-environment')!.addEventListener('click',()=>{const url=new URL(location.href);url.searchParams.set('environment',session.environment.id==='skin'?'microsurgery':'skin');url.searchParams.set('skin',skinSelect.value);url.searchParams.set('needle',needleSelect.value);url.searchParams.set('suture',materialSelect.value);url.searchParams.set('size',sizeSelect.value);url.searchParams.set('technique',techniqueSelect.value);url.searchParams.set('target',microSelect.value);location.assign(url.href);});
@@ -639,7 +602,7 @@ try {
    .register('knot-time','coach',knotTimeNote).register('tie-off','coach',tieOffNote).register('lock','coach',lockNote)
    .register('complications','warning',bleederNote).register('daily','coach',dailyNote).register('wrap','detail',wrapNote)
    .register('throw-pull','detail',pullNoteTying).register('needle-wear','detail',needleWearNote)
-   .register('flip','warning',()=>performance.now()<flipWarning.until?flipWarning.text:'')
+   .register('flip','warning',()=>performance.now()<anastomosis.flipWarning().until?anastomosis.flipWarning().text:'')
    .register('vessel-grasp','detail',vesselGraspNote).register('endurance','coach',enduranceNote).register('plan','coach',planNote)
    .register('unequal','coach',unequalNote).register('dilation','coach',dilationNote).register('vessel-mode','coach',vesselModeNote)
    .register('nerve','coach',nerveNote).register('break-strength','warning',pullNote).register('tension-hold','detail',tensionHoldNote)
