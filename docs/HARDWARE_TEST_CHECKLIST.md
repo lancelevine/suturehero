@@ -252,3 +252,4 @@ Moved here from the handoff Status block on 2026-11-27; details are in
 - [ ] Build 0.361: open with `?slipKnot=1`; tie a square knot pulling one strand hard and the other slack: the instruction line should say it slipped into a half hitch; an opposing throw should lock it again.
 - [ ] Build 0.363: with the camera on, open with `?movingWound=1`; the wound should drift slowly on screen while the instruments stay with your hands; you should have to follow it to place stitches.
 - [ ] Build 0.365: open with `?site=hand&siteCurvature=1`; the pad should curve away from the wound; do bites near the wound still feel natural and grade depth sensibly?
+- [ ] Build 0.366: open with `?knotSlide=1`; tie and finish a Sandbox stitch, then close the forceps on the knot and move sideways: the stitch should turn so the knot and tails come off the incision (up to ~22°) and stay there; the buried part should not visibly poke out.

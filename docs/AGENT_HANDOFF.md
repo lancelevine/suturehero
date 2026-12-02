@@ -72,6 +72,11 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-02 — Claude — Slide a finished knot off the incision (build 0.366)
+
+- Lance asked for a cheap way to move a finished knot off the incision without reviving its physics. New `src/scene/knotSlide.ts` (+ test): `KnotSlider` turns a frozen stitch (CompletedStitchesView child) about its loop centre (bite midpoint, half the bite depth below the skin; axis along the wound), following the closed forceps tip, capped at ±22°; `mountKnotSlide` runs it on its own animation-frame loop and updates `knotSides` so knot placement scoring follows. Sandbox stitches only (course stitches are not registered yet). Off unless `?knotSlide=1`.
+- Checked: unit tests, tsc, size (main.ts unchanged at 778 lines), check-sandbox (switch on and off), check-free-tying. The grab-and-slide itself is covered by unit tests only; Lance to try.
+
 ### 2026-12-02 — Claude — Curved body sites behind a switch (build 0.365, step 4)
 
 - New `src/tissue/siteCurvature.ts` (+ test): per-site k (hand 0.09, face 0.05, forearm/fragile 0.04, scalp 0.035, back 0), drop = k·x² across the wound. Applied in `TissuePatch` (all layers bend together, `setCurvature`), in `PracticeSession.shapeFreePass` (the surface the needle pass measures depth from) and set from `woundExercises`. Off unless `?siteCurvature=1`.
