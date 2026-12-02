@@ -72,6 +72,10 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-02 — Claude — main.ts split, part 2
+
+- Dilate left/right and the nerve right-end turn buttons moved unchanged into `src/ui/vesselEndTools.ts` (`mountVesselEndTools(artery)` → `{vesselEnds, twist(), reset(micro, nerve, startingTwist)}`, + DOM test). main.ts 867 → 859; limit lowered to 859. Checked: tsc, DOM test, size, check-guided-thread, check-practice-setup, check-layout.
+
 ### 2026-12-02 — Claude — main.ts split, part 1
 
 - Lance chose: (2) split main.ts, (3) finish knot freezing, (4) body sites with shape. Part 1: wrap placement, pull direction, buried tip and needle wear (with Fresh needle) moved unchanged into `src/ui/knotTechniqueNotes.ts` (`mountKnotTechniqueNotes(()=>session, tools)`, mounted where the code was, so button order is unchanged). main.ts 885 → 867 lines; limit in `src/fileSize.test.ts` lowered to 867. Checked: tsc, size, check-free-tying, check-sandbox, check-layout.
