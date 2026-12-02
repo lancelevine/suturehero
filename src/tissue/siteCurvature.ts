@@ -1,0 +1,30 @@
+/**
+ * Body sites with shape (roadmap: "Body sites with different skin", curvature; Lance chose this
+ * rework 2026-12-02). Many sites are not flat: across a finger, the back of the hand or the scalp the
+ * skin falls away from the wound line. The practice pad bends as y -= k·x² (x across the wound),
+ * every layer together, and bite depth is measured from the curved surface. Off unless
+ * `?siteCurvature=1`. Coefficients are illustrative, not measured anatomy.
+ */
+/** Curvature coefficient k per body site (scene units⁻¹): drop = k·x². */
+export const SITE_CURVATURE: Readonly<Record<string, number>> = {
+  forearm: 0.04,
+  face: 0.05,
+  scalp: 0.035,
+  hand: 0.09,
+  fragile: 0.04,
+  back: 0,
+};
+
+export function siteCurvatureRequested(search: string = typeof location === 'undefined' ? '' : location.search) {
+  return new URLSearchParams(search).get('siteCurvature') === '1';
+}
+
+/** The curvature for a site, or 0 when the switch is off or the site is unknown. */
+export function curvatureFor(siteId: string | undefined, enabled = siteCurvatureRequested()) {
+  return enabled && siteId ? SITE_CURVATURE[siteId] ?? 0 : 0;
+}
+
+/** How far the skin has fallen at distance `x` across the wound (scene units). */
+export function curvatureDrop(x: number, k: number) {
+  return k * x * x;
+}

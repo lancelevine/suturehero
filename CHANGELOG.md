@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.365 — Curved body sites (behind a switch)
+
+- With `?siteCurvature=1`, the skin pad bends to the body site's shape: the skin falls away across the wound, most on the back of the hand, mildly on the forearm, face and scalp, flat on the back. Bite depth is measured from the curved surface. Off by default; coefficients are illustrative.
+
 ## Build 0.364 — Slip-knot note fix
 
 - With `?slipKnot=1`, the "slipped into a half hitch" note now disappears once an opposing throw locks the knot again.

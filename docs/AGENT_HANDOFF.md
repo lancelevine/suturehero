@@ -6,7 +6,7 @@ entry when finishing.
 
 ## Status
 
-- **In progress:** Claude — Lance's reworks (2026-12-02): (2) main.ts split done (first pass), (3) knot freezing evaluated (stays off), now (4) curved body sites.
+- **In progress:** Claude — Lance's reworks (2026-12-02): (2) main.ts split done (first pass), (3) knot freezing evaluated (stays off), (4) curved body sites first version in 0.365 behind `?siteCurvature=1`.
 - **Plan:** *Work order* at the top of `ROADMAP.md` (agreed 2026-11-30). When working on its own, Claude posts a short daily summary in its session.
 - **Questions for Lance:** (none open; Lance: keep going on the reworks without asking, 2026-12-01. Order: slip knots, needle drag, moving wound, each behind a switch.)
 - **Decisions (Lance, 2026-12-01, second set):** study exports keep dates only (done, 0.356); microscope tremor shown at 4× (done, 0.356); the 20-pass endurance run is enough (no longer wound); 3 throws stays the secure-knot rule for every material ("3 is good if done perfectly"); rig-guide gaps deferred; Lance works through the hardware checklist when he can.
@@ -71,6 +71,12 @@ entry when finishing.
      stereo with them. Needs real-camera testing by Lance.
 
 ## Log
+
+### 2026-12-02 — Claude — Curved body sites behind a switch (build 0.365, step 4)
+
+- New `src/tissue/siteCurvature.ts` (+ test): per-site k (hand 0.09, face 0.05, forearm/fragile 0.04, scalp 0.035, back 0), drop = k·x² across the wound. Applied in `TissuePatch` (all layers bend together, `setCurvature`), in `PracticeSession.shapeFreePass` (the surface the needle pass measures depth from) and set from `woundExercises`. Off unless `?siteCurvature=1`.
+- Not curved yet: flat-surface marks away from the wound line (ellipse outline edges, Langer's lines), the thread floor, the tray under the pad; soft backing not done.
+- Checked: unit tests (tissue, gameplay, environments: 348), tsc, size, docs, check-sandbox (off and with `?siteCurvature=1&site=hand`), check-practice-setup, check-layout; screenshot shows the bent pad on the back of the hand.
 
 ### 2026-12-02 — Claude — Knot freezing evaluated: stays off (step 3)
 

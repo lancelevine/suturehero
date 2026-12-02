@@ -1,3 +1,4 @@
+import { curvatureFor } from '../tissue/siteCurvature';
 import type * as THREE from 'three';
 import { describeCornerPass, gradeCornerPass } from '../gameplay/cornerStitch';
 import { describeThicknessPass, sideDepths, THIN_SIDE_DROP } from '../gameplay/edgeThickness';
@@ -22,7 +23,7 @@ import { mountReloadToggle } from './reloadToggle';
  * Each mounts its setup toggle and marks; `notes` are registered on the instruction line. */
 export interface WoundExerciseDeps {
   scene: THREE.Scene;
-  tissue: { jagged: boolean; setThinSideDrop(drop: number): void };
+  tissue: { jagged: boolean; setThinSideDrop(drop: number): void; setCurvature(k: number): void };
   session: { thinSideDrop: number; freePass: FreeNeedlePass };
   onSkin: () => boolean;
 }
@@ -31,6 +32,8 @@ export function mountWoundExercises({ scene, tissue, session, onSkin }: WoundExe
   const thickness = mountReloadToggle({ id: 'thickness-exercise', param: 'exercise', value: 'thickness', labelOn: 'End thin-edge exercise', labelOff: 'Thin-edge exercise' });
   session.thinSideDrop = thickness ? THIN_SIDE_DROP : 0;
   tissue.setThinSideDrop(session.thinSideDrop);
+  // Body-site curvature (tissue/siteCurvature.ts), behind ?siteCurvature=1.
+  tissue.setCurvature(curvatureFor(PRACTICE_SETUP.skin.site?.id));
   tissue.jagged = mountReloadToggle({ id: 'jagged-wound', param: 'wound', value: 'jagged', labelOn: 'Clean cut wound', labelOff: 'Jagged laceration', title: 'Practise on a laceration with irregular edges instead of a clean cut' });
   const stellate = mountReloadToggle({ id: 'stellate-wound', param: 'wound', value: 'stellate', labelOn: 'Single cut wound', labelOff: 'Stellate wound', title: 'Practise on a star-shaped wound: extra limbs from the middle of the cut' });
   const stellateMarks = new StellateMarks(SKIN_SURFACE_Y);

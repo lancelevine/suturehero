@@ -1,3 +1,4 @@
+import {curvatureDrop} from './siteCurvature';
 import {jaggedShift} from './woundShape';
 import {tentDepth} from './tenting';
 import {fieldShift,fieldLift,type TissueSite} from './StitchField';
@@ -76,7 +77,7 @@ export class TissuePatch {
         const x=point.x,y=point.y,z=point.z;
         point.x=Math.sign(x)*Math.max(.006,Math.abs(x)-fieldShift(x,z,shared,y));
         if(this.jagged)point.x+=jaggedShift(x,z);
-        point.y=y+fieldLift(x,y,z,shared)-(y>TISSUE_LAYERS.dermis.bottom?tentDepth(x,z,this.tentTip,TISSUE_LAYERS.epidermis.top)*THREE.MathUtils.smoothstep(y,TISSUE_LAYERS.dermis.bottom,TISSUE_LAYERS.epidermis.top):0);
+        point.y=y-curvatureDrop(x,this.curvature)+fieldLift(x,y,z,shared)-(y>TISSUE_LAYERS.dermis.bottom?tentDepth(x,z,this.tentTip,TISSUE_LAYERS.epidermis.top)*THREE.MathUtils.smoothstep(y,TISSUE_LAYERS.dermis.bottom,TISSUE_LAYERS.epidermis.top):0);
         point.z-=siteZ;eversion?.deformPoint(point,point);point.z=z;
         point.sub(mesh.position);position.setXYZ(i,point.x,point.y,point.z);
       }
@@ -93,6 +94,9 @@ export class TissuePatch {
   /** Tissue tenting (tissue/tenting.ts): the needle tip pressing on the skin, in pad coordinates, or null. */
   private tentTip:{x:number;y:number;z:number}|null=null;private lastTent='';
   setTent(tip:{x:number;y:number;z:number}|null){this.tentTip=tip;}
+  /** Body-site curvature (tissue/siteCurvature.ts): the pad bends as y -= k·x² across the wound. */
+  private curvature=0;
+  setCurvature(k:number){if(k===this.curvature)return;this.curvature=k;this.lastSites=undefined;this.lastClosure=NaN;}
   /** Edges of different thickness (gameplay/edgeThickness.ts): lower the left half of the pad. */
   private thinDrop=0;
   setThinSideDrop(drop:number){
