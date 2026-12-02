@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.364 — Slip-knot note fix
+
+- With `?slipKnot=1`, the "slipped into a half hitch" note now disappears once an opposing throw locks the knot again.
+
 ## Build 0.363 — Moving wound (behind a switch)
 
 - With `?movingWound=1` and camera tracking, the wound drifts slowly (about ±4 mm across and ±3 mm along) while the instruments still follow your hands, so you have to follow the target, as in Moving Target challenges. Off by default; keyboard control is unaffected.

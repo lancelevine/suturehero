@@ -72,6 +72,10 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-02 — Claude — Code review of builds 0.361–0.363 (build 0.364)
+
+- `/code-review low` b98658e..HEAD: one finding, fixed: the slip-knot note stayed after the knot was locked again; now shown only while `free.sequence.locked` is false. Also: the 0.363 deploy failed because METRICS.md was not regenerated after adding `src/gameplay/movingWound.ts` (fixed in a03606b); remember to regenerate whenever a file is added to `src/gameplay/`.
+
 ### 2026-12-02 — Claude — Moving wound behind a switch (build 0.363)
 
 - New `src/gameplay/movingWound.ts` (+ test): drift ±0.15 / ±0.11 units (periods 9 s / 13 s). `applyCameraPose` in `main.ts` subtracts the drift from the tracked target; `MovingWound.update` shifts the view camera and orbit target by the per-frame change, so instruments stay locked to the hands on screen while the wound moves. Tissue, scoring, collision untouched. Off unless `?movingWound=1`; camera tracking only.

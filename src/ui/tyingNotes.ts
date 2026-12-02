@@ -71,7 +71,8 @@ export function mountTyingNotes(session: PracticeSession, tools: readonly Instru
       uneven.update(free.tension.long.demand, free.tension.short.demand, free.grips.size >= 2 && !!free.sequence?.throws.length, dt);
       // Slip-knot conversion (suture/slipKnot.ts), behind ?slipKnot=1: a one-sided pull flips the square knot.
       if (slipOn) slip.update(uneven.episodes, free.sequence as Parameters<SlipKnotConverter['update']>[1]);
-      if (slipOn && slip.conversions) return `${uneven.warning ? UNEVEN_WARNING + ' · ' : ''}${SLIP_MESSAGE}`;
+      // Only while the knot is still unlocked: an opposing throw that locks it again clears the note.
+      if (slipOn && slip.conversions && !free.sequence?.locked) return `${uneven.warning ? UNEVEN_WARNING + ' · ' : ''}${SLIP_MESSAGE}`;
       return uneven.warning ? UNEVEN_WARNING : '';
     },
     knotTime: () => {
