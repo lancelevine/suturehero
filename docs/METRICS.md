@@ -8,7 +8,7 @@ simulator, not a validated benchmark, unless a line says otherwise. Distances ar
 millimetres in the simulator (27 mm per scene unit for skin; ~2.5 mm per unit under the microscope).
 Never treat these numbers as clinical assessments.
 
-84 metrics.
+85 metrics.
 
 ## airKnot
 
@@ -310,6 +310,19 @@ Tuning values (illustrative):
 - `MOVEMENT_SPEED_MM_S` = 20
 - `MAX_SAMPLE_GAP_MS` = 250
 - `SPEED_WINDOW_MS` = 100
+
+## movingWound
+
+Source: `src/gameplay/movingWound.ts`
+
+Moving wound for timed challenges (roadmap: "Timed challenges like Moving Target", 2026-12-01). The tissue, scoring and collision are not moved. Instead the camera-tracked instruments are offset by -offset(t) and the view camera by the same amount, so on screen the instruments still follow the hands while the wound drifts slowly; to stay on target the trainee has to follow it. Off unless `?movingWound=1`; camera tracking only (keyboard control is relative and unaffected).
+
+Tuning values (illustrative):
+
+- `DRIFT_X` = 0.15
+- `DRIFT_Z` = 0.11
+- `PERIOD_X` = 9
+- `PERIOD_Z` = 13
 
 ## needleBreak
 
