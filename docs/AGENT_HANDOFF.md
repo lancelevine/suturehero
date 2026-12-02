@@ -72,6 +72,11 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-02 — Claude — Resting thread no longer coils (build 0.367)
+
+- Lance: resting suture looked "very coiled and fake, like little circles linked together" (screenshot: tight helix). Measured on the resting needle thread: mean bend 19°, 22 joints > 30°, 21 curvature flips. Cause: `ThreadStrand.projectBends` straightened shallow bends by pushing the two neighbours apart, which on slack thread compresses it into coils (making that stiffer made it worse: mean 37°). New rule for the needle thread only (`ThreadStrand.smoothShallowBends`, set on `SutureModel.strand`): move the middle point toward its neighbours' midpoint (0.06/iteration). Result: mean 5.6°, 3 joints > 30°, 3 flips. Applying it to knot strands broke most knot tests (wraps need the old rule), so knot strands keep it. New `src/suture/threadStiffness.ts`; on by default, `?threadStiff=0` / THREAD_STIFF=0 for the old rule.
+- Checked: all knot/free/suture/demo unit tests with the new rule (222), suture tests (160), tsc, size, check-sandbox, check-free-tying, check-guided-thread, check-knot; screenshots before/after.
+
 ### 2026-12-02 — Claude — Slide a finished knot off the incision (build 0.366)
 
 - Lance asked for a cheap way to move a finished knot off the incision without reviving its physics. New `src/scene/knotSlide.ts` (+ test): `KnotSlider` turns a frozen stitch (CompletedStitchesView child) about its loop centre (bite midpoint, half the bite depth below the skin; axis along the wound), following the closed forceps tip, capped at ±22°; `mountKnotSlide` runs it on its own animation-frame loop and updates `knotSides` so knot placement scoring follows. Sandbox stitches only (course stitches are not registered yet). Off unless `?knotSlide=1`.

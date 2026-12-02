@@ -1,9 +1,12 @@
 import {PRACTICE_SETUP} from '../setup/PracticeSetup';
 import { StrandContact } from './StrandContact';
+import { SOFT_BEND_STIFFNESS, STIFF_BEND_STIFFNESS } from './threadStiffness';
 import * as THREE from 'three';
 export type StrandObstacle=(points:THREE.Vector3[],previous:THREE.Vector3[],pinned:ReadonlySet<number>)=>void;
 /** Position-based strand with a prescribed material length. Discrete self-contact, without force calibration. */
 export class ThreadStrand {
+  /** Smooth shallow bends by moving the middle point (suture/threadStiffness.ts); only the needle's resting thread uses it, never knot strands. */
+  smoothShallowBends=false;
   tissueContact?:StrandObstacle;
   internalDamping=0;
   readonly points: THREE.Vector3[];
@@ -162,7 +165,15 @@ export class ThreadStrand {
       // alone left a visibly corrugated resting tail. Contact still wins over
       // this weak straightening preference on wraps and seated loops.
       const target=distance<minimum?minimum:span;
-      const stiffness=distance<minimum?0.2:0.015*PRACTICE_SETUP.suture.bend;
+      // ?threadStiff=1 (suture/threadStiffness.ts): shallow bends move the middle point toward its
+      // neighbours' midpoint instead of pushing the neighbours apart, which on slack thread only
+      // compressed it into coils. Sharp folds keep the original limit.
+      if(this.smoothShallowBends&&distance>=minimum&&!anchors.has(i)){
+        const mid=this.delta.addVectors(a,b).multiplyScalar(.5).sub(this.points[i]).multiplyScalar(STIFF_BEND_STIFFNESS*PRACTICE_SETUP.suture.bend);
+        this.applyContactCorrection(i,mid.clone());
+        continue;
+      }
+      const stiffness=distance<minimum?0.2:SOFT_BEND_STIFFNESS*PRACTICE_SETUP.suture.bend;
       delta.multiplyScalar((target-distance)/distance*stiffness/(wa+wb));
       if(wa)this.applyContactCorrection(i-1,delta.clone().negate());
       if(wb)this.applyContactCorrection(i+1,delta);

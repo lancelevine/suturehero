@@ -1,4 +1,4 @@
-import type {JawState,ThreadGrasp} from './ThreadGrasp';
+import {threadStiffRequested} from './threadStiffness';import type {JawState,ThreadGrasp} from './ThreadGrasp';
 import {PRACTICE_SETUP} from '../setup/PracticeSetup';
 import { ThreadStrand,type StrandObstacle } from './ThreadStrand';
 import { TissueThreadGuide,threadSurfaceAt } from './TissueThreadGuide';
@@ -13,7 +13,7 @@ export class SutureModel {
     const a=i/64*NEEDLE_ARC;
     return new THREE.Vector3(Math.cos(a)*NEEDLE_RADIUS,0,Math.sin(a)*NEEDLE_RADIUS);
   });
-  readonly strand=new ThreadStrand();
+  readonly strand=Object.assign(new ThreadStrand(),{smoothShallowBends:threadStiffRequested()});
   readonly threadGuide=new TissueThreadGuide();
   private thread: StrandMesh;
   private material = new THREE.MeshStandardMaterial({color:0xe0e9ed,metalness:0.95,roughness:0.2});

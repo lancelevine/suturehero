@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.367 — Resting thread no longer coils
+
+- The needle's thread at rest no longer forms a tight helix of little linked loops: shallow bends now relax by moving the bent point toward its neighbours instead of pushing them apart (average bend at rest 19° → 6°). Knot strands keep the old rule, so tying is unchanged. `?threadStiff=0` restores the old behaviour.
+
 ## Build 0.366 — Slide a finished knot off the incision (behind a switch)
 
 - With `?knotSlide=1`, in the Sandbox you can grab a finished stitch's knot with closed forceps and move it sideways: the frozen stitch turns about its loop centre (up to 22° either way) so the knot and tails come off the incision, and stays there when you let go. The knot-placement check follows the new position. Approximate: the loop keeps its shape.
