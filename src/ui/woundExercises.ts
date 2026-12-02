@@ -1,3 +1,5 @@
+import { BASE_LAYER, CASE_BUILDER } from '../tissue/anatomy';
+import { describeBaseHit, siteBase } from '../environments/siteBase';
 import { curvatureFor } from '../tissue/siteCurvature';
 import type * as THREE from 'three';
 import { describeCornerPass, gradeCornerPass } from '../gameplay/cornerStitch';
@@ -67,6 +69,12 @@ export function mountWoundExercises({ scene, tissue, session, onSkin }: WoundExe
       return describeThicknessPass(sideDepths(last.tract, (x) => SKIN_SURFACE_Y - (x < 0 ? THIN_SIDE_DROP : 0)), SCENE_MM_PER_UNIT);
     },
     ellipse: () => (ellipse && onSkin() ? 'Elliptical excision: first stitch in the middle, then halve the gaps · keep bites even toward the ends (purple rings) so no dog-ear forms' : ''),
+    // Case builder (environments/siteBase.ts): a bite reaching the base layer (muscle, tendon or bone).
+    base: () => {
+      if (!CASE_BUILDER || !onSkin()) return '';
+      const pass = session.freePass.current ?? lastPass();
+      return pass && SKIN_SURFACE_Y - pass.depth <= BASE_LAYER.top ? describeBaseHit(siteBase(PRACTICE_SETUP.skin.site?.id)) : '';
+    },
     stellate: () => (stellate && onSkin() ? 'Stellate wound: close each limb tip with a corner stitch first, then the limbs and main cut with simple stitches' : ''),
     undermined: () => (undermined && onSkin() ? `Edges undermined · the wound closes under ${Math.round((1 - UNDERMINED_GAP_FACTOR) * 100)}% less pull` : ''),
     purse: () => (purse && onSkin() ? describePurseString(gradePurseString(session.freePass.passes.filter((p) => p.exit).map((p) => ({ entry: p.entry, exit: p.exit! })))) : ''),

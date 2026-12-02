@@ -8,7 +8,9 @@ entry when finishing.
 
 - **In progress:** Claude — Lance's reworks (2026-12-02): (2) main.ts split done (first pass), (3) knot freezing evaluated (stays off), (4) curved body sites first version in 0.365 behind `?siteCurvature=1`.
 - **Plan:** *Work order* at the top of `ROADMAP.md` (agreed 2026-11-30). When working on its own, Claude posts a short daily summary in its session.
-- **Questions for Lance:** (none open; Lance: keep going on the reworks without asking, 2026-12-01. Order: slip knots, needle drag, moving wound, each behind a switch.)
+- **Questions for Lance:**
+  1. (2026-12-02) Case builder base layer per site is a placeholder (`src/environments/siteBase.ts`): forearm, face, back, fragile → muscle; back of hand → tendon; scalp → bone. Correct anatomy per site?
+  2. (2026-12-02) Should reaching bone/tendon/muscle be a scored mistake, and should bone physically stop the needle? (Now: warning only.)
 - **Decisions (Lance, 2026-12-01, second set):** study exports keep dates only (done, 0.356); microscope tremor shown at 4× (done, 0.356); the 20-pass endurance run is enough (no longer wound); 3 throws stays the secure-knot rule for every material ("3 is good if done perfectly"); rig-guide gaps deferred; Lance works through the hardware checklist when he can.
 - **Decisions (Lance, 2026-12-01):** (1) five-domain scorecard: yes, to build — Bite placement (biteConsistency, biteDepth, biteShape, deadSpace, siteTargets, planVsActual, stitchOrder, stitchDensity), Knot quality (stitchOutcome, airKnot, unevenPull, knotPlacement, pullDirection, wrapPlacement, tailLength), Tissue handling (crushScore, edgePresentation, rotationScore, sawingPulls, cutThrough, driverGrip, threadCrimp), Closure result (gapScan, stepOff, edgeShear, healingOutlook), Efficiency (motion metrics, firstPassRate, needleHandling, tipCollisions, knotTimer); each shows its worst finding first and a bronze/silver/gold tier from the existing skill tiers, without changing the metrics; (2) vessel layer shares 30/60/10 and messages: approved;
   (3) `happy-dom` dev dependency: yes (added, pinned 20.14.6; DOM tests are `*.dom.test.ts`); (4) `check-guided-calibration` out of
@@ -71,6 +73,15 @@ entry when finishing.
      stereo with them. Needs real-camera testing by Lance.
 
 ## Log
+
+### 2026-12-02 — Claude — Case builder, parts 1–3 (build 0.368)
+
+- Lance asked for a case-building side menu (wound type, look, body site, matching 3D tissue with muscle or bone beneath). Built behind `?caseBuilder=1`:
+  - `src/ui/caseBuilder.ts` (+ DOM test): a Case section at the top of Setup gathering Body site (moved in), Wound (sets `?wound=`), Curved site shape (sets `?siteCurvature=1`) and a summary line.
+  - `src/environments/siteBase.ts` (+ test): base per site (placeholder anatomy, Question 1), colours; `tissue/anatomy.ts` raises the fat bottom to 0.18 and exposes `BASE_LAYER`; `TissuePatch` draws one continuous base slab (not cut by the wound).
+  - `woundExercises` note `base` (warning) when the current or last bite reaches the base layer. Not scored, no physical stop (Question 2).
+- Not done: incision length (part 4: the wound length is shared by scoring, gap scan, stitch order and drawing; separate careful step), base layer does not bend with curvature yet.
+- Checked: unit tests incl. DOM test, tsc, size, docs, check-layout, check-practice-setup, check-sandbox (switch off) and check-sandbox with `?caseBuilder=1&site=scalp`; screenshots of the scalp bone layer and the Case panel.
 
 ### 2026-12-02 — Claude — Fix the 0.367 thread change (deploy had failed)
 

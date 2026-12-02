@@ -1,9 +1,10 @@
 import {curvatureDrop} from './siteCurvature';
+import {BASE_LOOK,siteBase} from '../environments/siteBase';
 import {jaggedShift} from './woundShape';
 import {tentDepth} from './tenting';
 import {fieldShift,fieldLift,type TissueSite} from './StitchField';
 import {TRACT_HALF_WIDTH} from './sutureTract';
-import { TISSUE_LAYERS } from './anatomy';
+import { BASE_LAYER, CASE_BUILDER, TISSUE_LAYERS } from './anatomy';
 import type { EdgeEversion } from './EdgeEversion';
 import { tissueSurface } from '../visuals/tissueSurfaces';
 import { skinSurface } from '../visuals/skinSurface';
@@ -47,6 +48,13 @@ export class TissuePatch {
     // Redder skin along the fresh wound edges (tissue/woundEdgeTint.ts); other layers ignore vertex colours.
     if(layer.name==='epidermis'){const position=mesh.geometry.getAttribute('position');mesh.geometry.setAttribute('color',new THREE.BufferAttribute(edgeTintColors(Array.from({length:position.count},(_,i)=>position.getX(i)),mesh.position.x),3));}
     this.surfaces.push({mesh,original:Float32Array.from(mesh.geometry.getAttribute('position').array)});
+  }
+  // Case builder (environments/siteBase.ts): one continuous base layer (muscle, tendon or bone) under
+  // both halves; the wound does not cut it, so it is not deformed with the skin.
+  if(CASE_BUILDER){
+    const look=BASE_LOOK[siteBase(PRACTICE_SETUP.skin.site?.id)];
+    const base=new THREE.Mesh(new THREE.BoxGeometry(5.34,BASE_LAYER.top-BASE_LAYER.bottom,3.35),new THREE.MeshStandardMaterial({color:look.color,roughness:look.roughness}));
+    base.name='base-layer';base.position.set(0,(BASE_LAYER.top+BASE_LAYER.bottom)/2,0);group.add(base);
   }
   for(const x of [-TRACT_HALF_WIDTH,TRACT_HALF_WIDTH]) {
     const target=new THREE.Mesh(new THREE.RingGeometry(0.075,0.095,32),new THREE.MeshBasicMaterial({color:0xf7e3b3,side:THREE.DoubleSide}));

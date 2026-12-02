@@ -5,6 +5,12 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.368 — Case builder (behind a switch)
+
+- With `?caseBuilder=1`, Setup starts with a **Case** section: body site, wound type (clean cut, jagged laceration, stellate, elliptical excision) and curved site shape in one place, with a summary such as “Scalp · bone below · Jagged laceration”.
+- The tissue gets a base layer under the fat that depends on the site (muscle, tendon or bone; placeholder anatomy, to be confirmed). A bite reaching it shows a warning (e.g. “Needle on bone”); it is not scored and does not yet physically stop the needle.
+- The resting-thread change of 0.367 is now skin-only and gentler (0.367 did not deploy).
+
 ## Build 0.367 — Resting thread no longer coils
 
 - The needle's thread at rest no longer forms a tight helix of little linked loops: shallow bends now relax by moving the bent point toward its neighbours instead of pushing them apart (average bend at rest 19° → 6°). Knot strands keep the old rule, so tying is unchanged. `?threadStiff=0` restores the old behaviour.
