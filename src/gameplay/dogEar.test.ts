@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { describeDogEars, dogEarRequested, dogEars, END_ZONE } from './dogEar';
+import { crossingStitchCount, describeDogEars, dogEarRequested, dogEars, END_ZONE } from './dogEar';
 
 const ends = { min: -1.1, max: 1.1 };
 const stitch = (z: number, skew = 0) => ({ entry: { x: 0.2, z }, exit: { x: -0.2, z: z + skew } });
@@ -32,6 +32,7 @@ describe('dogEars', () => {
   it('ignores passes that do not cross the wound', () => {
     const r = dogEars({ passes: [{ entry: { x: 0.2, z: 0 }, exit: { x: 0.1, z: 0 } }], ellipseRatio: null, ends });
     expect(r.near.endStitches + r.far.endStitches).toBe(0);
+    expect(crossingStitchCount([{ entry: { x: 0.2, z: 0 }, exit: { x: 0.1, z: 0 } }, stitch(0)])).toBe(1);
     expect(END_ZONE).toBeGreaterThan(0);
   });
 

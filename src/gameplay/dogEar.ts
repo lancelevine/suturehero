@@ -55,6 +55,11 @@ function stitchCentres(passes: readonly Pass[]) {
     .sort((a, b) => a.z - b.z);
 }
 
+/** Completed passes that cross the wound: the stitches the dog-ear model counts. */
+export function crossingStitchCount(passes: readonly Pass[]) {
+  return stitchCentres(passes).length;
+}
+
 export function dogEars(input: DogEarInput): { near: DogEarEnd; far: DogEarEnd } {
   const ends = input.ends ?? WOUND_ENDS;
   const stitches = stitchCentres(input.passes);

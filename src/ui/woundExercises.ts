@@ -9,7 +9,7 @@ import { CornerFlapMarks } from '../scene/CornerFlapMarks';
 import { PurseStringRing } from '../scene/PurseStringRing';
 import { EllipseMarks, ELLIPSE_RATIO } from '../scene/EllipseMarks';
 import { DogEarCones } from '../scene/DogEarCones';
-import { describeDogEars, DOG_EAR_TRAINER_RATIO, dogEarRequested, dogEars } from '../gameplay/dogEar';
+import { crossingStitchCount, describeDogEars, DOG_EAR_TRAINER_RATIO, dogEarRequested, dogEars } from '../gameplay/dogEar';
 import { WOUND_ENDS } from '../gameplay/stitchOrder';
 import { ApexMarks } from '../scene/ApexMarks';
 
@@ -85,7 +85,7 @@ export function mountWoundExercises({ scene, tissue, session, onSkin }: WoundExe
     },
     ellipse: () => {
       if (!onSkin()) return '';
-      if (dogEarsOn) return describeDogEars(dogEarState(), SCENE_MM_PER_UNIT, session.freePass.passes.filter((p) => p.exit).length);
+      if (dogEarsOn) return describeDogEars(dogEarState(), SCENE_MM_PER_UNIT, crossingStitchCount(session.freePass.passes));
       return ellipse ? 'Elliptical excision: first stitch in the middle, then halve the gaps · keep bites even toward the ends (purple rings) so no dog-ear forms' : '';
     },
     // Case builder (environments/siteBase.ts): a bite reaching the base layer (muscle, tendon or bone).

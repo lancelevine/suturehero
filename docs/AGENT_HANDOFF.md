@@ -75,6 +75,11 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-05 — Claude — Self code review of the afternoon batch (8429502..3bcbfe2)
+
+- One finding, fixed: the dog-ear note counted same-side passes as stitches, so it could say "flat" before the wound was closed. `crossingStitchCount` in `dogEar.ts` now feeds the note (+ test). METRICS.md regenerated.
+- Checked: tsc, dogEar + src/ui + docs tests (134).
+
 ### 2026-12-05 — Claude — Loop split stage 4b: tear/cut message timing
 
 - New `src/ui/recentEvents.ts` (+ test): `RecentEvents` times the "pass tore out" / "cut through" messages (moved unchanged). main.ts 681 → 680 (limit 681).
