@@ -73,6 +73,13 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-05 — Claude — Build 0.372: knot slide in the course (`?knotSlide=1`)
+
+- main.ts `slidableStitch()` captures the knot and loop centre before `advanceStitch` (guided knot or free knot; guided loop pivot depth `GUIDED_LOOP_DEPTH` 0.2, approximate). `KnotSlider.pruneDetached` drops stitches when the course clears its frozen copies.
+- Checked: knotSlide tests, fileSize, tsc, check-sandbox, check-course-export. Not browser-tested with forceps in the course: on Lance's checklist.
+- CI: 0.369 deploy failed on check-marker-rest (known flake); 0.371 deployed.
+- Case builder item 1 done except the full-length pad split (follow-up). Next: item 2, dog-ears.
+
 ### 2026-12-05 — Claude — Build 0.371: curvature for all layers
 
 - `TissuePatch`: case-builder muscle/bone slabs get 32 segments across and bend by `curvatureDrop` in `setCurvature` (the cut skin/fat halves already did). New `TissuePatchCaseBuilder.test.ts` (switch stubbed before import).

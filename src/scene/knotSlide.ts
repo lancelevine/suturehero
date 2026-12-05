@@ -4,7 +4,7 @@ import * as THREE from 'three';
  * Sliding a finished knot off the incision (Lance, 2026-12-02). A finished stitch is a frozen copy
  * (CompletedStitchesView), not physics. Sliding the knot along its loop is approximated by turning the
  * whole frozen loop a little about the loop's centre (axis along the wound, z): the knot and tails move
- * to one side, the rest of the loop follows. Capped at KNOT_SLIDE_MAX so the buried part does not
+ * to one side, the rest of the loop follows. Works in the Sandbox and the guided course (build 0.372). Capped at KNOT_SLIDE_MAX so the buried part does not
  * visibly come out through the skin. Off unless `?knotSlide=1`. Approximate; the loop keeps its shape.
  */
 /** Largest turn of a finished stitch either way (radians, 22°). */
@@ -13,6 +13,9 @@ export const KNOT_SLIDE_MAX = (22 * Math.PI) / 180;
 export const KNOT_GRAB_RADIUS = 0.06;
 /** Forceps jaws below this opening count as closed. */
 export const KNOT_GRAB_OPENNESS = 0.2;
+
+/** Guided-course loop depth below the skin (scene units) for the turn pivot; approximate. */
+export const GUIDED_LOOP_DEPTH = 0.2;
 
 export function knotSlideRequested(search: string = typeof location === 'undefined' ? '' : location.search) {
   return new URLSearchParams(search).get('knotSlide') === '1';
@@ -48,6 +51,15 @@ export class KnotSlider {
   removeLast() {
     const last = this.stitches.pop();
     if (last && last === this.held) this.held = null;
+  }
+
+  /** Drops stitches whose frozen copy was removed (e.g. the course restarted). */
+  pruneDetached() {
+    for (let i = this.stitches.length - 1; i >= 0; i--) {
+      if (this.stitches[i].group.parent) continue;
+      if (this.stitches[i] === this.held) this.held = null;
+      this.stitches.splice(i, 1);
+    }
   }
 
   clear() {
@@ -97,6 +109,7 @@ export function mountKnotSlide(deps: KnotSlideDeps, enabled = knotSlideRequested
   const tip = new THREE.Vector3();
   const knotWorld = new THREE.Vector3();
   const frame = () => {
+    slider.pruneDetached();
     if (slider.stitches.length) {
       deps.forceps.root.updateWorldMatrix(true, false);
       deps.root.updateWorldMatrix(true, false);

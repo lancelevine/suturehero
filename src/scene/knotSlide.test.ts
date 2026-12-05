@@ -40,3 +40,18 @@ describe('knot slide', () => {
     expect(moved.angle).toBeCloseTo(-KNOT_SLIDE_MAX);
   });
 });
+
+describe('KnotSlider.pruneDetached', () => {
+  it('drops stitches whose frozen copy was removed', () => {
+    const parent = new THREE.Group();
+    const kept = new THREE.Group();
+    const removed = new THREE.Group();
+    parent.add(kept, removed);
+    const slider = new KnotSlider();
+    slider.add(kept, new THREE.Vector3(0.1, 0.4, 0), new THREE.Vector3(0, 0.3, 0), 0);
+    slider.add(removed, new THREE.Vector3(0.1, 0.4, 0.5), new THREE.Vector3(0, 0.3, 0.5), 1);
+    parent.remove(removed);
+    slider.pruneDetached();
+    expect(slider.stitches.map((s) => s.group)).toEqual([kept]);
+  });
+});

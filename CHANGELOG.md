@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.372 — Slide finished knots in the guided course (behind a switch)
+
+- With `?knotSlide=1`, the knots of finished course stitches can be grabbed with closed forceps and slid off the incision, as in the Sandbox. Approximate: the frozen loop turns about its centre.
+
 ## Build 0.371 — Curvature bends every tissue layer
 
 - With `?caseBuilder=1&siteCurvature=1`, the muscle and bone under the pad now bend with the site's curvature like the skin and fat above them, so the cross-section stays layered on a curved hand, forearm or scalp.

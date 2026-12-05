@@ -257,3 +257,4 @@ Moved here from the handoff Status block on 2026-11-27; details are in
 - [ ] Build 0.369: with `?caseBuilder=1`, each body site shows a 3D body part around the pad; the cut ends show skin, fat, muscle and bone. Does it look right, and are the sizes sensible?
 - [ ] Build 0.370: with `?caseBuilder=1`, Setup → Case → Length short/long: the orange wound-end marks and the course stitch positions should follow.
 - [ ] Build 0.371: `?caseBuilder=1&siteCurvature=1`, hand site: muscle and bone under the pad curve with the skin.
+- [ ] Build 0.372: `?knotSlide=1`, guided course: after Next stitch, grab a finished knot with closed forceps and slide it sideways; restart the course and check nothing odd remains.

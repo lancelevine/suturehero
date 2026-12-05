@@ -1,5 +1,5 @@
 import {devTestFlag} from './input/testHooks';import {knotEngineEntry} from './knot/engines';
-import {pageFindings} from './gameplay/findingRegistry';import {mountCaseBuilder} from './ui/caseBuilder';import {mountKnotSlide} from './scene/knotSlide';import {mountVesselAnastomosis} from './ui/vesselAnastomosis';import {mountSkillChecks} from './ui/skillChecks';import {mountVesselEndTools} from './ui/vesselEndTools';import {mountKnotTechniqueNotes} from './ui/knotTechniqueNotes';import {MovingWound} from './gameplay/movingWound';import {mountCourseScorecard} from './ui/courseScorecard';import {mountEnduranceChart} from './ui/enduranceChart';import {knotTimeFinding,countFinding,crushFinding,edgePresentationFinding,rotationFinding,tailLengthFinding,airKnotFinding,knotPlacementFinding,pullFinding,threadCrimpFinding,unevenPullFinding,wrapFinding} from './gameplay/scorecardFindings';
+import {pageFindings} from './gameplay/findingRegistry';import {mountCaseBuilder} from './ui/caseBuilder';import {mountKnotSlide,GUIDED_LOOP_DEPTH} from './scene/knotSlide';import {mountVesselAnastomosis} from './ui/vesselAnastomosis';import {mountSkillChecks} from './ui/skillChecks';import {mountVesselEndTools} from './ui/vesselEndTools';import {mountKnotTechniqueNotes} from './ui/knotTechniqueNotes';import {MovingWound} from './gameplay/movingWound';import {mountCourseScorecard} from './ui/courseScorecard';import {mountEnduranceChart} from './ui/enduranceChart';import {knotTimeFinding,countFinding,crushFinding,edgePresentationFinding,rotationFinding,tailLengthFinding,airKnotFinding,knotPlacementFinding,pullFinding,threadCrimpFinding,unevenPullFinding,wrapFinding} from './gameplay/scorecardFindings';
 import {IdealSuturePath} from './scene/IdealSuturePath';
 import {SKIN_SURFACE_Y} from './tissue/FreeNeedlePass';
 import {mountPracticeHud} from './ui/practiceHud';
@@ -117,7 +117,7 @@ const app=document.querySelector<HTMLDivElement>('#app')!;
 /** User-facing build number: bump for each user-visible change (AGENTS.md → Versioning). */
 /** Camera-driven instruments stay inside this box (scene units); allocated once, not per frame. */
 const CAMERA_POSE_MIN=new THREE.Vector3(-4,.15,-3),CAMERA_POSE_MAX=new THREE.Vector3(4,4,4);
-const APP_BUILD='0.371';
+const APP_BUILD='0.372';
 app.innerHTML=practicePageMarkup({build:APP_BUILD,buildInfo:__SUTUREHERO_BUILD__,revision:__SUTUREHERO_REVISION__});
 const workspaceLayout=mountWorkspaceLayout(app);
 mountCalibrationPanel(workspaceLayout.calibrationHost);
@@ -195,17 +195,17 @@ try {
   // Knot placement (src/gameplay/knotPlacement.ts): which side of the incision each kept knot sits on.
   const knotSides:KnotSide[]=[];
   const recordKnotSide=()=>{const free=session.freeKnot.active,long=free?session.freeKnot.long:session.knotSlack.long,short=free?session.freeKnot.short:session.knotSlack.short;const point=knotPoint(long.points,short.points);if(point)knotSides.push(knotSide(point.x));};
-  document.querySelector('#start-course')!.addEventListener('click',()=>{knotSides.length=0;});const addSlidableStitch=()=>{const free=session.freeKnot,knot=knotPoint(free.long.points,free.short.points),pass=session.freePass.passes.at(-1);if(!knot||!pass?.exit)return;const mid=pass.entry.clone().add(pass.exit).multiplyScalar(.5);const toRoot=(v:THREE.Vector3)=>completedView.root.worldToLocal(v.clone());knotSlide.slider.add(completedView.root.children.at(-1)!,toRoot(new THREE.Vector3(knot.x,knot.y,knot.z)),toRoot(new THREE.Vector3(mid.x,SKIN_SURFACE_Y-pass.depth/2,mid.z)),knotSides.length-1);};
+  document.querySelector('#start-course')!.addEventListener('click',()=>{knotSides.length=0;});const slidableStitch=()=>{const free=session.freeKnot.active,knot=knotPoint((free?session.freeKnot.long:session.knotSlack.long).points,(free?session.freeKnot.short:session.knotSlack.short).points),freePass=session.freePass.passes.at(-1),entry=freePass?.exit?freePass.entry:session.pass.entry,exit=freePass?.exit??session.pass.exit,depth=freePass?.exit?freePass.depth:GUIDED_LOOP_DEPTH;if(!knot)return null;const mid=entry.clone().add(exit).multiplyScalar(.5);const toRoot=(v:THREE.Vector3)=>completedView.root.worldToLocal(v.clone());return ()=>knotSlide.slider.add(completedView.root.children.at(-1)!,toRoot(new THREE.Vector3(knot.x,knot.y,knot.z)),toRoot(new THREE.Vector3(mid.x,SKIN_SURFACE_Y-depth/2,mid.z)),knotSides.length-1);};
   document.querySelector('#next-stitch')!.addEventListener('click',()=>{
     const site=session.course.siteZ,sources=session.freeKnot.active?[freeView.root]:[knotView.root];
     if(session.canAdvanceStitch)recordKnotSide();
-    if(session.advanceStitch()){completedView.retain(sources,site);resetCourseTools();}
+    const slide=knotSlide.enabled&&session.canAdvanceStitch?slidableStitch():null;if(session.advanceStitch()){completedView.retain(sources,site);slide?.();resetCourseTools();}
     (document.activeElement as HTMLElement|null)?.blur();
   });
   document.querySelector('#free-tying')!.addEventListener('click',()=>{
     // Sandbox with a completed free pass: tie on that stitch (Stage B3); otherwise the tying lab's preplaced stitch.
     // A tied Sandbox stitch: keep it (frozen knot, closure at its position) and start the next one.
-    if(session.canFinishSandboxStitch){recordKnotSide();completedView.retain([freeView.root],0);if(knotSlide.enabled)addSlidableStitch();session.finishSandboxStitch();input.scissorsActive=false;scissors.reset();cutFeedback='';(document.activeElement as HTMLElement|null)?.blur();return;}
+    if(session.canFinishSandboxStitch){recordKnotSide();completedView.retain([freeView.root],0);if(knotSlide.enabled)slidableStitch()?.();session.finishSandboxStitch();input.scissorsActive=false;scissors.reset();cutFeedback='';(document.activeElement as HTMLElement|null)?.blur();return;}
     const onFreePass=session.canTieFreePass;
     input.scissorsActive=false;scissors.reset();cutFeedback='';if(onFreePass)session.tieFreePass();else session.beginFreeTying('auto');closeUp=true;closeUpButton.setAttribute('aria-pressed','true');closeUpButton.textContent='Wide view';view.closeUp(freeTarget());
   });
