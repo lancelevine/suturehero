@@ -6,11 +6,10 @@ entry when finishing.
 
 ## Status
 
-- **In progress:** Claude — Lance's reworks (2026-12-02): (2) main.ts split done (first pass), (3) knot freezing evaluated (stays off), (4) curved body sites first version in 0.365 behind `?siteCurvature=1`.
+- **In progress:** Claude — Lance said start (2026-12-05). Work order: (1) case builder: 3D body-part models with skin/fat/muscle/bone (all sites, adjust later), incision length, curvature for all layers, knot slide in the course; (2) dog-ears at wound ends + sew-it-flat trainer; (3) suture memory per material; (4) built-in feedback mode for Lance; (5) split the animation loop out of main.ts. Reworks behind a switch; when blocked, move on and log the question.
 - **Plan:** *Work order* at the top of `ROADMAP.md` (agreed 2026-11-30). When working on its own, Claude posts a short daily summary in its session.
 - **Questions for Lance:**
-  1. (2026-12-02) Case builder base layer per site is a placeholder (`src/environments/siteBase.ts`): forearm, face, back, fragile → muscle; back of hand → tendon; scalp → bone. Correct anatomy per site?
-  2. (2026-12-02) Should reaching bone/tendon/muscle be a scored mistake, and should bone physically stop the needle? (Now: warning only.)
+  1. (2026-12-02) Should reaching bone/tendon/muscle be a scored mistake, and should bone physically stop the needle? (Now: warning only.)
 - **Decisions (Lance, 2026-12-01, second set):** study exports keep dates only (done, 0.356); microscope tremor shown at 4× (done, 0.356); the 20-pass endurance run is enough (no longer wound); 3 throws stays the secure-knot rule for every material ("3 is good if done perfectly"); rig-guide gaps deferred; Lance works through the hardware checklist when he can.
 - **Decisions (Lance, 2026-12-01):** (1) five-domain scorecard: yes, to build — Bite placement (biteConsistency, biteDepth, biteShape, deadSpace, siteTargets, planVsActual, stitchOrder, stitchDensity), Knot quality (stitchOutcome, airKnot, unevenPull, knotPlacement, pullDirection, wrapPlacement, tailLength), Tissue handling (crushScore, edgePresentation, rotationScore, sawingPulls, cutThrough, driverGrip, threadCrimp), Closure result (gapScan, stepOff, edgeShear, healingOutlook), Efficiency (motion metrics, firstPassRate, needleHandling, tipCollisions, knotTimer); each shows its worst finding first and a bronze/silver/gold tier from the existing skill tiers, without changing the metrics; (2) vessel layer shares 30/60/10 and messages: approved;
   (3) `happy-dom` dev dependency: yes (added, pinned 20.14.6; DOM tests are `*.dom.test.ts`); (4) `check-guided-calibration` out of
@@ -73,6 +72,10 @@ entry when finishing.
      stereo with them. Needs real-camera testing by Lance.
 
 ## Log
+
+### 2026-12-05 — Claude — Started the new work order
+
+- Lance's big-picture talk: added suture memory per material, dog-ears with a sew-it-flat trainer (no skin cutting for now), and 3D body-part models showing skin, subcutaneous fat, muscle and bone for every site (same layers everywhere for now; Lance answered the anatomy question this way). The four hourly resumes are re-enabled with this work order.
 
 ### 2026-12-02 — Claude — Case builder, parts 1–3 (build 0.368)
 
