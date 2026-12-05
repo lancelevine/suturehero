@@ -79,6 +79,7 @@ entry when finishing.
 - Flagged: TipMarkers, needle tip dot (SutureModel), TissuePatch target rings, ApexMarks, IdealSuturePath, PlacementGuide, GraspGuide, PassGuide, HandoffGuide, EpidermalAlignmentGuide. Not flagged (judgement call, easy to add): gap scan, tension view, plan marks, drill targets, exercise skin markings, dog-ear cones, ghost, replay paths.
 - Indicators on layer 1 cast no shadows (shadow camera draws layer 0 only); raycasts against them would need `raycaster.layers` — none found.
 - Checked: tsc, scene/suture/tissue/fileSize tests, check-sandbox, check-free-tying, check-practice-setup, check-layout, screenshot.
+- Self code review (0.378–0.381, low): one nit — late-built indicator parts could flash ≤300 ms; `markIndicator` now tags immediately. Nothing else found.
 - Lance to check: anything that should still show by default, or anything still showing that should be an indicator.
 
 ### 2026-12-05 — Claude — Build 0.380: dog-ears scored

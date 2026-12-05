@@ -16,6 +16,8 @@ export const INDICATOR_STORAGE_KEY = 'suturehero.indicators.v1';
 
 export function markIndicator<T extends THREE.Object3D>(object: T): T {
   object.userData.indicator = true;
+  // Tag at once (code review 2026-12-05): parts built later are picked up by the periodic sweep.
+  tagIndicators(object);
   return object;
 }
 
