@@ -1,4 +1,5 @@
 import {threadStiffRequested} from './threadStiffness';import type {JawState,ThreadGrasp} from './ThreadGrasp';
+import { markIndicator } from '../scene/indicators';
 import {PRACTICE_SETUP} from '../setup/PracticeSetup';
 import { ThreadStrand,type StrandObstacle } from './ThreadStrand';
 import { TissueThreadGuide,threadSurfaceAt } from './TissueThreadGuide';
@@ -23,7 +24,7 @@ export class SutureModel {
     this.thread=new StrandMesh(this.strand.count);
     this.root.add(this.thread);
     const tipMarker=new THREE.Mesh(new THREE.SphereGeometry(0.035,12,8),new THREE.MeshBasicMaterial({color:0x70d5ee}));
-    tipMarker.position.copy(this.points[this.points.length-1]); this.root.add(tipMarker);
+    tipMarker.position.copy(this.points[this.points.length-1]); this.root.add(markIndicator(tipMarker));
     this.root.traverse(object=>{if(object instanceof THREE.Mesh) object.castShadow=true;});
     this.reset();
   }

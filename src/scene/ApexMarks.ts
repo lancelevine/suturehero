@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { markIndicator } from './indicators';
 import { WOUND_ENDS } from '../gameplay/stitchOrder';
 
 /** Wound apex marks (roadmap: "Closing the wound ends", 2026-12-01): a small mark at each end of the
@@ -8,7 +9,7 @@ export const APEX_MARK_RADIUS = 0.1;
 const APEX_LIFT = 0.016;
 
 export class ApexMarks {
-  readonly root = new THREE.Group();
+  readonly root = markIndicator(new THREE.Group());
   constructor(surfaceY: number, ends: { min: number; max: number } = WOUND_ENDS) {
     this.root.name = 'apex-marks';
     const material = new THREE.MeshBasicMaterial({ color: 0xf28c28, side: THREE.DoubleSide });

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { markIndicator } from './indicators';
 import { JAW_POINT_MM } from '../suture/NeedleGrasp';
 
 /**
@@ -14,7 +15,7 @@ export const TIP_MARKER_RADIUS_MM = 1.5;
 export const MIN_TIP_MARKER_RADIUS = 0.035;
 
 export class TipMarkers {
-  readonly root = new THREE.Group();
+  readonly root = markIndicator(new THREE.Group());
   private readonly markers = new Map<THREE.Object3D, { tip: THREE.Mesh; jaw: THREE.Mesh }>();
 
   constructor(tools: ReadonlyArray<{ root: THREE.Object3D; color: number }>) {

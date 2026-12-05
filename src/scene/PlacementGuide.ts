@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { markIndicator } from './indicators';
 import type { NeedlePlacement } from '../gameplay/NeedlePlacement';
 export class PlacementGuide {
   readonly root = new THREE.Group();
@@ -12,7 +13,7 @@ export class PlacementGuide {
     const arrow=this.arrow=new THREE.ArrowHelper(new THREE.Vector3(0,-1,0),target.clone().add(new THREE.Vector3(0,0.65,0)),0.5,0xf3bb69,0.09,0.06);
     this.projection.rotation.x=-Math.PI/2;
     this.line=new THREE.Line(new THREE.BufferGeometry().setFromPoints([target,target]),new THREE.LineDashedMaterial({color:0x70d5ee,dashSize:0.04,gapSize:0.03,transparent:true,opacity:0.7}));
-    this.root.add(this.ring,arrow,this.projection,this.line);
+    this.root.add(this.ring,arrow,this.projection,this.line);markIndicator(this.root);
   }
   update(tip: THREE.Vector3, exercise: NeedlePlacement) {
     this.ring.position.copy(exercise.target);this.arrow.position.copy(exercise.target).y+=.65;

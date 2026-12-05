@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { markIndicator } from './indicators';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 /**
@@ -54,7 +55,7 @@ export function guideConsistency(passes: ReadonlyArray<{ entryAngleDeg: number; 
 const MIN_GUIDE_OPACITY = 0.2;
 
 export class IdealSuturePath {
-  readonly root = new THREE.Group();
+  readonly root = markIndicator(new THREE.Group());
   private readonly baseOpacity = new Map<THREE.Material, number>();
 
   constructor(surfaceY: number) {

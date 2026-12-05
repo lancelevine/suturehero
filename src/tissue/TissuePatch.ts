@@ -1,4 +1,5 @@
 import {curvatureDrop} from './siteCurvature';
+import { markIndicator } from '../scene/indicators';
 /** Segments across the case-builder base slabs, so the site curvature can bend them. */
 const SLAB_SEGMENTS=32;
 import {BASE_LOOK,MUSCLE_BOTTOM,siteBase} from '../environments/siteBase';
@@ -70,7 +71,7 @@ export class TissuePatch {
   }
   for(const x of [-TRACT_HALF_WIDTH,TRACT_HALF_WIDTH]) {
     const target=new THREE.Mesh(new THREE.RingGeometry(0.075,0.095,32),new THREE.MeshBasicMaterial({color:0xf7e3b3,side:THREE.DoubleSide}));
-    target.rotation.x=-Math.PI/2; target.position.set(x,0.417,0); group.add(target);
+    markIndicator(target);target.rotation.x=-Math.PI/2; target.position.set(x,0.417,0); group.add(target);
     this.markers.push({mesh:target,original:target.position.clone()});
   }
   group.traverse(object=>{if(object instanceof THREE.Mesh) { object.receiveShadow=true; object.castShadow=true; }});

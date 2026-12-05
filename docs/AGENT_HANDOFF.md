@@ -73,6 +73,14 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-05 — Claude — Build 0.381: indicators off by default, with a toggle
+
+- Lance: "remove all the indicators on the skin/needle etc by default. And have them enabled with a toggle." New `src/scene/indicators.ts` (+test): `markIndicator(obj)` flags an indicator where it is built; `mountIndicatorToggle` re-tags flagged subtrees onto render layer 1 every 300 ms and enables/disables that layer on the main camera. Button `#indicators-toggle` in `.workspace-view-tools`; storage `suturehero.indicators.v1`; `?indicators=1|0` overrides. Each indicator keeps its own visibility logic.
+- Flagged: TipMarkers, needle tip dot (SutureModel), TissuePatch target rings, ApexMarks, IdealSuturePath, PlacementGuide, GraspGuide, PassGuide, HandoffGuide, EpidermalAlignmentGuide. Not flagged (judgement call, easy to add): gap scan, tension view, plan marks, drill targets, exercise skin markings, dog-ear cones, ghost, replay paths.
+- Indicators on layer 1 cast no shadows (shadow camera draws layer 0 only); raycasts against them would need `raycaster.layers` — none found.
+- Checked: tsc, scene/suture/tissue/fileSize tests, check-sandbox, check-free-tying, check-practice-setup, check-layout, screenshot.
+- Lance to check: anything that should still show by default, or anything still showing that should be an indicator.
+
 ### 2026-12-05 — Claude — Build 0.380: dog-ears scored
 
 - Lance: score dog-ears (yes). `dogEarFinding` in `gameplay/dogEar.ts` (good = both ends flat, fair ≤ `FAIR_DOG_EAR_EXCESS` 0.06 ≈ 1.6 mm, poor beyond; null before a crossing stitch); metric `dogEar` added to *Closure result* in `scorecard.ts`; registered via `pageFindings` in `ui/woundExercises.ts` only when dog-ears are on. METRICS.md regenerated. Thresholds illustrative.
