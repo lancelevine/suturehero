@@ -1,3 +1,4 @@
+import { WOUND_ENDS } from './stitchOrder';
 import {formatMm} from '../setup/sceneScale';
 import * as THREE from 'three';
 import {fieldShift,type TissueSite} from '../tissue/StitchField';
@@ -15,7 +16,7 @@ export class StitchCourse {
  private stations:readonly number[]=Object.freeze([-.75,0,.75]);
  private singleSite=0;
  get positions(){return this.stations;}
- get positionLimits(){if(this.finished)return {min:this.siteZ,max:this.siteZ};return {min:this.active&&this.index>0?this.records.at(-1)!.site.siteZ+.3:-1.1,max:this.active?1.1-(2-this.index)*.3:1.1};}
+ get positionLimits(){if(this.finished)return {min:this.siteZ,max:this.siteZ};return {min:this.active&&this.index>0?this.records.at(-1)!.site.siteZ+.3:WOUND_ENDS.min,max:this.active?WOUND_ENDS.max-(2-this.index)*.3:WOUND_ENDS.max};}
  selectSite(value:number){
   if(!Number.isFinite(value)||this.finished||this.active&&this.records.length!==this.index)return false;
   const {min,max}=this.positionLimits,z=THREE.MathUtils.clamp(value,min,max);

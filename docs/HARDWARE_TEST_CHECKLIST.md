@@ -255,3 +255,4 @@ Moved here from the handoff Status block on 2026-11-27; details are in
 - [ ] Build 0.366: open with `?knotSlide=1`; tie and finish a Sandbox stitch, then close the forceps on the knot and move sideways: the stitch should turn so the knot and tails come off the incision (up to ~22°) and stay there; the buried part should not visibly poke out.
 - [ ] Build 0.368: open with `?caseBuilder=1`; Setup → Case: pick sites and wounds; the pad should show the base layer (muscle red, tendon white, bone ivory) and a deep bite should warn about it.
 - [ ] Build 0.369: with `?caseBuilder=1`, each body site shows a 3D body part around the pad; the cut ends show skin, fat, muscle and bone. Does it look right, and are the sizes sensible?
+- [ ] Build 0.370: with `?caseBuilder=1`, Setup → Case → Length short/long: the orange wound-end marks and the course stitch positions should follow.

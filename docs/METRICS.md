@@ -8,7 +8,7 @@ simulator, not a validated benchmark, unless a line says otherwise. Distances ar
 millimetres in the simulator (27 mm per scene unit for skin; ~2.5 mm per unit under the microscope).
 Never treat these numbers as clinical assessments.
 
-85 metrics.
+86 metrics.
 
 ## airKnot
 
@@ -843,6 +843,12 @@ Tuning values (illustrative):
 Source: `src/gameplay/weeklyReport.ts`
 
 Weekly skills report (roadmap: exportable skills report, 2026-12-01): saved Sandbox sessions grouped by ISO week, for a program director or researcher to see the trend. Means are over the sessions in the week that measured them. Approximate practice-scene values.
+
+## woundLength
+
+Source: `src/gameplay/woundLength.ts`
+
+Incision length in the case builder (Lance, 2026-12-05; `?caseBuilder=1&woundLength=short|long`). Sets the wound's half-length along z (scene units, 27 mm per unit): short ≈ 30 mm, standard ≈ 59 mm (the old fixed wound), long ≈ 81 mm. The stitch course, stitch-order, density and end checks follow it. Without the case builder the wound stays standard. Illustrative lengths, not a clinical rule.
 
 ## wrapPlacement
 

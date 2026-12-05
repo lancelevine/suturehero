@@ -1,3 +1,5 @@
+import { woundHalfLength } from './woundLength';
+
 /**
  * Stitch order coaching (roadmap, 2026-11-27): on a long wound, place the first stitch in the
  * middle, then halve each remaining gap. Each stitch is checked against the largest gap left at
@@ -5,7 +7,7 @@
  */
 
 /** Wound ends along z (scene units), as the stitch course's site limits (src/gameplay/StitchCourse.ts). */
-export const WOUND_ENDS = { min: -1.1, max: 1.1 } as const;
+export const WOUND_ENDS = { min: -woundHalfLength(), max: woundHalfLength() } as const;
 /** A stitch counts as halving its gap when it lands within this share of the gap's length from the middle. */
 export const HALVING_TOLERANCE = 0.2;
 /** A gap counts as one of the largest when it is at least this share of the largest gap. */

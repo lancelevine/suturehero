@@ -73,6 +73,12 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-05 — Claude — Build 0.370: incision length (`?caseBuilder=1&woundLength=short|long`)
+
+- New `src/gameplay/woundLength.ts` (+ test); `WOUND_ENDS` (stitchOrder.ts) and the StitchCourse limits use it; Case panel `#case-length` select (reloads, like the wound select). METRICS.md regenerated.
+- Checked: tsc; src/gameplay, ui, scene, tissue, docs unit tests (524); screenshot.
+- Follow-up: the pad still splits along its full length; the visible cut does not shorten (needs the pad halves joined beyond the ends, which is a physics change).
+
 ### 2026-12-05 — Claude — Build 0.369: body-part model with tissue layers (`?caseBuilder=1`)
 
 - New `src/scene/BodyPartModel.ts` (+ test): forearm/hand limb, scalp/face dome (quarter cut away), back block; nested skin, fat, muscle, bone; display only, physics still uses the pad. Added in `TissuePatch` under the pad; `createScene` hides the tray and drops the floor when the switch is on.
