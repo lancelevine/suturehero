@@ -6,7 +6,7 @@ import {mountPracticeHud} from './ui/practiceHud';
 import {MICRO_MM_PER_UNIT,SCENE_MM_PER_UNIT} from './setup/sceneScale';
 import {setData,setDisabled,setHidden,setText} from './ui/setText';
 import {markStitchSteps,updateSandboxViewTools,updateTensionPanel} from './ui/practicePanels';
-import {cachedQuery} from './ui/cachedQuery';import {mountCoursePanel} from './ui/coursePanel';import {updateSkinHandling} from './ui/skinHandlingPanel';
+import {cachedQuery} from './ui/cachedQuery';import {mountCoursePanel} from './ui/coursePanel';import {updateSkinHandling} from './ui/skinHandlingPanel';import {RecentEvents} from './ui/recentEvents';
 import {mountIphoneStart} from './ui/iphoneStart';
 import {cameraMode as deviceCameraMode} from './input/cameraDevices';
 import {mountDemoControl,type DemoControl} from './ui/demoControl';
@@ -121,7 +121,7 @@ try {
    // Mounted after the session exists (it is created further down this setup).
    setTimeout(()=>mountSandboxSummaryPanel(host,{openSpans:()=>skinOverlays.openSpans(),plannedZ:()=>plannedZ,snapshot:requestSnapshot,skillReport:()=>exportSkillReport(),firstPass:()=>({backOuts:session.freePass.backOuts,undone:session.freePass.undonePasses}),active:()=>session.sandbox||session.canFinishSandboxStitch||session.freePass.passes.length>0,passes:()=>session.freePass.passes,torn:()=>session.freePass.torn,stitches:()=>session.course.active?[]:session.course.completed.map(r=>({siteZ:r.site.siteZ,review:r.review,mismatch:r.site.mismatch})),build:()=>document.querySelector('.version')?.textContent??'',stitchRecords:()=>session.course.completed.map(r=>({number:r.number,review:r.review,meta:r.meta})),sessionSeconds:()=>session.clock.secondsSoFar}),0);}
   /** How long the "tissue torn" message stays (ms), and the torn passes already announced. */
-  const TORN_MESSAGE_MS=3500;let tornSeen=0,tornMessageUntil=0,cutSeen=0,cutMessageUntil=0;view.scene.add(passMarks.root);
+  const recentEvents=new RecentEvents();view.scene.add(passMarks.root);
   const tipMarkers=new TipMarkers([{root:tools[0].root,color:0x65d8c1},{root:tools[1].root,color:0xe65353}]);view.scene.add(tipMarkers.root);
   const needle=new SutureModel(); const grasp=new NeedleGrasp(needle);
   // Slow-motion replay of the last 12 s of the Sandbox (scene/ReplayController.ts).
@@ -653,8 +653,7 @@ try {
     // Sandbox (PracticeSession.sandbox): free play until a guided exercise starts.
     const freePass=session.freePass,inSkin=freePass.current;
     // A pass that just tore out (forced off the curve): say so for a few seconds.
-    if(freePass.torn.length>tornSeen){tornSeen=freePass.torn.length;tornMessageUntil=performance.now()+TORN_MESSAGE_MS;}else if(freePass.torn.length<tornSeen)tornSeen=freePass.torn.length;
-    if(session.cutThroughs>cutSeen){cutSeen=session.cutThroughs;cutMessageUntil=performance.now()+TORN_MESSAGE_MS;}else if(session.cutThroughs<cutSeen)cutSeen=session.cutThroughs;
+    const {tornMessageUntil,cutMessageUntil}=recentEvents.update(freePass.torn.length,session.cutThroughs,performance.now());
     // Trainee instructions (src/ui/practiceMessages.ts).
     const sandboxMessage=sandboxTitle({now:performance.now(),cutMessageUntil,tornMessageUntil,rejection:freePass.rejection,inSkin,forcingWarning:freePass.forcingWarning,threadGripIds:[...session.threadGrasp.grips.keys()],holder:grasp.holder,heldPoint:grasp.heldPoint,candidate:grasp.candidate});
     const message=exerciseTitle({sandbox:session.sandbox,sandboxTitle:sandboxMessage,edge,tractionAlert,preparingEdge:session.preparingEdge,passPhase:pass.phase,pullPhase:pull.phase,oppositeEdgeRequired:session.oppositeEdgeRequired,oppositeEdgeInstruction:session.oppositeEdgeInstruction,tailsTrimmed:session.knotSlack.trimmed,trimmedTails:session.knotSlack.trimmedTails.size,stitchComplete:assessment.complete,freeKnotActive:session.freeKnot.active,knot,forcepsOpenness:tools[0].openness,loadTest:session.loadTest,releaseInstruction:session.releaseCheck.instruction,holderKind:grasp.holder?.kind??null,candidateKind:grasp.candidate?.kind??null,hasReceiver:!!grasp.receiver});

@@ -75,6 +75,12 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-05 — Claude — Loop split stage 4b: tear/cut message timing
+
+- New `src/ui/recentEvents.ts` (+ test): `RecentEvents` times the "pass tore out" / "cut through" messages (moved unchanged). main.ts 681 → 680 (limit 681).
+- Checked: tsc, unit test, fileSize, check-sandbox.
+- Remaining in the loop: knot-state/instruction readout block (~25 lines of DOM text with many inputs) and render. Diminishing returns per stage now; next stage moves the whole instruction readout (title, readout, progress, grasp status) together.
+
 ### 2026-12-05 — Claude — Loop split stage 4a: skin-handling panel out of main.ts
 
 - New `src/ui/skinHandlingPanel.ts`: `updateSkinHandling(...)` runs the traction meter/hint and the edge marker each frame and returns the traction alert (moved unchanged; marker colours named). main.ts 693 → 681 lines (limit 694 → 683).
