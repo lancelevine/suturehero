@@ -50,6 +50,9 @@ export const PAD = { halfWidth: 2.67, halfLength: 1.675, bottom: 0.02 } as const
 const LAYER_COLORS = { fat: 0xf0d58c, muscle: BASE_LOOK.muscle.color, bone: BASE_LOOK.bone.color } as const;
 /** How far each inner layer stands proud of the one outside it at the cut ends (scene units). */
 const END_STEP = 0.12;
+/** How far the notch's rim reaches under the pad's edge, and how far below the pad's top (scene units). */
+const RIM_TUCK = 0.03;
+const RIM_SINK = 0.004;
 /** Points along each curved part of the outline. */
 const CURVE_POINTS = 24;
 /** Finger stubs on the hand: count, radius, length (scene units). */
@@ -84,12 +87,15 @@ export function bodyOutline(spec: BodyPartSpec, top: number, k: number, notch: b
   }
   // Top across the pad: the pad's curved surface, or the notch the pad sits in.
   const surfaceY = notch ? PAD.bottom : top;
-  if (notch) points.push(new THREE.Vector2(-W, PAD.bottom - k * W * W));
+  // The notch's rim tucks just under the pad's edge (RIM_TUCK wide, RIM_SINK down) so no hairline
+  // gap shows between the pad and the surrounding skin.
+  const tuck = W - RIM_TUCK;
+  if (notch) points.push(new THREE.Vector2(-tuck, top - RIM_SINK - k * tuck * tuck), new THREE.Vector2(-tuck, PAD.bottom - k * W * W));
   for (let i = 1; i < CURVE_POINTS; i++) {
-    const x = -W + (2 * W * i) / CURVE_POINTS;
+    const x = (notch ? -tuck : -W) + (2 * (notch ? tuck : W) * i) / CURVE_POINTS;
     points.push(new THREE.Vector2(x, surfaceY - k * x * x));
   }
-  if (notch) points.push(new THREE.Vector2(W, PAD.bottom - k * W * W));
+  if (notch) points.push(new THREE.Vector2(tuck, PAD.bottom - k * W * W), new THREE.Vector2(tuck, top - RIM_SINK - k * tuck * tuck));
   // Right side: quarter-ellipse down from (W, edgeY) to (A, sideY).
   for (let i = 0; i < CURVE_POINTS; i++) {
     const t = (i / CURVE_POINTS) * (Math.PI / 2);
@@ -176,5 +182,38 @@ export function padAlignedUvs(mesh: THREE.Mesh) {
     uv[i * 2 + 1] = (PAD.halfLength - position.getZ(i)) / (2 * PAD.halfLength);
   }
   mesh.geometry.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+  smoothSideNormals(mesh.geometry);
   return mesh;
+}
+
+/**
+ * ExtrudeGeometry shades each strip of the outline flat, which showed a shading line where the shell
+ * meets the pad's smooth top. Average the side faces' normals over vertices at the same position;
+ * the flat end caps (ExtrudeGeometry's first group) keep their own normals.
+ */
+function smoothSideNormals(geometry: THREE.BufferGeometry) {
+  const position = geometry.getAttribute('position');
+  const normal = geometry.getAttribute('normal');
+  const sides = geometry.groups[1];
+  if (!sides) return;
+  const key = (i: number) => `${position.getX(i).toFixed(4)},${position.getY(i).toFixed(4)},${position.getZ(i).toFixed(4)}`;
+  const sums = new Map<string, THREE.Vector3>();
+  const a = new THREE.Vector3();
+  const b = new THREE.Vector3();
+  const c = new THREE.Vector3();
+  for (let i = sides.start; i < sides.start + sides.count; i += 3) {
+    a.fromBufferAttribute(position, i);
+    b.fromBufferAttribute(position, i + 1);
+    c.fromBufferAttribute(position, i + 2);
+    const face = c.clone().sub(b).cross(a.clone().sub(b)).normalize();
+    for (let j = i; j < i + 3; j++) {
+      const k = key(j);
+      sums.set(k, (sums.get(k) ?? new THREE.Vector3()).add(face));
+    }
+  }
+  for (let i = sides.start; i < sides.start + sides.count; i++) {
+    const n = sums.get(key(i))!.clone().normalize();
+    normal.setXYZ(i, n.x, n.y, n.z);
+  }
+  normal.needsUpdate = true;
 }

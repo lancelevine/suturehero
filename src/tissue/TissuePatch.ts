@@ -6,7 +6,9 @@ import {jaggedShift} from './woundShape';
 import {tentDepth} from './tenting';
 import {fieldShift,fieldLift,type TissueSite} from './StitchField';
 import {TRACT_HALF_WIDTH} from './sutureTract';
-import { buildBodyPart, bodyPartFor } from '../scene/BodyPartModel';
+import { buildBodyPart, bodyPartFor, PAD } from '../scene/BodyPartModel';
+import { closedAbsX, incisionClosure } from './incisionEnds';
+import { woundHalfLength } from '../gameplay/woundLength';
 import { BASE_LAYER, CASE_BUILDER, TISSUE_LAYERS } from './anatomy';
 import type { EdgeEversion } from './EdgeEversion';
 import { tissueSurface } from '../visuals/tissueSurfaces';
@@ -31,6 +33,8 @@ export class TissuePatch {
   private lastSiteZ=NaN;
   private lastEversion=-1;
   private lastResponse=-1;
+  /** Case builder: the incision's half-length along z (gameplay/woundLength.ts). */
+  private readonly woundHalf=woundHalfLength();
   constructor() {
   const group=this.root;
   // Lifelike tissue (roadmap): cut dermis and fat look moist (clear coat); skin gets a faint red sheen
@@ -49,7 +53,7 @@ export class TissuePatch {
     mesh.name=`${layer.name}-${side<0?'left':'right'}`;
     mesh.position.set(side*1.36,(layer.top+layer.bottom)/2,0);group.add(mesh);
     // Redder skin along the fresh wound edges (tissue/woundEdgeTint.ts); other layers ignore vertex colours.
-    if(layer.name==='epidermis'){const position=mesh.geometry.getAttribute('position');mesh.geometry.setAttribute('color',new THREE.BufferAttribute(edgeTintColors(Array.from({length:position.count},(_,i)=>position.getX(i)),mesh.position.x),3));}
+    if(layer.name==='epidermis'){const position=mesh.geometry.getAttribute('position');const colors=edgeTintColors(Array.from({length:position.count},(_,i)=>position.getX(i)),mesh.position.x);if(CASE_BUILDER)whitenPastEnds(colors,position,this.woundHalf);mesh.geometry.setAttribute('color',new THREE.BufferAttribute(colors,3));}
     this.surfaces.push({mesh,original:Float32Array.from(mesh.geometry.getAttribute('position').array)});
   }
   // Case builder (environments/siteBase.ts): one continuous base layer (muscle, tendon or bone) under
@@ -95,6 +99,9 @@ export class TissuePatch {
         if(this.jagged)point.x+=jaggedShift(x,z);
         point.y=y-curvatureDrop(x,this.curvature)+fieldLift(x,y,z,shared)-(y>TISSUE_LAYERS.dermis.bottom?tentDepth(x,z,this.tentTip,TISSUE_LAYERS.epidermis.top)*THREE.MathUtils.smoothstep(y,TISSUE_LAYERS.dermis.bottom,TISSUE_LAYERS.epidermis.top):0);
         point.z-=siteZ;eversion?.deformPoint(point,point);point.z=z;
+        // Case builder: the cut stops at the wound's ends (tissue/incisionEnds.ts); beyond them the halves meet undeformed.
+        const shut=CASE_BUILDER?incisionClosure(z,this.woundHalf):0;
+        if(shut>0){point.x+=(Math.sign(x)*closedAbsX(Math.abs(x),PAD.halfWidth)-point.x)*shut;point.y+=(y-curvatureDrop(x,this.curvature)-point.y)*shut;}
         point.sub(mesh.position);position.setXYZ(i,point.x,point.y,point.z);
       }
       position.needsUpdate=true;mesh.geometry.computeVertexNormals();mesh.geometry.computeBoundingSphere();
@@ -141,5 +148,10 @@ export class TissuePatch {
   }
 }
 export function createTissuePatch() {return new TissuePatch().root;}
+
+/** Past the incision's ends the skin is intact, so it loses the fresh-edge tint there. */
+function whitenPastEnds(colors:Float32Array,position:THREE.BufferAttribute|THREE.InterleavedBufferAttribute,halfLength:number){
+  for(let i=0;i<position.count;i++){const shut=incisionClosure(position.getZ(i),halfLength);for(let c=0;c<3;c++)colors[i*3+c]+=(1-colors[i*3+c])*shut;}
+}
 
 const EMPTY_SITES:readonly TissueSite[]=Object.freeze([]);

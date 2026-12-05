@@ -73,7 +73,7 @@ import {mountComplications} from './ui/complications';
 import {mountCurriculumPanel} from './ui/CurriculumPanel';
 import {stayShape} from './tissue/stayTension';
 import {langerAngle} from './environments/langerLines';
-import {LangerLinesView} from './scene/LangerLinesView';
+import {LangerLinesView} from './scene/LangerLinesView';import {CASE_BUILDER} from './tissue/anatomy';
 import {mountPracticeModes} from './ui/practiceModes';
 import {captureCanvas,createViewSnapshot} from './ui/viewSnapshot';
 import {describeVesselKnots} from './gameplay/vesselKnots';
@@ -102,7 +102,7 @@ import {describeVesselBites} from './gameplay/vesselBite';
 const app=document.querySelector<HTMLDivElement>('#app')!;
 /** User-facing build number: bump for each user-visible change (AGENTS.md → Versioning). */
 /** Camera-driven instruments stay inside this box (scene units); allocated once, not per frame. */
-const APP_BUILD='0.378';
+const APP_BUILD='0.379';
 app.innerHTML=practicePageMarkup({build:APP_BUILD,buildInfo:__SUTUREHERO_BUILD__,revision:__SUTUREHERO_REVISION__});
 const workspaceLayout=mountWorkspaceLayout(app);
 mountCalibrationPanel(workspaceLayout.calibrationHost);
@@ -317,8 +317,8 @@ try {
   if(leftHanded)for(const span of Array.from(document.querySelectorAll('.legend span'))){const text=span.lastChild;if(text?.nodeType===Node.TEXT_NODE)text.textContent=text.textContent!.replace('Left forceps','Right forceps').replace('Right needle driver','Left needle driver');}
   const stayTensionNote=vesselChecks.notes.stayTension;
   /** Site tension at or above which fat bulges into open stretches of the wound. */
-  // Langer's lines (environments/langerLines.ts): faint skin tension lines for the chosen body site.
-  {const lines=new LangerLinesView(SKIN_SURFACE_Y,langerAngle(PRACTICE_SETUP.skin.site?.id));view.scene.add(lines.root);}
+  // Langer's lines (environments/langerLines.ts): faint skin tension lines for the chosen body site (flat, so off on the curved case-builder pad).
+  {const lines=new LangerLinesView(SKIN_SURFACE_Y,CASE_BUILDER?null:langerAngle(PRACTICE_SETUP.skin.site?.id));view.scene.add(lines.root);}
   // Redoing a bad stitch (roadmap): cut out the newest Sandbox stitch; its edges spring apart again.
   const cutStitchButton=document.createElement('button');cutStitchButton.type='button';cutStitchButton.className='vessel-turn';cutStitchButton.textContent='Cut out last stitch';cutStitchButton.hidden=true;cutStitchButton.title='Redo a bad stitch: cut it out; the edges spring apart there and its needle holes stay';
   cutStitchButton.addEventListener('click',()=>{if(session.course.removeLastSandbox()){completedView.removeLast();knotSlide.slider.removeLast();}cutStitchButton.blur();});

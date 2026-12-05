@@ -5,6 +5,11 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.379 — The incision has two ends
+
+- With `?caseBuilder=1`, the cut now stops at both ends of the wound; the skin beyond is whole instead of split to the edge of the pad.
+- The lines around the practice pad are gone: smoother shading where the pad meets the body part, a seamless skin texture, and the flat Langer-line overlay is off in the case builder (it didn't follow the curved skin).
+
 ## Build 0.378 — Skin texture continues across the pad's edge
 
 - With `?caseBuilder=1`, the body part's skin now uses the same texture scale and position as the pad, so the skin pattern carries on across the join instead of changing there.

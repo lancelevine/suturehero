@@ -3,6 +3,13 @@ import type { SkinLook } from '../environments/bodySites';
 type SkinMaps = {color: THREE.DataTexture; height: THREE.DataTexture; roughness: THREE.DataTexture};
 /** Default (forearm-like) look; body sites (src/environments/bodySites.ts) pass their own. */
 const DEFAULT_LOOK: SkinLook = { tone: [202, 150, 133], pores: 1500, creases: 16, hair: 0, freckles: 0 };
+/**
+ * Fine ripple in the height map, as whole waves per tile (in radians) so it repeats seamlessly: the
+ * old 0.19 and 0.07 rad per pixel left a step at every tile edge, which showed as a line around the
+ * practice pad in the case builder. Close to the old frequencies (0.184 and 0.074 rad per pixel).
+ */
+const RIPPLE_WAVES_X = 2 * Math.PI * 15;
+const RIPPLE_WAVES_Y = 2 * Math.PI * 6;
 const cache = new Map<string, SkinMaps>();
 /** Separate skin color and height maps keep pores visible without painted-on dark dots. */
 export function skinSurface(look: SkinLook = DEFAULT_LOOK) {
@@ -13,7 +20,7 @@ export function skinSurface(look: SkinLook = DEFAULT_LOOK) {
   let seed=9713;
   const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
   for(let y=0;y<size;y++)for(let x=0;x<size;x++) {
-    heights[y*size+x]=0.52+(random()-0.5)*0.035+0.025*Math.sin(x*0.19+Math.sin(y*0.07));
+    heights[y*size+x]=0.52+(random()-0.5)*0.035+0.025*Math.sin(x/size*RIPPLE_WAVES_X+Math.sin(y/size*RIPPLE_WAVES_Y));
   }
   // Irregular follicle depressions with a soft raised edge; wrap to avoid seams.
   for(let pore=0;pore<look.pores;pore++) {

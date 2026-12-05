@@ -9,8 +9,7 @@ entry when finishing.
 - **In progress:** Claude — Lance said start (2026-12-05). Work order: (1) case builder: 3D body-part models with skin/fat/muscle/bone (all sites, adjust later), incision length, curvature for all layers, knot slide in the course; (2) dog-ears at wound ends + sew-it-flat trainer; (3) suture memory per material; (4) built-in feedback mode for Lance; (5) split the animation loop out of main.ts. Reworks behind a switch; when blocked, move on and log the question.
 - **Plan:** *Work order* at the top of `ROADMAP.md` (agreed 2026-11-30). When working on its own, Claude posts a short daily summary in its session.
 - **Questions for Lance:**
-  - Dog-ears (0.373): score them, or keep as a note only?
-  1. (2026-12-02) Should reaching bone/tendon/muscle be a scored mistake, and should bone physically stop the needle? (Now: warning only.)
+  1. (2026-12-02) Should bone physically stop the needle? (Lance 2026-12-05: bone/tendon contact is NOT scored; stays a warning.)
 - **Decisions (Lance, 2026-12-01, second set):** study exports keep dates only (done, 0.356); microscope tremor shown at 4× (done, 0.356); the 20-pass endurance run is enough (no longer wound); 3 throws stays the secure-knot rule for every material ("3 is good if done perfectly"); rig-guide gaps deferred; Lance works through the hardware checklist when he can.
 - **Decisions (Lance, 2026-12-01):** (1) five-domain scorecard: yes, to build — Bite placement (biteConsistency, biteDepth, biteShape, deadSpace, siteTargets, planVsActual, stitchOrder, stitchDensity), Knot quality (stitchOutcome, airKnot, unevenPull, knotPlacement, pullDirection, wrapPlacement, tailLength), Tissue handling (crushScore, edgePresentation, rotationScore, sawingPulls, cutThrough, driverGrip, threadCrimp), Closure result (gapScan, stepOff, edgeShear, healingOutlook), Efficiency (motion metrics, firstPassRate, needleHandling, tipCollisions, knotTimer); each shows its worst finding first and a bronze/silver/gold tier from the existing skill tiers, without changing the metrics; (2) vessel layer shares 30/60/10 and messages: approved;
   (3) `happy-dom` dev dependency: yes (added, pinned 20.14.6; DOM tests are `*.dom.test.ts`); (4) `check-guided-calibration` out of
@@ -58,6 +57,7 @@ entry when finishing.
   - The Demo fails below about 20 fps (a wrap is lost at 15 fps), on every engine.
 - **Lance's decisions (2026-11-28):** see the log entry of that date (build order, forehand = right-to-left, landmark as a separate centred exercise, body-site sliders with presets that look like the body part, vessel count by circumference + spacing, phone camera below the scene).
 - **Next up (proposed, not started):**
+  - Score dog-ears (Lance 2026-12-05: yes). Add to the case/course score from `gameplay/dogEar.ts`; regenerate docs/METRICS.md.
   1. Split the 2026-11-28 feature wiring back out of `src/main.ts` (ghost replay, patency test,
      exercises, notes) into mount functions in their modules.
   2. Larger roadmap items left: thread loop topology (locks drawn through loops), buried and
@@ -73,6 +73,16 @@ entry when finishing.
      stereo with them. Needs real-camera testing by Lance.
 
 ## Log
+
+### 2026-12-05 — Claude — Build 0.379: incision with two ends, pad seam cleanup (case builder)
+
+- Lance: "removing the shading line, making the incision have 2 ends". Answers logged: dog-ears **should be scored** (next up); bone/tendon contact **not scored**.
+- New `src/tissue/incisionEnds.ts` (+test): with `caseBuilder=1` the pad's halves close past the wound's ends (`incisionClosure`, 0.25 taper; `closedAbsX` shuts the gap), drawn undeformed there; edge tint removed past the ends. Display only; wound physics unchanged.
+- `BodyPartModel.ts`: shell side normals averaged (`smoothSideNormals`, caps keep theirs); notch rim tucks 0.03 under the pad's edge.
+- `skinSurface.ts`: the fine height ripple now repeats seamlessly per tile (whole waves); it left a step at every tile edge (all modes; visually tiny).
+- Langer lines hidden with the case builder: flat strips that stopped at the pad's edge and ignored the curve. Reversible; could be redrawn curved over the whole body part later.
+- Remaining: a very faint dotted hairline at the pad's edges and along the closed cut, visible only zoomed in (not shadows, not bump map; cause not found in ~10 min).
+- Checked: tsc, tissue/scene/visuals/fileSize tests, check-practice-setup, check-layout, forearm screenshots.
 
 ### 2026-12-05 — Claude — Build 0.378: skin texture continuous across the pad join
 
