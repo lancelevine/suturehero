@@ -75,6 +75,11 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-05 — Claude — Item 5 sized; daily summary
+
+- Animation loop (main.ts 618–775, ~158 lines / 23 kB) reads 117 identifiers defined earlier in main.ts. Moving it whole means a context object of ~117 fields: hours of work and a large conflict-prone diff. Plan: extract it in stages, one coherent phase per commit (instrument + camera poses; scene marks/displays; HUD and status text; render + profiler), each into a mounted module with its own per-frame function, checks after each (check-sandbox, check-layout, check-free-tying, check-demo short).
+- Daily summary (step back): (1) Slowdowns: the local dev server keeps dying between turns (restart each time); check-practice-setup fails when run in parallel locally; check-marker-rest flaked again in CI. (2) Simpler: body models are static display meshes; dog-ears are a model + cone, not simulated skin. (3) Right problem: the body models are crude (hand/face are generic shapes); asked Lance whether to improve them.
+
 ### 2026-12-05 — Claude — Build 0.375: feedback mode (`?feedback=1`)
 
 - New `src/ui/featureFeedback.ts` (+ DOM test): `SWITCHED_FEATURES` list (add new switches here), try-it links, 1–5 rating + comment, storage `suturehero.featureFeedback.v1`, JSON export (`suturehero-feature-feedback` v1, dates only). Mounted next to `mountCaseBuilder` in main.ts; CSS in style.css.
