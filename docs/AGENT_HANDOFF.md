@@ -9,6 +9,8 @@ entry when finishing.
 - **In progress:** Claude — Lance said start (2026-12-05). Work order: (1) case builder: 3D body-part models with skin/fat/muscle/bone (all sites, adjust later), incision length, curvature for all layers, knot slide in the course; (2) dog-ears at wound ends + sew-it-flat trainer; (3) suture memory per material; (4) built-in feedback mode for Lance; (5) split the animation loop out of main.ts. Reworks behind a switch; when blocked, move on and log the question.
 - **Plan:** *Work order* at the top of `ROADMAP.md` (agreed 2026-11-30). When working on its own, Claude posts a short daily summary in its session.
 - **Questions for Lance:**
+  - Dog-ears (0.373): score them, or keep as a note only?
+  - Body models (0.369): improve hand/face shapes and per-site layer thickness before item 2 continues? (asked in chat)
   1. (2026-12-02) Should reaching bone/tendon/muscle be a scored mistake, and should bone physically stop the needle? (Now: warning only.)
 - **Decisions (Lance, 2026-12-01, second set):** study exports keep dates only (done, 0.356); microscope tremor shown at 4× (done, 0.356); the 20-pass endurance run is enough (no longer wound); 3 throws stays the secure-knot rule for every material ("3 is good if done perfectly"); rig-guide gaps deferred; Lance works through the hardware checklist when he can.
 - **Decisions (Lance, 2026-12-01):** (1) five-domain scorecard: yes, to build — Bite placement (biteConsistency, biteDepth, biteShape, deadSpace, siteTargets, planVsActual, stitchOrder, stitchDensity), Knot quality (stitchOutcome, airKnot, unevenPull, knotPlacement, pullDirection, wrapPlacement, tailLength), Tissue handling (crushScore, edgePresentation, rotationScore, sawingPulls, cutThrough, driverGrip, threadCrimp), Closure result (gapScan, stepOff, edgeShear, healingOutlook), Efficiency (motion metrics, firstPassRate, needleHandling, tipCollisions, knotTimer); each shows its worst finding first and a bronze/silver/gold tier from the existing skill tiers, without changing the metrics; (2) vessel layer shares 30/60/10 and messages: approved;
@@ -72,6 +74,12 @@ entry when finishing.
      stereo with them. Needs real-camera testing by Lance.
 
 ## Log
+
+### 2026-12-05 — Claude — Build 0.373: dog-ears + sew-it-flat trainer (`?dogEars=1`, `?wound=dogear`)
+
+- New `src/gameplay/dogEar.ts` (+ test): per-end excess from short ellipse, long end gap, edge-step skew; each stitch within 0.4 units of the end takes up 0.05. `src/scene/DogEarCones.ts` (+ test). Wired in `woundExercises.ts` (ellipse note shows the dog-ear text when on); trainer is a Case wound option, no new button. `EllipseMarks` takes a ratio. METRICS.md regenerated.
+- Checked: tsc, src/scene + src/ui + dogEar tests (189), screenshot.
+- Question for Lance (added to Status): should dog-ears be scored? Currently a note only.
 
 ### 2026-12-05 — Claude — Build 0.372: knot slide in the course (`?knotSlide=1`)
 

@@ -8,7 +8,7 @@ simulator, not a validated benchmark, unless a line says otherwise. Distances ar
 millimetres in the simulator (27 mm per scene unit for skin; ~2.5 mm per unit under the microscope).
 Never treat these numbers as clinical assessments.
 
-86 metrics.
+87 metrics.
 
 ## airKnot
 
@@ -116,6 +116,22 @@ Dead space check (roadmap: "Dead space check"). The practice wound runs through 
 Tuning values (illustrative):
 
 - `DEAD_SPACE_SHARE` = 0.35
+
+## dogEar
+
+Source: `src/gameplay/dogEar.ts`
+
+Dog-ears at the wound ends (Lance, 2026-12-05; `?dogEars=1`). Excess skin that bunches at an end of a closure into a standing cone. Estimated per end (scene units of "excess"), from: - a short ellipse: below the usual 3:1, the edges are too long for the wound (`?wound=dogear` is a 2:1 ellipse for practice); - the last gap before the end being much longer than the average stitch spacing; - uneven steps between the two edges, summed toward that end. Each stitch within END_ZONE of the end takes up TAKEUP_PER_STITCH, so the trainer is "sew it flat": add stitches near the end, closer together, until the cone is gone. Illustrative model, not validated; shown as a note and a cone, not scored.
+
+Tuning values (illustrative):
+
+- `DOG_EAR_TRAINER_RATIO` = 2
+- `FLAT_ELLIPSE_RATIO` = 3
+- `SHORT_ELLIPSE_EXCESS` = 0.08
+- `END_GAP_SHARE` = 0.25
+- `END_ZONE` = 0.4
+- `TAKEUP_PER_STITCH` = 0.05
+- `FLAT_EXCESS` = 0.02
 
 ## driverGrip
 

@@ -9,6 +9,7 @@ export const CASE_WOUNDS: ReadonlyArray<{ value: string; label: string }> = [
   { value: 'jagged', label: 'Jagged laceration' },
   { value: 'stellate', label: 'Stellate wound' },
   { value: 'ellipse', label: 'Elliptical excision' },
+  { value: 'dogear', label: 'Dog-ear trainer (short ellipse)' },
 ];
 
 /** Incision lengths (gameplay/woundLength.ts), labelled in mm at 27 mm per scene unit. */

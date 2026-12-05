@@ -9,16 +9,16 @@ export const ELLIPSE_RATIO = 3;
 const OUTLINE_POINTS = 96;
 
 /** Half-length along the wound (z) and half-width across it (x), scene units. */
-export function ellipseAxes(ends: { min: number; max: number } = WOUND_ENDS) {
+export function ellipseAxes(ends: { min: number; max: number } = WOUND_ENDS, ratio = ELLIPSE_RATIO) {
   const halfLength = (ends.max - ends.min) / 2;
-  return { halfLength, halfWidth: halfLength / ELLIPSE_RATIO };
+  return { halfLength, halfWidth: halfLength / ratio };
 }
 
 export class EllipseMarks {
   readonly root = new THREE.Group();
-  constructor(surfaceY: number) {
+  constructor(surfaceY: number, ratio = ELLIPSE_RATIO) {
     this.root.name = 'ellipse-marks';
-    const { halfLength, halfWidth } = ellipseAxes();
+    const { halfLength, halfWidth } = ellipseAxes(WOUND_ENDS, ratio);
     const points = Array.from({ length: OUTLINE_POINTS + 1 }, (_, i) => {
       const t = (i / OUTLINE_POINTS) * Math.PI * 2;
       return new THREE.Vector3(Math.sin(t) * halfWidth, surfaceY + 0.004, Math.cos(t) * halfLength);

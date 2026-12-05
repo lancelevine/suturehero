@@ -258,3 +258,4 @@ Moved here from the handoff Status block on 2026-11-27; details are in
 - [ ] Build 0.370: with `?caseBuilder=1`, Setup → Case → Length short/long: the orange wound-end marks and the course stitch positions should follow.
 - [ ] Build 0.371: `?caseBuilder=1&siteCurvature=1`, hand site: muscle and bone under the pad curve with the skin.
 - [ ] Build 0.372: `?knotSlide=1`, guided course: after Next stitch, grab a finished knot with closed forceps and slide it sideways; restart the course and check nothing odd remains.
+- [ ] Build 0.373: `?caseBuilder=1&wound=dogear`: cones at both ends; add stitches near one end until its cone disappears. Does the amount of work feel right?

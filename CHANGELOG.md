@@ -5,6 +5,11 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.373 — Dog-ears and a dog-ear trainer (behind a switch)
+
+- With `?dogEars=1`, a skin cone stands at a wound end when the closure leaves excess skin there: a short ellipse, a long last gap before the end, or uneven steps between the two edges. Stitches placed close to that end flatten it; the instruction line says which end needs one. Illustrative model, not scored.
+- **Dog-ear trainer**: Setup → Case → Wound → “Dog-ear trainer (short ellipse)” (`?caseBuilder=1&wound=dogear`) gives a 2:1 ellipse whose ends bunch until you sew them flat.
+
 ## Build 0.372 — Slide finished knots in the guided course (behind a switch)
 
 - With `?knotSlide=1`, the knots of finished course stitches can be grabbed with closed forceps and slid off the incision, as in the Sandbox. Approximate: the frozen loop turns about its centre.
