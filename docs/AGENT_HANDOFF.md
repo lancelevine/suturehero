@@ -75,6 +75,12 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-05 — Claude — Build 0.374: suture memory (`?sutureMemory=1`)
+
+- New `src/suture/sutureMemory.ts` (+ test): memory share prolene 1, nylon 0.9, monocryl 0.5, silk 0; ×0.8 per completed pass; rest sagitta span²/(8R), R 0.55 units. `ThreadStrand.memoryShare` (needle strand only) stops the shallow-bend smoothing short of straight by that sagitta; `PracticeSession.update` sets it (skin only).
+- Measured at rest (scratchpad zig2 probe): mean bend 5.7° off → 9.2° Prolene, 7.7° Monocryl, 5.2° silk; max bend 33° → 14°.
+- Checked: tsc; src/suture, knot, gameplay, tissue, scene + freeKnotDemo (596 tests).
+
 ### 2026-12-05 — Claude — Build 0.373: dog-ears + sew-it-flat trainer (`?dogEars=1`, `?wound=dogear`)
 
 - New `src/gameplay/dogEar.ts` (+ test): per-end excess from short ellipse, long end gap, edge-step skew; each stitch within 0.4 units of the end takes up 0.05. `src/scene/DogEarCones.ts` (+ test). Wired in `woundExercises.ts` (ellipse note shows the dog-ear text when on); trainer is a Case wound option, no new button. `EllipseMarks` takes a ratio. METRICS.md regenerated.

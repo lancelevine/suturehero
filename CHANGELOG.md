@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.374 — Suture memory (behind a switch)
+
+- With `?sutureMemory=1`, the needle's thread keeps a loose packet curl (about 15 mm radius) at rest instead of relaxing straight: strongest for Prolene and nylon, less for Monocryl, none for silk. The curl eases with each pass. Knot strands are unchanged, so tying and knot security (3 throws) are not affected. Illustrative values.
+
 ## Build 0.373 — Dog-ears and a dog-ear trainer (behind a switch)
 
 - With `?dogEars=1`, a skin cone stands at a wound end when the closure leaves excess skin there: a short ellipse, a long last gap before the end, or uneven steps between the two edges. Stitches placed close to that end flatten it; the instruction line says which end needs one. Illustrative model, not scored.

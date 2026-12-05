@@ -1,3 +1,4 @@
+import {restSagitta} from './sutureMemory';
 import {PRACTICE_SETUP} from '../setup/PracticeSetup';
 import { StrandContact } from './StrandContact';
 import { SOFT_BEND_STIFFNESS, STIFF_BEND_STIFFNESS } from './threadStiffness';
@@ -7,6 +8,8 @@ export type StrandObstacle=(points:THREE.Vector3[],previous:THREE.Vector3[],pinn
 export class ThreadStrand {
   /** Smooth shallow bends by moving the middle point (suture/threadStiffness.ts); only the needle's resting thread uses it, never knot strands. */
   smoothShallowBends=false;
+  /** Suture memory (suture/sutureMemory.ts): share of the packet curl kept at rest; 0 = relax straight. Needle thread only. */
+  memoryShare=0;
   tissueContact?:StrandObstacle;
   internalDamping=0;
   readonly points: THREE.Vector3[];
@@ -169,7 +172,11 @@ export class ThreadStrand {
       // neighbours' midpoint instead of pushing the neighbours apart, which on slack thread only
       // compressed it into coils. Sharp folds keep the original limit.
       if(this.smoothShallowBends&&distance>=minimum&&!anchors.has(i)){
-        const mid=this.delta.addVectors(a,b).multiplyScalar(.5).sub(this.points[i]).multiplyScalar(STIFF_BEND_STIFFNESS*PRACTICE_SETUP.suture.bend);
+        const mid=this.delta.addVectors(a,b).multiplyScalar(.5).sub(this.points[i]);
+        // With memory, the rest shape keeps a loose curl: stop short of the midpoint by the curl's sagitta, on the side the thread already bends.
+        const sagitta=this.memoryShare>0?restSagitta(span,this.memoryShare):0,bend=mid.length();
+        if(sagitta>0&&bend>1e-9)mid.multiplyScalar(Math.max(0,bend-sagitta)/bend);
+        mid.multiplyScalar(STIFF_BEND_STIFFNESS*PRACTICE_SETUP.suture.bend);
         this.applyContactCorrection(i,mid.clone());
         continue;
       }
