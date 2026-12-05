@@ -121,7 +121,7 @@ Tuning values (illustrative):
 
 Source: `src/gameplay/dogEar.ts`
 
-Dog-ears at the wound ends (Lance, 2026-12-05; `?dogEars=1`). Excess skin that bunches at an end of a closure into a standing cone. Estimated per end (scene units of "excess"), from: - a short ellipse: below the usual 3:1, the edges are too long for the wound (`?wound=dogear` is a 2:1 ellipse for practice); - the last gap before the end being much longer than the average stitch spacing; - uneven steps between the two edges, summed toward that end. Each stitch within END_ZONE of the end takes up TAKEUP_PER_STITCH, so the trainer is "sew it flat": add stitches near the end, closer together, until the cone is gone. Illustrative model, not validated; shown as a note and a cone, not scored.
+Dog-ears at the wound ends (Lance, 2026-12-05; `?dogEars=1`). Excess skin that bunches at an end of a closure into a standing cone. Estimated per end (scene units of "excess"), from: - a short ellipse: below the usual 3:1, the edges are too long for the wound (`?wound=dogear` is a 2:1 ellipse for practice); - the last gap before the end being much longer than the average stitch spacing; - uneven steps between the two edges, summed toward that end. Each stitch within END_ZONE of the end takes up TAKEUP_PER_STITCH, so the trainer is "sew it flat": add stitches near the end, closer together, until the cone is gone. Illustrative model, not validated; shown as a note and a cone, and scored under Closure result (Lance 2026-12-05): good when both ends are flat, fair up to FAIR_DOG_EAR_EXCESS, poor beyond.
 
 Tuning values (illustrative):
 
@@ -131,6 +131,7 @@ Tuning values (illustrative):
 - `END_GAP_SHARE` = 0.25
 - `END_ZONE` = 0.4
 - `TAKEUP_PER_STITCH` = 0.05
+- `FAIR_DOG_EAR_EXCESS` = 0.06
 - `FLAT_EXCESS` = 0.02
 
 ## driverGrip

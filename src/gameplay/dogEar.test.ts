@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { crossingStitchCount, describeDogEars, dogEarRequested, dogEars, END_ZONE } from './dogEar';
+import { crossingStitchCount, describeDogEars, dogEarFinding, dogEarRequested, dogEars, END_ZONE } from './dogEar';
 
 const ends = { min: -1.1, max: 1.1 };
 const stitch = (z: number, skew = 0) => ({ entry: { x: 0.2, z }, exit: { x: -0.2, z: z + skew } });
@@ -41,5 +41,17 @@ describe('dogEars', () => {
     expect(dogEarRequested('?dogEars=1')).toBe(true);
     expect(dogEarRequested('')).toBe(false);
     expect(describeDogEars({ near: { excess: 0.1, endStitches: 0 }, far: { excess: 0, endStitches: 2 } }, 27, 3)).toBe('Dog-ears: near end: dog-ear (2.7 mm excess) · add a stitch close to the end · far end flat');
+  });
+});
+
+describe('dogEarFinding', () => {
+  const end = (excess: number) => ({ excess, endStitches: 0 });
+  it('grades the worse end', () => {
+    expect(dogEarFinding({ near: end(0), far: end(0) }, 27, 3)?.level).toBe('good');
+    expect(dogEarFinding({ near: end(0.04), far: end(0) }, 27, 3)?.level).toBe('fair');
+    expect(dogEarFinding({ near: end(0), far: end(0.1) }, 27, 3)).toEqual({ metric: 'dogEar', level: 'poor', text: 'Dog-ear: 2.7 mm excess at an end' });
+  });
+  it('waits for a crossing stitch', () => {
+    expect(dogEarFinding({ near: end(0.2), far: end(0.2) }, 27, 0)).toBeNull();
   });
 });

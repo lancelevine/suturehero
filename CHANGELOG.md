@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.380 — Dog-ears are scored
+
+- With dog-ears on (`?dogEars=1`, or the dog-ear trainer wound), the Sandbox scorecard's *Closure result* area now grades the wound ends: good when both lie flat, fair for a small dog-ear (up to about 1.6 mm excess), poor beyond. The estimate is illustrative, not validated.
+
 ## Build 0.379 — The incision has two ends
 
 - With `?caseBuilder=1`, the cut now stops at both ends of the wound; the skin beyond is whole instead of split to the edge of the pad.

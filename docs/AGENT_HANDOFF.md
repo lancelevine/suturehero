@@ -57,7 +57,6 @@ entry when finishing.
   - The Demo fails below about 20 fps (a wrap is lost at 15 fps), on every engine.
 - **Lance's decisions (2026-11-28):** see the log entry of that date (build order, forehand = right-to-left, landmark as a separate centred exercise, body-site sliders with presets that look like the body part, vessel count by circumference + spacing, phone camera below the scene).
 - **Next up (proposed, not started):**
-  - Score dog-ears (Lance 2026-12-05: yes). Add to the case/course score from `gameplay/dogEar.ts`; regenerate docs/METRICS.md.
   1. Split the 2026-11-28 feature wiring back out of `src/main.ts` (ghost replay, patency test,
      exercises, notes) into mount functions in their modules.
   2. Larger roadmap items left: thread loop topology (locks drawn through loops), buried and
@@ -73,6 +72,12 @@ entry when finishing.
      stereo with them. Needs real-camera testing by Lance.
 
 ## Log
+
+### 2026-12-05 — Claude — Build 0.380: dog-ears scored
+
+- Lance: score dog-ears (yes). `dogEarFinding` in `gameplay/dogEar.ts` (good = both ends flat, fair ≤ `FAIR_DOG_EAR_EXCESS` 0.06 ≈ 1.6 mm, poor beyond; null before a crossing stitch); metric `dogEar` added to *Closure result* in `scorecard.ts`; registered via `pageFindings` in `ui/woundExercises.ts` only when dog-ears are on. METRICS.md regenerated. Thresholds illustrative.
+- Checked: tsc, src/gameplay + src/ui + src/docs tests (399 passed).
+- Lance to check: dog-ear trainer (`caseBuilder=1&wound=dogear`) → Sandbox scorecard shows the dog-ear line.
 
 ### 2026-12-05 — Claude — Build 0.379: incision with two ends, pad seam cleanup (case builder)
 

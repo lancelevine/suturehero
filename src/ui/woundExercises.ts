@@ -9,7 +9,8 @@ import { CornerFlapMarks } from '../scene/CornerFlapMarks';
 import { PurseStringRing } from '../scene/PurseStringRing';
 import { EllipseMarks, ELLIPSE_RATIO } from '../scene/EllipseMarks';
 import { DogEarCones } from '../scene/DogEarCones';
-import { crossingStitchCount, describeDogEars, DOG_EAR_TRAINER_RATIO, dogEarRequested, dogEars } from '../gameplay/dogEar';
+import { crossingStitchCount, describeDogEars, DOG_EAR_TRAINER_RATIO, dogEarFinding, dogEarRequested, dogEars } from '../gameplay/dogEar';
+import { pageFindings } from '../gameplay/findingRegistry';
 import { WOUND_ENDS } from '../gameplay/stitchOrder';
 import { ApexMarks } from '../scene/ApexMarks';
 
@@ -64,6 +65,7 @@ export function mountWoundExercises({ scene, tissue, session, onSkin }: WoundExe
     dogEarCones.root.visible = onSkin();
     dogEarCones.update(state.near.excess, state.far.excess);
   }, APEX_VISIBILITY_MS);
+  if (dogEarsOn) pageFindings.register(() => dogEarFinding(dogEarState(), SCENE_MM_PER_UNIT, crossingStitchCount(session.freePass.passes)));
   const undermined = !!PRACTICE_SETUP.skin.undermined;
   mountReloadToggle({ id: 'undermine', param: 'undermined', value: '1', labelOn: 'Undo undermining', labelOff: 'Undermine edges', title: 'Free the wound edges before closing: they come together under less tension' });
   const purse = mountReloadToggle({ id: 'purse-exercise', param: 'exercise', value: 'purse', labelOn: 'End purse-string', labelOff: 'Purse-string exercise' });
