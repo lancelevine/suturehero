@@ -1,17 +1,16 @@
 import {devTestFlag} from './input/testHooks';import {knotEngineEntry} from './knot/engines';
 import {pageFindings} from './gameplay/findingRegistry';import {mountCaseBuilder} from './ui/caseBuilder';import {mountKnotSlide,GUIDED_LOOP_DEPTH} from './scene/knotSlide';import {mountVesselAnastomosis} from './ui/vesselAnastomosis';import {mountSkillChecks} from './ui/skillChecks';import {mountVesselEndTools} from './ui/vesselEndTools';import {mountKnotTechniqueNotes} from './ui/knotTechniqueNotes';import {MovingWound} from './gameplay/movingWound';import {mountCourseScorecard} from './ui/courseScorecard';import {mountEnduranceChart} from './ui/enduranceChart';import {knotTimeFinding,countFinding,crushFinding,edgePresentationFinding,rotationFinding,tailLengthFinding,airKnotFinding,knotPlacementFinding,pullFinding,threadCrimpFinding,unevenPullFinding,wrapFinding} from './gameplay/scorecardFindings';
-import {IdealSuturePath} from './scene/IdealSuturePath';
+import {mountSkinOverlays} from './scene/skinOverlays';
 import {SKIN_SURFACE_Y} from './tissue/FreeNeedlePass';
 import {mountPracticeHud} from './ui/practiceHud';
 import {MICRO_MM_PER_UNIT,SCENE_MM_PER_UNIT} from './setup/sceneScale';
-import {setAttr,setData,setDisabled,setHidden,setText} from './ui/setText';
-import {markStitchSteps,skinTractionText,updateCourseButtons,updateSandboxViewTools,updateTensionPanel} from './ui/practicePanels';
+import {setData,setDisabled,setHidden,setText} from './ui/setText';
+import {markStitchSteps,skinTractionText,updateSandboxViewTools,updateTensionPanel} from './ui/practicePanels';
 import {cachedQuery} from './ui/cachedQuery';import {mountCoursePanel,setPlanText} from './ui/coursePanel';
 import {mountIphoneStart} from './ui/iphoneStart';
 import {cameraMode as deviceCameraMode} from './input/cameraDevices';
 import {mountDemoControl,type DemoControl} from './ui/demoControl';
 import {ReplayController} from './scene/ReplayController';
-import {describeSpacing,summarizeSandbox} from './gameplay/sandboxSummary';
 import {mountSandboxSummaryPanel} from './ui/SandboxSummaryPanel';
 import {formatMm} from './setup/sceneScale';
 import {mountProductionMode} from './ui/productionMode';
@@ -30,7 +29,6 @@ import './ui/workspace.css';
 import {trackedInstrumentRotation} from './input/trackingFrame';
 import {EpidermalAlignmentGuide} from './scene/EpidermalAlignmentGuide';
 import {CrossSectionView} from './scene/CrossSectionView';
-import {DEFAULT_BITE_WIDTH} from './tissue/BitePlan';
 import {CompletedStitchesView} from './scene/CompletedStitchesView';
 import {MICRO_TARGETS,microProfile,resolveMicroTarget,setClampSpread} from './environments/MicroTargets';
 import {AclandClamp} from './scene/AclandClamp';
@@ -81,32 +79,21 @@ import {mountPracticeModes} from './ui/practiceModes';
 import {captureCanvas,createViewSnapshot} from './ui/viewSnapshot';
 import {describeVesselKnots} from './gameplay/vesselKnots';
 import {mountVesselChecks} from './ui/vesselChecks';
-import {gapScan,type OpenSpan} from './gameplay/gapScan';
-import {guideConsistency} from './scene/IdealSuturePath';
-import {stitchSquareOffDeg} from './gameplay/sandboxSummary';
-import {GapScanView} from './scene/GapScanView';
-import {describeStepOffs} from './gameplay/stepOff';
 import {vesselBiteNote} from './gameplay/vesselLayers';
 import {AIR_KNOT_WARNING,AirKnotWatcher} from './gameplay/airKnot';
 import {describeVesselEversion} from './gameplay/stitchOutcome';
-import {describeKnotPlacement,knotPoint,knotSide,type KnotSide} from './gameplay/knotPlacement';
+import {knotPoint,knotSide,type KnotSide} from './gameplay/knotPlacement';
 import {describeVesselCount} from './gameplay/vesselStitchCount';
 import {describeLandmark} from './gameplay/landmark';
 import {describeTensionHold} from './gameplay/tensionHold';
-import {LandmarkLine} from './scene/LandmarkLine';
 import {BODY_SITES} from './environments/bodySites';
 import {BreakMonitor,describePull,resolveSize} from './gameplay/sutureStrength';
-import {loadShares} from './tissue/loadSharing';
-import {StitchAges} from './tissue/skinRelaxation';
-import {TissueTensionView} from './scene/TissueTensionView';
 import {describeNerveAlignment,describeVesselTwist,startingTwist} from './gameplay/nerveAlignment';
 import {describeUnequalEdges} from './gameplay/unequalEdges';
-import {UnequalEdgeMarks} from './scene/UnequalEdgeMarks';
 import {loadSoundOn,saveSoundOn,SoundCues} from './ui/sound';
 import {describeTail,tailLengthMm} from './gameplay/tailLength';
 import {loadBests,recordBest} from './gameplay/personalBest';
 import {describePlan} from './gameplay/planVsActual';
-import {PlanMarks} from './scene/PlanMarks';
 import {mountFirstRun,mountFirstRunReplay} from './ui/firstRun';import {mountProblemReport} from './ui/problemReport';
 import {MistakeLog,mountReplayTimeline} from './ui/replayTimeline';
 import {describeEndurance,EnduranceDrift} from './gameplay/endurance';
@@ -134,7 +121,7 @@ try {
   // Sandbox session summary, targets, progress and export (ui/SandboxSummaryPanel.ts).
   {const review=document.querySelector('#workspace-session-review');const host=document.createElement('div');if(review)review.querySelector('summary')?.after(host);else document.querySelector('.exercise-feedback')?.after(host);
    // Mounted after the session exists (it is created further down this setup).
-   setTimeout(()=>mountSandboxSummaryPanel(host,{openSpans:()=>openSpans,plannedZ:()=>plannedZ,snapshot:requestSnapshot,skillReport:()=>exportSkillReport(),firstPass:()=>({backOuts:session.freePass.backOuts,undone:session.freePass.undonePasses}),active:()=>session.sandbox||session.canFinishSandboxStitch||session.freePass.passes.length>0,passes:()=>session.freePass.passes,torn:()=>session.freePass.torn,stitches:()=>session.course.active?[]:session.course.completed.map(r=>({siteZ:r.site.siteZ,review:r.review,mismatch:r.site.mismatch})),build:()=>document.querySelector('.version')?.textContent??'',stitchRecords:()=>session.course.completed.map(r=>({number:r.number,review:r.review,meta:r.meta})),sessionSeconds:()=>session.clock.secondsSoFar}),0);}
+   setTimeout(()=>mountSandboxSummaryPanel(host,{openSpans:()=>skinOverlays.openSpans(),plannedZ:()=>plannedZ,snapshot:requestSnapshot,skillReport:()=>exportSkillReport(),firstPass:()=>({backOuts:session.freePass.backOuts,undone:session.freePass.undonePasses}),active:()=>session.sandbox||session.canFinishSandboxStitch||session.freePass.passes.length>0,passes:()=>session.freePass.passes,torn:()=>session.freePass.torn,stitches:()=>session.course.active?[]:session.course.completed.map(r=>({siteZ:r.site.siteZ,review:r.review,mismatch:r.site.mismatch})),build:()=>document.querySelector('.version')?.textContent??'',stitchRecords:()=>session.course.completed.map(r=>({number:r.number,review:r.review,meta:r.meta})),sessionSeconds:()=>session.clock.secondsSoFar}),0);}
   /** How long the "tissue torn" message stays (ms), and the torn passes already announced. */
   const TORN_MESSAGE_MS=3500;let tornSeen=0,tornMessageUntil=0,cutSeen=0,cutMessageUntil=0;view.scene.add(passMarks.root);
   const tipMarkers=new TipMarkers([{root:tools[0].root,color:0x65d8c1},{root:tools[1].root,color:0xe65353}]);view.scene.add(tipMarkers.root);
@@ -289,13 +276,7 @@ try {
     if(session.positionForceps() && session.positioningSkin){closeUp=true;closeUpButton.setAttribute('aria-pressed','true');closeUpButton.textContent='Wide view';view.edgeCloseUp(session.eversion.target);}
   });
   const passGuide=new PassGuide(session.pass); view.scene.add(passGuide.root);
-  // Dashed cyan ideal suture line along the wound (src/scene/IdealSuturePath.ts).
-  const idealPath=new IdealSuturePath(SKIN_SURFACE_Y); view.scene.add(idealPath.root);
-  // Landmark alignment exercise (src/gameplay/landmark.ts): a centred line the first stitch must meet.
-  const landmarkLine=new LandmarkLine(SKIN_SURFACE_Y); view.scene.add(landmarkLine.root);
   const landmarkButton=document.querySelector<HTMLButtonElement>('#landmark-exercise')!;
-  // Unequal-edges exercise (src/gameplay/unequalEdges.ts): guide dots and graded bite steps.
-  const unequalMarks=new UnequalEdgeMarks(SKIN_SURFACE_Y); view.scene.add(unequalMarks.root);
   const unequalButton=document.querySelector<HTMLButtonElement>('#unequal-exercise')!;
   // Endurance run (src/gameplay/endurance.ts): 20 passes, precision drift first → last five.
   const enduranceButton=document.querySelector<HTMLButtonElement>('#endurance-exercise')!;
@@ -338,7 +319,6 @@ try {
   if(leftHanded)for(const span of Array.from(document.querySelectorAll('.legend span'))){const text=span.lastChild;if(text?.nodeType===Node.TEXT_NODE)text.textContent=text.textContent!.replace('Left forceps','Right forceps').replace('Right needle driver','Left needle driver');}
   const stayTensionNote=vesselChecks.notes.stayTension;
   /** Site tension at or above which fat bulges into open stretches of the wound. */
-  const FAT_BULGE_TENSION=1.2;
   // Langer's lines (environments/langerLines.ts): faint skin tension lines for the chosen body site.
   {const lines=new LangerLinesView(SKIN_SURFACE_Y,langerAngle(PRACTICE_SETUP.skin.site?.id));view.scene.add(lines.root);}
   // Redoing a bad stitch (roadmap): cut out the newest Sandbox stitch; its edges spring apart again.
@@ -352,15 +332,9 @@ try {
   const showLandmarkState=()=>{landmarkButton.setAttribute('aria-pressed',String(landmarkExercise));landmarkButton.textContent=landmarkExercise?'End landmark exercise':'Landmark exercise';};
   showLandmarkState();
   landmarkButton.addEventListener('click',()=>{landmarkExercise=!landmarkExercise;const url=new URL(location.href);if(landmarkExercise)url.searchParams.set('exercise','landmark');else url.searchParams.delete('exercise');history.replaceState(null,'',url);showLandmarkState();landmarkButton.blur();});
-  // Gap scan after a finished 3-stitch session (src/gameplay/gapScan.ts); recomputed only when the stitch sites change.
-  const gapScanView=new GapScanView(SKIN_SURFACE_Y); view.scene.add(gapScanView.root);
-  // Tension heatmap around each tied stitch (src/scene/TissueTensionView.ts).
-  const tensionView=new TissueTensionView(SKIN_SURFACE_Y); view.scene.add(tensionView.root);
-  // Skin that relaxes under load (tissue/skinRelaxation.ts): each tied stitch's tension fades over a minute or two.
-  const stitchAges=new StitchAges();
   // Plan vs actual (src/gameplay/planVsActual.ts): click spots on the skin while planning, compare with the passes.
-  const planMarks=new PlanMarks(SKIN_SURFACE_Y); view.scene.add(planMarks.root);
   const plannedZ:number[]=[];let planning=false;
+  const skinOverlays=mountSkinOverlays({scene:view.scene,getSession:()=>session,exam,landmarkExercise:()=>landmarkExercise,unequalExercise:()=>unequalExercise,plannedZ});
   {const toolsBar=document.querySelector('.workspace-view-tools');
    const planButton=document.createElement('button');planButton.type='button';planButton.className='plan-toggle';
    const clearButton=document.createElement('button');clearButton.type='button';clearButton.textContent='Clear plan';clearButton.hidden=true;
@@ -378,7 +352,6 @@ try {
     const hit=ray.intersectObject(tissue.root,true)[0];
     if(hit&&Math.abs(hit.point.x)<0.8){plannedZ.push(hit.point.z+session.course.siteZ);plannedZ.sort((a,b)=>a-b);label();}
    });}
-  let scannedSites:readonly unknown[]|null=null,openSpans:OpenSpan[]=[];
   // Sandbox: put the needle back at its starting point, cancelling a pass in progress (completed passes stay).
   view.scene.add(replay.paths);
   let demo:DemoControl|null=null;
@@ -674,13 +647,7 @@ try {
     }
     setData((frameQuery('#stitch-stage') as HTMLElement),'complete',String(assessment.complete||assessment.labFinished));
     // Strand tension meters and cue (src/ui/practicePanels.ts).
-    idealPath.update(session.environment.id==='skin'&&!exam,session.course.siteZ);
-    idealPath.setConsistency(guideConsistency(session.freePass.passes.filter(p=>p.exit&&!p.torn).map(p=>({entryAngleDeg:p.entryAngleDeg,squareOffDeg:stitchSquareOffDeg(p.entry,p.exit!)}))));
-    landmarkLine.update(landmarkExercise&&session.environment.id==='skin',session.course.siteZ);
-    unequalMarks.update(unequalExercise&&session.environment.id==='skin',session.course.siteZ);
-    {const sites=session.course.tissueSites,show=session.environment.id==='skin'&&(session.course.finished||session.sandbox&&sites.length>=2);if(show&&sites!==scannedSites){scannedSites=sites;openSpans=gapScan(sites);}gapScanView.update(show?openSpans:[],session.course.siteZ,(PRACTICE_SETUP.skin.site?.tension??1)>=FAT_BULGE_TENSION);}
-    tensionView.update(session.course.tissueSites,session.course.siteZ,session.environment.id==='skin',(()=>{const zs=session.course.tissueSites.map(site=>site.siteZ),shares=loadShares(zs);return stitchAges.factors(zs,session.clock.secondsSoFar).map((r,i)=>r*shares[i]);})());
-    planMarks.update(plannedZ,session.course.siteZ,session.environment.id==='skin');
+    skinOverlays.update();
     sampleSkill();
     updateTensionPanel(frameQuery,session.freeKnot.active?session.freeKnot:null);
     const edge=session.eversion;

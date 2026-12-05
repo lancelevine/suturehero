@@ -75,6 +75,11 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-05 — Claude — Loop split stage 2: skin overlays out of main.ts
+
+- New `src/scene/skinOverlays.ts`: `mountSkinOverlays(...)` creates and updates the ideal path, landmark line, unequal-edge marks, gap scan, tension heatmap (with skin relaxation) and plan marks (moved unchanged); exposes `openSpans()` for the sandbox summary. Also removed imports main.ts no longer uses after stages 1–2. main.ts 757 → 724 lines (limit 758 → 725).
+- Checked: tsc, fileSize, check-sandbox, check-layout, check-course-export, check-free-tying.
+
 ### 2026-12-05 — Claude — Loop split stage 1: course panel out of main.ts
 
 - New `src/ui/coursePanel.ts`: `mountCoursePanel(...)` owns the bite/position inputs and the per-frame plan/course panel update (moved unchanged); `setPlanText` exported from it. main.ts 777 → 757 lines; fileSize limit 778 → 758. No build bump (no user-visible change).
