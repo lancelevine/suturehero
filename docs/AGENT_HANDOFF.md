@@ -75,6 +75,12 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-05 — Claude — Loop split stage 3b: camera poses out of main.ts
+
+- New `src/input/cameraPoseStore.ts` (+ test): `CameraPoseStore` holds the latest pose per instrument, the TrackedPositionBridge per instrument (reset / align on neutral) and the per-frame smoothing (`apply`, moved unchanged; magic numbers named). main.ts keeps a one-line `applyCameraPose` wrapper. main.ts 714 → 693 lines (limit 715 → 694).
+- Checked: tsc, unit tests, fileSize, check-tracking-motion, check-calibration-ui, check-guided-calibration, check-marker-rest, check-neutral-placement, check-marker-motion, check-stereo-motion.
+- Next: HUD/instruction text block, then render.
+
 ### 2026-12-05 — Claude — Loop split stage 3a: jaw-sensor readings out of main.ts
 
 - New `src/input/jawSensorReadings.ts` (+ test): `JawSensorReadings` receives jaw-opening messages and applies fresh ones (< 350 ms) to forceps, driver and scissors each frame (moved unchanged). main.ts 724 → 714 lines (limit 725 → 715).

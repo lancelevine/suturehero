@@ -1,0 +1,23 @@
+import * as THREE from 'three';
+import { expect, it } from 'vitest';
+import { CAMERA_POSE_MAX, CameraPoseStore, POSE_MAX_AGE_MS } from './cameraPoseStore';
+
+const pose = (x: number, seenAt: number, shared = true) => ({ position: new THREE.Vector3(x, 1, 0), quaternion: new THREE.Quaternion(), seenAt, shared });
+
+it('moves an instrument toward a fresh shared pose, clamped and offset', () => {
+  const store = new CameraPoseStore();
+  const object = new THREE.Object3D();
+  store.set('forceps', pose(9, 1000));
+  for (let i = 0; i < 200; i++) store.apply('forceps', object, 1 / 60, new THREE.Vector3(0.5, 0, 0), 1000);
+  expect(object.position.x).toBeCloseTo(CAMERA_POSE_MAX.x - 0.5, 2);
+});
+
+it('ignores stale poses and forgets reset ones', () => {
+  const store = new CameraPoseStore();
+  const object = new THREE.Object3D();
+  store.set('forceps', pose(1, 0));
+  store.apply('forceps', object, 1 / 60, null, POSE_MAX_AGE_MS + 1);
+  expect(object.position.x).toBe(0);
+  store.reset('forceps');
+  expect(store.get('forceps')).toBeUndefined();
+});

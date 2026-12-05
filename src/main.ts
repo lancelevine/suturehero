@@ -20,13 +20,12 @@ import {HeldInstrumentDisplay} from './scene/heldInstrumentDisplay';
 import {viewInLab} from './trackingLab/liveView';
 import {mountTrackingStatusBadge} from './ui/TrackingStatusBadge';
 import {trackingPerformance as perf} from './diagnostics/TrackingPerformance';
-import {TrackedPositionBridge} from './input/TrackedPositionBridge';
+import {CameraPoseStore} from './input/cameraPoseStore';
 import {TRACKING_MESSAGE,isTrackingStatus,parseTrackingFps,parseTrackingPose,type TrackedInstrument} from './input/trackingMessages';
 import {mountWorkspaceLayout} from './ui/WorkspaceLayout';
 import {mountCalibrationPanel} from './ui/InstrumentCalibrationPanel';
 import {instrumentCalibration} from './input/InstrumentCalibration';
 import './ui/workspace.css';
-import {trackedInstrumentRotation} from './input/trackingFrame';
 import {EpidermalAlignmentGuide} from './scene/EpidermalAlignmentGuide';
 import {CrossSectionView} from './scene/CrossSectionView';
 import {CompletedStitchesView} from './scene/CompletedStitchesView';
@@ -103,7 +102,6 @@ import {describeVesselBites} from './gameplay/vesselBite';
 const app=document.querySelector<HTMLDivElement>('#app')!;
 /** User-facing build number: bump for each user-visible change (AGENTS.md → Versioning). */
 /** Camera-driven instruments stay inside this box (scene units); allocated once, not per frame. */
-const CAMERA_POSE_MIN=new THREE.Vector3(-4,.15,-3),CAMERA_POSE_MAX=new THREE.Vector3(4,4,4);
 const APP_BUILD='0.375';
 app.innerHTML=practicePageMarkup({build:APP_BUILD,buildInfo:__SUTUREHERO_BUILD__,revision:__SUTUREHERO_REVISION__});
 const workspaceLayout=mountWorkspaceLayout(app);
@@ -399,9 +397,7 @@ try {
   // Camera mode embeds the existing diagnostic lab; both pages share its
   // proven solver and camera controls rather than creating a second tracker.
   type CameraInstrument=TrackedInstrument;
-  type CameraPose={position:THREE.Vector3;quaternion:THREE.Quaternion;seenAt:number;shared?:boolean;unitsPerMm?:number};
-  const cameraPoses=new Map<CameraInstrument,CameraPose>();
-  const cameraOrigins=new Map<CameraInstrument,TrackedPositionBridge>();
+  const cameraPoses=new CameraPoseStore();
   const cameraToggle=document.querySelector<HTMLButtonElement>('#camera-tracking-toggle')!;
   const cameraPanel=document.querySelector<HTMLElement>('#camera-tracking-panel')!;
   let trackingModuleLoaded=false;
@@ -414,15 +410,15 @@ try {
   let cameraEnabled=false;
   // Setup check (input/setupCheck.ts): which markers are not seen, or seen by one camera only.
   // Only once tracking has produced data: an open camera panel with no camera started is not a setup problem yet.
-  const setupCheckNote=()=>{if(!cameraEnabled||!cameraPoses.size)return '';const now=performance.now();const state=(name:CameraInstrument)=>{const p=cameraPoses.get(name);return {seenAgoMs:p?now-p.seenAt:null,stereo:!!p?.shared};};
-   const expectStereo=[...cameraPoses.values()].some(p=>p.shared&&now-p.seenAt<5000);
+  const setupCheckNote=()=>{if(!cameraEnabled||!cameraPoses.poses.size)return '';const now=performance.now();const state=(name:CameraInstrument)=>{const p=cameraPoses.get(name);return {seenAgoMs:p?now-p.seenAt:null,stereo:!!p?.shared};};
+   const expectStereo=[...cameraPoses.poses.values()].some(p=>p.shared&&now-p.seenAt<5000);
    const text=describeSetupCheck(setupCheck({forceps:state('forceps'),needleDriver:state('needleDriver')},expectStereo,{forceps:'forceps',needleDriver:'needle driver'}));return text?text+' · ':'';};
   const setCameraMode=async(enabled:boolean)=>{
    cameraEnabled=enabled;cameraToggle.setAttribute('aria-pressed',String(enabled));cameraToggle.setAttribute('aria-expanded',String(enabled));
    cameraToggle.textContent='Camera';
    cameraPanel.style.display=enabled?'flex':'none';cameraPanel.hidden=!enabled;
    if(enabled)workspaceLayout.openSetup();else document.body.classList.remove('camera-setup-active');
-   cameraPoses.clear();cameraOrigins.clear();
+   cameraPoses.clear();
    if(enabled&&!trackingModuleLoaded){
     trackingModuleLoaded=true;
     try{
@@ -439,7 +435,7 @@ try {
   // iPhone camera type (the default on an iPhone): open Production with a one-tap back camera start (ui/iphoneStart.ts).
   {const stage=document.querySelector<HTMLElement>('#production-mode .production-stage');if(stage&&deviceCameraMode()==='iphone')mountIphoneStart(stage,productionMode.open);}
   document.querySelector('#disable-camera-tracking')!.addEventListener('click',()=>{void setCameraMode(false);});
-  instrumentCalibration.subscribe((name,reason)=>{if(reason==='reset'){cameraOrigins.delete(name);cameraPoses.delete(name);}if(reason==='neutral'){let bridge=cameraOrigins.get(name);if(!bridge){bridge=new TrackedPositionBridge();cameraOrigins.set(name,bridge);}bridge.alignOnNeutral();}});
+  instrumentCalibration.subscribe((name,reason)=>{if(reason==='reset')cameraPoses.reset(name);if(reason==='neutral')cameraPoses.alignOnNeutral(name);});
   const onTrackingData=(data:unknown)=>{
    if(!cameraEnabled)return;
    if(isTrackingStatus(data)){if(trackingBadge.update(data))lastTrackingStatusAt=performance.now();return;}
@@ -459,25 +455,8 @@ try {
   const jawReadings=new JawSensorReadings().listen();
   let frameDt=1/60;
   const movingWound=new MovingWound();
-  const applyCameraPose=(name:CameraInstrument,object:THREE.Object3D)=>{
-   const pose=cameraPoses.get(name);
-   if(!pose||performance.now()-pose.seenAt>350)return;
-   let bridge=cameraOrigins.get(name);if(!bridge){bridge=new TrackedPositionBridge();cameraOrigins.set(name,bridge);}
-   // First acquisition preserves placement; explicit neutral aligns tracked XY,
-   // retaining the instrument's current depth and subsequent relative motion.
-   // A shared-frame pose is the real tip in the common stereo workspace: no per-instrument offset.
-   const desiredPosition=pose.shared?pose.position.clone():bridge.target(pose.position,object.position);
-   desiredPosition.clamp(CAMERA_POSE_MIN,CAMERA_POSE_MAX);if(movingWound.enabled)desiredPosition.sub(movingWound.offset);
-   // Use the same neutral handle-up mounting orientation as the lab previews.
-   const desiredRotation=trackedInstrumentRotation(pose.quaternion);
-   // Suppress subpixel bridge jitter without introducing another long
-   // interpolation window. The lab's adaptive pose filter remains authoritative.
-   const positionError=object.position.distanceTo(desiredPosition);
-   if(positionError>.004) object.position.lerp(desiredPosition,1-Math.exp(-Math.min(frameDt,.05)*45));
-   const angularError=object.quaternion.angleTo(desiredRotation);
-   if(angularError>THREE.MathUtils.degToRad(.22))
-    object.quaternion.slerp(desiredRotation,1-Math.exp(-Math.min(frameDt,.05)*50));
-  };
+  const applyCameraPose=(name:CameraInstrument,object:THREE.Object3D)=>cameraPoses.apply(name,object,frameDt,movingWound.enabled?movingWound.offset:null);
+
   let last=performance.now();
   // Per-frame element lookups are cached (src/ui/cachedQuery.ts).
   // In-scene HUD: timer, live stats, challenge (src/ui/practiceHud.ts). Display only.

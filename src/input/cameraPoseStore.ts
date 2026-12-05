@@ -1,0 +1,92 @@
+import * as THREE from 'three';
+import { TrackedPositionBridge } from './TrackedPositionBridge';
+import type { TrackedInstrument } from './trackingMessages';
+import { trackedInstrumentRotation } from './trackingFrame';
+
+/** Workspace box a camera-driven instrument is kept inside (scene units). */
+export const CAMERA_POSE_MIN = new THREE.Vector3(-4, 0.15, -3);
+export const CAMERA_POSE_MAX = new THREE.Vector3(4, 4, 4);
+/** A pose older than this (ms) no longer drives its instrument. */
+export const POSE_MAX_AGE_MS = 350;
+/** Below these errors the instrument is left alone (sub-pixel bridge jitter). */
+const POSITION_DEADBAND = 0.004;
+const ANGLE_DEADBAND = THREE.MathUtils.degToRad(0.22);
+/** Smoothing rates (1/s) toward the tracked position and rotation. */
+const POSITION_RATE = 45;
+const ROTATION_RATE = 50;
+/** Longest frame step used for smoothing (s). */
+const MAX_STEP = 0.05;
+
+export interface CameraPose {
+  position: THREE.Vector3;
+  quaternion: THREE.Quaternion;
+  seenAt: number;
+  shared?: boolean;
+  unitsPerMm?: number;
+}
+
+/**
+ * Camera-tracked instrument poses for the practice scene (moved out of main.ts unchanged,
+ * 2026-12-05, work order item 5): the latest pose per instrument, the position bridge that keeps
+ * an instrument where it was on first acquisition (or aligns it on Set neutral), and the per-frame
+ * smoothing that moves the instrument model toward its tracked pose.
+ */
+export class CameraPoseStore {
+  readonly poses = new Map<TrackedInstrument, CameraPose>();
+  private readonly origins = new Map<TrackedInstrument, TrackedPositionBridge>();
+
+  set(name: TrackedInstrument, pose: CameraPose) {
+    this.poses.set(name, pose);
+  }
+
+  get(name: TrackedInstrument) {
+    return this.poses.get(name);
+  }
+
+  clear() {
+    this.poses.clear();
+    this.origins.clear();
+  }
+
+  /** Calibration reset: forget the pose and its bridge. */
+  reset(name: TrackedInstrument) {
+    this.origins.delete(name);
+    this.poses.delete(name);
+  }
+
+  /** Set neutral: the next pose aligns the tracked position with the instrument. */
+  alignOnNeutral(name: TrackedInstrument) {
+    this.bridge(name).alignOnNeutral();
+  }
+
+  /**
+   * Moves `object` toward its fresh tracked pose. `offset` (e.g. the moving wound's drift) is
+   * subtracted from the target position.
+   */
+  apply(name: TrackedInstrument, object: THREE.Object3D, frameDt: number, offset: THREE.Vector3 | null = null, now = performance.now()) {
+    const pose = this.poses.get(name);
+    if (!pose || now - pose.seenAt > POSE_MAX_AGE_MS) return;
+    // First acquisition preserves placement; explicit neutral aligns tracked XY,
+    // retaining the instrument's current depth and subsequent relative motion.
+    // A shared-frame pose is the real tip in the common stereo workspace: no per-instrument offset.
+    const desiredPosition = pose.shared ? pose.position.clone() : this.bridge(name).target(pose.position, object.position);
+    desiredPosition.clamp(CAMERA_POSE_MIN, CAMERA_POSE_MAX);
+    if (offset) desiredPosition.sub(offset);
+    // Use the same neutral handle-up mounting orientation as the lab previews.
+    const desiredRotation = trackedInstrumentRotation(pose.quaternion);
+    // Suppress subpixel bridge jitter without introducing another long
+    // interpolation window. The lab's adaptive pose filter remains authoritative.
+    const step = Math.min(frameDt, MAX_STEP);
+    if (object.position.distanceTo(desiredPosition) > POSITION_DEADBAND) object.position.lerp(desiredPosition, 1 - Math.exp(-step * POSITION_RATE));
+    if (object.quaternion.angleTo(desiredRotation) > ANGLE_DEADBAND) object.quaternion.slerp(desiredRotation, 1 - Math.exp(-step * ROTATION_RATE));
+  }
+
+  private bridge(name: TrackedInstrument) {
+    let bridge = this.origins.get(name);
+    if (!bridge) {
+      bridge = new TrackedPositionBridge();
+      this.origins.set(name, bridge);
+    }
+    return bridge;
+  }
+}
