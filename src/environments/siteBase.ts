@@ -1,16 +1,16 @@
 /**
  * What lies under the skin at each body site (case builder, Lance 2026-12-02). With `?caseBuilder=1`
- * the fat layer ends higher and a base layer is drawn beneath it (muscle, tendon or bone); a bite that
- * reaches it is flagged. PLACEHOLDER anatomy chosen by Claude, to be corrected by Lance (Questions list).
- * Not scored.
+ * the fat layer ends higher and muscle, then bone, are drawn beneath it; a bite that reaches muscle is
+ * flagged. Lance (2026-12-05): every site gets skin, subcutaneous fat, muscle and bone for now, to be
+ * adjusted per site later (the per-site table stays for that). Not scored.
  */
 export type SiteBase = 'muscle' | 'tendon' | 'bone';
 
 export const SITE_BASE: Readonly<Record<string, SiteBase>> = {
   forearm: 'muscle',
   face: 'muscle',
-  scalp: 'bone',
-  hand: 'tendon',
+  scalp: 'muscle',
+  hand: 'muscle',
   fragile: 'muscle',
   back: 'muscle',
 };
@@ -22,8 +22,10 @@ export const BASE_LOOK: Readonly<Record<SiteBase, { color: number; roughness: nu
   bone: { color: 0xe8dcc0, roughness: 0.75 },
 };
 
-/** Base layer bounds (scene units): from the pad bottom to where the fat now ends. */
-export const BASE_BOTTOM = 0.04;
+/** Base layer bounds (scene units): from the pad bottom to where the fat now ends. Muscle lies above
+ * bone: muscle from MUSCLE_BOTTOM to BASE_TOP, bone from BASE_BOTTOM to MUSCLE_BOTTOM. */
+export const BASE_BOTTOM = 0.02;
+export const MUSCLE_BOTTOM = 0.1;
 export const BASE_TOP = 0.18;
 
 export function caseBuilderRequested(search: string = (globalThis as { location?: { search?: string } }).location?.search ?? '') {

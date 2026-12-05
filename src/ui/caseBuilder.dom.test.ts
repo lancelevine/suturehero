@@ -3,8 +3,8 @@ import { expect, it } from 'vitest';
 import { describeCase, mountCaseBuilder } from './caseBuilder';
 
 it('describes a case', () => {
-  expect(describeCase('scalp', 'jagged', true)).toBe('Scalp · bone below · Jagged laceration · curved');
-  expect(describeCase(undefined, '', false)).toBe('Standard skin · muscle below · Clean cut');
+  expect(describeCase('scalp', 'jagged', true)).toBe('Scalp · fat, muscle, bone below · Jagged laceration · curved');
+  expect(describeCase(undefined, '', false)).toBe('Standard skin · fat, muscle, bone below · Clean cut');
 });
 
 it('gathers the site, wound and shape into one Case section', () => {
@@ -18,7 +18,7 @@ it('gathers the site, wound and shape into one Case section', () => {
   const site = document.getElementById('body-site') as HTMLSelectElement;
   site.value = 'hand';
   site.dispatchEvent(new Event('change'));
-  expect(section.querySelector('.case-summary')!.textContent).toContain('tendon below');
+  expect(section.querySelector('.case-summary')!.textContent).toContain('fat, muscle, bone below');
   const curved = section.querySelector('#case-curved') as HTMLInputElement;
   curved.checked = true;
   curved.dispatchEvent(new Event('change'));

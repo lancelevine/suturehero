@@ -1,9 +1,10 @@
 import {curvatureDrop} from './siteCurvature';
-import {BASE_LOOK,siteBase} from '../environments/siteBase';
+import {BASE_LOOK,MUSCLE_BOTTOM,siteBase} from '../environments/siteBase';
 import {jaggedShift} from './woundShape';
 import {tentDepth} from './tenting';
 import {fieldShift,fieldLift,type TissueSite} from './StitchField';
 import {TRACT_HALF_WIDTH} from './sutureTract';
+import { buildBodyPart, bodyPartFor, BODY_LAYER_THICKNESS } from '../scene/BodyPartModel';
 import { BASE_LAYER, CASE_BUILDER, TISSUE_LAYERS } from './anatomy';
 import type { EdgeEversion } from './EdgeEversion';
 import { tissueSurface } from '../visuals/tissueSurfaces';
@@ -52,9 +53,13 @@ export class TissuePatch {
   // Case builder (environments/siteBase.ts): one continuous base layer (muscle, tendon or bone) under
   // both halves; the wound does not cut it, so it is not deformed with the skin.
   if(CASE_BUILDER){
-    const look=BASE_LOOK[siteBase(PRACTICE_SETUP.skin.site?.id)];
-    const base=new THREE.Mesh(new THREE.BoxGeometry(5.34,BASE_LAYER.top-BASE_LAYER.bottom,3.35),new THREE.MeshStandardMaterial({color:look.color,roughness:look.roughness}));
-    base.name='base-layer';base.position.set(0,(BASE_LAYER.top+BASE_LAYER.bottom)/2,0);group.add(base);
+    // Lance (2026-12-05): muscle above bone at every site for now.
+    for(const [name,bottom,top,look] of [['muscle-layer',MUSCLE_BOTTOM,BASE_LAYER.top,BASE_LOOK[siteBase(PRACTICE_SETUP.skin.site?.id)]],['bone-layer',BASE_LAYER.bottom,MUSCLE_BOTTOM,BASE_LOOK.bone]] as const){
+      const slab=new THREE.Mesh(new THREE.BoxGeometry(5.34,top-bottom,3.35),new THREE.MeshStandardMaterial({color:look.color,roughness:look.roughness}));
+      slab.name=name;slab.position.set(0,(top+bottom)/2,0);group.add(slab);
+    }
+    // The body part the pad sits in (scene/BodyPartModel.ts): display only, below the physics pad.
+    group.add(buildBodyPart(bodyPartFor(PRACTICE_SETUP.skin.site?.id),BODY_LAYER_THICKNESS,BASE_LAYER.bottom-0.002));
   }
   for(const x of [-TRACT_HALF_WIDTH,TRACT_HALF_WIDTH]) {
     const target=new THREE.Mesh(new THREE.RingGeometry(0.075,0.095,32),new THREE.MeshBasicMaterial({color:0xf7e3b3,side:THREE.DoubleSide}));

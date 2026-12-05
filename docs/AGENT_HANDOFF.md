@@ -73,6 +73,14 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-05 — Claude — Build 0.369: body-part model with tissue layers (`?caseBuilder=1`)
+
+- New `src/scene/BodyPartModel.ts` (+ test): forearm/hand limb, scalp/face dome (quarter cut away), back block; nested skin, fat, muscle, bone; display only, physics still uses the pad. Added in `TissuePatch` under the pad; `createScene` hides the tray and drops the floor when the switch is on.
+- Every site: muscle (0.10–0.18) above bone (0.02–0.10) under the fat (`siteBase.ts`); case summary reads "fat, muscle, bone below".
+- Checked: tissue/environments/scene/caseBuilder tests, tsc, check-layout, screenshots of forearm and scalp.
+- Step back: (1) check-practice-setup runs ~3 min locally, slows rechecks. (2) Simplest route taken: static display meshes. (3) Yes, Lance asked to see the tissues.
+- Next: incision length, curvature for all layers, knot slide in course.
+
 ### 2026-12-05 — Claude — Started the new work order
 
 - Lance's big-picture talk: added suture memory per material, dog-ears with a sew-it-flat trainer (no skin cutting for now), and 3D body-part models showing skin, subcutaneous fat, muscle and bone for every site (same layers everywhere for now; Lance answered the anatomy question this way). The four hourly resumes are re-enabled with this work order.

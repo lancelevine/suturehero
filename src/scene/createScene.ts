@@ -1,3 +1,4 @@
+import { caseBuilderRequested } from '../environments/siteBase';
 import {renderPixelRatio} from './renderBudget';
 import {MICRO_TRAY_Y,MICRO_FLOOR_Y} from '../environments/MicroTargets';
 import { clothTexture } from '../visuals/surfaceTextures';
@@ -13,6 +14,9 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 const REFLECTIVE_METALNESS=0.5;
 /** Strength of those reflections. */
 const METAL_REFLECTION_INTENSITY=0.85;
+/** Case builder: the body part (scene/BodyPartModel.ts) replaces the tray, so the floor drops below it. */
+const CASE_BODY=caseBuilderRequested();
+const NORMAL_FLOOR_Y=CASE_BODY?-7:-0.1;
 /** Cast shadows are partly lit by the room (2026-11-27): fully black ones read as holes in the tray. */
 const SHADOW_INTENSITY=0.7;
 /** Dark navy theme (2026-11-27, src/ui/theme.css): backdrop and floor near black, tray dark slate blue. */
@@ -56,12 +60,12 @@ export function createScene(container: HTMLElement) {
       }
     });
   };
-  const floor=new THREE.Mesh(new THREE.PlaneGeometry(200,200),new THREE.MeshStandardMaterial({color:FLOOR_COLOR,roughness:1})); floor.receiveShadow=true; floor.rotation.x=-Math.PI/2; floor.position.y=-0.1; scene.add(floor);
+  const floor=new THREE.Mesh(new THREE.PlaneGeometry(200,200),new THREE.MeshStandardMaterial({color:FLOOR_COLOR,roughness:1})); floor.receiveShadow=true; floor.rotation.x=-Math.PI/2; floor.position.y=NORMAL_FLOOR_Y; scene.add(floor);
   // Faint cyan floor grid (2026-11-27, dark theme): reads as a "high-tech" work surface.
   const grid=new THREE.GridHelper(FLOOR_GRID_SIZE,FLOOR_GRID_DIVISIONS,FLOOR_GRID_COLOR,FLOOR_GRID_COLOR);
   for(const material of [grid.material].flat()){material.transparent=true;material.opacity=FLOOR_GRID_OPACITY;material.depthWrite=false;}
-  grid.position.y=-0.095;scene.add(grid);
-  const tray=new THREE.Mesh(new THREE.BoxGeometry(7,0.12,5),new THREE.MeshStandardMaterial({color:TRAY_COLOR,metalness:0.05,roughness:0.9,bumpMap:clothTexture(),bumpScale:0.012})); tray.receiveShadow=true; tray.position.y=-0.02; scene.add(tray);
+  grid.position.y=NORMAL_FLOOR_Y+0.005;scene.add(grid);
+  const tray=new THREE.Mesh(new THREE.BoxGeometry(7,0.12,5),new THREE.MeshStandardMaterial({color:TRAY_COLOR,metalness:0.05,roughness:0.9,bumpMap:clothTexture(),bumpScale:0.012})); tray.receiveShadow=true; tray.position.y=-0.02; tray.visible=!CASE_BODY; scene.add(tray);
   let lastWidth=0,lastHeight=0;
   const resize=new ResizeObserver(()=>{
     const width=Math.floor(container.clientWidth),height=Math.floor(container.clientHeight);
@@ -87,5 +91,5 @@ export function createScene(container: HTMLElement) {
   };
   renderer.domElement.addEventListener('webglcontextlost',lost);
   renderer.domElement.addEventListener('webglcontextrestored',restored);
-  return {scene,camera,renderer,controls,get renderingAvailable(){return contextAvailable;},setFastGraphics,setMicrosurgery:(enabled:boolean)=>{tray.position.y=enabled?MICRO_TRAY_Y:-.02;floor.position.y=enabled?MICRO_FLOOR_Y:-.1;grid.position.y=floor.position.y+.005;},microCloseUp:()=>{controls.target.set(0,.25,0);camera.position.set(-1.8,1.6,2.6);controls.update();},edgeCloseUp:(target:THREE.Vector3)=>{controls.target.copy(target);camera.position.copy(target).add(new THREE.Vector3(-2.2,1.25,1.2));controls.update();},closeUp:(target: THREE.Vector3)=>{controls.target.copy(target); camera.position.copy(target).add(new THREE.Vector3(-2.2,4,3)); controls.update();},resetCamera:()=>{camera.position.copy(DEFAULT_CAMERA); controls.target.set(0,0.5,0); controls.update();}};
+  return {scene,camera,renderer,controls,get renderingAvailable(){return contextAvailable;},setFastGraphics,setMicrosurgery:(enabled:boolean)=>{tray.position.y=enabled?MICRO_TRAY_Y:-.02;floor.position.y=enabled?MICRO_FLOOR_Y:NORMAL_FLOOR_Y;grid.position.y=floor.position.y+.005;},microCloseUp:()=>{controls.target.set(0,.25,0);camera.position.set(-1.8,1.6,2.6);controls.update();},edgeCloseUp:(target:THREE.Vector3)=>{controls.target.copy(target);camera.position.copy(target).add(new THREE.Vector3(-2.2,1.25,1.2));controls.update();},closeUp:(target: THREE.Vector3)=>{controls.target.copy(target); camera.position.copy(target).add(new THREE.Vector3(-2.2,4,3)); controls.update();},resetCamera:()=>{camera.position.copy(DEFAULT_CAMERA); controls.target.set(0,0.5,0); controls.update();}};
 }

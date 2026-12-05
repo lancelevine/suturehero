@@ -13,7 +13,7 @@ export const CASE_WOUNDS: ReadonlyArray<{ value: string; label: string }> = [
 export function describeCase(siteId: string | undefined, wound: string, curved: boolean) {
   const site = BODY_SITES.find((s) => s.id === siteId);
   const woundLabel = CASE_WOUNDS.find((w) => w.value === wound)?.label ?? 'Clean cut';
-  return `${site ? site.label : 'Standard skin'} · ${siteBase(siteId)} below · ${woundLabel}${curved ? ' · curved' : ''}`;
+  return `${site ? site.label : 'Standard skin'} · fat, ${siteBase(siteId)}, bone below · ${woundLabel}${curved ? ' · curved' : ''}`;
 }
 
 /**

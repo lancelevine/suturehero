@@ -5,6 +5,11 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.369 — Body-part model with tissue layers (behind a switch)
+
+- With `?caseBuilder=1`, the practice pad sits in a simple 3D body part for the chosen site (forearm or hand as a limb, scalp or face as a dome, back as a block). Its cut ends show skin, subcutaneous fat, muscle and bone as nested layers. Display only: the needle and thread still use the pad. Shapes are illustrative, not anatomical measurements.
+- Under the pad, every site now has muscle above bone (Lance, 2026-12-05: same layers everywhere for now).
+
 ## Build 0.368 — Case builder (behind a switch)
 
 - With `?caseBuilder=1`, Setup starts with a **Case** section: body site, wound type (clean cut, jagged laceration, stellate, elliptical excision) and curved site shape in one place, with a summary such as “Scalp · bone below · Jagged laceration”.
