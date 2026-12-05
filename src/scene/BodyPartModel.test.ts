@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
-import { BODY_PARTS, bodyOutline, bodyPartFor, buildBodyPart, PAD } from './BodyPartModel';
+import { BODY_PARTS, bodyOutline, bodyPartFor, buildBodyPart, PAD, padAlignedUvs } from './BodyPartModel';
 
 const top = 0.41;
 const k = 0.04;
@@ -40,4 +40,13 @@ describe('BodyPartModel', () => {
     expect(shell.geometry.getAttribute('color')).toBeDefined();
     expect(model.getObjectByName('body-fingers') !== undefined).toBe(!!bodyPartFor(site).fingers);
   });
+});
+
+it('continues the pad texture coordinates across the join', () => {
+  const mesh = padAlignedUvs(new THREE.Mesh(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute([PAD.halfWidth, 0.4, PAD.halfLength, -PAD.halfWidth, 0.4, -PAD.halfLength], 3))));
+  const uv = mesh.geometry.getAttribute('uv');
+  expect(uv.getX(0)).toBeCloseTo(1, 6);
+  expect(uv.getY(0)).toBeCloseTo(0, 6);
+  expect(uv.getX(1)).toBeCloseTo(0, 6);
+  expect(uv.getY(1)).toBeCloseTo(1, 6);
 });

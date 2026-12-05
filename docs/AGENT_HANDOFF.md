@@ -74,6 +74,11 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-05 — Claude — Build 0.378: skin texture continuous across the pad join
+
+- `BodyPartModel.padAlignedUvs`: the body shell's texture coordinates continue the pad's top-face mapping (u 0→1 across each half, v along z; textures repeat), so the skin pattern no longer changes scale at the join. Unit test added. Checked: tsc, BodyPartModel tests, forearm screenshot. A faint shading seam at the join remains (pad box vs shell normals); not fixed.
+- Lance to check: does the pad now blend into the body part on his screen (`?caseBuilder=1`)?
+
 ### 2026-12-05 — Claude — Build 0.377: pad integrated into the body part
 
 - Lance: models "don't look very realistic at all"; the pad "should just look like an incision of that body part". `BodyPartModel.ts` rewritten: one cross-section per site (top = pad surface y = top − k·x², rounded sides and underside) extruded along z; along the pad the skin shell has a pad-shaped notch so the pad sits flush; beyond it the shell is whole. Shell reuses the pad's epidermis material (white vertex colours added so the edge tint stays off). Inner layers (fat, muscle, bone) as inset outlines, proud at the cut ends. `TissuePatch.rebuildBodyPart` rebuilds on `setCurvature`. `siteCurvatureRequested` is true with `caseBuilder=1`.

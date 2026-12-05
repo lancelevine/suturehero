@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.378 — Skin texture continues across the pad's edge
+
+- With `?caseBuilder=1`, the body part's skin now uses the same texture scale and position as the pad, so the skin pattern carries on across the join instead of changing there.
+
 ## Build 0.377 — The pad is now an incision in the body part (behind a switch)
 
 - With `?caseBuilder=1`, the practice pad no longer sits on top of a separate model: the forearm, hand, scalp, face or back is built around it with the same curved surface and the same skin, so the wound looks like an incision in that body part. The pad's box edges are hidden. Skin, fat, muscle and bone still show at the cut ends of the body part.

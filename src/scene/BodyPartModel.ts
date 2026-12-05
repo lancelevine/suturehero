@@ -122,9 +122,9 @@ export function buildBodyPart(spec: BodyPartSpec, top: number, k: number, skin: 
   const half = spec.length / 2;
   // Skin shell: whole beyond the pad, notched along it so the pad sits flush.
   const whole = bodyOutline(spec, top, k, false);
-  root.add(extrude(whole, -half, -PAD.halfLength, skin, 'body-skin'));
-  root.add(extrude(bodyOutline(spec, top, k, true), -PAD.halfLength, PAD.halfLength, skin, 'body-skin-notched'));
-  root.add(extrude(whole, PAD.halfLength, half, skin, 'body-skin'));
+  root.add(padAlignedUvs(extrude(whole, -half, -PAD.halfLength, skin, 'body-skin')));
+  root.add(padAlignedUvs(extrude(bodyOutline(spec, top, k, true), -PAD.halfLength, PAD.halfLength, skin, 'body-skin-notched')));
+  root.add(padAlignedUvs(extrude(whole, PAD.halfLength, half, skin, 'body-skin')));
   // Inner layers, shown at the cut ends (each a little proud of the one outside it).
   const t = spec.layers;
   const insets = { fat: t.skin, muscle: t.skin + t.fat, bone: t.skin + t.fat + t.muscle } as const;
@@ -157,4 +157,24 @@ function whiteVertexColors<G extends THREE.BufferGeometry>(geometry: G) {
   const count = geometry.getAttribute('position').count;
   geometry.setAttribute('color', new THREE.BufferAttribute(new Float32Array(count * 3).fill(1), 3));
   return geometry;
+}
+
+/** Gap between the pad's two halves at the wound (TissuePatch boxes start 0.05 from the centre). */
+const PAD_HALF_GAP = 0.05;
+
+/**
+ * Texture coordinates continuing the pad's own (each half's top face runs u 0→1 across its width and
+ * v 1→0 along z), so the skin pattern carries on across the join instead of changing scale there.
+ */
+export function padAlignedUvs(mesh: THREE.Mesh) {
+  const position = mesh.geometry.getAttribute('position');
+  const uv = new Float32Array(position.count * 2);
+  const halfWidth = PAD.halfWidth - PAD_HALF_GAP;
+  for (let i = 0; i < position.count; i++) {
+    const x = position.getX(i);
+    uv[i * 2] = x >= 0 ? (x - PAD_HALF_GAP) / halfWidth : (x + PAD.halfWidth) / halfWidth;
+    uv[i * 2 + 1] = (PAD.halfLength - position.getZ(i)) / (2 * PAD.halfLength);
+  }
+  mesh.geometry.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+  return mesh;
 }
