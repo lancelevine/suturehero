@@ -1,4 +1,6 @@
 import {curvatureDrop} from './siteCurvature';
+/** Segments across the case-builder base slabs, so the site curvature can bend them. */
+const SLAB_SEGMENTS=32;
 import {BASE_LOOK,MUSCLE_BOTTOM,siteBase} from '../environments/siteBase';
 import {jaggedShift} from './woundShape';
 import {tentDepth} from './tenting';
@@ -55,8 +57,9 @@ export class TissuePatch {
   if(CASE_BUILDER){
     // Lance (2026-12-05): muscle above bone at every site for now.
     for(const [name,bottom,top,look] of [['muscle-layer',MUSCLE_BOTTOM,BASE_LAYER.top,BASE_LOOK[siteBase(PRACTICE_SETUP.skin.site?.id)]],['bone-layer',BASE_LAYER.bottom,MUSCLE_BOTTOM,BASE_LOOK.bone]] as const){
-      const slab=new THREE.Mesh(new THREE.BoxGeometry(5.34,top-bottom,3.35),new THREE.MeshStandardMaterial({color:look.color,roughness:look.roughness}));
+      const slab=new THREE.Mesh(new THREE.BoxGeometry(5.34,top-bottom,3.35,SLAB_SEGMENTS,1,1),new THREE.MeshStandardMaterial({color:look.color,roughness:look.roughness}));
       slab.name=name;slab.position.set(0,(top+bottom)/2,0);group.add(slab);
+      this.baseSlabs.push({mesh:slab,original:Float32Array.from(slab.geometry.getAttribute('position').array)});
     }
     // The body part the pad sits in (scene/BodyPartModel.ts): display only, below the physics pad.
     group.add(buildBodyPart(bodyPartFor(PRACTICE_SETUP.skin.site?.id),BODY_LAYER_THICKNESS,BASE_LAYER.bottom-0.002));
@@ -109,7 +112,16 @@ export class TissuePatch {
   setTent(tip:{x:number;y:number;z:number}|null){this.tentTip=tip;}
   /** Body-site curvature (tissue/siteCurvature.ts): the pad bends as y -= k·x² across the wound. */
   private curvature=0;
-  setCurvature(k:number){if(k===this.curvature)return;this.curvature=k;this.lastSites=undefined;this.lastClosure=NaN;}
+  setCurvature(k:number){if(k===this.curvature)return;this.curvature=k;this.lastSites=undefined;this.lastClosure=NaN;this.bendBaseSlabs();}
+  /** Case builder muscle and bone slabs (not cut by the wound): only the site curvature bends them. */
+  private readonly baseSlabs:{mesh:THREE.Mesh;original:Float32Array}[]=[];
+  private bendBaseSlabs(){
+    for(const {mesh,original} of this.baseSlabs){
+      const position=mesh.geometry.getAttribute('position');
+      for(let i=0;i<position.count;i++)position.setY(i,original[i*3+1]-curvatureDrop(original[i*3]+mesh.position.x,this.curvature));
+      position.needsUpdate=true;mesh.geometry.computeVertexNormals();
+    }
+  }
   /** Edges of different thickness (gameplay/edgeThickness.ts): lower the left half of the pad. */
   private thinDrop=0;
   setThinSideDrop(drop:number){

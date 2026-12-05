@@ -73,6 +73,11 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-05 — Claude — Build 0.371: curvature for all layers
+
+- `TissuePatch`: case-builder muscle/bone slabs get 32 segments across and bend by `curvatureDrop` in `setCurvature` (the cut skin/fat halves already did). New `TissuePatchCaseBuilder.test.ts` (switch stubbed before import).
+- Checked: src/tissue tests (78), tsc, screenshot of a curved hand.
+
 ### 2026-12-05 — Claude — Build 0.370: incision length (`?caseBuilder=1&woundLength=short|long`)
 
 - New `src/gameplay/woundLength.ts` (+ test); `WOUND_ENDS` (stitchOrder.ts) and the StitchCourse limits use it; Case panel `#case-length` select (reloads, like the wound select). METRICS.md regenerated.

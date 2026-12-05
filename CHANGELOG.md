@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.371 — Curvature bends every tissue layer
+
+- With `?caseBuilder=1&siteCurvature=1`, the muscle and bone under the pad now bend with the site's curvature like the skin and fat above them, so the cross-section stays layered on a curved hand, forearm or scalp.
+
 ## Build 0.370 — Incision length (behind a switch)
 
 - With `?caseBuilder=1`, Setup → Case has a **Length** choice: short (30 mm), standard (59 mm, as before) or long (81 mm). The wound-end marks, stitch course limits and the stitch-order, density and end-stitch checks follow it. The pad itself still splits along its full length (follow-up).
