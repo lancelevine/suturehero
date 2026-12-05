@@ -75,6 +75,11 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-05 — Claude — Loop split stage 4a: skin-handling panel out of main.ts
+
+- New `src/ui/skinHandlingPanel.ts`: `updateSkinHandling(...)` runs the traction meter/hint and the edge marker each frame and returns the traction alert (moved unchanged; marker colours named). main.ts 693 → 681 lines (limit 694 → 683).
+- Checked: tsc, fileSize, check-knot, check-sandbox, check-guided-thread.
+
 ### 2026-12-05 — Claude — Loop split stage 3b: camera poses out of main.ts
 
 - New `src/input/cameraPoseStore.ts` (+ test): `CameraPoseStore` holds the latest pose per instrument, the TrackedPositionBridge per instrument (reset / align on neutral) and the per-frame smoothing (`apply`, moved unchanged; magic numbers named). main.ts keeps a one-line `applyCameraPose` wrapper. main.ts 714 → 693 lines (limit 715 → 694).

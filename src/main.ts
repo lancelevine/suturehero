@@ -5,8 +5,8 @@ import {SKIN_SURFACE_Y} from './tissue/FreeNeedlePass';
 import {mountPracticeHud} from './ui/practiceHud';
 import {MICRO_MM_PER_UNIT,SCENE_MM_PER_UNIT} from './setup/sceneScale';
 import {setData,setDisabled,setHidden,setText} from './ui/setText';
-import {markStitchSteps,skinTractionText,updateSandboxViewTools,updateTensionPanel} from './ui/practicePanels';
-import {cachedQuery} from './ui/cachedQuery';import {mountCoursePanel,setPlanText} from './ui/coursePanel';
+import {markStitchSteps,updateSandboxViewTools,updateTensionPanel} from './ui/practicePanels';
+import {cachedQuery} from './ui/cachedQuery';import {mountCoursePanel} from './ui/coursePanel';import {updateSkinHandling} from './ui/skinHandlingPanel';
 import {mountIphoneStart} from './ui/iphoneStart';
 import {cameraMode as deviceCameraMode} from './input/cameraDevices';
 import {mountDemoControl,type DemoControl} from './ui/demoControl';
@@ -620,19 +620,7 @@ try {
     sampleSkill();
     updateTensionPanel(frameQuery,session.freeKnot.active?session.freeKnot:null);
     const edge=session.eversion;
-    const skinContext=session.environment.id==='skin'&&!knot.active&&!course.finished&&!session.freeKnot.grips.has('left')&&grasp.holder?.kind!=='forceps'&&!(session.pass.phase==='complete'&&session.pull.phase==='waiting'&&!edge.held);
-    const tractionAlert=skinContext&&['stretching','slipping','slipped'].includes(edge.traction.state);
-    const skinPanel=frameQuery('#skin-handling') as HTMLElement;
-    setHidden(skinPanel,!skinContext||!edge.active&&edge.traction.state!=='slipped');
-    if(!skinPanel.hidden){
-      const traction=edge.traction,meter=frameQuery('#skin-traction') as HTMLMeterElement;
-      if(Math.abs(meter.value-traction.load)>.001)meter.value=traction.load;
-      if(meter.dataset.state!==traction.state)meter.dataset.state=traction.state;
-      const text=skinTractionText({alert:tractionAlert,instruction:edge.instruction,held:edge.held,ready:edge.ready,state:traction.state,progress:traction.progress,edgesShown:session.oppositeEdgeRequired&&session.pass.phase==='passing'});
-      setPlanText('#skin-traction-state',text.state);setPlanText('#skin-traction-hint',text.hint);
-    }
-    edgeMarker.visible=!knot.active && (session.preparingEdge || edge.held || tractionAlert);
-    edgeMarker.position.copy(edge.target);edgeMarker.material.color.setHex(tractionAlert?(edge.traction.state==='stretching'?0xf4b95d:0xf08b86):edge.held?0x65df9b:0xf7ce73);
+    const tractionAlert=updateSkinHandling(session,grasp.holder?.kind,frameQuery,edgeMarker);
     setHidden((frameQuery('#eversion-note') as HTMLElement),!session.preparingEdge && session.pass.phase!=='passing');
     const knotAction=frameQuery('#knot-action') as HTMLButtonElement;
     setDisabled(knotAction,!session.canKnotAction);
