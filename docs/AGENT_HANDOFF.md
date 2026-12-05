@@ -75,6 +75,12 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-05 — Claude — Loop split stage 3a: jaw-sensor readings out of main.ts
+
+- New `src/input/jawSensorReadings.ts` (+ test): `JawSensorReadings` receives jaw-opening messages and applies fresh ones (< 350 ms) to forceps, driver and scissors each frame (moved unchanged). main.ts 724 → 714 lines (limit 725 → 715).
+- Checked: tsc, unit test, fileSize, check-hall-sensor, check-sandbox.
+- Next: camera poses (`cameraPoses`, `applyCameraPose`, moving wound) as one module with the tracking-message handlers; then HUD text; then render.
+
 ### 2026-12-05 — Claude — Loop split stage 2: skin overlays out of main.ts
 
 - New `src/scene/skinOverlays.ts`: `mountSkinOverlays(...)` creates and updates the ideal path, landmark line, unequal-edge marks, gap scan, tension heatmap (with skin relaxation) and plan marks (moved unchanged); exposes `openSpans()` for the sandbox summary. Also removed imports main.ts no longer uses after stages 1–2. main.ts 757 → 724 lines (limit 758 → 725).

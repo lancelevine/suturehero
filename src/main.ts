@@ -14,14 +14,14 @@ import {ReplayController} from './scene/ReplayController';
 import {mountSandboxSummaryPanel} from './ui/SandboxSummaryPanel';
 import {formatMm} from './setup/sceneScale';
 import {mountProductionMode} from './ui/productionMode';
-import {TipMarkers} from './scene/tipMarkers';
+import {TipMarkers} from './scene/tipMarkers';import {JawSensorReadings} from './input/jawSensorReadings';
 import {FreePassMarks} from './scene/freePassMarks';
 import {HeldInstrumentDisplay} from './scene/heldInstrumentDisplay';
 import {viewInLab} from './trackingLab/liveView';
 import {mountTrackingStatusBadge} from './ui/TrackingStatusBadge';
 import {trackingPerformance as perf} from './diagnostics/TrackingPerformance';
 import {TrackedPositionBridge} from './input/TrackedPositionBridge';
-import {TRACKING_MESSAGE,isTrackingStatus,parseJawOpening,parseTrackingFps,parseTrackingPose,type TrackedInstrument} from './input/trackingMessages';
+import {TRACKING_MESSAGE,isTrackingStatus,parseTrackingFps,parseTrackingPose,type TrackedInstrument} from './input/trackingMessages';
 import {mountWorkspaceLayout} from './ui/WorkspaceLayout';
 import {mountCalibrationPanel} from './ui/InstrumentCalibrationPanel';
 import {instrumentCalibration} from './input/InstrumentCalibration';
@@ -456,14 +456,7 @@ try {
   window.addEventListener(TRACKING_MESSAGE.fps,(event)=>onTrackingData((event as CustomEvent).detail));
   window.addEventListener(TRACKING_MESSAGE.status,(event)=>onTrackingData((event as CustomEvent).detail));
   window.setInterval(()=>{if(cameraEnabled&&performance.now()-lastTrackingStatusAt>2000)trackingBadge.waiting();},500);
-  const jawTracking=new Map<CameraInstrument,{opening:number;seenAt:number}>();
-  const onJawTracking=(data:unknown)=>{
-   // Jaw openings now come only from the Bluetooth jaw sensors (build 0.205), which keep
-   // working with camera tracking off, so they are not gated on camera mode (build 0.212).
-   const jaw=parseJawOpening(data);if(!jaw)return;
-   jawTracking.set(jaw.instrument,{opening:jaw.opening,seenAt:performance.now()});
-  };
-  window.addEventListener(TRACKING_MESSAGE.jawOpening,(event)=>onJawTracking((event as CustomEvent).detail));
+  const jawReadings=new JawSensorReadings().listen();
   let frameDt=1/60;
   const movingWound=new MovingWound();
   const applyCameraPose=(name:CameraInstrument,object:THREE.Object3D)=>{
@@ -588,9 +581,7 @@ try {
      const fps=simulatorFps.tick(time);
      if(fps!==null)cameraPerformance.textContent='Simulator '+fps+' FPS · Tracking loop '+trackingLoopFps+' FPS';
     }
-    for(const [name,model] of [['forceps',tools[0]],['needleDriver',tools[1]]] as const){
-     const jaw=jawTracking.get(name);if(jaw&&time-jaw.seenAt<350)model.setTrackedOpening(jaw.opening);
-    }
+    jawReadings.apply('forceps',tools[0],time);jawReadings.apply('needleDriver',tools[1],time);
     if(cameraEnabled){movingWound.update(session.clock.secondsSoFar,view.camera,view.controls.target);
      applyCameraPose('forceps',tools[0].root);
      applyCameraPose('needleDriver',tools[1].root);
@@ -604,8 +595,7 @@ try {
     {const shared=cameraEnabled?[cameraPoses.get('forceps'),cameraPoses.get('needleDriver')].find(p=>p?.shared&&p.unitsPerMm&&performance.now()-p.seenAt<=350):undefined;grasp.setMetricReach(shared?.unitsPerMm??null);const fresh=(name:CameraInstrument)=>{const p=cameraPoses.get(name);return !!p?.shared&&performance.now()-p.seenAt<=350;};tipMarkers.update(shared?.unitsPerMm??null,!document.body.classList.contains('production-active'),root=>root===tools[0].root?fresh('forceps'):fresh('needleDriver'));}
     if(!canUseScissors())input.scissorsActive=false;
     scissors.update(input.sampleScissors(),dt);
-    const scissorsJaw=jawTracking.get('scissors');
-    if(scissorsJaw&&time-scissorsJaw.seenAt<350)scissors.setTrackedOpening(scissorsJaw.opening);
+    jawReadings.apply('scissors',scissors,time);
     if(cameraEnabled)applyCameraPose('scissors',scissors.root);
     const cuttingButton=frameQuery('#select-scissors') as HTMLButtonElement;
     setDisabled(cuttingButton,!canUseScissors());setDisabled(saveVesselButton,!session.canSaveVesselStitch);setText(cuttingButton,input.scissorsActive?'Use needle driver':'Use scissors');const scissorsPressed=String(input.scissorsActive);if(cuttingButton.getAttribute('aria-pressed')!==scissorsPressed)cuttingButton.setAttribute('aria-pressed',scissorsPressed);
