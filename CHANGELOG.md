@@ -5,6 +5,11 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.377 — The pad is now an incision in the body part (behind a switch)
+
+- With `?caseBuilder=1`, the practice pad no longer sits on top of a separate model: the forearm, hand, scalp, face or back is built around it with the same curved surface and the same skin, so the wound looks like an incision in that body part. The pad's box edges are hidden. Skin, fat, muscle and bone still show at the cut ends of the body part.
+- The case builder now always curves the pad to its body site (it no longer needs `&siteCurvature=1`).
+
 ## Build 0.376 — Better body models (behind a switch)
 
 - With `?caseBuilder=1`: the hand has finger stubs, the face is a longer, flatter cheek shape, and each site has its own layer thicknesses (thin skin and fat on the hand and face, a thick fat layer on the back, a thin scalp over the skull). Illustrative, not measured.

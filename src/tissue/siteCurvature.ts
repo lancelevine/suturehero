@@ -16,7 +16,9 @@ export const SITE_CURVATURE: Readonly<Record<string, number>> = {
 };
 
 export function siteCurvatureRequested(search: string = typeof location === 'undefined' ? '' : location.search) {
-  return new URLSearchParams(search).get('siteCurvature') === '1';
+  // The case builder's body parts follow the pad's curve, so it turns curvature on too (2026-12-05).
+  const params = new URLSearchParams(search);
+  return params.get('siteCurvature') === '1' || params.get('caseBuilder') === '1';
 }
 
 /** The curvature for a site, or 0 when the switch is off or the site is unknown. */

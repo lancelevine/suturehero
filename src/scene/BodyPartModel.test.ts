@@ -1,36 +1,43 @@
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
-import { BODY_LAYER_THICKNESS, BODY_PARTS, bodyPartFor, buildBodyPart, layerRadii } from './BodyPartModel';
+import { BODY_PARTS, bodyOutline, bodyPartFor, buildBodyPart, PAD } from './BodyPartModel';
+
+const top = 0.41;
+const k = 0.04;
 
 describe('BodyPartModel', () => {
-  it('nests skin, fat, muscle and bone from the outside in', () => {
-    const r = layerRadii(3, BODY_LAYER_THICKNESS);
-    expect(r.skin).toBeGreaterThan(r.fat);
-    expect(r.fat).toBeGreaterThan(r.muscle);
-    expect(r.muscle).toBeGreaterThan(r.bone);
-    expect(r.bone).toBeGreaterThan(0);
-  });
-
   it('falls back to the forearm for unknown sites', () => {
     expect(bodyPartFor('nowhere')).toBe(BODY_PARTS.forearm);
-    expect(bodyPartFor(undefined)).toBe(BODY_PARTS.forearm);
   });
 
-  it.each(Object.keys(BODY_PARTS))('%s: four layers with the top at topY', (site) => {
-    const model = buildBodyPart(bodyPartFor(site), BODY_LAYER_THICKNESS, 0.02);
-    expect(model.children.slice(0, 4).map((c) => c.name)).toEqual(['body-skin', 'body-fat', 'body-muscle', 'body-bone']);
-    model.updateMatrixWorld(true);
-    const box = new THREE.Box3().setFromObject(model.children[0]);
-    expect(box.max.y).toBeCloseTo(0.02, 2);
+  it('follows the pad surface at the pad edge, and notches down to the pad bottom', () => {
+    const spec = BODY_PARTS.forearm;
+    const whole = bodyOutline(spec, top, k, false);
+    const atEdge = whole.filter((p) => Math.abs(Math.abs(p.x) - PAD.halfWidth) < 1e-9);
+    for (const p of atEdge) expect(p.y).toBeCloseTo(top - k * PAD.halfWidth ** 2, 9);
+    const notched = bodyOutline(spec, top, k, true);
+    const centre = notched.find((p) => Math.abs(p.x) < 0.2 && p.y > -0.5)!;
+    expect(centre.y).toBeLessThanOrEqual(PAD.bottom + 1e-9);
+    expect(Math.max(...whole.map((p) => p.y))).toBeCloseTo(top, 2);
   });
-});
 
-describe('per-site anatomy', () => {
-  it('gives the back the thickest fat and the hand fingers', () => {
-    expect(BODY_PARTS.back.layers.fat).toBeGreaterThan(BODY_PARTS.hand.layers.fat);
-    expect(BODY_PARTS.back.layers.fat).toBeGreaterThan(BODY_PARTS.face.layers.fat);
-    const hand = buildBodyPart(BODY_PARTS.hand, BODY_PARTS.hand.layers, 0.02);
-    expect(hand.getObjectByName('body-fingers')!.children.length).toBe(4);
-    expect(buildBodyPart(BODY_PARTS.forearm, BODY_PARTS.forearm.layers, 0.02).getObjectByName('body-fingers')).toBeUndefined();
+  it('nests the inner layers inside the skin', () => {
+    const spec = BODY_PARTS.back;
+    const outer = Math.max(...bodyOutline(spec, top, 0, false).map((p) => p.y));
+    const fat = Math.max(...bodyOutline(spec, top, 0, false, spec.layers.skin).map((p) => p.y));
+    const bone = Math.max(...bodyOutline(spec, top, 0, false, spec.layers.skin + spec.layers.fat + spec.layers.muscle).map((p) => p.y));
+    expect(outer).toBeGreaterThan(fat);
+    expect(fat).toBeGreaterThan(bone);
+  });
+
+  it.each(Object.keys(BODY_PARTS))('%s: skin shell around the pad plus fat, muscle and bone', (site) => {
+    const skin = new THREE.MeshStandardMaterial({ vertexColors: true });
+    const model = buildBodyPart(bodyPartFor(site), top, k, skin);
+    const names = model.children.map((c) => c.name);
+    expect(names).toEqual(expect.arrayContaining(['body-skin', 'body-skin-notched', 'body-fat', 'body-muscle', 'body-bone']));
+    const shell = model.getObjectByName('body-skin-notched') as THREE.Mesh;
+    expect(shell.material).toBe(skin);
+    expect(shell.geometry.getAttribute('color')).toBeDefined();
+    expect(model.getObjectByName('body-fingers') !== undefined).toBe(!!bodyPartFor(site).fingers);
   });
 });

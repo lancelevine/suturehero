@@ -62,7 +62,7 @@ export class TissuePatch {
       this.baseSlabs.push({mesh:slab,original:Float32Array.from(slab.geometry.getAttribute('position').array)});
     }
     // The body part the pad sits in (scene/BodyPartModel.ts): display only, below the physics pad.
-    {const part=bodyPartFor(PRACTICE_SETUP.skin.site?.id);group.add(buildBodyPart(part,part.layers,BASE_LAYER.bottom-0.002));}
+    this.skinMaterial=layers[0].material;this.rebuildBodyPart();
   }
   for(const x of [-TRACT_HALF_WIDTH,TRACT_HALF_WIDTH]) {
     const target=new THREE.Mesh(new THREE.RingGeometry(0.075,0.095,32),new THREE.MeshBasicMaterial({color:0xf7e3b3,side:THREE.DoubleSide}));
@@ -112,7 +112,17 @@ export class TissuePatch {
   setTent(tip:{x:number;y:number;z:number}|null){this.tentTip=tip;}
   /** Body-site curvature (tissue/siteCurvature.ts): the pad bends as y -= k·x² across the wound. */
   private curvature=0;
-  setCurvature(k:number){if(k===this.curvature)return;this.curvature=k;this.lastSites=undefined;this.lastClosure=NaN;this.bendBaseSlabs();}
+  setCurvature(k:number){if(k===this.curvature)return;this.curvature=k;this.lastSites=undefined;this.lastClosure=NaN;this.bendBaseSlabs();this.rebuildBodyPart();}
+  /** Case builder: the body part the pad sits in (scene/BodyPartModel.ts), rebuilt to match the pad's curvature. */
+  private skinMaterial?:THREE.Material;
+  private bodyPart?:THREE.Object3D;
+  private rebuildBodyPart(){
+    if(!CASE_BUILDER||!this.skinMaterial)return;
+    if(this.bodyPart){this.root.remove(this.bodyPart);this.bodyPart.traverse(o=>{if(o instanceof THREE.Mesh){o.geometry.dispose();if(o.material!==this.skinMaterial)(o.material as THREE.Material).dispose();}});}
+    this.bodyPart=buildBodyPart(bodyPartFor(PRACTICE_SETUP.skin.site?.id),TISSUE_LAYERS.epidermis.top,this.curvature,this.skinMaterial);
+    this.bodyPart.traverse(o=>{if(o instanceof THREE.Mesh){o.receiveShadow=true;o.castShadow=true;}});
+    this.root.add(this.bodyPart);
+  }
   /** Case builder muscle and bone slabs (not cut by the wound): only the site curvature bends them. */
   private readonly baseSlabs:{mesh:THREE.Mesh;original:Float32Array}[]=[];
   private bendBaseSlabs(){

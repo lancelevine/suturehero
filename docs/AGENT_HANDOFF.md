@@ -74,6 +74,12 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-05 — Claude — Build 0.377: pad integrated into the body part
+
+- Lance: models "don't look very realistic at all"; the pad "should just look like an incision of that body part". `BodyPartModel.ts` rewritten: one cross-section per site (top = pad surface y = top − k·x², rounded sides and underside) extruded along z; along the pad the skin shell has a pad-shaped notch so the pad sits flush; beyond it the shell is whole. Shell reuses the pad's epidermis material (white vertex colours added so the edge tint stays off). Inner layers (fat, muscle, bone) as inset outlines, proud at the cut ends. `TissuePatch.rebuildBodyPart` rebuilds on `setCurvature`. `siteCurvatureRequested` is true with `caseBuilder=1`.
+- Checked: tsc; tissue, gameplay, ui, scene, environments tests; screenshots of all five sites.
+- Known: a faint seam line where pad meets body shell; textures do not line up exactly.
+
 ### 2026-12-05 — Claude — Build 0.376: per-site body layers, hand fingers, cheek shape
 
 - `BodyPartModel.ts`: `BodyPartSpec.layers` per site (back fat 1.1, hand fat 0.15, …; illustrative), `fingers` (4 capsule stubs past the hand's far end), `domeScale` for the face. `TissuePatch` passes the site's layers.
