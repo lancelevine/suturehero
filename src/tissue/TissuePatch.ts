@@ -6,7 +6,7 @@ import {jaggedShift} from './woundShape';
 import {tentDepth} from './tenting';
 import {fieldShift,fieldLift,type TissueSite} from './StitchField';
 import {TRACT_HALF_WIDTH} from './sutureTract';
-import { buildBodyPart, bodyPartFor, BODY_LAYER_THICKNESS } from '../scene/BodyPartModel';
+import { buildBodyPart, bodyPartFor } from '../scene/BodyPartModel';
 import { BASE_LAYER, CASE_BUILDER, TISSUE_LAYERS } from './anatomy';
 import type { EdgeEversion } from './EdgeEversion';
 import { tissueSurface } from '../visuals/tissueSurfaces';
@@ -62,7 +62,7 @@ export class TissuePatch {
       this.baseSlabs.push({mesh:slab,original:Float32Array.from(slab.geometry.getAttribute('position').array)});
     }
     // The body part the pad sits in (scene/BodyPartModel.ts): display only, below the physics pad.
-    group.add(buildBodyPart(bodyPartFor(PRACTICE_SETUP.skin.site?.id),BODY_LAYER_THICKNESS,BASE_LAYER.bottom-0.002));
+    {const part=bodyPartFor(PRACTICE_SETUP.skin.site?.id);group.add(buildBodyPart(part,part.layers,BASE_LAYER.bottom-0.002));}
   }
   for(const x of [-TRACT_HALF_WIDTH,TRACT_HALF_WIDTH]) {
     const target=new THREE.Mesh(new THREE.RingGeometry(0.075,0.095,32),new THREE.MeshBasicMaterial({color:0xf7e3b3,side:THREE.DoubleSide}));

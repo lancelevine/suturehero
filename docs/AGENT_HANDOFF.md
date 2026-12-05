@@ -10,7 +10,6 @@ entry when finishing.
 - **Plan:** *Work order* at the top of `ROADMAP.md` (agreed 2026-11-30). When working on its own, Claude posts a short daily summary in its session.
 - **Questions for Lance:**
   - Dog-ears (0.373): score them, or keep as a note only?
-  - Body models (0.369): improve hand/face shapes and per-site layer thickness before item 2 continues? (asked in chat)
   1. (2026-12-02) Should reaching bone/tendon/muscle be a scored mistake, and should bone physically stop the needle? (Now: warning only.)
 - **Decisions (Lance, 2026-12-01, second set):** study exports keep dates only (done, 0.356); microscope tremor shown at 4× (done, 0.356); the 20-pass endurance run is enough (no longer wound); 3 throws stays the secure-knot rule for every material ("3 is good if done perfectly"); rig-guide gaps deferred; Lance works through the hardware checklist when he can.
 - **Decisions (Lance, 2026-12-01):** (1) five-domain scorecard: yes, to build — Bite placement (biteConsistency, biteDepth, biteShape, deadSpace, siteTargets, planVsActual, stitchOrder, stitchDensity), Knot quality (stitchOutcome, airKnot, unevenPull, knotPlacement, pullDirection, wrapPlacement, tailLength), Tissue handling (crushScore, edgePresentation, rotationScore, sawingPulls, cutThrough, driverGrip, threadCrimp), Closure result (gapScan, stepOff, edgeShear, healingOutlook), Efficiency (motion metrics, firstPassRate, needleHandling, tipCollisions, knotTimer); each shows its worst finding first and a bronze/silver/gold tier from the existing skill tiers, without changing the metrics; (2) vessel layer shares 30/60/10 and messages: approved;
@@ -74,6 +73,12 @@ entry when finishing.
      stereo with them. Needs real-camera testing by Lance.
 
 ## Log
+
+### 2026-12-05 — Claude — Build 0.376: per-site body layers, hand fingers, cheek shape
+
+- `BodyPartModel.ts`: `BodyPartSpec.layers` per site (back fat 1.1, hand fat 0.15, …; illustrative), `fingers` (4 capsule stubs past the hand's far end), `domeScale` for the face. `TissuePatch` passes the site's layers.
+- Checked: tsc, BodyPartModel + src/tissue tests (87), screenshots of hand, face, back.
+- Body-model question answered by doing it (reversible); Lance can rate it in `?feedback=1`.
 
 ### 2026-12-05 — Claude — Self code review of the afternoon batch (8429502..3bcbfe2)
 

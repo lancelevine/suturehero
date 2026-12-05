@@ -5,6 +5,11 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.376 — Better body models (behind a switch)
+
+- With `?caseBuilder=1`: the hand has finger stubs, the face is a longer, flatter cheek shape, and each site has its own layer thicknesses (thin skin and fat on the hand and face, a thick fat layer on the back, a thin scalp over the skull). Illustrative, not measured.
+- The dog-ear note now counts only stitches that cross the wound.
+
 ## Build 0.375 — Feedback mode for new features
 
 - Open the app with `?feedback=1` to get a **Rate new features** box: every feature that is behind a switch, with a “try it” link that turns it on, a 1–5 rating and a comment. Ratings stay in this browser; **Export feedback file** downloads them (dates only) to send to the developer.
