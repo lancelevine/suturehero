@@ -6,7 +6,7 @@ import {mountPracticeHud} from './ui/practiceHud';
 import {MICRO_MM_PER_UNIT,SCENE_MM_PER_UNIT} from './setup/sceneScale';
 import {setAttr,setData,setDisabled,setHidden,setText} from './ui/setText';
 import {markStitchSteps,skinTractionText,updateCourseButtons,updateSandboxViewTools,updateTensionPanel} from './ui/practicePanels';
-import {cachedQuery} from './ui/cachedQuery';
+import {cachedQuery} from './ui/cachedQuery';import {mountCoursePanel,setPlanText} from './ui/coursePanel';
 import {mountIphoneStart} from './ui/iphoneStart';
 import {cameraMode as deviceCameraMode} from './input/cameraDevices';
 import {mountDemoControl,type DemoControl} from './ui/demoControl';
@@ -178,12 +178,6 @@ try {
   const courseStatus=document.querySelector('#course-status')!,courseReview=document.querySelector('#course-review') as HTMLOListElement;
   // Guided course results export (src/ui/courseExport.ts).
   mountCourseScorecard(courseReview,{finished:()=>session.course.finished,stitches:()=>session.course.completed.map(r=>({review:r.review,mismatch:r.site.mismatch}))});mountCourseExport(courseReview,{active:()=>session.course.active,stitches:()=>session.course.completed.map(r=>({number:r.number,review:r.review,meta:r.meta})),build:()=>document.querySelector('.version')?.textContent??''});
-  let courseRevision=-1;
-  const rightBite=document.querySelector('#right-bite') as HTMLInputElement,leftBite=document.querySelector('#left-bite') as HTMLInputElement,stitchPosition=document.querySelector('#stitch-position') as HTMLInputElement;
-  const setPlanText=(selector:string,text:string)=>{const element=document.querySelector(selector)!;if(element.textContent!==text)element.textContent=text;};
-  const changeBites=()=>session.setBiteWidths(Number(rightBite.value)/100,Number(leftBite.value)/100);
-  rightBite.addEventListener('input',changeBites);leftBite.addEventListener('input',changeBites);
-  stitchPosition.addEventListener('input',()=>session.setStitchPosition(Number(stitchPosition.value)/100));
   const crossSectionPanel=document.querySelector('#cross-section') as HTMLElement;
   const crossSectionToggle=document.querySelector('#show-cross-section') as HTMLInputElement;
   const crossSection=new CrossSectionView(document.querySelector('#cross-section-canvas')!,document.querySelector('#cross-section-readout')!);
@@ -552,6 +546,7 @@ try {
    seen={torn,collisions:tipCollisions.count,blind:blindBites.hidden,tipGrabs:regraspCheck.tipGrabs,air:airKnot.flagged};
   };
   const frameQuery=cachedQuery();
+  const coursePanel=mountCoursePanel({getSession:()=>session,knotSides,completedView,courseStatus,courseReview,frameQuery});
   // Guided first run (src/ui/firstRun.ts): once per browser, never for automated checks.
   {const storage=(()=>{try{return localStorage;}catch{return null;}})(),viewport=document.querySelector<HTMLElement>('#viewport')!;mountFirstRun(viewport,storage,navigator.webdriver===true);mountFirstRunReplay(document.querySelector<HTMLElement>('#workspace-guide')!,viewport,storage);mountProblemReport(document.querySelector<HTMLElement>('#workspace-guide')!,APP_BUILD);}
   // Sound cues (src/ui/sound.ts): pop-through, kept stitch, over-pulled thread; toggle in the view tools.
@@ -669,22 +664,7 @@ try {
     }
     setDisabled((frameQuery('#begin-free-knot') as HTMLButtonElement),!session.canBeginKnot);
     const course=session.course;
-    setHidden((frameQuery('.bite-planning') as HTMLElement),session.environment.id!=='skin');
-    setDisabled((frameQuery('#bite-controls') as HTMLFieldSetElement),!session.canPlanBites);
-    for(const [input,output,value] of [[rightBite,'#right-bite-value',session.pass.entry.x/DEFAULT_BITE_WIDTH],[leftBite,'#left-bite-value',-session.pass.exit.x/DEFAULT_BITE_WIDTH]] as const){
-      const percent=String(Math.round(value*100));if(input.value!==percent)input.value=percent;setPlanText(output,`${percent}%`);
-    }
-    setAttr(stitchPosition,'min',String(Math.ceil(course.positionLimits.min*100-1e-7)));setAttr(stitchPosition,'max',String(Math.floor(course.positionLimits.max*100+1e-7)));{const site=String(Math.round(course.siteZ*100));if(stitchPosition.value!==site)stitchPosition.value=site;}
-    setPlanText('#stitch-position-value',course.siteZ.toFixed(2));
-    setPlanText('#bite-plan-status',!session.canPlanBites?'Bite plan locked for this stitch':session.bitePlanLimited?'Widths adjusted to fit the needle and preserve dermal purchase.':'Bite widths are relative to the default bite; position uses practice units.');
-    setPlanText('#spacing-review',course.active?`${course.spacingReview} · ${course.closureReview}${knotSides.length?' · '+describeKnotPlacement(knotSides):''}${!course.finished?' · Sites reserve room for the remaining stitches, with a minimum 0.30 separation.':''}`:course.completed.length?`Sandbox · ${describeSpacing(summarizeSandbox([],[],course.completed.map(r=>({siteZ:r.site.siteZ,review:r.review}))).spacingMm)} · ${describeStepOffs(course.tissueSites)}${knotSides.length?' · '+describeKnotPlacement(knotSides):''}`:'Start a 3-stitch session to review spacing.');
-    setHidden((frameQuery('.course-controls') as HTMLElement),session.environment.id!=='skin');
-    completedView.update(course.completed.length,course.siteZ);
-    updateCourseButtons(frameQuery,{skin:session.environment.id==='skin',active:course.active,finished:course.finished,index:course.index,canAdvance:session.canAdvanceStitch,canFinishSandboxStitch:session.canFinishSandboxStitch,canTieFreePass:session.canTieFreePass});
-    if(courseStatus.textContent!==course.status)courseStatus.textContent=course.status;
-    if(courseRevision!==course.revision){
-      courseRevision=course.revision;courseReview.replaceChildren(...course.completed.map(stitch=>{const item=document.createElement('li');item.textContent=`Stitch ${stitch.number} · ${stitch.review.join(' · ')}`;return item;}));setHidden(courseReview,!course.completed.length);
-    }
+    coursePanel.update();
     const assessment=session.stitchAssessment;
     const currentStep=Number(assessment.stage.match(/^(\d)/)?.[1]??0);
     // The step list is static page markup: re-mark it only when the step changes.

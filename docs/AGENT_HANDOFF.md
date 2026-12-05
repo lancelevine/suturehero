@@ -75,6 +75,13 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-05 — Claude — Loop split stage 1: course panel out of main.ts
+
+- New `src/ui/coursePanel.ts`: `mountCoursePanel(...)` owns the bite/position inputs and the per-frame plan/course panel update (moved unchanged); `setPlanText` exported from it. main.ts 777 → 757 lines; fileSize limit 778 → 758. No build bump (no user-visible change).
+- Checked: tsc, fileSize, check-sandbox, check-course-export, check-layout, check-knot.
+- CI: 0.375 deploy failed once on check-running-lock (360 s timeout); the next run passed on the same code: flake, watch it.
+- Next stages: instrument/camera poses, scene marks, HUD text, render.
+
 ### 2026-12-05 — Claude — Item 5 sized; daily summary
 
 - Animation loop (main.ts 618–775, ~158 lines / 23 kB) reads 117 identifiers defined earlier in main.ts. Moving it whole means a context object of ~117 fields: hours of work and a large conflict-prone diff. Plan: extract it in stages, one coherent phase per commit (instrument + camera poses; scene marks/displays; HUD and status text; render + profiler), each into a mounted module with its own per-frame function, checks after each (check-sandbox, check-layout, check-free-tying, check-demo short).
