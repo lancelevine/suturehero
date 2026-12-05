@@ -260,3 +260,4 @@ Moved here from the handoff Status block on 2026-11-27; details are in
 - [ ] Build 0.372: `?knotSlide=1`, guided course: after Next stitch, grab a finished knot with closed forceps and slide it sideways; restart the course and check nothing odd remains.
 - [ ] Build 0.373: `?caseBuilder=1&wound=dogear`: cones at both ends; add stitches near one end until its cone disappears. Does the amount of work feel right?
 - [ ] Build 0.374: `?sutureMemory=1` with Prolene vs silk (`&suture=silk`): Prolene's resting thread should curl loosely, silk lie limp; the curl should ease after a few passes.
+- [ ] Build 0.375: open with `?feedback=1`, try each feature, rate it, then Export feedback file and send it.

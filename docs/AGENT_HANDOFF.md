@@ -75,6 +75,12 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-05 — Claude — Build 0.375: feedback mode (`?feedback=1`)
+
+- New `src/ui/featureFeedback.ts` (+ DOM test): `SWITCHED_FEATURES` list (add new switches here), try-it links, 1–5 rating + comment, storage `suturehero.featureFeedback.v1`, JSON export (`suturehero-feature-feedback` v1, dates only). Mounted next to `mountCaseBuilder` in main.ts; CSS in style.css.
+- Checked: tsc, DOM test, fileSize, check-layout, screenshot.
+- When Lance sends a feedback file: features rated 4–5 are candidates to become the default (still needs their checks to pass).
+
 ### 2026-12-05 — Claude — Build 0.374: suture memory (`?sutureMemory=1`)
 
 - New `src/suture/sutureMemory.ts` (+ test): memory share prolene 1, nylon 0.9, monocryl 0.5, silk 0; ×0.8 per completed pass; rest sagitta span²/(8R), R 0.55 units. `ThreadStrand.memoryShare` (needle strand only) stops the shallow-bend smoothing short of straight by that sagitta; `PracticeSession.update` sets it (skin only).

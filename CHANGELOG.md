@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.375 — Feedback mode for new features
+
+- Open the app with `?feedback=1` to get a **Rate new features** box: every feature that is behind a switch, with a “try it” link that turns it on, a 1–5 rating and a comment. Ratings stay in this browser; **Export feedback file** downloads them (dates only) to send to the developer.
+
 ## Build 0.374 — Suture memory (behind a switch)
 
 - With `?sutureMemory=1`, the needle's thread keeps a loose packet curl (about 15 mm radius) at rest instead of relaxing straight: strongest for Prolene and nylon, less for Monocryl, none for silk. The curl eases with each pass. Knot strands are unchanged, so tying and knot security (3 throws) are not affected. Illustrative values.
