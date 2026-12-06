@@ -230,6 +230,31 @@ export function outsidePadStrip(positions: ArrayLike<number>, indices: ArrayLike
   return kept;
 }
 
+/** Skin vertices within this depth (scene units) under the pad, or anywhere above it, count as top skin for sealing. */
+const SEAL_DEPTH = 3 * EDGE_TUCK;
+
+/**
+ * Closes the slit between the skin and the strip: the skin left at the hole's rim (kept vertices over
+ * the strip) stands up to EDGE_TUCK above the tucked strip edge, so from an angle you could look under
+ * it. Those rim vertices are lowered onto the pad surface, so the skin slopes down and meets the strip.
+ */
+export function sealStripEdge(positions: number[], indices: ArrayLike<number>, padY: (x: number, z: number) => number) {
+  const rim = new Set<number>();
+  for (let t = 0; t < indices.length; t++) rim.add(indices[t]);
+  for (const v of rim) {
+    const x = positions[v * 3];
+    const z = positions[v * 3 + 2];
+    if (Math.abs(x) > STRIP_HALF_WIDTH || Math.abs(z) > PAD_HALF_LENGTH) continue;
+    const pad = padY(x, z);
+    const height = positions[v * 3 + 1] - pad;
+    if (height > -SEAL_DEPTH && height <= SEAL_MAX_STEP) positions[v * 3 + 1] = Math.min(positions[v * 3 + 1], pad - SEAL_GAP);
+  }
+}
+/** Rim skin more than this (scene units, 6 mm) above the strip is left alone: lowering it would carve a visible pit. */
+const SEAL_MAX_STEP = 6 / SCENE_MM_PER_UNIT;
+/** How far under the pad surface a sealed rim vertex is put, so the pad draws over it without z-fighting. */
+const SEAL_GAP = 0.005;
+
 /** Points across and along the strip where the fit error is measured. */
 const FIT_SAMPLES = 9;
 
@@ -261,7 +286,7 @@ export function placementFit(data: BodyMeshData, placement: SitePlacement) {
 }
 
 /** Geometry placed with the wound's centre at (0, padTop − MESH_SINK, 0), texture wrapped to match the pad's. */
-export function placedGeometry(data: BodyMeshData, padTop: number, placement: SitePlacement) {
+export function placedGeometry(data: BodyMeshData, padTop: number, placement: SitePlacement, seal = true) {
   const positions = Float32Array.from(data.positions);
   placeInFrame(positions, placement);
   const ridge = fitRidge(positions, data.indices, 0);
@@ -270,7 +295,9 @@ export function placedGeometry(data: BodyMeshData, padTop: number, placement: Si
     positions[i + 1] += padTop - MESH_SINK - ridge.y;
   }
   const grown = Array.from(positions);
-  const indices = outsidePadStrip(grown, splitNearStrip(grown, data.indices), (x, z) => padTop - ridge.k * x * x - ridge.kAlong * z * z);
+  const padY = (x: number, z: number) => padTop - ridge.k * x * x - ridge.kAlong * z * z;
+  const indices = outsidePadStrip(grown, splitNearStrip(grown, data.indices), padY);
+  if (seal) sealStripEdge(grown, indices, padY);
   const placed = Float32Array.from(grown);
   const uvs = new Float32Array((placed.length / 3) * 2);
   for (let i = 0; i < placed.length / 3; i++) uvs[i * 2 + 1] = (PAD_HALF_LENGTH - placed[i * 3 + 2]) / PAD_LENGTH;

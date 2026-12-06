@@ -73,6 +73,12 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-06 — Claude: seal the strip edge, build 0.389 (Lance: "full fix")
+
+- `MeshBodyPart.sealStripEdge`: kept skin vertices over the strip (the hole's rim) that stand 0–6 mm (`SEAL_MAX_STEP`) above the bent pad are lowered just under it (`SEAL_GAP`), so the skin slopes onto the strip. A 2 mm cap left the hand slits (rim skin there is 2–6 mm proud); no cap carved deep pits on the forehead. `placedGeometry(..., seal=false)` keeps the fit test on the unsealed skin.
+- Checked: tsc; scene, TissuePatch, fileSize tests; new rim test; screenshots of hand, face, forearm, back.
+- Still visible: a large brown opening above the forehead wound in the default view (head mesh opening, not the strip) — follow-up.
+
 ### 2026-12-06 — Claude: seam colour, build 0.388
 
 - `MeshBodyPart.mountMeshBody` adds an inside mesh (BackSide, shaded-skin `INTERIOR_COLOR`, polygon offset so the cut face still wins in its slab). The dark seams beside the strip were the background seen under the skin's edge, which stands EDGE_TUCK (0.7 mm) above the tucked strip edge; they now read as brown slits. Top-down they don't show at all.

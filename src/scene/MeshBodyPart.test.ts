@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { readFileSync } from 'node:fs';
+import { PAD_HALF_LENGTH } from '../tissue/padGeometry';
 import { describe, expect, it } from 'vitest';
 import { fitRidge, surfaceHeightAt, meshBodyRequested, placedGeometry, placeInFrame, type SitePlacement, MESH_SINK, EDGE_TUCK, STRIP_HALF_WIDTH, type BodyMeshData } from './MeshBodyPart';
 
@@ -52,10 +53,27 @@ describe('MeshBodyPart', () => {
     expect(ridge.kAlong).toBeGreaterThan(0);
     for (let z = -1.5; z <= 1.5; z += 0.5) expect(ridge.y - ridge.kAlong * z * z).toBeLessThanOrEqual(surfaceHeightAt(turned, c.indices, 0, z) + 1e-6);
   });
-  it('places the forearm mesh ridge just under the pad top', () => {
+  it('lowers the skin at the hole rim onto the strip, so no slit shows beside it', () => {
     const data = JSON.parse(readFileSync('public/models/forearm.json', 'utf8')) as BodyMeshData;
     const placement = (JSON.parse(readFileSync('public/models/sites.json', 'utf8')) as Record<string, SitePlacement>).forearm;
     const { geometry, ridge } = placedGeometry(data, 1, placement);
+    const position = geometry.getAttribute('position').array;
+    let rimVertices = 0;
+    for (const v of new Set(geometry.getIndex()!.array)) {
+      const [x, y, z] = [position[v * 3], position[v * 3 + 1], position[v * 3 + 2]];
+      if (Math.abs(x) > STRIP_HALF_WIDTH || Math.abs(z) > PAD_HALF_LENGTH) continue;
+      rimVertices++;
+      // Either sealed under the strip, or skin standing well proud (over 6 mm), which is left alone.
+      const height = y - (1 - ridge.k * x * x - ridge.kAlong * z * z);
+      expect(height < 0 || height > 6 / 27).toBe(true);
+    }
+    expect(rimVertices).toBeGreaterThan(0);
+  });
+  it('places the forearm mesh ridge just under the pad top', () => {
+    const data = JSON.parse(readFileSync('public/models/forearm.json', 'utf8')) as BodyMeshData;
+    const placement = (JSON.parse(readFileSync('public/models/sites.json', 'utf8')) as Record<string, SitePlacement>).forearm;
+    // The fit is judged on the unsealed skin (sealing deliberately lowers the hole's rim onto the strip).
+    const { geometry, ridge } = placedGeometry(data, 1, placement, false);
     const placed = fitRidge(geometry.getAttribute('position').array, data.indices);
     expect(placed.x).toBeCloseTo(0, 1);
     // Both strip edges are at or under the arm's skin along the whole pad.
