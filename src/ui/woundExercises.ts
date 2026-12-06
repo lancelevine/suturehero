@@ -1,4 +1,5 @@
 import { mountComplexWound } from '../scene/complexWoundView';
+import { describeLimbStitches, limbStitches } from '../gameplay/limbStitches';
 import { BASE_LAYER, CASE_BUILDER } from '../tissue/anatomy';
 import { describeBaseHit, siteBase } from '../environments/siteBase';
 import { curvatureFor } from '../tissue/siteCurvature';
@@ -101,6 +102,13 @@ export function mountWoundExercises({ scene, tissue, session, onSkin }: WoundExe
       if (!CASE_BUILDER || !onSkin()) return '';
       const pass = session.freePass.current ?? lastPass();
       return pass && SKIN_SURFACE_Y - pass.depth <= BASE_LAYER.top ? describeBaseHit(siteBase(PRACTICE_SETUP.skin.site?.id)) : '';
+    },
+    // Generated wound (woundShape=…): stitches per limb, gaps, and edge shift along the cut (gameplay/limbStitches.ts).
+    limbs: () => {
+      if (!complexWound || !onSkin()) return '';
+      const toMm = (v: { x: number; z: number }) => [v.x * SCENE_MM_PER_UNIT, v.z * SCENE_MM_PER_UNIT] as const;
+      const crossing = session.freePass.passes.filter((p) => p.crossesWound && p.exit).map((p) => ({ entry: toMm(p.entry), exit: toMm(p.exit!) }));
+      return describeLimbStitches(limbStitches(complexWound.layout, crossing), complexWound.layout.limbs.length);
     },
     stellate: () => (stellate && onSkin() ? 'Stellate wound: close each limb tip with a corner stitch first, then the limbs and main cut with simple stitches' : ''),
     undermined: () => (undermined && onSkin() ? `Edges undermined · the wound closes under ${Math.round((1 - UNDERMINED_GAP_FACTOR) * 100)}% less pull` : ''),

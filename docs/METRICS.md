@@ -8,7 +8,7 @@ simulator, not a validated benchmark, unless a line says otherwise. Distances ar
 millimetres in the simulator (27 mm per scene unit for skin; ~2.5 mm per unit under the microscope).
 Never treat these numbers as clinical assessments.
 
-87 metrics.
+88 metrics.
 
 ## airKnot
 
@@ -300,6 +300,18 @@ Tuning values (illustrative):
 
 - `LANDMARK_Z` = 0
 - `LANDMARK_TOLERANCE_MM` = 1
+
+## limbStitches
+
+Source: `src/gameplay/limbStitches.ts`
+
+Stitches along a generated complex wound (tissue/woundLayout.ts; Lance 2026-12-06): which limb each stitch closes, the gap to the next stitch on that limb, how square it sits across the cut, and how far it shifts the two edges along the cut (an interlocking tear only fits back when the stitch does not shift it). Limbs with no stitch are listed. Millimetres on the skin from the 3D scene; approximate practice feedback, not validated against expert grading.
+
+Tuning values (illustrative):
+
+- `LIMB_SLANT_LIMIT_DEG` = 20
+- `EDGE_SHIFT_LIMIT_MM` = 1.5
+- `LIMB_GAP_LIMIT_MM` = 10
 
 ## lumenNarrowing
 

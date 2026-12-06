@@ -74,6 +74,12 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-06 — Claude — build 0.404: limb feedback for generated wounds
+- New `src/gameplay/limbStitches.ts` (+test): per-stitch limb, slant, edge shift along the cut; open limbs; largest gap per limb. Instruction note `limbs` (woundExercises.ts, registered in main.ts). METRICS.md regenerated.
+- Checks: tsc; vitest gameplay/ui/docs + fileSize (404 pass).
+- Question for Lance (pending): make subcutaneous fat more visible (deeper cut, flat fat floor)? Not started.
+- Not done: tip-first order for stellate corners; scorecard entry.
+
 ### 2026-12-06 — Claude — build 0.403: random wound in the hand default
 - `DEFAULT_SCENE_PARAMS` adds `woundShape=random` (`src/defaultScene.ts` + test). Browser smoke load (seed 11): no page errors, wound visible on the hand. Automated checks still get the flat pad.
 - Next: scoring along limbs (edge matching, tip-first order); ~30 `entry.x`/`exit.x` uses assume a straight wound.
