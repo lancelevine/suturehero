@@ -76,3 +76,21 @@ export function distanceFromEdge(frame: WoundFrame) {
 export function acrossWound(a: WoundFrame, b: WoundFrame) {
   return a.side !== b.side && a.side !== 'past-end' && b.side !== 'past-end';
 }
+
+/** A stitch pulls the cut closed within this distance of its midpoint (scene units, ~5 mm), less further out. */
+export const STITCH_CLOSURE_REACH = 0.19;
+
+/**
+ * Closure (0 open … 1 closed) from completed stitches that cross the wound: full at each stitch's midpoint,
+ * falling smoothly to 0 at STITCH_CLOSURE_REACH. Illustrative, not a tissue-mechanics model.
+ */
+export function stitchClosure(midpoints: ReadonlyArray<readonly [number, number]>) {
+  return (x: number, z: number) => {
+    let closure = 0;
+    for (const [mx, mz] of midpoints) {
+      const f = 1 - Math.hypot(x - mx, z - mz) / STITCH_CLOSURE_REACH;
+      if (f > 0) closure = Math.max(closure, f * f * (3 - 2 * f));
+    }
+    return closure;
+  };
+}

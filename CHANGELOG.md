@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.402 — Stitches close the generated wound (trial)
+
+- With `woundShape=...`, each completed stitch across the cut pulls the gape closed around it (fully at the stitch, fading out over about 5 mm), and later passes meet the narrowed gap. Illustrative, not a tissue-mechanics model.
+
 ## Build 0.401 — Needle passes follow the generated wound (trial)
 
 - With `woundShape=...`, a needle pass now uses the generated wound's cut lines: entry/exit edges are measured from the nearest limb, a bite counts as crossing when it goes from one skin flap to another (stellate wedges are separate flaps), and the needle no longer meets skin inside the gaping cut.

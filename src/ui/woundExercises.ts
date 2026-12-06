@@ -61,7 +61,7 @@ export function mountWoundExercises({ scene, tissue, session, onSkin }: WoundExe
   // Generated complex wound (woundShape=…): one skin surface with the wound cut in, rebuilt when the skin shape changes.
   let complexWound: ReturnType<typeof mountComplexWound> = null;
   // A failure here must not stop the practice page from starting.
-  try { complexWound = mountComplexWound(scene); } catch (error) { console.warn('[woundShape]', error); }
+  try { complexWound = mountComplexWound(scene, location.search, () => session.freePass.passes); } catch (error) { console.warn('[woundShape]', error); }
   if (complexWound) setInterval(() => { complexWound.group.visible = onSkin(); complexWound.update(); }, APEX_VISIBILITY_MS);
   const dogEarCones = new DogEarCones(SKIN_SURFACE_Y, WOUND_ENDS);
   scene.add(dogEarCones.root);

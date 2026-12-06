@@ -1,10 +1,10 @@
 /**
  * Shows a generated complex wound (`woundShape=stellate|jagged|curved|random`, tissue/woundLayout.ts) as one
  * continuous skin surface over the practice strip with the wound cut into it (tissue/cutSkinMesh.ts), lying just
- * on top of the pad. Visual only for now: stitching still uses the straight practice wound underneath.
+ * on top of the pad. Needle passes follow its cuts (tissue/woundGeometry.ts); completed stitches across the cut pull it closed.
  * Rebuilt whenever the shown skin shape changes (body meshes load after the page).
  */
-import { complexWound, setActiveWound } from '../tissue/woundGeometry';
+import { complexWound, setActiveWound, stitchClosure } from '../tissue/woundGeometry';
 import * as THREE from 'three';
 import { buildCutSkin, layoutLimbs } from '../tissue/cutSkinMesh';
 import { TISSUE_LAYERS } from '../tissue/anatomy';
@@ -27,11 +27,23 @@ const WALL_LAYERS = [
   { depth: Infinity, color: [0.96, 0.82, 0.45] as const },
 ];
 
-export function mountComplexWound(scene: THREE.Scene, search = location.search) {
+/** A completed stitch: where it entered and came out (scene x, z). */
+export interface WoundStitch { entry: { x: number; z: number }; exit: { x: number; z: number } | null; crossesWound: boolean }
+
+export function mountComplexWound(scene: THREE.Scene, search = location.search, stitches: () => readonly WoundStitch[] = () => []) {
   const layout = woundLayoutRequested(search);
   if (!layout) return null;
+  const closedStitches = () => stitches().filter((s) => s.crossesWound && s.exit).map((s) => [(s.entry.x + s.exit!.x) / 2, (s.entry.z + s.exit!.z) / 2] as const);
+  let stitchKey = '';
+  let closureAt = stitchClosure([]);
   // The needle and stitches use this wound's cuts from now on (tissue/woundGeometry.ts).
-  setActiveWound(complexWound(layout, SCENE_MM_PER_UNIT));
+  const applyStitches = () => {
+    const midpoints = closedStitches();
+    stitchKey = midpoints.map(([x, z]) => `${x.toFixed(3)},${z.toFixed(3)}`).join(';');
+    closureAt = stitchClosure(midpoints);
+    setActiveWound(complexWound(layout, SCENE_MM_PER_UNIT, closureAt));
+  };
+  applyStitches();
   const group = new THREE.Group();
   group.name = 'complex-wound';
   scene.add(group);
@@ -56,6 +68,7 @@ export function mountComplexWound(scene: THREE.Scene, search = location.search) 
       depth: CUT_DEPTH,
       layers: WALL_LAYERS,
       // Same texture mapping as the pad and the body mesh's skin over the strip, so the skin matches.
+      closureAt,
       uvAt: (x, z) => [x / TEXTURE_TILE_WIDTH, (PAD_HALF_LENGTH - z) / (2 * PAD_HALF_LENGTH)],
     });
     const skin = new THREE.BufferGeometry();
@@ -90,6 +103,8 @@ export function mountComplexWound(scene: THREE.Scene, search = location.search) 
     group,
     /** Call each frame: rebuilds only when the skin shape has changed. */
     update() {
+      const key = closedStitches().map(([x, z]) => `${x.toFixed(3)},${z.toFixed(3)}`).join(';');
+      if (key !== stitchKey) { applyStitches(); builtFor = -1; }
       if (builtFor !== skinShapeVersion) { rebuild(); hidePad(); }
     },
   };

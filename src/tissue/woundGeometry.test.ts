@@ -33,3 +33,13 @@ describe('woundGeometry', () => {
     expect(complexWound(layout, 27, () => 1)(mx + 0.1, mz).halfGap).toBe(0);
   });
 });
+
+describe('stitchClosure', () => {
+  it('closes fully at a stitch and not at all beyond its reach', async () => {
+    const { stitchClosure, STITCH_CLOSURE_REACH } = await import('./woundGeometry');
+    const closure = stitchClosure([[0, 0]]);
+    expect(closure(0, 0)).toBe(1);
+    expect(closure(0, STITCH_CLOSURE_REACH / 2)).toBeGreaterThan(0.3);
+    expect(closure(0, STITCH_CLOSURE_REACH * 1.1)).toBe(0);
+  });
+});

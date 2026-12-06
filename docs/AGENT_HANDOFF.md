@@ -74,6 +74,11 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-06 — Claude — build 0.402: stitches close complex wounds (step 3b)
+- `stitchClosure` in `woundGeometry.ts`; `closureAt` option in `cutSkinMesh.ts`; `complexWoundView` rebuilds when crossing stitches change (passes from `woundExercises.ts`).
+- Checks: tsc; vitest tissue/scene/ui/gameplay (573 + new tests pass). No browser check yet.
+- Next: random wound in the hand default; scoring for limb wounds.
+
 ### 2026-12-06 — Claude — build 0.401: needle passes along any limb (complex wounds step 3a)
 - New `src/tissue/woundGeometry.ts` (+test): local wound frame (side/flap, edge distance, half gap) for straight and generated wounds; `setActiveWound` from `complexWoundView`. `FreeNeedlePass` uses it for edges, crossing and rents (`woundAt`); `PracticeSession` sets it and uses `complexSkinSurface` (open gape). `nearestCut` returns `along`/`atEnd`.
 - Checks: tsc; vitest tissue/gameplay/suture/knot/scene + fileSize (635 pass).

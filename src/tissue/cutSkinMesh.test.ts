@@ -44,4 +44,8 @@ describe('cutSkinMesh', () => {
     expect(splitCount).toBeGreaterThan(wound.limbs.length * 5);
     expect(walls.indices.length).toBeGreaterThan(0);
   });
+  it('closes the gape where stitches pull it together', () => {
+    const closed = buildCutSkin({ halfWidth: 0.6, halfLength: 1.2, limbs: [[[0, -0.8], [0, 0.8]]], surfaceY: () => 0.4, depth: 0.3, layers, step: 0.05, closureAt: () => 1 });
+    for (let i = 0; i < closed.skin.positions.length; i += 3) if (Math.abs(closed.skin.positions[i + 2]) < 1e-6 && Math.abs(closed.skin.positions[i]) < 0.04) expect(Math.abs(closed.skin.positions[i])).toBeLessThan(1e-9);
+  });
 });
