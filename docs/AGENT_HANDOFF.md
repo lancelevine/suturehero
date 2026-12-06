@@ -73,6 +73,12 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-06 — Claude: hidden scissors, smoother bevel, build 0.390
+
+- Lance: scissors hidden by default, shown with the Use scissors toggle. `main.ts` frame loop sets `scissors.root.visible=input.scissorsActive` (the existing toggle; still enabled only once a knot is done, as before).
+- Lance: "the pad looks really weird on the suture area" (hand). `sealStripEdge` now blends the lowered skin over `SEAL_BLEND` (6 mm) outside the strip with a smoothstep. Close-up still shows creases along the strip edges and a brown speck on the hand: the strip sits sunk into the bony back of the hand. Open: needs a better hand fit (follow-up; asked Lance what looks off).
+- Checked: tsc, scene + InstrumentControls + fileSize tests, hand close-up screenshot.
+
 ### 2026-12-06 — Claude: seal the strip edge, build 0.389 (Lance: "full fix")
 
 - `MeshBodyPart.sealStripEdge`: kept skin vertices over the strip (the hole's rim) that stand 0–6 mm (`SEAL_MAX_STEP`) above the bent pad are lowered just under it (`SEAL_GAP`), so the skin slopes onto the strip. A 2 mm cap left the hand slits (rim skin there is 2–6 mm proud); no cap carved deep pits on the forehead. `placedGeometry(..., seal=false)` keeps the fit test on the unsealed skin.

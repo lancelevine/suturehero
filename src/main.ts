@@ -102,7 +102,7 @@ import {describeVesselBites} from './gameplay/vesselBite';
 const app=document.querySelector<HTMLDivElement>('#app')!;
 /** User-facing build number: bump for each user-visible change (AGENTS.md → Versioning). */
 /** Camera-driven instruments stay inside this box (scene units); allocated once, not per frame. */
-const APP_BUILD='0.389';
+const APP_BUILD='0.390';
 app.innerHTML=practicePageMarkup({build:APP_BUILD,buildInfo:__SUTUREHERO_BUILD__,revision:__SUTUREHERO_REVISION__});
 const workspaceLayout=mountWorkspaceLayout(app);
 mountCalibrationPanel(workspaceLayout.calibrationHost);
@@ -573,7 +573,7 @@ try {
     // Measured-tip dots in the scene (src/scene/tipMarkers.ts); hidden in Production mode.
     {const shared=cameraEnabled?[cameraPoses.get('forceps'),cameraPoses.get('needleDriver')].find(p=>p?.shared&&p.unitsPerMm&&performance.now()-p.seenAt<=350):undefined;grasp.setMetricReach(shared?.unitsPerMm??null);const fresh=(name:CameraInstrument)=>{const p=cameraPoses.get(name);return !!p?.shared&&performance.now()-p.seenAt<=350;};tipMarkers.update(shared?.unitsPerMm??null,!document.body.classList.contains('production-active'),root=>root===tools[0].root?fresh('forceps'):fresh('needleDriver'));}
     if(!canUseScissors())input.scissorsActive=false;
-    scissors.update(input.sampleScissors(),dt);
+    scissors.root.visible=input.scissorsActive;scissors.update(input.sampleScissors(),dt);
     jawReadings.apply('scissors',scissors,time);
     if(cameraEnabled)applyCameraPose('scissors',scissors.root);
     const cuttingButton=frameQuery('#select-scissors') as HTMLButtonElement;

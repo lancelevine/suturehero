@@ -244,12 +244,21 @@ export function sealStripEdge(positions: number[], indices: ArrayLike<number>, p
   for (const v of rim) {
     const x = positions[v * 3];
     const z = positions[v * 3 + 2];
-    if (Math.abs(x) > STRIP_HALF_WIDTH || Math.abs(z) > PAD_HALF_LENGTH) continue;
-    const pad = padY(x, z);
-    const height = positions[v * 3 + 1] - pad;
-    if (height > -SEAL_DEPTH && height <= SEAL_MAX_STEP) positions[v * 3 + 1] = Math.min(positions[v * 3 + 1], pad - SEAL_GAP);
+    // 1 over the strip, fading to 0 SEAL_BLEND outside it, so the skin bevels smoothly instead of stepping.
+    const outside = Math.max(Math.abs(x) - STRIP_HALF_WIDTH, Math.abs(z) - PAD_HALF_LENGTH, 0);
+    const weight = 1 - outside / SEAL_BLEND;
+    if (weight <= 0) continue;
+    const edgeX = Math.sign(x) * Math.min(Math.abs(x), STRIP_HALF_WIDTH);
+    const edgeZ = Math.sign(z) * Math.min(Math.abs(z), PAD_HALF_LENGTH);
+    const target = padY(edgeX, edgeZ) - SEAL_GAP;
+    const height = positions[v * 3 + 1] - target;
+    if (height <= 0 || height > SEAL_MAX_STEP || (outside === 0 && height < -SEAL_DEPTH)) continue;
+    const smooth = weight * weight * (3 - 2 * weight);
+    positions[v * 3 + 1] -= smooth * height;
   }
 }
+/** Width (scene units, 6 mm) of the bevel outside the strip over which the lowered skin blends back to the body. */
+const SEAL_BLEND = 6 / SCENE_MM_PER_UNIT;
 /** Rim skin more than this (scene units, 6 mm) above the strip is left alone: lowering it would carve a visible pit. */
 const SEAL_MAX_STEP = 6 / SCENE_MM_PER_UNIT;
 /** How far under the pad surface a sealed rim vertex is put, so the pad draws over it without z-fighting. */

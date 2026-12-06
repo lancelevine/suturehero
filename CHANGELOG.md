@@ -5,6 +5,11 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.390 — Scissors appear only when in use
+
+- The scissors are hidden until you press **Use scissors** (or *Position scissors at tail*); pressing **Use needle driver** puts them away again.
+- Real body models: the skin beside the strip now bevels smoothly over about 6 mm instead of stepping down at the edge.
+
 ## Build 0.389 — No more slits beside the strip
 
 - On the real body models, the skin at the edge of the practice strip now slopes down to meet it, so the thin slits beside the strip on the hand, forehead and back are gone. Where the skin stands more than 6 mm above the strip it is left as it is (lowering it would carve a visible pit).
