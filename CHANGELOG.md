@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.392 — More realistic instruments (trial switch)
+
+- Trial, off by default: add `instruments=realistic` to the address for a Mayo-Hegar needle driver (gold tungsten-carbide finger rings and serrated jaw inserts, box lock with screw, ratchet) and Adson tissue forceps (narrow toothed tip, broad fluted grip). Only the look changes: tips, jaw pivot, jaw opening and the tracker mount are where they were, so handling and scoring are the same. Proportions are approximate (scaled to the existing tool length).
+
 ## Build 0.391 — Pad takes the skin's real shape (trial switch)
 
 - Trial, off by default: add `skinShape=field` to the address (with the real body model) and the practice pad follows the body model's actual skin shape under the wound, instead of one fitted curve. Every layer follows at its depth below the skin. On the hand, scalp, forearm and back the strip now blends in with no creases. Depth is still measured straight down from the skin above (approximate on strongly curved skin).

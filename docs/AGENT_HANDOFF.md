@@ -73,6 +73,12 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-06 — Claude (fork): realistic instruments, build 0.392 (behind `instruments=realistic`)
+
+- Lance chose procedural models over downloads (licence/articulation). New `src/instruments/realisticInstruments.ts` (+test): `buildRealisticDriver` (Mayo-Hegar: jaws pivot at the old z = 0.35, gold TC rings/inserts, box lock, ratchet) and `RealisticForcepsArms` (Adson, same tip-gap formula as `ForcepsArms`, 8-vertex rounded sections, flutes, 1×2 teeth). `Instrument.ts` picks them when the switch is on; physics reads only root/tip/jawRadius, unchanged.
+- Checked: tsc; instruments, tipMarkers, fileSize tests; isolated and in-scene screenshots.
+- Follow-ups: steel reads dark grey because the scene has no environment map (same as the simple models) — a PMREM room environment would make metal look much more real; the coloured tracker collar box is unchanged; Castroviejo driver keeps the simple model.
+
 ### 2026-12-06 — Claude: measured skin field, build 0.391 (rework step 1, behind `skinShape=field`)
 
 - Big-picture review with Lance: the single fitted curve can't place a wound anywhere; agreed rework = pad follows a measured skin height field; physics stays locally flat (Lance: yes); deep folds ignored for now.

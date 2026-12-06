@@ -2,12 +2,15 @@ import { steelSurface } from '../visuals/surfaceTextures';
 /** Polished surgical steel (2026-11-30 visual pass; was 0.5, which read as matte). */
 const STEEL_ROUGHNESS = 0.28;
 import { ForcepsArms } from './ForcepsArms';
+import { buildRealisticDriver, goldMaterial, realisticInstrumentsRequested, RealisticForcepsArms } from './realisticInstruments';
 import * as THREE from 'three';
 import type { ToolCommand, ToolId } from '../input/types';
 export class Instrument {
   readonly root = new THREE.Group();
   readonly tip = new THREE.Object3D();
-  private forcepsArms?: ForcepsArms;
+  private forcepsArms?: { root: THREE.Group; update(openness: number): void };
+  /** `?instruments=realistic`: Mayo-Hegar driver and Adson forceps bodies (realisticInstruments.ts). */
+  readonly realistic = realisticInstrumentsRequested();
   driverStyle:'standard'|'castro'='standard';
   private driverBody=new THREE.Group();
   private steel!:THREE.MeshStandardMaterial;
@@ -26,7 +29,7 @@ export class Instrument {
     if(this.kind==='needle-driver') {
       this.root.add(this.driverBody);this.buildDriver();
     } else {
-      this.forcepsArms=new ForcepsArms(steel);
+      this.forcepsArms=this.realistic?new RealisticForcepsArms(steel):new ForcepsArms(steel);
       this.root.add(this.forcepsArms.root);
     }
     const collar=new THREE.Mesh(new THREE.BoxGeometry(0.18,0.12,0.18),accent);
@@ -41,6 +44,7 @@ export class Instrument {
   }
   private buildDriver(){
     const body=this.driverBody,steel=this.steel,castro=this.driverStyle==='castro';
+    if(this.realistic&&!castro){const built=buildRealisticDriver(steel,goldMaterial());body.add(built.body);this.jaws=built.jaws;body.name='mayo-hegar-driver';body.traverse(o=>{if(o instanceof THREE.Mesh){o.castShadow=true;o.receiveShadow=true;}});return;}
     const rod=(a:THREE.Vector3,b:THREE.Vector3,r:number)=>{
       const mesh=new THREE.Mesh(new THREE.CylinderGeometry(r,r,a.distanceTo(b),12),steel);
       mesh.position.copy(a).add(b).multiplyScalar(.5);mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),b.clone().sub(a).normalize());body.add(mesh);
