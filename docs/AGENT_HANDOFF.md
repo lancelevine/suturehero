@@ -74,6 +74,10 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-06 — Claude: strip blends into the hand, build 0.397 (Lance: match strip to hand)
+
+- The "lighter strip" was a shadow band: clipped pad geometry still cast shadows. `mountMeshBody` sets `clipShadows` on the strip-clipped materials. Checked: tsc, scene + fileSize tests, hand close-up before/after.
+
 ### 2026-12-06 — Claude: realistic instruments by default, build 0.396 (Lance)
 
 - `realisticInstrumentsRequested` is true unless `instruments=simple`. Tips, pivot, jaw radius unchanged, so physics checks should not move; CI browser checks will confirm. Next (Lance: yes): match the hand strip's colour/texture to the hand while doing wound cuts.

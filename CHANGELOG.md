@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.397 — The practice strip blends into the hand
+
+- On the body models the hidden part of the practice pad no longer casts a shadow onto the skin, which showed as a darker band beside the strip. The strip now blends into the surrounding skin.
+
 ## Build 0.396 — Realistic instruments are the default
 
 - The polished Mayo-Hegar needle driver and Adson forceps are now used everywhere by default. Add `?instruments=simple` for the old models. Handling and scoring are unchanged (same tips, pivot and jaws).

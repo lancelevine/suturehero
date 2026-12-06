@@ -404,7 +404,8 @@ export function mountMeshBody(root: THREE.Object3D, siteId: string, padTop: numb
     const planes = stripClippingPlanes();
     root.traverse(object => {
       if (!(object instanceof THREE.Mesh) || object === mesh || object === cutFace || object === interior) return;
-      for (const material of [object.material].flat() as THREE.Material[]) material.clippingPlanes = planes;
+      // clipShadows: the hidden part of the pad must not cast a shadow on the body (it showed as a dark band beside the strip).
+      for (const material of [object.material].flat() as THREE.Material[]) { material.clippingPlanes = planes; material.clipShadows = true; }
     });
     setCurvature(ridge.k, ridge.kAlong, field);
   }).catch(error => { console.warn('[bodyModel=mesh]', error); onMissing(); });
