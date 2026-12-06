@@ -5,6 +5,12 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.382 — Real forearm model (behind a switch)
+
+- With `?caseBuilder=1&bodyModel=mesh` (forearm site), the body part is a real 3D forearm and hand cut from the free MakeHuman base model (CC0), at true size, instead of the simple shapes. The incision sits along the back of the forearm.
+- At true size a forearm is about 6 cm across, so only a strip 2 cm either side of the wound shows as the practice pad; the forearm's own skin shows beyond it. The strip bends to follow the arm. Display only for now: the needle and thread can still use the full pad area beyond the strip, which is no longer drawn.
+- Other sites and the default view are unchanged.
+
 ## Build 0.381 — Guide indicators off by default
 
 - The guide marks on the skin, needle and instruments are now hidden by default: target rings, instrument tip markers, the needle-tip dot, the ideal suture path, the wound-end rings, and the grasp, placement, pass, handoff and edge-alignment guides. Turn them on with the new **Indicators** button next to *Reset view* (remembered in this browser; `?indicators=1` also turns them on).

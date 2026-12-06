@@ -73,6 +73,16 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-06 — Claude — Build 0.382: MakeHuman forearm mesh (`?caseBuilder=1&bodyModel=mesh`)
+
+- Lance asked to load real body-part models instead of building from primitives; chose MakeHuman (CC0 base mesh). Then chose "narrow the pad": true-size arm (≈ 6 cm wide), 9 cm incision kept, pad shown only ±20 mm from the wound.
+- New `public/models/forearm.json` (left forearm + hand, 1982 verts, 92 KB) from `scripts/extract-makehuman-forearm.py`; licence note in `public/models/README.md`.
+- New `src/scene/MeshBodyPart.ts` (+ test): loads the mesh, levels its dorsal ridge along the pad, moves the ridge to the pad's top centre, fits the pad curvature to the steeper side plus 0.7 mm tuck (so the strip's edges end under the arm's skin), clips the pad's materials to |x| ≤ 20 mm (`renderer.localClippingEnabled` set in `createScene`), cuts the mesh cleanly below the elbow. `TissuePatch` calls `mountMeshBody` and skips the primitive body part; the fitted curvature overrides the site preset.
+- Display only: physics still uses the full pad (|x| ≤ 2.67), so a needle can still enter invisible tissue beyond the strip. Next step: narrow the physics area to the strip (needs care: several modules hard-code 2.67/1.31).
+- Known: a faint fat sliver can show at one strip edge from low angles; the elbow cut shows the inside of the skin. Only the forearm has a mesh; other sites fall back to the primitive shapes.
+- Checked: tsc, MeshBodyPart tests, screenshots (forearm, two angles).
+- Lance to check: does `?caseBuilder=1&bodyModel=mesh&site=forearm` look like an incision in a real arm?
+
 ### 2026-12-05 — Claude — Build 0.381: indicators off by default, with a toggle
 
 - Lance: "remove all the indicators on the skin/needle etc by default. And have them enabled with a toggle." New `src/scene/indicators.ts` (+test): `markIndicator(obj)` flags an indicator where it is built; `mountIndicatorToggle` re-tags flagged subtrees onto render layer 1 every 300 ms and enables/disables that layer on the main camera. Button `#indicators-toggle` in `.workspace-view-tools`; storage `suturehero.indicators.v1`; `?indicators=1|0` overrides. Each indicator keeps its own visibility logic.

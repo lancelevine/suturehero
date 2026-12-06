@@ -30,7 +30,7 @@ export function createScene(container: HTMLElement) {
   // fills more of the view while the whole pad and the instruments stay in frame.
   const DEFAULT_CAMERA=new THREE.Vector3(4.9,5.6,7);
   const camera=new THREE.PerspectiveCamera(42,1,0.1,100); camera.position.copy(DEFAULT_CAMERA);
-  const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'default'});
+  const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'default'}); renderer.localClippingEnabled=true;
   let fastGraphics=false,contextAvailable=true;
   const sizeRenderer=()=>{
     const width=Math.max(1,Math.floor(container.clientWidth)),height=Math.max(1,Math.floor(container.clientHeight));

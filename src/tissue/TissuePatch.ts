@@ -8,6 +8,7 @@ import {tentDepth} from './tenting';
 import {fieldShift,fieldLift,type TissueSite} from './StitchField';
 import {TRACT_HALF_WIDTH} from './sutureTract';
 import { buildBodyPart, bodyPartFor, PAD } from '../scene/BodyPartModel';
+import { meshBodyRequested, mountMeshBody } from '../scene/MeshBodyPart';
 import { closedAbsX, incisionClosure } from './incisionEnds';
 import { woundHalfLength } from '../gameplay/woundLength';
 import { BASE_LAYER, CASE_BUILDER, TISSUE_LAYERS } from './anatomy';
@@ -67,7 +68,10 @@ export class TissuePatch {
       this.baseSlabs.push({mesh:slab,original:Float32Array.from(slab.geometry.getAttribute('position').array)});
     }
     // The body part the pad sits in (scene/BodyPartModel.ts): display only, below the physics pad.
-    this.skinMaterial=layers[0].material;this.rebuildBodyPart();
+    this.skinMaterial=layers[0].material;
+    const siteId=PRACTICE_SETUP.skin.site?.id??'forearm';
+    this.meshBody=meshBodyRequested()&&mountMeshBody(this.root,siteId,TISSUE_LAYERS.epidermis.top,this.skinMaterial,k=>{this.meshCurvature=k;this.setCurvature(k);});
+    this.rebuildBodyPart();
   }
   for(const x of [-TRACT_HALF_WIDTH,TRACT_HALF_WIDTH]) {
     const target=new THREE.Mesh(new THREE.RingGeometry(0.075,0.095,32),new THREE.MeshBasicMaterial({color:0xf7e3b3,side:THREE.DoubleSide}));
@@ -120,12 +124,14 @@ export class TissuePatch {
   setTent(tip:{x:number;y:number;z:number}|null){this.tentTip=tip;}
   /** Body-site curvature (tissue/siteCurvature.ts): the pad bends as y -= k·x² across the wound. */
   private curvature=0;
-  setCurvature(k:number){if(k===this.curvature)return;this.curvature=k;this.lastSites=undefined;this.lastClosure=NaN;this.bendBaseSlabs();this.rebuildBodyPart();}
+  /** `?bodyModel=mesh`: the curvature fitted to the body mesh replaces the site's preset. */
+  private meshBody=false;private meshCurvature?:number;
+  setCurvature(k:number){k=this.meshCurvature??k;if(k===this.curvature)return;this.curvature=k;this.lastSites=undefined;this.lastClosure=NaN;this.bendBaseSlabs();this.rebuildBodyPart();}
   /** Case builder: the body part the pad sits in (scene/BodyPartModel.ts), rebuilt to match the pad's curvature. */
   private skinMaterial?:THREE.Material;
   private bodyPart?:THREE.Object3D;
   private rebuildBodyPart(){
-    if(!CASE_BUILDER||!this.skinMaterial)return;
+    if(!CASE_BUILDER||!this.skinMaterial||this.meshBody)return;
     if(this.bodyPart){this.root.remove(this.bodyPart);this.bodyPart.traverse(o=>{if(o instanceof THREE.Mesh){o.geometry.dispose();if(o.material!==this.skinMaterial)(o.material as THREE.Material).dispose();}});}
     this.bodyPart=buildBodyPart(bodyPartFor(PRACTICE_SETUP.skin.site?.id),TISSUE_LAYERS.epidermis.top,this.curvature,this.skinMaterial);
     this.bodyPart.traverse(o=>{if(o instanceof THREE.Mesh){o.receiveShadow=true;o.castShadow=true;}});
