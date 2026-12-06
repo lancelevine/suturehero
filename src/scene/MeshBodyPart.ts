@@ -18,6 +18,8 @@ export const MESH_SINK = 0.5 / SCENE_MM_PER_UNIT;
 export const EDGE_TUCK = 0.7 / SCENE_MM_PER_UNIT;
 /** The body mesh is cut cleanly this far from the pad's centre toward the elbow (scene units, ≈ 105 mm). */
 export const ELBOW_CUT_Z = -3.9;
+/** Colour of the body mesh's cut end (raw muscle). */
+const CUT_FACE_COLOR = 0x9e3b32;
 /** Vertices within this distance of z = 0 are used to find the ridge. */
 const RIDGE_SLICE_HALF = 0.4;
 /** Sites that have an extracted mesh. */
@@ -49,8 +51,32 @@ export function meshBodyRequested(search: string = (globalThis as { location?: {
   return new URLSearchParams(search).get('bodyModel') === 'mesh';
 }
 
-/** Highest surface point near z = 0, and the curvature k (y = top − k·x²) through the strip's edges. */
-export function fitRidge(positions: ArrayLike<number>): Ridge {
+/** Highest surface y of the triangle mesh straight below/above (x, z), or −Infinity if none covers it. */
+export function surfaceHeightAt(positions: ArrayLike<number>, indices: ArrayLike<number>, x: number, z: number) {
+  let height = -Infinity;
+  for (let t = 0; t < indices.length; t += 3) {
+    const a = indices[t] * 3, b = indices[t + 1] * 3, c = indices[t + 2] * 3;
+    const ax = positions[a], az = positions[a + 2], bx = positions[b], bz = positions[b + 2], cx = positions[c], cz = positions[c + 2];
+    const area = (bx - ax) * (cz - az) - (cx - ax) * (bz - az);
+    if (Math.abs(area) < 1e-12) continue;
+    const u = ((bx - x) * (cz - z) - (cx - x) * (bz - z)) / area;
+    const v = ((cx - x) * (az - z) - (ax - x) * (cz - z)) / area;
+    const w = 1 - u - v;
+    if (u < 0 || v < 0 || w < 0) continue;
+    const y = u * positions[a + 1] + v * positions[b + 1] + w * positions[c + 1];
+    if (y > height) height = y;
+  }
+  return height;
+}
+
+/** z positions along the pad where the strip's edges are checked against the body's surface. */
+const EDGE_SAMPLE_COUNT = 17;
+
+/**
+ * Ridge (highest point near z = 0) and the curvature k (y = top − k·x²) that keeps both strip edges
+ * at or under the body's surface along the whole pad length, plus EDGE_TUCK.
+ */
+export function fitRidge(positions: ArrayLike<number>, indices: ArrayLike<number>): Ridge {
   let top = -Infinity;
   let ridgeX = 0;
   for (let i = 0; i < positions.length; i += 3) {
@@ -59,36 +85,92 @@ export function fitRidge(positions: ArrayLike<number>): Ridge {
       ridgeX = positions[i];
     }
   }
-  const drops: number[] = [];
-  for (const side of [-1, 1]) {
-    const edgeX = ridgeX + side * STRIP_HALF_WIDTH;
-    let best = Infinity;
-    let edgeY = top;
-    for (let i = 0; i < positions.length; i += 3) {
-      if (Math.abs(positions[i + 2]) > RIDGE_SLICE_HALF || positions[i + 1] < top - 2 * STRIP_HALF_WIDTH) continue;
-      const distance = Math.abs(positions[i] - edgeX);
-      if (distance < best) { best = distance; edgeY = positions[i + 1]; }
+  top = Math.max(top, surfaceHeightAt(positions, indices, ridgeX, 0));
+  let edgeDrop = 0;
+  for (let n = 0; n < EDGE_SAMPLE_COUNT; n++) {
+    const z = -PAD_HALF_LENGTH + (2 * PAD_HALF_LENGTH * n) / (EDGE_SAMPLE_COUNT - 1);
+    for (const side of [-1, 1]) {
+      const surface = surfaceHeightAt(positions, indices, ridgeX + side * STRIP_HALF_WIDTH, z);
+      if (Number.isFinite(surface)) edgeDrop = Math.max(edgeDrop, top - surface);
     }
-    drops.push(top - edgeY);
   }
-  // The steeper side sets k, plus EDGE_TUCK, so both strip edges end just under the body's skin.
-  const edgeDrop = Math.max(0, drops[0], drops[1]) + EDGE_TUCK;
-  return { x: ridgeX, y: top, k: edgeDrop / (STRIP_HALF_WIDTH * STRIP_HALF_WIDTH) };
+  return { x: ridgeX, y: top, k: (edgeDrop + EDGE_TUCK) / (STRIP_HALF_WIDTH * STRIP_HALF_WIDTH) };
+}
+
+/** Rotates the points about the z axis (radians, in place). */
+export function rollAboutZ(positions: Float32Array, angle: number) {
+  const cos = Math.cos(angle), sin = Math.sin(angle);
+  for (let i = 0; i < positions.length; i += 3) {
+    const x = positions[i], y = positions[i + 1];
+    positions[i] = x * cos - y * sin;
+    positions[i + 1] = x * sin + y * cos;
+  }
+}
+
+/** Search range and step for the roll that evens out the two sides (radians). */
+const MAX_ROLL = 0.6;
+const ROLL_STEP = 0.02;
+
+/** Roll about z that makes the skin fall away equally on both sides of the ridge at z = 0. */
+export function balancedRoll(positions: ArrayLike<number>, indices: ArrayLike<number>) {
+  let bestAngle = 0;
+  let bestImbalance = Infinity;
+  const trial = new Float32Array(positions.length);
+  for (let angle = -MAX_ROLL; angle <= MAX_ROLL + 1e-9; angle += ROLL_STEP) {
+    trial.set(positions);
+    rollAboutZ(trial, angle);
+    let top = -Infinity, ridgeX = 0;
+    for (let i = 0; i < trial.length; i += 3) {
+      if (Math.abs(trial[i + 2]) <= RIDGE_SLICE_HALF && trial[i + 1] > top) { top = trial[i + 1]; ridgeX = trial[i]; }
+    }
+    const left = surfaceHeightAt(trial, indices, ridgeX - STRIP_HALF_WIDTH, 0);
+    const right = surfaceHeightAt(trial, indices, ridgeX + STRIP_HALF_WIDTH, 0);
+    const imbalance = Math.abs(left - right);
+    if (Number.isFinite(imbalance) && imbalance < bestImbalance) { bestImbalance = imbalance; bestAngle = angle; }
+  }
+  return bestAngle;
+}
+
+/** Length of one texture tile across the arm (scene units): the pad half's width, as on the pad. */
+const TEXTURE_TILE_WIDTH = 2.62;
+/** Slice thickness along z for finding the arm's axis when wrapping the texture (scene units). */
+const WRAP_SLICE = 0.25;
+
+/**
+ * Texture u as arc length around the arm (about each z slice's centre), so the skin texture wraps
+ * the sides instead of streaking. On top of the ridge (x ≈ 0) it matches the pad's planar u = x / tile.
+ */
+export function wrapUs(positions: ArrayLike<number>, uvs: Float32Array) {
+  const sums = new Map<number, { x: number; y: number; n: number }>();
+  const sliceOf = (z: number) => Math.round(z / WRAP_SLICE);
+  for (let i = 0; i < positions.length; i += 3) {
+    const key = sliceOf(positions[i + 2]);
+    const sum = sums.get(key) ?? { x: 0, y: 0, n: 0 };
+    sum.x += positions[i]; sum.y += positions[i + 1]; sum.n++;
+    sums.set(key, sum);
+  }
+  for (let i = 0; i < positions.length / 3; i++) {
+    const sum = sums.get(sliceOf(positions[i * 3 + 2]))!;
+    const dx = positions[i * 3] - sum.x / sum.n;
+    const dy = positions[i * 3 + 1] - sum.y / sum.n;
+    uvs[i * 2] = (Math.atan2(dx, dy) * Math.hypot(dx, dy)) / TEXTURE_TILE_WIDTH;
+  }
 }
 
 /** Geometry with the ridge moved to (0, padTop − MESH_SINK), planar texture coordinates matching the pad's. */
 export function placedGeometry(data: BodyMeshData, padTop: number) {
   const positions = Float32Array.from(data.positions);
+  rollAboutZ(positions, balancedRoll(positions, data.indices));
   const slope = ridgeSlope(positions);
   for (let i = 0; i < positions.length; i += 3) positions[i + 1] -= slope * positions[i + 2];
-  const ridge = fitRidge(positions);
+  const ridge = fitRidge(positions, data.indices);
   const uvs = new Float32Array((positions.length / 3) * 2);
   for (let i = 0; i < positions.length / 3; i++) {
     positions[i * 3] -= ridge.x;
     positions[i * 3 + 1] += padTop - MESH_SINK - ridge.y;
-    uvs[i * 2] = positions[i * 3] / 2.62;
     uvs[i * 2 + 1] = (1.675 - positions[i * 3 + 2]) / 3.35;
   }
+  wrapUs(positions, uvs);
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
   geometry.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
@@ -129,8 +211,11 @@ export function mountMeshBody(root: THREE.Object3D, siteId: string, padTop: numb
   loadMeshBodyPart(siteId, padTop, skin.clone()).then(({ mesh, ridge }) => {
     // A clean cut just below the elbow instead of the extraction's ragged edge.
     (mesh.material as THREE.Material).clippingPlanes = [new THREE.Plane(new THREE.Vector3(0, 0, 1), -ELBOW_CUT_Z)];
-    (mesh.material as THREE.Material).side = THREE.DoubleSide;
     root.add(mesh);
+    // Looking into the cut end shows the mesh's back faces: draw them as a flat flesh-coloured cut face.
+    const cutFace = new THREE.Mesh(mesh.geometry, new THREE.MeshBasicMaterial({ color: CUT_FACE_COLOR, side: THREE.BackSide, clippingPlanes: (mesh.material as THREE.Material).clippingPlanes }));
+    cutFace.name = `${mesh.name}-cut`;
+    root.add(cutFace);
     setCurvature(ridge.k);
   }).catch(error => console.warn('[bodyModel=mesh]', error));
   return true;

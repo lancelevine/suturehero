@@ -23,7 +23,14 @@ export function siteCurvatureRequested(search: string = typeof location === 'und
 
 /** The curvature for a site, or 0 when the switch is off or the site is unknown. */
 export function curvatureFor(siteId: string | undefined, enabled = siteCurvatureRequested()) {
+  if (enabled && fittedCurvature !== undefined) return fittedCurvature;
   return enabled && siteId ? SITE_CURVATURE[siteId] ?? 0 : 0;
+}
+
+/** Curvature fitted to a loaded body mesh (scene/MeshBodyPart.ts); replaces the site preset for display and scoring. */
+let fittedCurvature: number | undefined;
+export function setFittedCurvature(k: number | undefined) {
+  fittedCurvature = k;
 }
 
 /** How far the skin has fallen at distance `x` across the wound (scene units). */

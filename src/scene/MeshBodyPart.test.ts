@@ -1,14 +1,24 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { fitRidge, ridgeSlope, meshBodyRequested, placedGeometry, MESH_SINK, EDGE_TUCK, STRIP_HALF_WIDTH, type BodyMeshData } from './MeshBodyPart';
+import { fitRidge, surfaceHeightAt, ridgeSlope, meshBodyRequested, placedGeometry, MESH_SINK, EDGE_TUCK, STRIP_HALF_WIDTH, type BodyMeshData } from './MeshBodyPart';
 
-/** A ring of points (radius r) repeated along z, centred at (cx, cy). */
+/** Upper half of a cylinder (radius r, axis along z, centred at (cx, cy)) as a triangle grid. */
 function cylinder(r: number, cx: number, cy: number) {
   const positions: number[] = [];
-  for (let z = -1; z <= 1; z += 0.2) {
-    for (let a = 0; a < 360; a += 2) positions.push(cx + r * Math.sin(a * Math.PI / 180), cy + r * Math.cos(a * Math.PI / 180), z);
+  const indices: number[] = [];
+  const rings = 21, around = 91;
+  for (let j = 0; j < rings; j++) {
+    const z = -2 + (4 * j) / (rings - 1);
+    for (let k = 0; k < around; k++) {
+      const a = -Math.PI / 2 + (Math.PI * k) / (around - 1);
+      positions.push(cx + r * Math.sin(a), cy + r * Math.cos(a), z);
+    }
   }
-  return positions;
+  for (let j = 0; j < rings - 1; j++) for (let k = 0; k < around - 1; k++) {
+    const i = j * around + k;
+    indices.push(i, i + around, i + 1, i + 1, i + around, i + around + 1);
+  }
+  return { positions, indices };
 }
 
 describe('MeshBodyPart', () => {
@@ -18,17 +28,23 @@ describe('MeshBodyPart', () => {
   });
   it('finds the ridge and fits y = top − k·x² through the strip edges of a cylinder', () => {
     const r = 1.2;
-    const ridge = fitRidge(cylinder(r, 0.3, -2));
+    const c = cylinder(r, 0.3, -2);
+    const ridge = fitRidge(c.positions, c.indices);
     expect(ridge.x).toBeCloseTo(0.3, 2);
     expect(ridge.y).toBeCloseTo(-2 + r, 3);
     const drop = r - Math.sqrt(r * r - STRIP_HALF_WIDTH ** 2);
-    expect(ridge.k * STRIP_HALF_WIDTH ** 2).toBeCloseTo(drop + EDGE_TUCK, 2);
+    expect(ridge.k * STRIP_HALF_WIDTH ** 2).toBeCloseTo(drop + EDGE_TUCK, 3);
   });
   it('places the forearm mesh ridge just under the pad top', () => {
     const data = JSON.parse(readFileSync('public/models/forearm.json', 'utf8')) as BodyMeshData;
     const { geometry, ridge } = placedGeometry(data, 1);
-    const placed = fitRidge(geometry.getAttribute('position').array);
+    const placed = fitRidge(geometry.getAttribute('position').array, data.indices);
     expect(placed.x).toBeCloseTo(0, 5);
+    // Both strip edges are at or under the arm's skin along the whole pad.
+    const position = geometry.getAttribute('position').array;
+    for (let z = -1.6; z <= 1.6; z += 0.2) for (const x of [-STRIP_HALF_WIDTH, STRIP_HALF_WIDTH]) {
+      expect(surfaceHeightAt(position, data.indices, x, z)).toBeGreaterThanOrEqual(1 - ridge.k * x * x - 1e-6);
+    }
     expect(placed.y).toBeCloseTo(1 - MESH_SINK, 5);
     console.log('forearm ridge', ridge);
     expect(ridge.k).toBeGreaterThan(0);

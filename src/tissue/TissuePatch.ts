@@ -1,4 +1,4 @@
-import {curvatureDrop} from './siteCurvature';
+import {curvatureDrop,curvatureFor,setFittedCurvature} from './siteCurvature';
 import { markIndicator } from '../scene/indicators';
 /** Segments across the case-builder base slabs, so the site curvature can bend them. */
 const SLAB_SEGMENTS=32;
@@ -70,7 +70,7 @@ export class TissuePatch {
     // The body part the pad sits in (scene/BodyPartModel.ts): display only, below the physics pad.
     this.skinMaterial=layers[0].material;
     const siteId=PRACTICE_SETUP.skin.site?.id??'forearm';
-    this.meshBody=meshBodyRequested()&&mountMeshBody(this.root,siteId,TISSUE_LAYERS.epidermis.top,this.skinMaterial,k=>{this.meshCurvature=k;this.setCurvature(k);});
+    this.meshBody=meshBodyRequested()&&mountMeshBody(this.root,siteId,TISSUE_LAYERS.epidermis.top,this.skinMaterial,k=>{setFittedCurvature(k);this.setCurvature(curvatureFor(siteId));});
     this.rebuildBodyPart();
   }
   for(const x of [-TRACT_HALF_WIDTH,TRACT_HALF_WIDTH]) {
@@ -124,9 +124,9 @@ export class TissuePatch {
   setTent(tip:{x:number;y:number;z:number}|null){this.tentTip=tip;}
   /** Body-site curvature (tissue/siteCurvature.ts): the pad bends as y -= k·x² across the wound. */
   private curvature=0;
-  /** `?bodyModel=mesh`: the curvature fitted to the body mesh replaces the site's preset. */
-  private meshBody=false;private meshCurvature?:number;
-  setCurvature(k:number){k=this.meshCurvature??k;if(k===this.curvature)return;this.curvature=k;this.lastSites=undefined;this.lastClosure=NaN;this.bendBaseSlabs();this.rebuildBodyPart();}
+  /** `?bodyModel=mesh`: the body mesh replaces the primitive body part (its fitted curvature: tissue/siteCurvature.ts). */
+  private meshBody=false;
+  setCurvature(k:number){if(k===this.curvature)return;this.curvature=k;this.lastSites=undefined;this.lastClosure=NaN;this.bendBaseSlabs();this.rebuildBodyPart();}
   /** Case builder: the body part the pad sits in (scene/BodyPartModel.ts), rebuilt to match the pad's curvature. */
   private skinMaterial?:THREE.Material;
   private bodyPart?:THREE.Object3D;

@@ -5,6 +5,12 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.383 — Forearm model refined
+
+- With `?caseBuilder=1&bodyModel=mesh`: the practice strip now follows the forearm's real curve along its whole length, so its edges disappear under the arm's skin (no more fat sliver at the edge). The arm is turned so both sides of the wound fall away evenly.
+- Bite depth is measured from the same curved surface you see (it used the old preset curve before).
+- The skin texture wraps around the arm instead of streaking down its sides; the cut end of the arm shows as a flat cut face.
+
 ## Build 0.382 — Real forearm model (behind a switch)
 
 - With `?caseBuilder=1&bodyModel=mesh` (forearm site), the body part is a real 3D forearm and hand cut from the free MakeHuman base model (CC0), at true size, instead of the simple shapes. The incision sits along the back of the forearm.

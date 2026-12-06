@@ -73,6 +73,14 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-06 — Claude — Build 0.383: forearm mesh refinements
+
+- Lance: looks good, fix the listed issues; physics only in the pad is fine (no physics narrowing planned).
+- `MeshBodyPart.ts`: `surfaceHeightAt` samples the triangle surface (nearest-vertex heights were mm off on this low-poly mesh); `fitRidge` checks both strip edges at 17 points along the pad and takes the worst + 0.7 mm tuck (k ≈ 0.77, ≈ 11 mm drop at 20 mm: a real forearm curve); `balancedRoll` turns the arm about its axis so both sides drop evenly; `wrapUs` wraps texture u around the arm (no side streaks); back faces drawn as a flat muscle-coloured cut face.
+- `siteCurvature.ts`: `setFittedCurvature` — the mesh's fitted k replaces the preset in `curvatureFor`, so `PracticeSession` bite depth uses the visible surface (it used the 0.04 preset before).
+- Checked: tsc; scene, tissue, PracticeSession, woundExercises, fileSize tests (169); screenshots (default, orbit, top).
+- Known: faint dotted hairline past the incision ends (pad seam, logged earlier); ends of the arm mesh still a little ragged in silhouette.
+
 ### 2026-12-06 — Claude — Build 0.382: MakeHuman forearm mesh (`?caseBuilder=1&bodyModel=mesh`)
 
 - Lance asked to load real body-part models instead of building from primitives; chose MakeHuman (CC0 base mesh). Then chose "narrow the pad": true-size arm (≈ 6 cm wide), 9 cm incision kept, pad shown only ±20 mm from the wound.
