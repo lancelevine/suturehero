@@ -4,10 +4,10 @@
  * first), because many modules read the address when they load.
  *
  * Automated browser checks (navigator.webdriver) keep the old flat pad, so the existing checks keep testing
- * what they were written for; `scene=pad` also opens the flat pad. A randomly generated wound joins this
- * default once complex wounds are cut into the pad.
+ * what they were written for; `scene=pad` also opens the flat pad.
+ * The default wound is randomly generated (stellate, jagged or curved; tissue/woundLayout.ts), new each load.
  */
-export const DEFAULT_SCENE_PARAMS = { caseBuilder: '1', bodyModel: 'mesh', site: 'hand', skinShape: 'field' } as const;
+export const DEFAULT_SCENE_PARAMS = { caseBuilder: '1', bodyModel: 'mesh', site: 'hand', skinShape: 'field', woundShape: 'random' } as const;
 
 export function defaultSceneSearch(search: string, automated: boolean) {
   if (automated || search.replace(/^\?/, '') !== '') return null;

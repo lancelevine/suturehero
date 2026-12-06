@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.403 — Random wound on the hand by default
+
+- Opening the practice page with no settings now shows the hand with a randomly generated wound (stellate, jagged or curved), different each load. Add `woundSeed=<number>` to repeat one; `scene=pad` still opens the flat pad.
+
 ## Build 0.402 — Stitches close the generated wound (trial)
 
 - With `woundShape=...`, each completed stitch across the cut pulls the gape closed around it (fully at the stitch, fading out over about 5 mm), and later passes meet the narrowed gap. Illustrative, not a tissue-mechanics model.
