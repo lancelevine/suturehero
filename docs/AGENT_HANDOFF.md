@@ -74,6 +74,11 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-06 — Claude — build 0.401: needle passes along any limb (complex wounds step 3a)
+- New `src/tissue/woundGeometry.ts` (+test): local wound frame (side/flap, edge distance, half gap) for straight and generated wounds; `setActiveWound` from `complexWoundView`. `FreeNeedlePass` uses it for edges, crossing and rents (`woundAt`); `PracticeSession` sets it and uses `complexSkinSurface` (open gape). `nearestCut` returns `along`/`atEnd`.
+- Checks: tsc; vitest tissue/gameplay/suture/knot/scene + fileSize (635 pass).
+- Not done: stitches closing the gape (`closureAt`); ~30 metric/mark usages of `entry.x`/`exit.x` assume a straight wound; random wound not yet in hand default. Lance: try `?site=hand&bodyModel=mesh&skinShape=field&woundShape=stellate` and pass across a limb.
+
 ### 2026-12-06 — Claude: complex wounds step 2 (visible cuts), build 0.400
 
 - New `src/tissue/cutSkinMesh.ts` (+test): grid skin over the strip; points near a cut snap onto it and split per side (stellate sides numbered by wedge), sides gape (`CUT_GAPE_HALF` 2.2 mm, sine along each limb), walls lean together to the cut bottom with layer colours; skin past limb ends stays one surface.

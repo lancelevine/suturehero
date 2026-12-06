@@ -1,0 +1,78 @@
+/**
+ * Where the wound is, for the needle and stitches (complex wounds step 3, 2026-12-06). The standard practice wound
+ * is the straight line x = 0; a generated wound (`woundShape=…`, tissue/woundLayout.ts) has several cut lines. For
+ * any skin point this gives the local frame of the nearest cut: which side of the wound the point is on, how far it
+ * is from the cut line, and how wide the wound gapes there. Each stitch then works in that frame as if the wound
+ * were straight ("locally straight", agreed with Lance 2026-12-06). Gape widths are illustrative.
+ */
+import { gapeAt } from './cutSkinMesh';
+import { nearestCut, type WoundLayout } from './woundLayout';
+
+export interface WoundFrame {
+  /** Which side of the wound the point is on; two points on different sides are across the wound. */
+  side: string;
+  /** Distance from the cut line (scene units). */
+  distance: number;
+  /** Half the wound's gape at the nearest point of the cut (scene units). */
+  halfGap: number;
+  /** Nearest point on the cut line ([x, z], scene units). */
+  point: readonly [number, number];
+  /** Unit direction of the cut there ([x, z]). */
+  tangent: readonly [number, number];
+}
+
+export type WoundGeometry = (x: number, z: number) => WoundFrame;
+
+/** The standard straight wound along z at x = 0, gaping by `halfGapAt(z)`. */
+export function straightWound(halfGapAt: (z: number) => number): WoundGeometry {
+  return (x, z) => ({ side: x < 0 ? 'left' : 'right', distance: Math.abs(x), halfGap: halfGapAt(z), point: [0, z], tangent: [0, 1] });
+}
+
+/**
+ * A generated wound in scene units (`mmPerUnit` converts from the layout's mm). Sides are numbered so that, for a
+ * stellate wound, the skin between two neighbouring limbs is one side (one flap), as in tissue/cutSkinMesh.ts.
+ * `closureAt(x, z)` (0 open … 1 closed) narrows the gape where stitches have pulled the edges together.
+ */
+export function complexWound(layout: WoundLayout, mmPerUnit: number, closureAt: (x: number, z: number) => number = () => 0): WoundGeometry {
+  const starts = layout.limbs.map(({ points }) => points[0]);
+  const sharedCentre = layout.limbs.length > 1 && starts.every(([x, z]) => Math.hypot(x - starts[0][0], z - starts[0][1]) < 1e-6);
+  const angleOf = (points: WoundLayout['limbs'][number]['points']) => {
+    const probe = points[Math.min(3, points.length - 1)];
+    return Math.atan2(probe[0] - points[0][0], probe[1] - points[0][1]);
+  };
+  const order = layout.limbs.map((limb, index) => ({ index, angle: angleOf(limb.points) })).sort((a, b) => a.angle - b.angle).map((entry) => entry.index);
+  const rank = new Map(order.map((limb, position) => [limb, position]));
+  return (x, z) => {
+    const near = nearestCut(layout, x * mmPerUnit, z * mmPerUnit);
+    const [px, pz] = [near.point[0] / mmPerUnit, near.point[1] / mmPerUnit];
+    const cross = near.tangent[0] * (z - pz) - near.tangent[1] * (x - px);
+    const left = cross > 0;
+    let side: string;
+    if (near.atEnd) side = 'past-end';
+    else if (sharedCentre) {
+      const position = rank.get(near.limb)!;
+      side = `w${left ? (position - 1 + layout.limbs.length) % layout.limbs.length : position}`;
+    } else side = `${near.limb}:${left ? 'l' : 'r'}`;
+    const open = near.atEnd ? 0 : gapeAt(near.along) * (1 - Math.min(1, Math.max(0, closureAt(px, pz))));
+    return { side, distance: near.distance / mmPerUnit, halfGap: open, point: [px, pz], tangent: near.tangent };
+  };
+}
+
+/** The wound in use: the straight practice wound unless a generated wound is shown. */
+let active: WoundGeometry | null = null;
+export function setActiveWound(geometry: WoundGeometry | null) {
+  active = geometry;
+}
+export function activeWound(): WoundGeometry | null {
+  return active;
+}
+
+/** Distance from the wound's edge (scene units, 0 inside the gape). */
+export function distanceFromEdge(frame: WoundFrame) {
+  return Math.max(0, frame.distance - frame.halfGap);
+}
+
+/** True when two points lie on different sides of the wound (a stitch across it). */
+export function acrossWound(a: WoundFrame, b: WoundFrame) {
+  return a.side !== b.side && a.side !== 'past-end' && b.side !== 'past-end';
+}

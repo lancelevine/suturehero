@@ -5,6 +5,11 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.401 — Needle passes follow the generated wound (trial)
+
+- With `woundShape=...`, a needle pass now uses the generated wound's cut lines: entry/exit edges are measured from the nearest limb, a bite counts as crossing when it goes from one skin flap to another (stellate wedges are separate flaps), and the needle no longer meets skin inside the gaping cut.
+- Stitches do not yet pull the generated wound closed, and some scores still assume a straight wound (approximate for these trial wounds).
+
 ## Build 0.400 — Stellate, jagged and curved wounds you can see (trial)
 
 - Trial, with the real body model and measured skin shape: add `woundShape=stellate`, `jagged`, `curved` or `random` (and optionally `woundSeed=<number>` to repeat one) and the practice skin shows a generated wound cut into one continuous surface. The edges gape most in the middle of each limb, the cut walls show epidermis, dermis and fat, and the skin past the ends is whole (no seam).

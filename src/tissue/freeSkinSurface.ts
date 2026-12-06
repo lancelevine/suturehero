@@ -23,3 +23,10 @@ export function shapedSkinSurface(x: number, z: number, source: SkinShapeSource)
   if (fromEdge < 0) return null;
   return source.shapedTopAt(x, z) - EDGE_ROLL_DEPTH * Math.exp(-fromEdge / EDGE_ROLL_WIDTH);
 }
+
+/** Surface height beside a generated wound (tissue/woundGeometry.ts): `top` away from it, rolled at the cut edge, null in the gape. */
+export function complexSkinSurface(frame: { distance: number; halfGap: number }, top: number): number | null {
+  const fromEdge = frame.distance - frame.halfGap;
+  if (fromEdge < 0) return null;
+  return top - EDGE_ROLL_DEPTH * Math.exp(-fromEdge / EDGE_ROLL_WIDTH);
+}

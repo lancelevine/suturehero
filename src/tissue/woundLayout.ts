@@ -111,22 +111,28 @@ export function cutLengthMm(layout: WoundLayout) {
  * (along = tangent, across = perpendicular). Returns the limb index, the distance (mm) and the unit tangent.
  */
 export function nearestCut(layout: WoundLayout, x: number, z: number) {
-  let best = { limb: -1, distance: Infinity, point: [0, 0] as [number, number], tangent: [0, 1] as [number, number] };
+  let best = { limb: -1, distance: Infinity, point: [0, 0] as [number, number], tangent: [0, 1] as [number, number], along: 0, atEnd: true };
   layout.limbs.forEach(({ points }, index) => {
+    let total = 0;
+    for (let i = 1; i < points.length; i++) total += Math.hypot(points[i][0] - points[i - 1][0], points[i][1] - points[i - 1][1]);
+    let travelled = 0;
     for (let i = 1; i < points.length; i++) {
       const [ax, az] = points[i - 1];
       const [bx, bz] = points[i];
       const dx = bx - ax;
       const dz = bz - az;
       const lengthSquared = dx * dx + dz * dz || 1;
+      const length = Math.sqrt(lengthSquared);
       const t = Math.min(1, Math.max(0, ((x - ax) * dx + (z - az) * dz) / lengthSquared));
       const px = ax + dx * t;
       const pz = az + dz * t;
       const distance = Math.hypot(x - px, z - pz);
       if (distance < best.distance) {
-        const length = Math.sqrt(lengthSquared);
-        best = { limb: index, distance, point: [px, pz], tangent: [dx / length, dz / length] };
+        // along: fraction of the limb's length; atEnd: the nearest point is one of the limb's two ends.
+        const atEnd = (i === 1 && t === 0) || (i === points.length - 1 && t === 1);
+        best = { limb: index, distance, point: [px, pz], tangent: [dx / length, dz / length], along: (travelled + t * length) / (total || 1), atEnd };
       }
+      travelled += length;
     }
   });
   return best;

@@ -1,3 +1,4 @@
+import { acrossWound, distanceFromEdge, straightWound, type WoundGeometry } from './woundGeometry';
 import { SKID_MESSAGE, skids } from './needleSkid';
 import * as THREE from 'three';
 import { TISSUE_LAYERS } from './anatomy';
@@ -159,6 +160,12 @@ export class FreeNeedlePass {
   surfaceAt: (x: number, z: number) => number | null = () => SKIN_SURFACE_Y;
   /** Half the wound gap at z (scene units), for distances from the wound edge. */
   halfGapAt: (z: number) => number = () => 0;
+  /** A generated wound's geometry (tissue/woundGeometry.ts); null for the standard straight wound at x = 0. */
+  woundAt: WoundGeometry | null = null;
+  /** The wound's local frame at (x, z): the generated wound's, or the straight wound's. */
+  private frameAt(x: number, z: number) {
+    return (this.woundAt ?? straightWound(this.halfGapAt))(x, z);
+  }
   /** Tear limits for the current tissue. */
   tearLimits: TearLimits = DEFAULT_TEAR_LIMITS;
   /** Raw (unsmoothed) forcing this frame. */
@@ -328,7 +335,7 @@ export class FreeNeedlePass {
       angle: 0,
       exitAngle: null,
       record: { entry, exit: null, depth, deepestLayer: layerAtDepth(depth), crossesWound: false, order: this.order,
-        entryEdge: Math.max(0, Math.abs(entry.x - WOUND_X) - this.halfGapAt(entry.z)), exitEdge: null, entryAngleDeg, entryLift: entry.y - SKIN_SURFACE_Y,
+        entryEdge: distanceFromEdge(this.frameAt(entry.x, entry.z)), exitEdge: null, entryAngleDeg, entryLift: entry.y - SKIN_SURFACE_Y,
         tract: { centre: wanted.position.clone(), axis: new THREE.Vector3(0, -1, 0).applyQuaternion(wanted.quaternion).normalize(), start: below.clone().sub(wanted.position), exitAngle: null } },
     };
   }
@@ -348,8 +355,9 @@ export class FreeNeedlePass {
     if (!r.exit && tipSurface !== null && tip.y >= tipSurface && tip.distanceTo(r.entry) > MIN_EXIT_DISTANCE) {
       r.exit = tip.clone();
       r.exit.y = tipSurface;
-      r.exitEdge = Math.max(0, Math.abs(r.exit.x - WOUND_X) - this.halfGapAt(r.exit.z));
-      r.crossesWound = Math.sign(r.entry.x - WOUND_X) !== Math.sign(r.exit.x - WOUND_X);
+      const exitFrame = this.frameAt(r.exit.x, r.exit.z);
+      r.exitEdge = distanceFromEdge(exitFrame);
+      r.crossesWound = this.woundAt ? acrossWound(this.frameAt(r.entry.x, r.entry.z), exitFrame) : Math.sign(r.entry.x - WOUND_X) !== Math.sign(r.exit.x - WOUND_X);
       e.exitAngle = e.angle;
       r.tract.exitAngle = e.angle;
     }
@@ -385,9 +393,13 @@ export class FreeNeedlePass {
     record.cutThrough = true;
     this.torn.push(record);
     const from = record.exit.clone();
-    const side = Math.sign(from.x - WOUND_X) || 1;
-    const to = new THREE.Vector3(WOUND_X + side * this.halfGapAt(from.z), from.y, from.z);
-    if (from.distanceTo(to) < RENT_MIN) to.copy(from).add(new THREE.Vector3(-side * RENT_MIN, 0, 0));
+    // The rent runs from the exit straight to the nearest wound edge.
+    const frame = this.frameAt(from.x, from.z);
+    const away = new THREE.Vector3(from.x - frame.point[0], 0, from.z - frame.point[1]);
+    if (away.lengthSq() < 1e-12) away.set(1, 0, 0);
+    away.normalize();
+    const to = new THREE.Vector3(frame.point[0], from.y, frame.point[1]).addScaledVector(away, frame.halfGap);
+    if (from.distanceTo(to) < RENT_MIN) to.copy(from).addScaledVector(away, -RENT_MIN);
     this.rents.push({ from, to });
     return record;
   }

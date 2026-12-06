@@ -4,6 +4,7 @@
  * on top of the pad. Visual only for now: stitching still uses the straight practice wound underneath.
  * Rebuilt whenever the shown skin shape changes (body meshes load after the page).
  */
+import { complexWound, setActiveWound } from '../tissue/woundGeometry';
 import * as THREE from 'three';
 import { buildCutSkin, layoutLimbs } from '../tissue/cutSkinMesh';
 import { TISSUE_LAYERS } from '../tissue/anatomy';
@@ -29,6 +30,8 @@ const WALL_LAYERS = [
 export function mountComplexWound(scene: THREE.Scene, search = location.search) {
   const layout = woundLayoutRequested(search);
   if (!layout) return null;
+  // The needle and stitches use this wound's cuts from now on (tissue/woundGeometry.ts).
+  setActiveWound(complexWound(layout, SCENE_MM_PER_UNIT));
   const group = new THREE.Group();
   group.name = 'complex-wound';
   scene.add(group);

@@ -12,6 +12,8 @@ import {shapedSkinSurface} from '../tissue/freeSkinSurface';
 export {TAPER_IN_SKIN_TEAR_FACTOR} from '../tissue/needlePoint';
 import {pointTearFactor} from '../tissue/needlePoint';
 import {curvatureFor,skinDrop} from '../tissue/siteCurvature';
+import {activeWound} from '../tissue/woundGeometry';
+import {complexSkinSurface} from '../tissue/freeSkinSurface';
 import {threadStiffRequested} from '../suture/threadStiffness';
 import {memoryShare,sutureMemoryRequested} from '../suture/sutureMemory';
 /** Tear limits are this much higher while the forceps hold the skin edge (counter-traction; approximate). */
@@ -246,7 +248,9 @@ export class PracticeSession {
     const curve=curvatureFor(PRACTICE_SETUP.skin.site?.id);
     const source={halfGapAt,shapedTopAt:(x:number,z:number)=>this.eversion.deformPoint(this.tissuePoint(new THREE.Vector3(x,top,z))).y-(x<0?drop:0)-skinDrop(x,z,curve)};
     pass.halfGapAt=halfGapAt;
-    pass.surfaceAt=(x,z)=>shapedSkinSurface(x,z,source);
+    // Generated wound (woundShape=…): the needle meets the cut skin around the nearest cut (tissue/woundGeometry.ts).
+    const complex=activeWound();pass.woundAt=complex;
+    pass.surfaceAt=complex?(x,z)=>complexSkinSurface(complex(x,z),top-skinDrop(x,z,curve)):(x,z)=>shapedSkinSurface(x,z,source);
   }
   private tissuePoint(p:THREE.Vector3){
     if(!this.fieldInUse)return this.wound.deformPoint(p);
