@@ -5,6 +5,11 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.394 — The practice page opens on the hand
+
+- With nothing in the address, the practice page now opens on the real hand model, with the practice skin following the hand's shape. Add `?scene=pad` (or any other setting) for the old flat pad.
+- A randomly generated wound will join this default once complex wounds can be cut into the skin.
+
 ## Build 0.393 — Polished metal on the realistic instruments
 
 - With `instruments=realistic`, the steel is fully metallic and polished and reflects the room, and the gold rings and jaw inserts shine. The tracker mount is a slim coloured sleeve with steel bands instead of a box.
