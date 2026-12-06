@@ -50,7 +50,10 @@ export function curvatureDrop(x: number, k: number) {
 let fittedField: { drop(x: number, z: number): number } | undefined;
 export function setFittedField(field: typeof fittedField) {
   fittedField = field;
+  skinShapeVersion++;
 }
+/** Changes whenever the shown skin shape changes, so views built on it know to rebuild. */
+export let skinShapeVersion = 0;
 
 /** How far the skin has fallen at (x across, z along the wound): the measured field, or the curves. */
 export function skinDrop(x: number, z: number, k: number) {
@@ -61,6 +64,7 @@ export function skinDrop(x: number, z: number, k: number) {
 let activeCurvature = 0;
 export function setActiveCurvature(k: number) {
   activeCurvature = Number.isFinite(k) ? k : 0;
+  skinShapeVersion++;
 }
 
 /** How far the shown skin has fallen at (x, z): thread and knot contact and the target rings use this (0 on a flat pad). */

@@ -1,3 +1,4 @@
+import { mountComplexWound } from '../scene/complexWoundView';
 import { BASE_LAYER, CASE_BUILDER } from '../tissue/anatomy';
 import { describeBaseHit, siteBase } from '../environments/siteBase';
 import { curvatureFor } from '../tissue/siteCurvature';
@@ -57,6 +58,11 @@ export function mountWoundExercises({ scene, tissue, session, onSkin }: WoundExe
   ellipseMarks.root.visible = ellipse || dogEarTrainer;
   scene.add(ellipseMarks.root);
   const dogEarsOn = dogEarRequested();
+  // Generated complex wound (woundShape=…): one skin surface with the wound cut in, rebuilt when the skin shape changes.
+  let complexWound: ReturnType<typeof mountComplexWound> = null;
+  // A failure here must not stop the practice page from starting.
+  try { complexWound = mountComplexWound(scene); } catch (error) { console.warn('[woundShape]', error); }
+  if (complexWound) setInterval(() => { complexWound.group.visible = onSkin(); complexWound.update(); }, APEX_VISIBILITY_MS);
   const dogEarCones = new DogEarCones(SKIN_SURFACE_Y, WOUND_ENDS);
   scene.add(dogEarCones.root);
   const dogEarState = () => dogEars({ passes: session.freePass.passes, ellipseRatio: dogEarTrainer ? DOG_EAR_TRAINER_RATIO : ellipse ? ELLIPSE_RATIO : null });

@@ -5,6 +5,11 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.400 — Stellate, jagged and curved wounds you can see (trial)
+
+- Trial, with the real body model and measured skin shape: add `woundShape=stellate`, `jagged`, `curved` or `random` (and optionally `woundSeed=<number>` to repeat one) and the practice skin shows a generated wound cut into one continuous surface. The edges gape most in the middle of each limb, the cut walls show epidermis, dermis and fat, and the skin past the ends is whole (no seam).
+- Visual only for now: stitching still follows the straight practice wound underneath, so these wounds are not yet in the default hand scene. Next: stitching along any limb.
+
 ## Build 0.399 — No notch in the hand's outline
 
 - The practice strip's cut sides now lean inwards below the skin, so they stay inside the hand where its skin curves away, and the small notch in the outline beside the wound is gone. The body also keeps its skin past the wound's ends.

@@ -1,0 +1,47 @@
+import { describe, expect, it } from 'vitest';
+import { buildCutSkin, gapeAt, layoutLimbs } from './cutSkinMesh';
+import { generateWound } from './woundLayout';
+
+const layers = [{ depth: 0.03, color: [1, 0.8, 0.7] as const }, { depth: 0.3, color: [0.8, 0.4, 0.4] as const }, { depth: 1, color: [1, 0.9, 0.5] as const }];
+const build = (limbs: [number, number][][]) => buildCutSkin({ halfWidth: 0.6, halfLength: 1.2, limbs, surfaceY: () => 0.4, depth: 0.3, layers, step: 0.05 });
+
+describe('cutSkinMesh', () => {
+  it('is one whole surface without a cut', () => {
+    const { skin, walls, splitCount } = build([]);
+    expect(splitCount).toBe(0);
+    expect(walls.indices.length).toBe(0);
+    expect(skin.positions.length / 3).toBe(25 * 49);
+  });
+  it('splits along a straight cut, gapes most in the middle and stays whole past the ends', () => {
+    const { skin, walls, splitCount } = build([[[0, -0.8], [0, 0.8]]]);
+    expect(splitCount).toBeGreaterThan(20);
+    expect(walls.indices.length).toBeGreaterThan(0);
+    const xs = (zTarget: number) => {
+      const near: number[] = [];
+      for (let i = 0; i < skin.positions.length; i += 3) if (Math.abs(skin.positions[i + 2] - zTarget) < 1e-6 && Math.abs(skin.positions[i]) < 0.15) near.push(skin.positions[i]);
+      return near;
+    };
+    const middle = xs(0);
+    expect(Math.min(...middle)).toBeLessThan(-0.06);
+    expect(Math.max(...middle)).toBeGreaterThan(0.06);
+    // Past the end there is a single shared point on the centre line.
+    expect(xs(1.0).filter((x) => Math.abs(x) < 1e-6).length).toBe(1);
+    expect(gapeAt(0)).toBe(0);
+    expect(gapeAt(0.5)).toBeGreaterThan(gapeAt(0.1));
+  });
+  it('colours the walls by layer from the skin down', () => {
+    const { walls } = build([[[0, -0.8], [0, 0.8]]]);
+    const top = Math.max(...Array.from({ length: walls.positions.length / 3 }, (_, i) => walls.positions[i * 3 + 1]));
+    for (let i = 0; i < walls.positions.length / 3; i++) {
+      const below = top - walls.positions[i * 3 + 1];
+      const expected = layers.find((layer) => below <= layer.depth + 1e-6)!.color;
+      expect(walls.colors[i * 3]).toBeCloseTo(expected[0], 6);
+    }
+  });
+  it('opens every limb of a stellate wound', () => {
+    const wound = generateWound('stellate', 4);
+    const { walls, splitCount } = build(layoutLimbs(wound, 27) as [number, number][][]);
+    expect(splitCount).toBeGreaterThan(wound.limbs.length * 5);
+    expect(walls.indices.length).toBeGreaterThan(0);
+  });
+});

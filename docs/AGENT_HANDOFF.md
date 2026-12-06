@@ -74,6 +74,13 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-06 — Claude: complex wounds step 2 (visible cuts), build 0.400
+
+- New `src/tissue/cutSkinMesh.ts` (+test): grid skin over the strip; points near a cut snap onto it and split per side (stellate sides numbered by wedge), sides gape (`CUT_GAPE_HALF` 2.2 mm, sine along each limb), walls lean together to the cut bottom with layer colours; skin past limb ends stays one surface.
+- New `src/scene/complexWoundView.ts`, mounted from `woundExercises.ts` behind `woundShape=stellate|jagged|curved|random` (+`woundSeed`); separate from the old `wound=` exercises. Hides the old pad halves visually (physics keeps them), uses the pad's texture mapping (`TEXTURE_TILE_WIDTH` exported), straight strip clipping (`stripClippingPlanes(top, 0)`). `MeshBodyPart` opens the body along the generated limbs (`complexWoundBand`) instead of the straight band. `woundLayoutRequested` keeps one random seed per page. Curved wounds are centred across the wound line.
+- Not in the default hand scene yet: stitching still follows the straight wound. Next: stitching along any limb (local frame of nearest cut), then make `woundShape=random` the default.
+- Checked: tsc; scene/tissue/ui/fileSize (299 pass); screenshots of stellate, jagged, curved on the hand.
+
 ### 2026-12-06 — Claude: no outline notch, build 0.399 (Lance)
 
 - The notch was the pad's straight-down cut side poking out where the hand curves away. `stripClippingPlanes(padTop)` now leans the sides in at 45° below the skin (`STRIP_WALL_SLOPE`). The wound-band opening in the body now stops 3 mm past the wound ends (`WOUND_HOLE_HALF_LENGTH`), not at the pad ends. Checked: tsc, scene + fileSize tests, hand close-up.

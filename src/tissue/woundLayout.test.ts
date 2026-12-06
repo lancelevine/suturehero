@@ -24,11 +24,13 @@ describe('woundLayout', () => {
     expect(wander).toBeLessThanOrEqual(JAGGED_WANDER_MM);
     expect(cutLengthMm(generateWound('jagged', 3))).toBeGreaterThan(WOUND_SPAN_MM);
   });
-  it('makes a curved wound whose ends sit on the axis and middle bows out', () => {
+  it('makes a curved wound centred on the wound line, ends to one side and middle to the other', () => {
     const { points } = generateWound('curved', 5).limbs[0];
-    expect(Math.abs(points[0][0])).toBeLessThan(1e-9);
-    expect(Math.abs(points[points.length - 1][0])).toBeLessThan(1e-9);
-    expect(Math.abs(points[Math.floor(points.length / 2)][0])).toBeGreaterThan(7);
+    const first = points[0][0];
+    const middle = points[Math.floor(points.length / 2)][0];
+    expect(Math.abs(first + middle)).toBeLessThan(1e-9);
+    expect(Math.abs(middle - first)).toBeGreaterThan(7);
+    expect(points[points.length - 1][0]).toBeCloseTo(first, 9);
   });
   it('finds the nearest cut and its direction for a stitch', () => {
     const wound = generateWound('curved', 5);
@@ -39,8 +41,9 @@ describe('woundLayout', () => {
     expect(Math.hypot(...near.tangent)).toBeCloseTo(1, 9);
   });
   it('reads the wound from the address, random by default and fixed with a seed', () => {
-    expect(woundLayoutRequested('?wound=dogear')).toBeNull();
-    expect(woundLayoutRequested('?wound=jagged&woundSeed=42')).toEqual(generateWound('jagged', 42));
-    expect(woundLayoutRequested('?wound=stellate', () => 9)).toEqual(generateWound('stellate', 9));
+    expect(woundLayoutRequested('?wound=stellate')).toBeNull();
+    expect(woundLayoutRequested('?woundShape=jagged&woundSeed=42')).toEqual(generateWound('jagged', 42));
+    expect(woundLayoutRequested('?woundShape=stellate', () => 9)).toEqual(generateWound('stellate', 9));
+    expect(woundLayoutRequested('?woundShape=random&woundSeed=4')).toEqual(generateWound('jagged', 4));
   });
 });

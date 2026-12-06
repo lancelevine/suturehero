@@ -11,6 +11,7 @@
  * shows beyond. Physics stays on the pad. The fitted curvature (`ridge.k`) bends the pad strip to follow
  * the body part's surface.
  */
+import { nearestCut, woundLayoutRequested, type WoundLayout } from '../tissue/woundLayout';
 import { buildSkinField, skinShapeFieldRequested, type SkinField } from '../tissue/skinHeightField';
 import * as THREE from 'three';
 import { SCENE_MM_PER_UNIT } from '../setup/sceneScale';
@@ -150,7 +151,7 @@ export function fitRidge(positions: ArrayLike<number>, indices: ArrayLike<number
 }
 
 /** Length of one texture tile across the arm (scene units): the pad half's width, as on the pad. */
-const TEXTURE_TILE_WIDTH = PAD_HALF_BOX_WIDTH;
+export const TEXTURE_TILE_WIDTH = PAD_HALF_BOX_WIDTH;
 /** Slice thickness along z for finding the arm's axis when wrapping the texture (scene units). */
 const WRAP_SLICE = 0.25;
 
@@ -177,6 +178,18 @@ export function wrapUs(positions: ArrayLike<number>, uvs: Float32Array) {
 
 /** Half-width of the hole cut in the body mesh along the wound (8 mm). */
 export const WOUND_HOLE_HALF_WIDTH = 8 / SCENE_MM_PER_UNIT;
+/** The standard straight wound's band, opened in the body under the wound. */
+function straightWoundBand(x: number, z: number) {
+  return Math.abs(x) <= WOUND_HOLE_HALF_WIDTH && Math.abs(z) <= WOUND_HOLE_HALF_LENGTH;
+}
+/** The complex wound's opening in the body stops this far inside the strip's edges (scene units, 2 mm). */
+const COMPLEX_HOLE_MARGIN = 2 / SCENE_MM_PER_UNIT;
+/** A generated complex wound's band: within WOUND_HOLE_HALF_WIDTH of any of its cut lines (woundShape=…). */
+function complexWoundBand(layout: WoundLayout) {
+  // Only under the strip: past its sides the cut skin is clipped away, so an opening there would show.
+  const reach = WOUND_HOLE_HALF_WIDTH * SCENE_MM_PER_UNIT;
+  return (x: number, z: number) => Math.abs(x) <= STRIP_HALF_WIDTH - COMPLEX_HOLE_MARGIN && Math.abs(z) <= PAD_HALF_LENGTH - COMPLEX_HOLE_MARGIN && nearestCut(layout, x * SCENE_MM_PER_UNIT, z * SCENE_MM_PER_UNIT).distance <= reach;
+}
 /** The wound band opens only along the wound plus this margin (scene units, 3 mm) at each end, not the whole pad,
  * so the body's skin stays past the wound ends (an opening there showed as a notch in the outline). */
 const WOUND_HOLE_END_MARGIN = 3 / SCENE_MM_PER_UNIT;
@@ -220,10 +233,10 @@ export function splitNearStrip(positions: number[], indices: number[]) {
  * below the pad's surface `padY(x, z)`, so the hole ends where the skin meets the pad (no crevice).
  * Triangles where the skin is above the pad stay, covering the strip's edges.
  */
-export function outsidePadStrip(positions: ArrayLike<number>, indices: ArrayLike<number>, padY: (x: number, z: number) => number = () => Infinity) {
+export function outsidePadStrip(positions: ArrayLike<number>, indices: ArrayLike<number>, padY: (x: number, z: number) => number = () => Infinity, inWound: (x: number, z: number) => boolean = straightWoundBand) {
   const x = (v: number) => positions[v * 3];
   const z = (v: number) => positions[v * 3 + 2];
-  const inBand = (v: number) => Math.abs(x(v)) <= WOUND_HOLE_HALF_WIDTH && Math.abs(z(v)) <= WOUND_HOLE_HALF_LENGTH;
+  const inBand = (v: number) => inWound(x(v), z(v));
   const underStrip = (v: number) => Math.abs(x(v)) <= STRIP_HALF_WIDTH && Math.abs(z(v)) <= PAD_HALF_LENGTH;
   const belowPad = (v: number) => positions[v * 3 + 1] <= padY(x(v), z(v));
   const kept: number[] = [];
@@ -319,7 +332,8 @@ export function placedGeometry(data: BodyMeshData, padTop: number, placement: Si
   const padY = field ? (x: number, z: number) => padTop - field.drop(x, z) : (x: number, z: number) => padTop - ridge.k * x * x - ridge.kAlong * z * z;
   // With the measured field the strip lies on the skin itself, so the body keeps its skin under the strip and
   // only the wound band is opened: no stepped hole rim beside the strip's straight edges.
-  const indices = outsidePadStrip(grown, splitNearStrip(grown, data.indices), field ? () => -Infinity : padY);
+  const complex = useField ? woundLayoutRequested(globalThis.location?.search ?? '') : null;
+  const indices = outsidePadStrip(grown, splitNearStrip(grown, data.indices), field ? () => -Infinity : padY, complex ? complexWoundBand(complex) : straightWoundBand);
   if (seal && !field) sealStripEdge(grown, indices, padY);
   const placed = Float32Array.from(grown);
   const uvs = new Float32Array((placed.length / 3) * 2);
@@ -341,12 +355,12 @@ const STRIP_WALL_SLOPE = 1;
  * Planes that keep only |x| ≤ STRIP_HALF_WIDTH of the pad visible at the skin (y = padTop), narrowing with depth.
  * Straight-down sides poked out of the body where its skin curves away steeply (a notch in the outline).
  */
-export function stripClippingPlanes(padTop = 0) {
+export function stripClippingPlanes(padTop = 0, slope = STRIP_WALL_SLOPE) {
   return [1, -1].map((side) => {
     // Keeps side·x ≤ W − slope·(padTop − y), i.e. −side·x + slope·y + (W − slope·padTop) ≥ 0.
-    const normal = new THREE.Vector3(-side, STRIP_WALL_SLOPE, 0);
+    const normal = new THREE.Vector3(-side, slope, 0);
     const length = normal.length();
-    return new THREE.Plane(normal.divideScalar(length), (STRIP_HALF_WIDTH - STRIP_WALL_SLOPE * padTop) / length);
+    return new THREE.Plane(normal.divideScalar(length), (STRIP_HALF_WIDTH - slope * padTop) / length);
   });
 }
 

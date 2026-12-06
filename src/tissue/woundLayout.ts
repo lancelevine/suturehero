@@ -93,7 +93,8 @@ export function generateWound(kind: WoundKind, seed: number): WoundLayout {
   const steps = Math.round(WOUND_SPAN_MM / LIMB_STEP_MM);
   for (let i = 0; i <= steps; i++) {
     const z = -half + (WOUND_SPAN_MM * i) / steps;
-    points.push([bend * sagitta * (1 - (z / half) ** 2), z]);
+    // Centred across the wound: the ends sit half the sagitta to one side, the middle half to the other.
+    points.push([bend * sagitta * (0.5 - (z / half) ** 2), z]);
   }
   return { kind, seed, limbs: [{ points }] };
 }
@@ -131,12 +132,18 @@ export function nearestCut(layout: WoundLayout, x: number, z: number) {
   return best;
 }
 
-/** Wound setting from the address: `wound=stellate|jagged|curved`, `woundSeed=<n>` (random when absent). */
-export function woundLayoutRequested(search: string, randomSeed: () => number = () => Math.floor(Math.random() * 1e9)): WoundLayout | null {
+/** Wound setting from the address: `woundShape=stellate|jagged|curved|random`, `woundSeed=<n>` (random when absent). Separate from the older `wound=` exercises, which stay as they were. */
+/** One random seed per page, so every module asking for the wound gets the same one. */
+let pageSeed: number | undefined;
+const pageRandomSeed = () => (pageSeed ??= Math.floor(Math.random() * 1e9));
+
+export function woundLayoutRequested(search: string, randomSeed: () => number = pageRandomSeed): WoundLayout | null {
   const params = new URLSearchParams(search);
-  const kind = params.get('wound');
-  if (kind !== 'stellate' && kind !== 'jagged' && kind !== 'curved') return null;
+  const requested = params.get('woundShape');
   const seedParam = Number(params.get('woundSeed'));
   const seed = params.has('woundSeed') && Number.isFinite(seedParam) ? Math.floor(seedParam) : randomSeed();
+  const kinds: WoundKind[] = ['stellate', 'jagged', 'curved'];
+  const kind = requested === 'random' ? kinds[seed % kinds.length] : requested;
+  if (kind !== 'stellate' && kind !== 'jagged' && kind !== 'curved') return null;
   return generateWound(kind, seed);
 }
