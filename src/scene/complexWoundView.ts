@@ -16,8 +16,10 @@ import { meshBodyRequested, STRIP_HALF_WIDTH, stripClippingPlanes, TEXTURE_TILE_
 
 /** The cut skin sits this far above the pad top (scene units) so it draws over the old straight wound. */
 const LIFT = 0.002;
-/** Depth of the cut: through the dermis into the fat (scene units). */
-const CUT_DEPTH = TISSUE_LAYERS.epidermis.top - (TISSUE_LAYERS.fat.top - 0.06);
+/** How far the cut goes into the fat below the dermis (mm; a full-thickness laceration shows fat in its floor). */
+const FAT_CUT_MM = 4;
+/** Depth of the cut: through the dermis into the fat, never past the fat (scene units). */
+const CUT_DEPTH = TISSUE_LAYERS.epidermis.top - Math.max(TISSUE_LAYERS.fat.bottom + 0.01, TISSUE_LAYERS.fat.top - FAT_CUT_MM / SCENE_MM_PER_UNIT);
 /** Approximate sRGB → linear conversion for the wall vertex colours. */
 const SRGB_GAMMA = 2.2;
 /** Wall colours from the skin down (sRGB, illustrative; converted to linear for vertex colours). */

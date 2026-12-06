@@ -74,6 +74,12 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-06 — Claude — build 0.405: per-site dermis thickness, fat visible in cuts
+- Lance: dermis thinner, matched to body part. `dermisMm` per site in `src/environments/bodySites.ts` (hand 1.1, forearm 1.3, face 1.4, scalp 1.6, back 2.8, fragile 0.7; approximate literature values); slider × 1.3 mm, max 2.5. `complexWoundView` cuts 4 mm into fat.
+- Changes what depth feedback means on body sites (Lance asked for it). Skin types without a site unchanged.
+- Checks: full vitest (1210, one slider-range expectation updated for the new max); browser screenshot shows fat in stellate walls.
+- Not changed: epidermis is still ~0.8 mm for visibility (real ~0.1 mm).
+
 ### 2026-12-06 — Claude — build 0.404: limb feedback for generated wounds
 - New `src/gameplay/limbStitches.ts` (+test): per-stitch limb, slant, edge shift along the cut; open limbs; largest gap per limb. Instruction note `limbs` (woundExercises.ts, registered in main.ts). METRICS.md regenerated.
 - Checks: tsc; vitest gameplay/ui/docs + fileSize (404 pass).
