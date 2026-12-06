@@ -5,6 +5,11 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.391 — Pad takes the skin's real shape (trial switch)
+
+- Trial, off by default: add `skinShape=field` to the address (with the real body model) and the practice pad follows the body model's actual skin shape under the wound, instead of one fitted curve. Every layer follows at its depth below the skin. On the hand, scalp, forearm and back the strip now blends in with no creases. Depth is still measured straight down from the skin above (approximate on strongly curved skin).
+- Known: the forehead wound runs off the brow towards the eye, where the skin drops steeply; that shows as a large red smear.
+
 ## Build 0.390 — Scissors appear only when in use
 
 - The scissors are hidden until you press **Use scissors** (or *Position scissors at tail*); pressing **Use needle driver** puts them away again.

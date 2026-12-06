@@ -1,4 +1,4 @@
-import {alongDrop,curvatureDrop,curvatureFor,setFittedCurvature} from './siteCurvature';
+import {curvatureFor,setFittedCurvature,setFittedField,skinDrop} from './siteCurvature';
 import { markIndicator } from '../scene/indicators';
 /** Segments across the case-builder base slabs, so the site curvature can bend them. */
 const SLAB_SEGMENTS=32;
@@ -72,7 +72,7 @@ export class TissuePatch {
     this.skinMaterial=layers[0].material;
     const siteId=PRACTICE_SETUP.skin.site?.id??'forearm';
     this.meshBody=meshBodyRequested();
-    if(this.meshBody)mountMeshBody(this.root,siteId,TISSUE_LAYERS.epidermis.top,this.skinMaterial,(k,kAlong)=>{setFittedCurvature(k,kAlong);this.curvature=NaN;this.setCurvature(curvatureFor(siteId));},()=>{this.meshBody=false;this.rebuildBodyPart();});
+    if(this.meshBody)mountMeshBody(this.root,siteId,TISSUE_LAYERS.epidermis.top,this.skinMaterial,(k,kAlong,field)=>{setFittedCurvature(k,kAlong);setFittedField(field);this.curvature=NaN;this.setCurvature(curvatureFor(siteId));},()=>{this.meshBody=false;this.rebuildBodyPart();});
     this.rebuildBodyPart();
   }
   for(const x of [-TRACT_HALF_WIDTH,TRACT_HALF_WIDTH]) {
@@ -104,11 +104,11 @@ export class TissuePatch {
         const x=point.x,y=point.y,z=point.z;
         point.x=Math.sign(x)*Math.max(.006,Math.abs(x)-fieldShift(x,z,shared,y));
         if(this.jagged)point.x+=jaggedShift(x,z);
-        point.y=y-curvatureDrop(x,this.curvature)-alongDrop(z)+fieldLift(x,y,z,shared)-(y>TISSUE_LAYERS.dermis.bottom?tentDepth(x,z,this.tentTip,TISSUE_LAYERS.epidermis.top)*THREE.MathUtils.smoothstep(y,TISSUE_LAYERS.dermis.bottom,TISSUE_LAYERS.epidermis.top):0);
+        point.y=y-skinDrop(x,z,this.curvature)+fieldLift(x,y,z,shared)-(y>TISSUE_LAYERS.dermis.bottom?tentDepth(x,z,this.tentTip,TISSUE_LAYERS.epidermis.top)*THREE.MathUtils.smoothstep(y,TISSUE_LAYERS.dermis.bottom,TISSUE_LAYERS.epidermis.top):0);
         point.z-=siteZ;eversion?.deformPoint(point,point);point.z=z;
         // Case builder: the cut stops at the wound's ends (tissue/incisionEnds.ts); beyond them the halves meet undeformed.
         const shut=CASE_BUILDER?incisionClosure(z,this.woundHalf):0;
-        if(shut>0){point.x+=(Math.sign(x)*closedAbsX(Math.abs(x),PAD.halfWidth)-point.x)*shut;point.y+=(y-curvatureDrop(x,this.curvature)-alongDrop(z)-point.y)*shut;}
+        if(shut>0){point.x+=(Math.sign(x)*closedAbsX(Math.abs(x),PAD.halfWidth)-point.x)*shut;point.y+=(y-skinDrop(x,z,this.curvature)-point.y)*shut;}
         point.sub(mesh.position);position.setXYZ(i,point.x,point.y,point.z);
       }
       position.needsUpdate=true;mesh.geometry.computeVertexNormals();mesh.geometry.computeBoundingSphere();
@@ -144,7 +144,7 @@ export class TissuePatch {
   private bendBaseSlabs(){
     for(const {mesh,original} of this.baseSlabs){
       const position=mesh.geometry.getAttribute('position');
-      for(let i=0;i<position.count;i++)position.setY(i,original[i*3+1]-curvatureDrop(original[i*3]+mesh.position.x,this.curvature)-alongDrop(original[i*3+2]+mesh.position.z));
+      for(let i=0;i<position.count;i++)position.setY(i,original[i*3+1]-skinDrop(original[i*3]+mesh.position.x,original[i*3+2]+mesh.position.z,this.curvature));
       position.needsUpdate=true;mesh.geometry.computeVertexNormals();
     }
   }

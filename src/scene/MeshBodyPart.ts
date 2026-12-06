@@ -11,6 +11,7 @@
  * shows beyond. Physics stays on the pad. The fitted curvature (`ridge.k`) bends the pad strip to follow
  * the body part's surface.
  */
+import { buildSkinField, skinShapeFieldRequested, type SkinField } from '../tissue/skinHeightField';
 import * as THREE from 'three';
 import { SCENE_MM_PER_UNIT } from '../setup/sceneScale';
 import { woundSpec } from '../gameplay/woundLength';
@@ -20,6 +21,8 @@ import { PAD_HALF_BOX_WIDTH, PAD_HALF_LENGTH, PAD_LENGTH } from '../tissue/padGe
 export const STRIP_HALF_WIDTH = woundSpec().stripHalfWidthMm / SCENE_MM_PER_UNIT;
 /** The mesh sits this far below the pad's top so the pad strip is never hidden by it (0.5 mm). */
 export const MESH_SINK = 0.5 / SCENE_MM_PER_UNIT;
+/** With the measured skin field (`skinShape=field`) the body sits this far under the pad top (0.05 mm), so the pad draws over it. */
+export const FIELD_SINK = 0.05 / SCENE_MM_PER_UNIT;
 /** The pad strip's edges end this far under the body's skin, hiding the strip's cut layers (0.7 mm). */
 export const EDGE_TUCK = 0.7 / SCENE_MM_PER_UNIT;
 /** Colour of the body mesh's cut end (raw muscle). */
@@ -295,18 +298,23 @@ export function placementFit(data: BodyMeshData, placement: SitePlacement) {
 }
 
 /** Geometry placed with the wound's centre at (0, padTop − MESH_SINK, 0), texture wrapped to match the pad's. */
-export function placedGeometry(data: BodyMeshData, padTop: number, placement: SitePlacement, seal = true) {
+export function placedGeometry(data: BodyMeshData, padTop: number, placement: SitePlacement, seal = true, useField = false) {
   const positions = Float32Array.from(data.positions);
   placeInFrame(positions, placement);
   const ridge = fitRidge(positions, data.indices, 0);
+  // With the measured skin field the pad top is the skin itself, so the mesh only sinks by FIELD_SINK.
+  const centreSkin = useField ? surfaceHeightAt(positions, data.indices, ridge.x, 0) : ridge.y;
+  const sink = useField && Number.isFinite(centreSkin) ? FIELD_SINK : MESH_SINK;
+  const lift = padTop - sink - (useField && Number.isFinite(centreSkin) ? centreSkin : ridge.y);
   for (let i = 0; i < positions.length; i += 3) {
     positions[i] -= ridge.x;
-    positions[i + 1] += padTop - MESH_SINK - ridge.y;
+    positions[i + 1] += lift;
   }
+  const field = useField ? buildSkinField((x, z) => surfaceHeightAt(positions, data.indices, x, z), STRIP_HALF_WIDTH, PAD_HALF_LENGTH) : undefined;
   const grown = Array.from(positions);
-  const padY = (x: number, z: number) => padTop - ridge.k * x * x - ridge.kAlong * z * z;
+  const padY = field ? (x: number, z: number) => padTop - field.drop(x, z) : (x: number, z: number) => padTop - ridge.k * x * x - ridge.kAlong * z * z;
   const indices = outsidePadStrip(grown, splitNearStrip(grown, data.indices), padY);
-  if (seal) sealStripEdge(grown, indices, padY);
+  if (seal && !field) sealStripEdge(grown, indices, padY);
   const placed = Float32Array.from(grown);
   const uvs = new Float32Array((placed.length / 3) * 2);
   for (let i = 0; i < placed.length / 3; i++) uvs[i * 2 + 1] = (PAD_HALF_LENGTH - placed[i * 3 + 2]) / PAD_LENGTH;
@@ -317,7 +325,7 @@ export function placedGeometry(data: BodyMeshData, padTop: number, placement: Si
   geometry.setAttribute('color', new THREE.BufferAttribute(new Float32Array(placed.length).fill(1), 3));
   geometry.setIndex(indices);
   geometry.computeVertexNormals();
-  return { geometry, ridge };
+  return { geometry, ridge, field };
 }
 
 /** Planes that keep only |x| ≤ STRIP_HALF_WIDTH of the pad visible. */
@@ -361,12 +369,12 @@ export function loadSitePlacements() {
 }
 
 export async function loadMeshBodyPart(siteId: string, placement: SitePlacement, padTop: number, skin: THREE.Material) {
-  const { geometry, ridge } = placedGeometry(await fetchJson<BodyMeshData>(placement.mesh), padTop, placement);
+  const { geometry, ridge, field } = placedGeometry(await fetchJson<BodyMeshData>(placement.mesh), padTop, placement, true, skinShapeFieldRequested());
   const mesh = new THREE.Mesh(geometry, skin);
   mesh.name = `body-mesh-${siteId}`;
   mesh.receiveShadow = true;
   mesh.castShadow = true;
-  return { mesh, ridge };
+  return { mesh, ridge, field };
 }
 
 /**
@@ -374,11 +382,11 @@ export async function loadMeshBodyPart(siteId: string, placement: SitePlacement,
  * materials to the strip and reports the fitted curvature. Calls `onMissing` when the site has no
  * placement (or loading fails), so the caller can show its fallback body part.
  */
-export function mountMeshBody(root: THREE.Object3D, siteId: string, padTop: number, skin: THREE.Material, setCurvature: (k: number, kAlong: number) => void, onMissing: () => void) {
+export function mountMeshBody(root: THREE.Object3D, siteId: string, padTop: number, skin: THREE.Material, setCurvature: (k: number, kAlong: number, field?: SkinField) => void, onMissing: () => void) {
   loadSitePlacements().then(async (placements) => {
     const placement = placementOverride() ?? placements[siteId];
     if (!placement) { onMissing(); return; }
-    const { mesh, ridge } = await loadMeshBodyPart(siteId, placement, padTop, skin.clone());
+    const { mesh, ridge, field } = await loadMeshBodyPart(siteId, placement, padTop, skin.clone());
     const plane = cutPlane(placement);
     const cut = plane ? [plane] : null;
     (mesh.material as THREE.Material).clippingPlanes = cut;
@@ -398,6 +406,6 @@ export function mountMeshBody(root: THREE.Object3D, siteId: string, padTop: numb
       if (!(object instanceof THREE.Mesh) || object === mesh || object === cutFace || object === interior) return;
       for (const material of [object.material].flat() as THREE.Material[]) material.clippingPlanes = planes;
     });
-    setCurvature(ridge.k, ridge.kAlong);
+    setCurvature(ridge.k, ridge.kAlong, field);
   }).catch(error => { console.warn('[bodyModel=mesh]', error); onMissing(); });
 }

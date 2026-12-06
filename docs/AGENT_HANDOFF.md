@@ -73,6 +73,13 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-06 — Claude: measured skin field, build 0.391 (rework step 1, behind `skinShape=field`)
+
+- Big-picture review with Lance: the single fitted curve can't place a wound anywhere; agreed rework = pad follows a measured skin height field; physics stays locally flat (Lance: yes); deep folds ignored for now.
+- New `src/tissue/skinHeightField.ts` (+test): 1 mm grid of skin drops from the body mesh, gap-filled, bilinear. `siteCurvature.skinDrop(x,z,k)` replaces `curvatureDrop+alongDrop` in `TissuePatch` and `PracticeSession.shapedTopAt`. `MeshBodyPart.placedGeometry(..., useField)` sinks the body only `FIELD_SINK` (0.05 mm) and cuts the hole to the field; no edge seal needed.
+- Checked: tsc; tissue/gameplay/scene/fileSize (433 pass); screenshots: hand, scalp, forearm, back clean; face shows a big red smear (wound runs off the brow — steep drop; needs normal-direction offset or a shorter/higher face wound).
+- Next (step 2): target rings, thread contact and needle-path checks onto `skinDrop`; then compare metrics with field on/off on forearm/back; then make it the default.
+
 ### 2026-12-06 — Claude: hidden scissors, smoother bevel, build 0.390
 
 - Lance: scissors hidden by default, shown with the Use scissors toggle. `main.ts` frame loop sets `scissors.root.visible=input.scissorsActive` (the existing toggle; still enabled only once a knot is done, as before).

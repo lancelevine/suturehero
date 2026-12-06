@@ -45,3 +45,14 @@ export function alongDrop(z: number) {
 export function curvatureDrop(x: number, k: number) {
   return k * x * x;
 }
+
+/** Measured skin shape from a body mesh (tissue/skinHeightField.ts, `skinShape=field`); replaces the curves when set. */
+let fittedField: { drop(x: number, z: number): number } | undefined;
+export function setFittedField(field: typeof fittedField) {
+  fittedField = field;
+}
+
+/** How far the skin has fallen at (x across, z along the wound): the measured field, or the curves. */
+export function skinDrop(x: number, z: number, k: number) {
+  return fittedField ? fittedField.drop(x, z) : curvatureDrop(x, k) + alongDrop(z);
+}
