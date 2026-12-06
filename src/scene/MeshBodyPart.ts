@@ -9,10 +9,11 @@
  */
 import * as THREE from 'three';
 import { SCENE_MM_PER_UNIT } from '../setup/sceneScale';
+import { woundSpec } from '../gameplay/woundLength';
 import { PAD_HALF_BOX_WIDTH, PAD_HALF_LENGTH, PAD_LENGTH } from '../tissue/padGeometry';
 
-/** Half-width of the visible pad strip either side of the wound: 20 mm. */
-export const STRIP_HALF_WIDTH = 20 / SCENE_MM_PER_UNIT;
+/** Half-width of the visible pad strip either side of the wound (case setting `stripMm`, standard 20 mm). */
+export const STRIP_HALF_WIDTH = woundSpec().stripHalfWidthMm / SCENE_MM_PER_UNIT;
 /** The mesh sits this far below the pad's top so the pad strip is never hidden by it (0.5 mm). */
 export const MESH_SINK = 0.5 / SCENE_MM_PER_UNIT;
 /** The pad strip's edges end this far under the body's skin, hiding the strip's cut layers (0.7 mm). */

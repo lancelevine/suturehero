@@ -1,6 +1,6 @@
 import { BODY_SITES } from '../environments/bodySites';
 import { caseBuilderRequested, siteBase } from '../environments/siteBase';
-import { WOUND_HALF_LENGTHS, woundLengthRequested, type WoundLength } from '../gameplay/woundLength';
+import { STRIP_MM_RANGE, WOUND_LENGTH_MM_RANGE, woundSpec } from '../gameplay/woundLength';
 import { SCENE_MM_PER_UNIT } from '../setup/sceneScale';
 
 /** Wound choices in the case builder; the value is the existing `?wound=` switch ('' = clean cut). */
@@ -11,9 +11,6 @@ export const CASE_WOUNDS: ReadonlyArray<{ value: string; label: string }> = [
   { value: 'ellipse', label: 'Elliptical excision' },
   { value: 'dogear', label: 'Dog-ear trainer (short ellipse)' },
 ];
-
-/** Incision lengths (gameplay/woundLength.ts), labelled in mm at 27 mm per scene unit. */
-export const CASE_LENGTHS: ReadonlyArray<readonly [WoundLength, string]> = (['short', 'standard', 'long'] as const).map((value) => [value, `${value[0].toUpperCase()}${value.slice(1)} · ${Math.round(2 * WOUND_HALF_LENGTHS[value] * SCENE_MM_PER_UNIT)} mm`] as const);
 
 /** One-line description of the chosen case. */
 export function describeCase(siteId: string | undefined, wound: string, curved: boolean) {
@@ -58,19 +55,34 @@ export function mountCaseBuilder(doc: Document = document, location: Location = 
   wound.value = params.get('wound') ?? '';
   wound.addEventListener('change', () => reloadWith('wound', wound.value));
   woundLabel.append(wound);
-  const lengthLabel = doc.createElement('label');
-  lengthLabel.textContent = 'Length ';
-  const length = doc.createElement('select');
-  length.id = 'case-length';
-  for (const [value, label] of CASE_LENGTHS) {
-    const option = doc.createElement('option');
-    option.value = value;
-    option.textContent = label;
-    length.append(option);
-  }
-  length.value = woundLengthRequested(location.search);
-  length.addEventListener('change', () => reloadWith('woundLength', length.value === 'standard' ? '' : length.value));
-  lengthLabel.append(length);
+  const spec = woundSpec(location.search);
+  const numberField = (id: string, text: string, value: number, range: { min: number; max: number }, step: number, apply: (value: number) => void) => {
+    const label = doc.createElement('label');
+    label.textContent = text;
+    const input = doc.createElement('input');
+    input.type = 'number';
+    input.id = id;
+    input.min = String(range.min);
+    input.max = String(range.max);
+    input.step = String(step);
+    input.value = String(value);
+    input.addEventListener('change', () => {
+      const chosen = Number(input.value);
+      if (Number.isFinite(chosen) && chosen >= range.min && chosen <= range.max) apply(chosen);
+    });
+    label.append(input, ' mm');
+    return label;
+  };
+  // Any incision length (gameplay/woundLength.ts woundSpec); the pad grows for long wounds (tissue/padGeometry.ts).
+  const lengthLabel = numberField('case-length', 'Length ', spec.lengthMm, WOUND_LENGTH_MM_RANGE, 5, (mm) => {
+    const url = new URL(location.href);
+    url.searchParams.delete('woundLength');
+    url.searchParams.set('woundLengthMm', String(mm));
+    location.assign(url.href);
+  });
+  // Visible strip either side of the wound on a real body model (scene/MeshBodyPart.ts).
+  const stripLabel = numberField('case-strip', 'Skin strip ± ', spec.stripHalfWidthMm, STRIP_MM_RANGE, 1, (mm) => reloadWith('stripMm', mm === STRIP_MM_RANGE.standard ? '' : String(mm)));
+  stripLabel.hidden = params.get('bodyModel') !== 'mesh';
   const shapeLabel = doc.createElement('label');
   const shape = doc.createElement('input');
   shape.type = 'checkbox';
@@ -83,7 +95,7 @@ export function mountCaseBuilder(doc: Document = document, location: Location = 
   const panelSummary = panel?.querySelector(':scope > summary');
   if (panelSummary) panelSummary.after(section);
   else siteField.parentElement.insertBefore(section, siteField);
-  section.append(legend, siteField, woundLabel, lengthLabel, shapeLabel, summary);
+  section.append(legend, siteField, woundLabel, lengthLabel, stripLabel, shapeLabel, summary);
   const siteSelect = doc.getElementById('body-site') as HTMLSelectElement | null;
   const refresh = () => {
     summary.textContent = describeCase(siteSelect?.value || undefined, wound.value, shape.checked);

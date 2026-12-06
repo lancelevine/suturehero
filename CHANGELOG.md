@@ -5,6 +5,12 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.385 — Any incision length in the case builder
+
+- The case builder's *Length* is now any length in mm (10–200), instead of three presets. A wound too long for the standard pad makes the pad longer, keeping about 15 mm of intact skin past each end. Old `woundLength=short|long` links still work.
+- With the real forearm model (`bodyModel=mesh`), a new *Skin strip ±* setting (10–25 mm, standard 20) sets how much practice skin shows either side of the wound.
+- Changing either reloads the page with the new case.
+
 ## Build 0.384 — The forearm incision is open again
 
 - With `?caseBuilder=1&bodyModel=mesh`: the forearm model's own skin no longer fills the wound, so the open incision shows its layers again. The model has a narrow opening under the wound, hidden by the practice strip.

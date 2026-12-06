@@ -5,6 +5,7 @@
  *
  * Every module that needs the pad's extent reads it from here; change it here only.
  */
+import { woundHalfLength } from '../gameplay/woundLength';
 
 /** Half the gap between the pad halves at the wound line. */
 export const WOUND_GAP_HALF = 0.05;
@@ -14,8 +15,16 @@ export const PAD_HALF_BOX_WIDTH = 2.62;
 export const PAD_HALF_WIDTH = 2.67;
 /** Centre of each pad half (x). */
 export const PAD_HALF_CENTRE_X = 1.36;
-/** Length of the pad along the wound (z). */
-export const PAD_LENGTH = 3.35;
+/** Standard pad length along the wound (z). */
+export const STANDARD_PAD_LENGTH = 3.35;
+/** Intact skin kept past each end of the wound when a long wound makes the pad grow (as for the standard 59 mm wound). */
+export const PAD_END_MARGIN = 0.575;
+/** Length of the pad along the wound (z): standard, or longer to fit a long case-builder wound (gameplay/woundLength.ts). */
+export const PAD_LENGTH = padLengthFor(woundHalfLength());
+
+export function padLengthFor(woundHalf: number) {
+  return woundHalf + PAD_END_MARGIN > STANDARD_PAD_LENGTH / 2 ? 2 * (woundHalf + PAD_END_MARGIN) : STANDARD_PAD_LENGTH;
+}
 /** |z| ≤ PAD_HALF_LENGTH is on the pad. */
 export const PAD_HALF_LENGTH = PAD_LENGTH / 2;
 /** Width of the case builder's base slabs (muscle, bone): both halves and the gap. */

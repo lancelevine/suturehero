@@ -6,7 +6,7 @@ entry when finishing.
 
 ## Status
 
-- **In progress:** Claude — pad/body-part pipeline (Lance 2026-12-06, in order): (1) one pad-geometry module ✔, (2) one wound setting with live rebuild, (3) placement file per body part, (4) dev placement picker, (5) generalised MakeHuman extraction + hand/scalp/face/back. Steps 3–5 behind `bodyModel=mesh`.
+- **In progress:** Claude — pad/body-part pipeline (Lance 2026-12-06, in order): (1) one pad-geometry module ✔, (2) one wound setting ✔ (reload, not live: see log), (3) placement file per body part, (4) dev placement picker, (5) generalised MakeHuman extraction + hand/scalp/face/back. Steps 3–5 behind `bodyModel=mesh`.
 - **Plan:** *Work order* at the top of `ROADMAP.md` (agreed 2026-11-30). When working on its own, Claude posts a short daily summary in its session.
 - **Questions for Lance:**
   1. (2026-12-02) Should bone physically stop the needle? (Lance 2026-12-05: bone/tendon contact is NOT scored; stays a warning.)
@@ -72,6 +72,15 @@ entry when finishing.
      stereo with them. Needs real-camera testing by Lance.
 
 ## Log
+
+### 2026-12-06 — Claude — Build 0.385: one wound setting (`woundSpec`)
+
+- `gameplay/woundLength.ts`: `woundSpec()` = incision length (`woundLengthMm`, 10–200 mm, wins over the old preset) + strip half-width (`stripMm`, 10–25 mm, standard 20). `woundHalfLength()` reads it.
+- Decision (reversible, logged): changes apply by reload, not live. Physics, stitch plan (`WOUND_ENDS`) and scoring read the wound at load; making them live is a large rework for little gain.
+- `tissue/padGeometry.ts`: `PAD_LENGTH = padLengthFor(woundHalfLength())` — standard 3.35 unless the wound + 15.5 mm end margin needs more. Note: the old `long` preset (81 mm) now gets a 112 mm pad (was 90).
+- `MeshBodyPart.STRIP_HALF_WIDTH` from `stripMm`. Above ~25 mm the strip sticks out past a forearm's sides (screenshot at 30), hence the cap. At 25 a faint strip outline shows.
+- `ui/caseBuilder.ts`: Length is a number input (mm); Skin strip input shown with `bodyModel=mesh`. Old `CASE_LENGTHS` removed.
+- Checked: tsc; tissue, knot, suture, scene, gameplay, ui suites (740 tests); screenshot 130 mm wound on the forearm.
 
 ### 2026-12-06 — Claude — Pad dimensions in one module (no behaviour change)
 

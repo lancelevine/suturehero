@@ -23,10 +23,13 @@ it('gathers the site, wound and shape into one Case section', () => {
   curved.checked = true;
   curved.dispatchEvent(new Event('change'));
   expect(assigned.at(-1)).toContain('siteCurvature=1');
-  const length = section.querySelector('#case-length') as HTMLSelectElement;
-  expect(length.value).toBe('standard');
-  expect(length.options[0].textContent).toBe('Short · 30 mm');
-  length.value = 'long';
+  const length = section.querySelector('#case-length') as HTMLInputElement;
+  expect(length.value).toBe('59');
+  length.value = '45';
   length.dispatchEvent(new Event('change'));
-  expect(assigned.at(-1)).toContain('woundLength=long');
+  expect(assigned.at(-1)).toContain('woundLengthMm=45');
+  length.value = '500';
+  length.dispatchEvent(new Event('change'));
+  expect(assigned.at(-1)).toContain('woundLengthMm=45');
+  expect((section.querySelector('#case-strip') as HTMLInputElement).closest('label')!.hidden).toBe(true);
 });
