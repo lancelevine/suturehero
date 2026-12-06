@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.388 — Softer seams beside the strip
+
+- On the real body models, the thin openings beside the practice strip (and the eye sockets) now show shaded skin instead of the dark background. The openings are still there; they are just much less noticeable.
+
 ## Build 0.387 — Hand, scalp, face and back on real body models
 
 - With the real body models (`bodyModel=mesh`), the *Hand*, *Scalp*, *Face* and *Back* sites now put the practice strip on the matching MakeHuman body part (back of the hand, top of the head, forehead, mid-back) instead of the forearm.

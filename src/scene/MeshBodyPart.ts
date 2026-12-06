@@ -26,6 +26,8 @@ export const EDGE_TUCK = 0.7 / SCENE_MM_PER_UNIT;
 const CUT_FACE_COLOR = 0x9e3b32;
 /** The cut face is drawn only this far past the cut plane into the mesh (scene units, ≈ 40 mm). */
 const CUT_FACE_DEPTH = 1.5;
+/** Colour of the body's inside where it shows through small openings (beside the tucked strip edge, eye sockets, open edges): shaded skin, so they do not show the background as dark seams. */
+const INTERIOR_COLOR = 0x8f5f4d;
 /** Vertices within this distance of z = 0 are used to find the ridge. */
 const RIDGE_SLICE_HALF = 0.4;
 export interface BodyMeshData { positions: number[]; indices: number[] }
@@ -351,10 +353,13 @@ export function mountMeshBody(root: THREE.Object3D, siteId: string, padTop: numb
     const cutFace = new THREE.Mesh(mesh.geometry, new THREE.MeshBasicMaterial({ color: CUT_FACE_COLOR, side: THREE.BackSide, clippingPlanes: cutFaceBounds }));
     cutFace.visible = !!plane;
     cutFace.name = `${mesh.name}-cut`;
-    root.add(cutFace);
+    // Everywhere else the inside is shaded skin, pushed back in depth so the cut face wins inside its slab.
+    const interior = new THREE.Mesh(mesh.geometry, new THREE.MeshBasicMaterial({ color: INTERIOR_COLOR, side: THREE.BackSide, clippingPlanes: cut, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 }));
+    interior.name = `${mesh.name}-inside`;
+    root.add(cutFace, interior);
     const planes = stripClippingPlanes();
     root.traverse(object => {
-      if (!(object instanceof THREE.Mesh) || object === mesh || object === cutFace) return;
+      if (!(object instanceof THREE.Mesh) || object === mesh || object === cutFace || object === interior) return;
       for (const material of [object.material].flat() as THREE.Material[]) material.clippingPlanes = planes;
     });
     setCurvature(ridge.k, ridge.kAlong);

@@ -73,6 +73,12 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-06 — Claude: seam colour, build 0.388
+
+- `MeshBodyPart.mountMeshBody` adds an inside mesh (BackSide, shaded-skin `INTERIOR_COLOR`, polygon offset so the cut face still wins in its slab). The dark seams beside the strip were the background seen under the skin's edge, which stands EDGE_TUCK (0.7 mm) above the tucked strip edge; they now read as brown slits. Top-down they don't show at all.
+- Checked: tsc, scene + TissuePatch tests, screenshots of hand/face/back.
+- Follow-up: to remove the slits fully, add a short skin-coloured wall from the strip edge up to the skin, or lower the kept skin edge onto the strip.
+
 ### 2026-12-06 — Claude: body-part step 5, build 0.387
 
 - `scripts/extract-makehuman-region.py` replaces the forearm script: regions forearm, head (with eyes), torso → `public/models/{forearm,head,torso}.json`. `sites.json` adds hand, scalp, face (forehead, vertical wound), back; fragile = forearm.
