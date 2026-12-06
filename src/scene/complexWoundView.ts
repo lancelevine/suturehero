@@ -42,7 +42,7 @@ export function mountComplexWound(scene: THREE.Scene, search = location.search) 
     builtFor = skinShapeVersion;
     for (const child of [...group.children]) {
       group.remove(child);
-      if (child instanceof THREE.Mesh) child.geometry.dispose();
+      if (child instanceof THREE.Mesh) { child.geometry.dispose(); (child.material as THREE.Material).dispose(); }
     }
     const halfWidth = meshBodyRequested(search) ? Math.min(PAD_HALF_WIDTH, STRIP_HALF_WIDTH) : PAD_HALF_WIDTH;
     const cut = buildCutSkin({

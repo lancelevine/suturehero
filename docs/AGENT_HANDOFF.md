@@ -80,6 +80,7 @@ entry when finishing.
 - New `src/scene/complexWoundView.ts`, mounted from `woundExercises.ts` behind `woundShape=stellate|jagged|curved|random` (+`woundSeed`); separate from the old `wound=` exercises. Hides the old pad halves visually (physics keeps them), uses the pad's texture mapping (`TEXTURE_TILE_WIDTH` exported), straight strip clipping (`stripClippingPlanes(top, 0)`). `MeshBodyPart` opens the body along the generated limbs (`complexWoundBand`) instead of the straight band. `woundLayoutRequested` keeps one random seed per page. Curved wounds are centred across the wound line.
 - Not in the default hand scene yet: stitching still follows the straight wound. Next: stitching along any limb (local frame of nearest cut), then make `woundShape=random` the default.
 - Checked: tsc; scene/tissue/ui/fileSize (299 pass); screenshots of stellate, jagged, curved on the hand.
+- Code review (low) of 42154d6..ddb69b1: no correctness bugs; fixed one nit (complexWoundView rebuild now disposes materials too).
 
 ### 2026-12-06 — Claude: no outline notch, build 0.399 (Lance)
 
