@@ -81,6 +81,7 @@ entry when finishing.
 - Known limits: horizontal forehead wounds fit badly (~35 mm proud), so face uses a vertical wound; target rings ignore `alongDrop`; thin dark seams beside the strip on hand/back (follow-up); torso mesh has open edges.
 - Step back: the per-site placement is now one JSON entry plus the picker; the slow part was judging fit by screenshot — `placementFit` numbers were quicker and should be trusted first.
 - Lance to test: Case builder → Real body model → each site; look for seams and whether the strip sits flush.
+- Code review (low) of 0.382–0.387: fixed the along-wound bend being skipped when the across-wound curvature was unchanged (`TissuePatch` mount callback). Follow-up nit: `mountMeshBody`'s catch could add the primitive body on top of the mesh if a later step throws.
 
 
 ### 2026-12-06 — Claude — Build 0.386: placement picker (`placement.html`)

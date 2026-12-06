@@ -72,7 +72,7 @@ export class TissuePatch {
     this.skinMaterial=layers[0].material;
     const siteId=PRACTICE_SETUP.skin.site?.id??'forearm';
     this.meshBody=meshBodyRequested();
-    if(this.meshBody)mountMeshBody(this.root,siteId,TISSUE_LAYERS.epidermis.top,this.skinMaterial,(k,kAlong)=>{setFittedCurvature(k,kAlong);this.setCurvature(curvatureFor(siteId));},()=>{this.meshBody=false;this.rebuildBodyPart();});
+    if(this.meshBody)mountMeshBody(this.root,siteId,TISSUE_LAYERS.epidermis.top,this.skinMaterial,(k,kAlong)=>{setFittedCurvature(k,kAlong);this.curvature=NaN;this.setCurvature(curvatureFor(siteId));},()=>{this.meshBody=false;this.rebuildBodyPart();});
     this.rebuildBodyPart();
   }
   for(const x of [-TRACT_HALF_WIDTH,TRACT_HALF_WIDTH]) {
