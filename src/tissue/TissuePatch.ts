@@ -71,7 +71,8 @@ export class TissuePatch {
     // The body part the pad sits in (scene/BodyPartModel.ts): display only, below the physics pad.
     this.skinMaterial=layers[0].material;
     const siteId=PRACTICE_SETUP.skin.site?.id??'forearm';
-    this.meshBody=meshBodyRequested()&&mountMeshBody(this.root,siteId,TISSUE_LAYERS.epidermis.top,this.skinMaterial,k=>{setFittedCurvature(k);this.setCurvature(curvatureFor(siteId));});
+    this.meshBody=meshBodyRequested();
+    if(this.meshBody)mountMeshBody(this.root,siteId,TISSUE_LAYERS.epidermis.top,this.skinMaterial,k=>{setFittedCurvature(k);this.setCurvature(curvatureFor(siteId));},()=>{this.meshBody=false;this.rebuildBodyPart();});
     this.rebuildBodyPart();
   }
   for(const x of [-TRACT_HALF_WIDTH,TRACT_HALF_WIDTH]) {

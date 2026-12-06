@@ -2,10 +2,14 @@
  * Case builder, `?caseBuilder=1&bodyModel=mesh`: a real body-part mesh (MakeHuman base mesh, CC0;
  * extracted to `public/models/<site>.json`) instead of the primitive shapes in BodyPartModel.ts.
  *
- * The mesh is at true size (27 mm per scene unit). Its dorsal ridge at the middle of the pad is moved
- * to the pad's top centre, and the pad shows only a strip `STRIP_HALF_WIDTH` either side of the
- * wound; the body part's own skin shows beyond. Display only: physics still uses the full pad.
- * The fitted curvature (`ridge.k`) bends the pad strip to follow the body part's surface.
+ * Each site with a mesh has a placement in `public/models/sites.json` (`SitePlacement`): the mesh file,
+ * the point on its skin where the wound's centre goes, the skin's outward normal there and the wound's
+ * direction, all in the mesh's own coordinates. Adding a body part = a mesh file + one manifest entry.
+ *
+ * The mesh is at true size (27 mm per scene unit). The placement point goes to the pad's top centre,
+ * and the pad shows only a strip `STRIP_HALF_WIDTH` either side of the wound; the body part's own skin
+ * shows beyond. Physics stays on the pad. The fitted curvature (`ridge.k`) bends the pad strip to follow
+ * the body part's surface.
  */
 import * as THREE from 'three';
 import { SCENE_MM_PER_UNIT } from '../setup/sceneScale';
@@ -18,35 +22,45 @@ export const STRIP_HALF_WIDTH = woundSpec().stripHalfWidthMm / SCENE_MM_PER_UNIT
 export const MESH_SINK = 0.5 / SCENE_MM_PER_UNIT;
 /** The pad strip's edges end this far under the body's skin, hiding the strip's cut layers (0.7 mm). */
 export const EDGE_TUCK = 0.7 / SCENE_MM_PER_UNIT;
-/** The body mesh is cut cleanly this far from the pad's centre toward the elbow (scene units, ≈ 105 mm). */
-export const ELBOW_CUT_Z = -3.9;
 /** Colour of the body mesh's cut end (raw muscle). */
 const CUT_FACE_COLOR = 0x9e3b32;
 /** Vertices within this distance of z = 0 are used to find the ridge. */
 const RIDGE_SLICE_HALF = 0.4;
-/** Sites that have an extracted mesh. */
-export const MESH_SITES: readonly string[] = ['forearm'];
-
 export interface BodyMeshData { positions: number[]; indices: number[] }
+type Vec3 = [number, number, number];
+/** Where the wound goes on a body mesh (public/models/sites.json), in the mesh's own coordinates. */
+export interface SitePlacement {
+  /** Mesh file in public/models/. */
+  mesh: string;
+  /** Point on the skin under the wound's centre. */
+  anchor: Vec3;
+  /** Skin's outward normal at the anchor. */
+  normal: Vec3;
+  /** Direction the wound runs (projected onto the skin's tangent plane). */
+  direction: Vec3;
+  /** Optional clean cut: the mesh is drawn only where z ≥ cutZ after placement (scene units). */
+  cutZ?: number;
+}
+
+/**
+ * Moves the mesh into the wound's frame, in place: anchor → origin, normal → +y, direction → +z.
+ */
+export function placeInFrame(positions: Float32Array, placement: SitePlacement) {
+  const up = new THREE.Vector3(...placement.normal).normalize();
+  const along = new THREE.Vector3(...placement.direction);
+  along.addScaledVector(up, -along.dot(up)).normalize();
+  const across = new THREE.Vector3().crossVectors(up, along);
+  const point = new THREE.Vector3();
+  for (let i = 0; i < positions.length; i += 3) {
+    point.set(positions[i] - placement.anchor[0], positions[i + 1] - placement.anchor[1], positions[i + 2] - placement.anchor[2]);
+    positions[i] = point.dot(across);
+    positions[i + 1] = point.dot(up);
+    positions[i + 2] = point.dot(along);
+  }
+}
 export interface Ridge { x: number; y: number; k: number }
 
 
-
-/** Highest y among vertices within RIDGE_SLICE_HALF of z. */
-function ridgeHeightAt(positions: ArrayLike<number>, z: number) {
-  let top = -Infinity;
-  for (let i = 0; i < positions.length; i += 3) {
-    if (Math.abs(positions[i + 2] - z) <= RIDGE_SLICE_HALF && positions[i + 1] > top) top = positions[i + 1];
-  }
-  return top;
-}
-
-/** Slope dy/dz of the ridge over the pad's length; the mesh is tilted by −slope so the pad sits level on it. */
-export function ridgeSlope(positions: ArrayLike<number>) {
-  const near = ridgeHeightAt(positions, -PAD_HALF_LENGTH);
-  const far = ridgeHeightAt(positions, PAD_HALF_LENGTH);
-  return (far - near) / (2 * PAD_HALF_LENGTH);
-}
 
 export function meshBodyRequested(search: string = (globalThis as { location?: { search?: string } }).location?.search ?? '') {
   return new URLSearchParams(search).get('bodyModel') === 'mesh';
@@ -77,13 +91,15 @@ const EDGE_SAMPLE_COUNT = 17;
  * Ridge (highest point near z = 0) and the curvature k (y = top − k·x²) that keeps both strip edges
  * at or under the body's surface along the whole pad length, plus EDGE_TUCK.
  */
-export function fitRidge(positions: ArrayLike<number>, indices: ArrayLike<number>): Ridge {
+export function fitRidge(positions: ArrayLike<number>, indices: ArrayLike<number>, fixedX?: number): Ridge {
   let top = -Infinity;
-  let ridgeX = 0;
-  for (let i = 0; i < positions.length; i += 3) {
-    if (Math.abs(positions[i + 2]) <= RIDGE_SLICE_HALF && positions[i + 1] > top) {
-      top = positions[i + 1];
-      ridgeX = positions[i];
+  let ridgeX = fixedX ?? 0;
+  if (fixedX === undefined) {
+    for (let i = 0; i < positions.length; i += 3) {
+      if (Math.abs(positions[i + 2]) <= RIDGE_SLICE_HALF && positions[i + 1] > top) {
+        top = positions[i + 1];
+        ridgeX = positions[i];
+      }
     }
   }
   top = Math.max(top, surfaceHeightAt(positions, indices, ridgeX, 0));
@@ -96,40 +112,6 @@ export function fitRidge(positions: ArrayLike<number>, indices: ArrayLike<number
     }
   }
   return { x: ridgeX, y: top, k: (edgeDrop + EDGE_TUCK) / (STRIP_HALF_WIDTH * STRIP_HALF_WIDTH) };
-}
-
-/** Rotates the points about the z axis (radians, in place). */
-export function rollAboutZ(positions: Float32Array, angle: number) {
-  const cos = Math.cos(angle), sin = Math.sin(angle);
-  for (let i = 0; i < positions.length; i += 3) {
-    const x = positions[i], y = positions[i + 1];
-    positions[i] = x * cos - y * sin;
-    positions[i + 1] = x * sin + y * cos;
-  }
-}
-
-/** Search range and step for the roll that evens out the two sides (radians). */
-const MAX_ROLL = 0.6;
-const ROLL_STEP = 0.02;
-
-/** Roll about z that makes the skin fall away equally on both sides of the ridge at z = 0. */
-export function balancedRoll(positions: ArrayLike<number>, indices: ArrayLike<number>) {
-  let bestAngle = 0;
-  let bestImbalance = Infinity;
-  const trial = new Float32Array(positions.length);
-  for (let angle = -MAX_ROLL; angle <= MAX_ROLL + 1e-9; angle += ROLL_STEP) {
-    trial.set(positions);
-    rollAboutZ(trial, angle);
-    let top = -Infinity, ridgeX = 0;
-    for (let i = 0; i < trial.length; i += 3) {
-      if (Math.abs(trial[i + 2]) <= RIDGE_SLICE_HALF && trial[i + 1] > top) { top = trial[i + 1]; ridgeX = trial[i]; }
-    }
-    const left = surfaceHeightAt(trial, indices, ridgeX - STRIP_HALF_WIDTH, 0);
-    const right = surfaceHeightAt(trial, indices, ridgeX + STRIP_HALF_WIDTH, 0);
-    const imbalance = Math.abs(left - right);
-    if (Number.isFinite(imbalance) && imbalance < bestImbalance) { bestImbalance = imbalance; bestAngle = angle; }
-  }
-  return bestAngle;
 }
 
 /** Length of one texture tile across the arm (scene units): the pad half's width, as on the pad. */
@@ -210,13 +192,11 @@ export function outsidePadStrip(positions: ArrayLike<number>, indices: ArrayLike
   return kept;
 }
 
-/** Geometry with the ridge moved to (0, padTop − MESH_SINK), planar texture coordinates matching the pad's. */
-export function placedGeometry(data: BodyMeshData, padTop: number) {
+/** Geometry placed with the wound's centre at (0, padTop − MESH_SINK, 0), texture wrapped to match the pad's. */
+export function placedGeometry(data: BodyMeshData, padTop: number, placement: SitePlacement) {
   const positions = Float32Array.from(data.positions);
-  rollAboutZ(positions, balancedRoll(positions, data.indices));
-  const slope = ridgeSlope(positions);
-  for (let i = 0; i < positions.length; i += 3) positions[i + 1] -= slope * positions[i + 2];
-  const ridge = fitRidge(positions, data.indices);
+  placeInFrame(positions, placement);
+  const ridge = fitRidge(positions, data.indices, 0);
   for (let i = 0; i < positions.length; i += 3) {
     positions[i] -= ridge.x;
     positions[i + 1] += padTop - MESH_SINK - ridge.y;
@@ -241,11 +221,25 @@ export function stripClippingPlanes() {
   return [new THREE.Plane(new THREE.Vector3(1, 0, 0), STRIP_HALF_WIDTH), new THREE.Plane(new THREE.Vector3(-1, 0, 0), STRIP_HALF_WIDTH)];
 }
 
-export async function loadMeshBodyPart(siteId: string, padTop: number, skin: THREE.Material) {
+/** URL of a file in public/models/ (respects the deployed base path). */
+function modelUrl(file: string) {
   const base = (import.meta as { env?: { BASE_URL?: string } }).env?.BASE_URL ?? '/';
-  const response = await fetch(`${base}models/${siteId}.json`);
-  if (!response.ok) throw new Error(`body mesh ${siteId}: HTTP ${response.status}`);
-  const { geometry, ridge } = placedGeometry(await response.json() as BodyMeshData, padTop);
+  return `${base}models/${file}`;
+}
+
+async function fetchJson<T>(file: string) {
+  const response = await fetch(modelUrl(file));
+  if (!response.ok) throw new Error(`${file}: HTTP ${response.status}`);
+  return await response.json() as T;
+}
+
+/** The manifest of sites with a body mesh: site id → placement. */
+export function loadSitePlacements() {
+  return fetchJson<Record<string, SitePlacement>>('sites.json');
+}
+
+export async function loadMeshBodyPart(siteId: string, placement: SitePlacement, padTop: number, skin: THREE.Material) {
+  const { geometry, ridge } = placedGeometry(await fetchJson<BodyMeshData>(placement.mesh), padTop, placement);
   const mesh = new THREE.Mesh(geometry, skin);
   mesh.name = `body-mesh-${siteId}`;
   mesh.receiveShadow = true;
@@ -254,25 +248,27 @@ export async function loadMeshBodyPart(siteId: string, padTop: number, skin: THR
 }
 
 /**
- * Adds the mesh to `root` (the tissue patch), clips the pad's materials to the strip and reports the
- * fitted curvature. Returns false (and does nothing) when the site has no mesh.
+ * Loads the site's placement and mesh, adds the mesh to `root` (the tissue patch), clips the pad's
+ * materials to the strip and reports the fitted curvature. Calls `onMissing` when the site has no
+ * placement (or loading fails), so the caller can show its fallback body part.
  */
-export function mountMeshBody(root: THREE.Object3D, siteId: string, padTop: number, skin: THREE.Material, setCurvature: (k: number) => void) {
-  if (!MESH_SITES.includes(siteId)) return false;
-  const planes = stripClippingPlanes();
-  root.traverse(object => {
-    if (!(object instanceof THREE.Mesh)) return;
-    for (const material of [object.material].flat() as THREE.Material[]) material.clippingPlanes = planes;
-  });
-  loadMeshBodyPart(siteId, padTop, skin.clone()).then(({ mesh, ridge }) => {
-    // A clean cut just below the elbow instead of the extraction's ragged edge.
-    (mesh.material as THREE.Material).clippingPlanes = [new THREE.Plane(new THREE.Vector3(0, 0, 1), -ELBOW_CUT_Z)];
+export function mountMeshBody(root: THREE.Object3D, siteId: string, padTop: number, skin: THREE.Material, setCurvature: (k: number) => void, onMissing: () => void) {
+  loadSitePlacements().then(async (placements) => {
+    const placement = placements[siteId];
+    if (!placement) { onMissing(); return; }
+    const { mesh, ridge } = await loadMeshBodyPart(siteId, placement, padTop, skin.clone());
+    const cut = placement.cutZ === undefined ? null : [new THREE.Plane(new THREE.Vector3(0, 0, 1), -placement.cutZ)];
+    (mesh.material as THREE.Material).clippingPlanes = cut;
     root.add(mesh);
-    // Looking into the cut end shows the mesh's back faces: draw them as a flat flesh-coloured cut face.
-    const cutFace = new THREE.Mesh(mesh.geometry, new THREE.MeshBasicMaterial({ color: CUT_FACE_COLOR, side: THREE.BackSide, clippingPlanes: (mesh.material as THREE.Material).clippingPlanes }));
+    // Looking into a cut end shows the mesh's back faces: draw them as a flat flesh-coloured cut face.
+    const cutFace = new THREE.Mesh(mesh.geometry, new THREE.MeshBasicMaterial({ color: CUT_FACE_COLOR, side: THREE.BackSide, clippingPlanes: cut }));
     cutFace.name = `${mesh.name}-cut`;
     root.add(cutFace);
+    const planes = stripClippingPlanes();
+    root.traverse(object => {
+      if (!(object instanceof THREE.Mesh) || object === mesh || object === cutFace) return;
+      for (const material of [object.material].flat() as THREE.Material[]) material.clippingPlanes = planes;
+    });
     setCurvature(ridge.k);
-  }).catch(error => console.warn('[bodyModel=mesh]', error));
-  return true;
+  }).catch(error => { console.warn('[bodyModel=mesh]', error); onMissing(); });
 }

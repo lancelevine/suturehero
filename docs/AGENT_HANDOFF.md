@@ -6,7 +6,7 @@ entry when finishing.
 
 ## Status
 
-- **In progress:** Claude — pad/body-part pipeline (Lance 2026-12-06, in order): (1) one pad-geometry module ✔, (2) one wound setting ✔ (reload, not live: see log), (3) placement file per body part, (4) dev placement picker, (5) generalised MakeHuman extraction + hand/scalp/face/back. Steps 3–5 behind `bodyModel=mesh`.
+- **In progress:** Claude — pad/body-part pipeline (Lance 2026-12-06, in order): (1) one pad-geometry module ✔, (2) one wound setting ✔ (reload, not live: see log), (3) placement file per body part ✔, (4) dev placement picker, (5) generalised MakeHuman extraction + hand/scalp/face/back. Steps 3–5 behind `bodyModel=mesh`.
 - **Plan:** *Work order* at the top of `ROADMAP.md` (agreed 2026-11-30). When working on its own, Claude posts a short daily summary in its session.
 - **Questions for Lance:**
   1. (2026-12-02) Should bone physically stop the needle? (Lance 2026-12-05: bone/tendon contact is NOT scored; stays a warning.)
@@ -72,6 +72,12 @@ entry when finishing.
      stereo with them. Needs real-camera testing by Lance.
 
 ## Log
+
+### 2026-12-06 — Claude — Body-part placements in `public/models/sites.json`
+
+- New manifest `public/models/sites.json`: site id → `{ mesh, anchor, normal, direction, cutZ? }` in the mesh's own coordinates. `MeshBodyPart.placeInFrame` moves the mesh so anchor → pad centre, normal → +y, direction → +z; the curvature fit and wound hole work from there. Adding a body part = mesh file + one manifest entry.
+- Removed the forearm-specific automatic roll/slope levelling (`balancedRoll`, `ridgeSlope`); the forearm's entry was derived from that fit, so it looks the same (screenshots compared). `MESH_SITES` replaced by the manifest; sites without an entry (or a failed load) fall back to the primitive body part (checked: hand).
+- Checked: tsc, MeshBodyPart tests (placement frame, forearm fit), tissue + scene suites; screenshots forearm (2 views) and hand fallback.
 
 ### 2026-12-06 — Claude — Build 0.385: one wound setting (`woundSpec`)
 

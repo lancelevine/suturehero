@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { fitRidge, surfaceHeightAt, ridgeSlope, meshBodyRequested, placedGeometry, MESH_SINK, EDGE_TUCK, STRIP_HALF_WIDTH, type BodyMeshData } from './MeshBodyPart';
+import { fitRidge, surfaceHeightAt, meshBodyRequested, placedGeometry, placeInFrame, type SitePlacement, MESH_SINK, EDGE_TUCK, STRIP_HALF_WIDTH, type BodyMeshData } from './MeshBodyPart';
 
 /** Upper half of a cylinder (radius r, axis along z, centred at (cx, cy)) as a triangle grid. */
 function cylinder(r: number, cx: number, cy: number) {
@@ -22,6 +22,12 @@ function cylinder(r: number, cx: number, cy: number) {
 }
 
 describe('MeshBodyPart', () => {
+  it('moves a placement into the wound frame: anchor to origin, normal to +y, direction to +z', () => {
+    const points = Float32Array.from([1, 2, 3, 2, 2, 3, 1, 3, 3, 1, 2, 4]);
+    placeInFrame(points, { mesh: '', anchor: [1, 2, 3], normal: [0, 0, 1], direction: [1, 0, 0] });
+    const round = Array.from(points, (v) => Math.round(v * 1e6) / 1e6 + 0);
+    expect(round).toEqual([0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 1, 0]);
+  });
   it('is off unless bodyModel=mesh', () => {
     expect(meshBodyRequested('?caseBuilder=1')).toBe(false);
     expect(meshBodyRequested('?bodyModel=mesh')).toBe(true);
@@ -37,7 +43,8 @@ describe('MeshBodyPart', () => {
   });
   it('places the forearm mesh ridge just under the pad top', () => {
     const data = JSON.parse(readFileSync('public/models/forearm.json', 'utf8')) as BodyMeshData;
-    const { geometry, ridge } = placedGeometry(data, 1);
+    const placement = (JSON.parse(readFileSync('public/models/sites.json', 'utf8')) as Record<string, SitePlacement>).forearm;
+    const { geometry, ridge } = placedGeometry(data, 1, placement);
     const placed = fitRidge(geometry.getAttribute('position').array, data.indices);
     expect(placed.x).toBeCloseTo(0, 1);
     // Both strip edges are at or under the arm's skin along the whole pad.
@@ -50,6 +57,7 @@ describe('MeshBodyPart', () => {
     const kept = geometry.getIndex()!.array;
     for (let z = -1.4; z <= 1.4; z += 0.1) expect(surfaceHeightAt(position, kept, 0, z)).toBeLessThan(0);
     expect(ridge.k).toBeGreaterThan(0);
-    expect(ridgeSlope(geometry.getAttribute('position').array)).toBeCloseTo(0, 2);
+    // The placement keeps the skin level along the wound (within 1.5 mm at the pad's ends).
+    expect(Math.abs(surfaceHeightAt(position, data.indices, 0, -1.6) - surfaceHeightAt(position, data.indices, 0, 1.6))).toBeLessThan(1.5 / 27);
   });
 });
