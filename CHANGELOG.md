@@ -5,6 +5,12 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.387 — Hand, scalp, face and back on real body models
+
+- With the real body models (`bodyModel=mesh`), the *Hand*, *Scalp*, *Face* and *Back* sites now put the practice strip on the matching MakeHuman body part (back of the hand, top of the head, forehead, mid-back) instead of the forearm.
+- On rounded places (scalp, forehead) the strip now also curves along the wound, not just across it, so it sits on the skin.
+- Approximate fit, synthetic screenshots only: a forehead wound must run up and down (a side-to-side one sticks out); thin dark seams can show beside the strip on the hand and back.
+
 ## Build 0.386 — Body-part placement tool
 
 - New page `placement.html`: click a body model to set where the wound's centre goes, click again to set its direction. It draws the wound at your chosen length, says how well the practice strip will sit on the skin there, and writes the entry for `public/models/sites.json`. **Try in app** opens the practice scene with that placement (via `placement=` in the address) without saving anything.

@@ -42,6 +42,16 @@ describe('MeshBodyPart', () => {
     const drop = r - Math.sqrt(r * r - STRIP_HALF_WIDTH ** 2);
     expect(ridge.k * STRIP_HALF_WIDTH ** 2).toBeCloseTo(drop + EDGE_TUCK, 3);
   });
+  it('bends the strip along the wound on a dome (kAlong) and stays level along a cylinder', () => {
+    expect(fitRidge(cylinder(1.2, 0, 0).positions, cylinder(1.2, 0, 0).indices).kAlong).toBe(0);
+    // The same cylinder turned to run across x: along z the skin falls away like a dome.
+    const c = cylinder(3, 0, 0);
+    const turned = c.positions.slice();
+    for (let i = 0; i < turned.length; i += 3) { turned[i] = c.positions[i + 2]; turned[i + 2] = c.positions[i]; }
+    const ridge = fitRidge(turned, c.indices, 0);
+    expect(ridge.kAlong).toBeGreaterThan(0);
+    for (let z = -1.5; z <= 1.5; z += 0.5) expect(ridge.y - ridge.kAlong * z * z).toBeLessThanOrEqual(surfaceHeightAt(turned, c.indices, 0, z) + 1e-6);
+  });
   it('places the forearm mesh ridge just under the pad top', () => {
     const data = JSON.parse(readFileSync('public/models/forearm.json', 'utf8')) as BodyMeshData;
     const placement = (JSON.parse(readFileSync('public/models/sites.json', 'utf8')) as Record<string, SitePlacement>).forearm;

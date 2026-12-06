@@ -6,7 +6,7 @@ entry when finishing.
 
 ## Status
 
-- **In progress:** Claude — pad/body-part pipeline (Lance 2026-12-06, in order): (1) one pad-geometry module ✔, (2) one wound setting ✔ (reload, not live: see log), (3) placement file per body part ✔, (4) dev placement picker ✔, (5) generalised MakeHuman extraction + hand/scalp/face/back. Steps 3–5 behind `bodyModel=mesh`.
+- **In progress:** none. (Pad/body-part pipeline steps 1–5 done, 2026-12-06.)
 - **Plan:** *Work order* at the top of `ROADMAP.md` (agreed 2026-11-30). When working on its own, Claude posts a short daily summary in its session.
 - **Questions for Lance:**
   1. (2026-12-02) Should bone physically stop the needle? (Lance 2026-12-05: bone/tendon contact is NOT scored; stays a warning.)
@@ -72,6 +72,16 @@ entry when finishing.
      stereo with them. Needs real-camera testing by Lance.
 
 ## Log
+
+### 2026-12-06 — Claude: body-part step 5, build 0.387
+
+- `scripts/extract-makehuman-region.py` replaces the forearm script: regions forearm, head (with eyes), torso → `public/models/{forearm,head,torso}.json`. `sites.json` adds hand, scalp, face (forehead, vertical wound), back; fragile = forearm.
+- `MeshBodyPart`: ridge gains `kAlong` (strip bends along the wound on domes); `siteCurvature.alongDrop` used by `TissuePatch` and `PracticeSession.shapedTopAt`; cut face limited to a slab; skin under the strip removed where it lies below the pad.
+- Checked: tsc; scene/tissue/gameplay/devtools/fileSize tests (434 pass); new kAlong unit test; screenshots of forearm, hand, face, back (Playwright, software rendering).
+- Known limits: horizontal forehead wounds fit badly (~35 mm proud), so face uses a vertical wound; target rings ignore `alongDrop`; thin dark seams beside the strip on hand/back (follow-up); torso mesh has open edges.
+- Step back: the per-site placement is now one JSON entry plus the picker; the slow part was judging fit by screenshot — `placementFit` numbers were quicker and should be trusted first.
+- Lance to test: Case builder → Real body model → each site; look for seams and whether the strip sits flush.
+
 
 ### 2026-12-06 — Claude — Build 0.386: placement picker (`placement.html`)
 

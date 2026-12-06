@@ -11,7 +11,7 @@ import {shapedSkinSurface} from '../tissue/freeSkinSurface';
 /** Taper-point needles in skin tear out at this share of the skin's tear limits (cutting points: 1). */
 export {TAPER_IN_SKIN_TEAR_FACTOR} from '../tissue/needlePoint';
 import {pointTearFactor} from '../tissue/needlePoint';
-import {curvatureDrop,curvatureFor} from '../tissue/siteCurvature';
+import {alongDrop,curvatureDrop,curvatureFor} from '../tissue/siteCurvature';
 import {threadStiffRequested} from '../suture/threadStiffness';
 import {memoryShare,sutureMemoryRequested} from '../suture/sutureMemory';
 /** Tear limits are this much higher while the forceps hold the skin edge (counter-traction; approximate). */
@@ -244,7 +244,7 @@ export class PracticeSession {
     const drop=this.thinSideDrop;
     // Body-site curvature (tissue/siteCurvature.ts, behind ?siteCurvature=1): the surface falls away across the wound.
     const curve=curvatureFor(PRACTICE_SETUP.skin.site?.id);
-    const source={halfGapAt,shapedTopAt:(x:number,z:number)=>this.eversion.deformPoint(this.tissuePoint(new THREE.Vector3(x,top,z))).y-(x<0?drop:0)-curvatureDrop(x,curve)};
+    const source={halfGapAt,shapedTopAt:(x:number,z:number)=>this.eversion.deformPoint(this.tissuePoint(new THREE.Vector3(x,top,z))).y-(x<0?drop:0)-curvatureDrop(x,curve)-alongDrop(z)};
     pass.halfGapAt=halfGapAt;
     pass.surfaceAt=(x,z)=>shapedSkinSurface(x,z,source);
   }

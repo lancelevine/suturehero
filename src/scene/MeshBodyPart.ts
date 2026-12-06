@@ -24,6 +24,8 @@ export const MESH_SINK = 0.5 / SCENE_MM_PER_UNIT;
 export const EDGE_TUCK = 0.7 / SCENE_MM_PER_UNIT;
 /** Colour of the body mesh's cut end (raw muscle). */
 const CUT_FACE_COLOR = 0x9e3b32;
+/** The cut face is drawn only this far past the cut plane into the mesh (scene units, ≈ 40 mm). */
+const CUT_FACE_DEPTH = 1.5;
 /** Vertices within this distance of z = 0 are used to find the ridge. */
 const RIDGE_SLICE_HALF = 0.4;
 export interface BodyMeshData { positions: number[]; indices: number[] }
@@ -75,7 +77,11 @@ export function placeInFrame(positions: Float32Array, placement: SitePlacement) 
     positions[i + 2] = placed.z;
   }
 }
-export interface Ridge { x: number; y: number; k: number }
+/** Pad bend: y = y − k·x² − kAlong·z² (across and along the wound). */
+export interface Ridge { x: number; y: number; k: number; kAlong: number }
+
+/** Below this drop at the pad's ends (0.5 mm) the skin counts as level along the wound (kAlong = 0). */
+const LEVEL_ALONG = 0.5 / SCENE_MM_PER_UNIT;
 
 
 
@@ -105,8 +111,9 @@ export function surfaceHeightAt(positions: ArrayLike<number>, indices: ArrayLike
 const EDGE_SAMPLE_COUNT = 17;
 
 /**
- * Ridge (highest point near z = 0) and the curvature k (y = top − k·x²) that keeps both strip edges
- * at or under the body's surface along the whole pad length, plus EDGE_TUCK.
+ * Ridge (highest point near z = 0) and the pad bend that keeps the strip at or under the body's
+ * surface: kAlong lowers the pad's ends to the skin when it falls away along the wound (a dome such
+ * as the scalp), then k bends the strip's edges down under it, each plus EDGE_TUCK.
  */
 export function fitRidge(positions: ArrayLike<number>, indices: ArrayLike<number>, fixedX?: number): Ridge {
   let top = -Infinity;
@@ -120,15 +127,21 @@ export function fitRidge(positions: ArrayLike<number>, indices: ArrayLike<number
     }
   }
   top = Math.max(top, surfaceHeightAt(positions, indices, ridgeX, 0));
+  let endDrop = 0;
+  for (const end of [-1, 1]) {
+    const surface = surfaceHeightAt(positions, indices, ridgeX, end * PAD_HALF_LENGTH);
+    if (Number.isFinite(surface)) endDrop = Math.max(endDrop, top - surface);
+  }
+  const kAlong = endDrop > LEVEL_ALONG ? (endDrop + EDGE_TUCK) / (PAD_HALF_LENGTH * PAD_HALF_LENGTH) : 0;
   let edgeDrop = 0;
   for (let n = 0; n < EDGE_SAMPLE_COUNT; n++) {
     const z = -PAD_HALF_LENGTH + (2 * PAD_HALF_LENGTH * n) / (EDGE_SAMPLE_COUNT - 1);
     for (const side of [-1, 1]) {
       const surface = surfaceHeightAt(positions, indices, ridgeX + side * STRIP_HALF_WIDTH, z);
-      if (Number.isFinite(surface)) edgeDrop = Math.max(edgeDrop, top - surface);
+      if (Number.isFinite(surface)) edgeDrop = Math.max(edgeDrop, top - kAlong * z * z - surface);
     }
   }
-  return { x: ridgeX, y: top, k: (edgeDrop + EDGE_TUCK) / (STRIP_HALF_WIDTH * STRIP_HALF_WIDTH) };
+  return { x: ridgeX, y: top, k: (edgeDrop + EDGE_TUCK) / (STRIP_HALF_WIDTH * STRIP_HALF_WIDTH), kAlong };
 }
 
 /** Length of one texture tile across the arm (scene units): the pad half's width, as on the pad. */
@@ -193,17 +206,23 @@ export function splitNearStrip(positions: number[], indices: number[]) {
 }
 
 /**
- * Triangles of the body mesh except those touching the band |x| ≤ WOUND_HOLE_HALF_WIDTH, |z| ≤ pad half
- * length and lying wholly under the pad strip. The body's skin lies just under the pad, so without the
- * hole it would fill the open wound instead of the pad's layers; the strip covers the hole.
+ * Triangles of the body mesh, minus those under the pad strip that would hide it: any touching the
+ * wound band (|x| ≤ WOUND_HOLE_HALF_WIDTH), so the open wound shows the pad's layers, and any lying
+ * below the pad's surface `padY(x, z)`, so the hole ends where the skin meets the pad (no crevice).
+ * Triangles where the skin is above the pad stay, covering the strip's edges.
  */
-export function outsidePadStrip(positions: ArrayLike<number>, indices: ArrayLike<number>) {
-  const inBand = (v: number) => Math.abs(positions[v * 3]) <= WOUND_HOLE_HALF_WIDTH && Math.abs(positions[v * 3 + 2]) <= PAD_HALF_LENGTH;
-  const underStrip = (v: number) => Math.abs(positions[v * 3]) <= STRIP_HALF_WIDTH && Math.abs(positions[v * 3 + 2]) <= PAD_HALF_LENGTH;
+export function outsidePadStrip(positions: ArrayLike<number>, indices: ArrayLike<number>, padY: (x: number, z: number) => number = () => Infinity) {
+  const x = (v: number) => positions[v * 3];
+  const z = (v: number) => positions[v * 3 + 2];
+  const inBand = (v: number) => Math.abs(x(v)) <= WOUND_HOLE_HALF_WIDTH && Math.abs(z(v)) <= PAD_HALF_LENGTH;
+  const underStrip = (v: number) => Math.abs(x(v)) <= STRIP_HALF_WIDTH && Math.abs(z(v)) <= PAD_HALF_LENGTH;
+  const belowPad = (v: number) => positions[v * 3 + 1] <= padY(x(v), z(v));
   const kept: number[] = [];
   for (let t = 0; t < indices.length; t += 3) {
     const [a, b, c] = [indices[t], indices[t + 1], indices[t + 2]];
-    if ((inBand(a) || inBand(b) || inBand(c)) && underStrip(a) && underStrip(b) && underStrip(c)) continue;
+    const coveredByStrip = underStrip(a) && underStrip(b) && underStrip(c);
+    const hidesStrip = inBand(a) || inBand(b) || inBand(c) || (belowPad(a) && belowPad(b) && belowPad(c));
+    if (coveredByStrip && hidesStrip) continue;
     kept.push(a, b, c);
   }
   return kept;
@@ -214,7 +233,7 @@ const FIT_SAMPLES = 9;
 
 /**
  * How far (scene units) the bent pad strip (y = top − k·x²) rises above the body's skin anywhere over
- * the strip, with the mesh already in the wound frame; where the strip is under the skin it is hidden,
+ * the strip (y = top − k·x² − kAlong·z²), with the mesh in the wound frame; where the strip is under the skin it is hidden,
  * so that does not count. The pad bends only across the wound, so a wound
  * that runs around a limb (skin curving away along the wound) fits badly.
  */
@@ -225,7 +244,7 @@ export function fitError(positions: ArrayLike<number>, indices: ArrayLike<number
       const x = -STRIP_HALF_WIDTH + (2 * STRIP_HALF_WIDTH * i) / (FIT_SAMPLES - 1);
       const z = -PAD_HALF_LENGTH + (2 * PAD_HALF_LENGTH * j) / (FIT_SAMPLES - 1);
       const surface = surfaceHeightAt(positions, indices, x, z);
-      if (Number.isFinite(surface)) worst = Math.max(worst, ridge.y - ridge.k * x * x - surface);
+      if (Number.isFinite(surface)) worst = Math.max(worst, ridge.y - ridge.k * x * x - ridge.kAlong * z * z - surface);
     }
   }
   return worst;
@@ -236,7 +255,7 @@ export function placementFit(data: BodyMeshData, placement: SitePlacement) {
   const positions = Float32Array.from(data.positions);
   placeInFrame(positions, placement);
   const ridge = fitRidge(positions, data.indices, 0);
-  return { k: ridge.k, errorMm: fitError(positions, data.indices, ridge) * SCENE_MM_PER_UNIT };
+  return { k: ridge.k, kAlong: ridge.kAlong, errorMm: fitError(positions, data.indices, ridge) * SCENE_MM_PER_UNIT };
 }
 
 /** Geometry placed with the wound's centre at (0, padTop − MESH_SINK, 0), texture wrapped to match the pad's. */
@@ -249,7 +268,7 @@ export function placedGeometry(data: BodyMeshData, padTop: number, placement: Si
     positions[i + 1] += padTop - MESH_SINK - ridge.y;
   }
   const grown = Array.from(positions);
-  const indices = outsidePadStrip(grown, splitNearStrip(grown, data.indices));
+  const indices = outsidePadStrip(grown, splitNearStrip(grown, data.indices), (x, z) => padTop - ridge.k * x * x - ridge.kAlong * z * z);
   const placed = Float32Array.from(grown);
   const uvs = new Float32Array((placed.length / 3) * 2);
   for (let i = 0; i < placed.length / 3; i++) uvs[i * 2 + 1] = (PAD_HALF_LENGTH - placed[i * 3 + 2]) / PAD_LENGTH;
@@ -317,7 +336,7 @@ export async function loadMeshBodyPart(siteId: string, placement: SitePlacement,
  * materials to the strip and reports the fitted curvature. Calls `onMissing` when the site has no
  * placement (or loading fails), so the caller can show its fallback body part.
  */
-export function mountMeshBody(root: THREE.Object3D, siteId: string, padTop: number, skin: THREE.Material, setCurvature: (k: number) => void, onMissing: () => void) {
+export function mountMeshBody(root: THREE.Object3D, siteId: string, padTop: number, skin: THREE.Material, setCurvature: (k: number, kAlong: number) => void, onMissing: () => void) {
   loadSitePlacements().then(async (placements) => {
     const placement = placementOverride() ?? placements[siteId];
     if (!placement) { onMissing(); return; }
@@ -326,8 +345,11 @@ export function mountMeshBody(root: THREE.Object3D, siteId: string, padTop: numb
     const cut = plane ? [plane] : null;
     (mesh.material as THREE.Material).clippingPlanes = cut;
     root.add(mesh);
-    // Looking into a cut end shows the mesh's back faces: draw them as a flat flesh-coloured cut face.
-    const cutFace = new THREE.Mesh(mesh.geometry, new THREE.MeshBasicMaterial({ color: CUT_FACE_COLOR, side: THREE.BackSide, clippingPlanes: cut }));
+    // Looking into the cut end shows the mesh's back faces: draw them as a flat flesh-coloured cut face,
+    // but only within CUT_FACE_DEPTH of the cut, so other openings (eye sockets, open edges) stay plain.
+    const cutFaceBounds = plane ? [plane, new THREE.Plane(plane.normal.clone().negate(), -plane.constant + CUT_FACE_DEPTH)] : [];
+    const cutFace = new THREE.Mesh(mesh.geometry, new THREE.MeshBasicMaterial({ color: CUT_FACE_COLOR, side: THREE.BackSide, clippingPlanes: cutFaceBounds }));
+    cutFace.visible = !!plane;
     cutFace.name = `${mesh.name}-cut`;
     root.add(cutFace);
     const planes = stripClippingPlanes();
@@ -335,6 +357,6 @@ export function mountMeshBody(root: THREE.Object3D, siteId: string, padTop: numb
       if (!(object instanceof THREE.Mesh) || object === mesh || object === cutFace) return;
       for (const material of [object.material].flat() as THREE.Material[]) material.clippingPlanes = planes;
     });
-    setCurvature(ridge.k);
+    setCurvature(ridge.k, ridge.kAlong);
   }).catch(error => { console.warn('[bodyModel=mesh]', error); onMissing(); });
 }

@@ -29,8 +29,16 @@ export function curvatureFor(siteId: string | undefined, enabled = siteCurvature
 
 /** Curvature fitted to a loaded body mesh (scene/MeshBodyPart.ts); replaces the site preset for display and scoring. */
 let fittedCurvature: number | undefined;
-export function setFittedCurvature(k: number | undefined) {
+/** Along-the-wound bend fitted to a body mesh (0 = level along the wound, the only case without one). */
+let fittedAlong = 0;
+export function setFittedCurvature(k: number | undefined, kAlong = 0) {
   fittedCurvature = k;
+  fittedAlong = k === undefined ? 0 : kAlong;
+}
+
+/** How far the skin has fallen at distance `z` along the wound from its centre (body meshes only). */
+export function alongDrop(z: number) {
+  return fittedAlong * z * z;
 }
 
 /** How far the skin has fallen at distance `x` across the wound (scene units). */
