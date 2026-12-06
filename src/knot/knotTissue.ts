@@ -1,3 +1,4 @@
+import { activeSkinDrop } from '../tissue/siteCurvature';
 import type * as THREE from 'three';
 import { createMicroEnvironment, environments } from '../environments/PracticeEnvironment';
 import type { MicroTarget } from '../environments/MicroTargets';
@@ -43,5 +44,5 @@ export function knotSurfaceAt(tissue: KnotTissue, p: THREE.Vector3): number {
   const z = p.z + tissue.siteZ;
   const onPad = Math.abs(p.x) <= PAD_HALF_X && Math.abs(z) <= PAD_HALF_Z;
   const base = onPad ? 0.423 : Math.abs(p.x) <= TRAY_HALF_X && Math.abs(p.z) <= TRAY_HALF_Z ? 0.055 : -0.075;
-  return base + (onPad ? retainedSurfaceLift(p.x, z, tissue.field) : 0);
+  return base + (onPad ? retainedSurfaceLift(p.x, z, tissue.field) - activeSkinDrop(p.x, z) : 0);
 }

@@ -1,3 +1,4 @@
+import { activeSkinDrop } from '../tissue/siteCurvature';
 import {TRACT_START,TRACT_SWEEP} from '../tissue/sutureTract';
 import * as THREE from 'three';
 import { NEEDLE_ARC,NEEDLE_RADIUS } from './needleGeometry';
@@ -37,7 +38,7 @@ export class TissueThreadGuide {
   }
 }
 export function threadSurfaceAt(p:THREE.Vector3):number {
-  if(Math.abs(p.x)<=PAD_CONTACT_HALF_WIDTH && Math.abs(p.z)<=PAD_HALF_LENGTH+KNOT_CONTACT_MARGIN_Z)return 0.423;
+  if(Math.abs(p.x)<=PAD_CONTACT_HALF_WIDTH && Math.abs(p.z)<=PAD_HALF_LENGTH+KNOT_CONTACT_MARGIN_Z)return 0.423-activeSkinDrop(p.x,p.z);
   if(Math.abs(p.x)<=3.5 && Math.abs(p.z)<=2.5)return 0.055;
   return -0.075;
 }

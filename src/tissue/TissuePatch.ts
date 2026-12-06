@@ -1,4 +1,4 @@
-import {curvatureFor,setFittedCurvature,setFittedField,skinDrop} from './siteCurvature';
+import {curvatureFor,setActiveCurvature,setFittedCurvature,setFittedField,skinDrop} from './siteCurvature';
 import { markIndicator } from '../scene/indicators';
 /** Segments across the case-builder base slabs, so the site curvature can bend them. */
 const SLAB_SEGMENTS=32;
@@ -115,7 +115,7 @@ export class TissuePatch {
     }
     for(const {mesh,original} of this.markers){
       const z=original.z+siteZ;
-      mesh.position.set(original.x-Math.sign(original.x)*fieldShift(original.x,z,shared),original.y+fieldLift(original.x,original.y,z,shared),original.z);
+      mesh.position.set(original.x-Math.sign(original.x)*fieldShift(original.x,z,shared),original.y+fieldLift(original.x,original.y,z,shared)-skinDrop(original.x,z,this.curvature),original.z);
       eversion?.deformPoint(mesh.position,mesh.position);mesh.position.z+=siteZ;
     }
   }
@@ -128,7 +128,7 @@ export class TissuePatch {
   private curvature=0;
   /** `?bodyModel=mesh`: the body mesh replaces the primitive body part (its fitted curvature: tissue/siteCurvature.ts). */
   private meshBody=false;
-  setCurvature(k:number){if(k===this.curvature)return;this.curvature=k;this.lastSites=undefined;this.lastClosure=NaN;this.bendBaseSlabs();this.rebuildBodyPart();}
+  setCurvature(k:number){if(k===this.curvature)return;this.curvature=k;setActiveCurvature(k);this.lastSites=undefined;this.lastClosure=NaN;this.bendBaseSlabs();this.rebuildBodyPart();}
   /** Case builder: the body part the pad sits in (scene/BodyPartModel.ts), rebuilt to match the pad's curvature. */
   private skinMaterial?:THREE.Material;
   private bodyPart?:THREE.Object3D;

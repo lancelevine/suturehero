@@ -56,3 +56,14 @@ export function setFittedField(field: typeof fittedField) {
 export function skinDrop(x: number, z: number, k: number) {
   return fittedField ? fittedField.drop(x, z) : curvatureDrop(x, k) + alongDrop(z);
 }
+
+/** The pad's current curvature (TissuePatch.setCurvature), so contact code without a site id follows the shown skin. */
+let activeCurvature = 0;
+export function setActiveCurvature(k: number) {
+  activeCurvature = Number.isFinite(k) ? k : 0;
+}
+
+/** How far the shown skin has fallen at (x, z): thread and knot contact and the target rings use this (0 on a flat pad). */
+export function activeSkinDrop(x: number, z: number) {
+  return skinDrop(x, z, activeCurvature);
+}
