@@ -74,6 +74,10 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-06 — Claude: no stepped hole rim with the skin field, build 0.398 (Lance: jaggedness)
+
+- With `skinShape=field`, `placedGeometry` removes only wound-band triangles (the strip lies on the skin), and the body material gets a polygon offset so the pad draws on top. The stepped rim along the strip edges is gone; a small notch remains where the wound band meets the outline at the wound's far end. Checked: tsc, scene + fileSize tests, hand close-up.
+
 ### 2026-12-06 — Claude: strip blends into the hand, build 0.397 (Lance: match strip to hand)
 
 - The "lighter strip" was a shadow band: clipped pad geometry still cast shadows. `mountMeshBody` sets `clipShadows` on the strip-clipped materials. Checked: tsc, scene + fileSize tests, hand close-up before/after.

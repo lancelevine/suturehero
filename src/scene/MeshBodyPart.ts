@@ -313,7 +313,9 @@ export function placedGeometry(data: BodyMeshData, padTop: number, placement: Si
   const field = useField ? buildSkinField((x, z) => surfaceHeightAt(positions, data.indices, x, z), STRIP_HALF_WIDTH, PAD_HALF_LENGTH) : undefined;
   const grown = Array.from(positions);
   const padY = field ? (x: number, z: number) => padTop - field.drop(x, z) : (x: number, z: number) => padTop - ridge.k * x * x - ridge.kAlong * z * z;
-  const indices = outsidePadStrip(grown, splitNearStrip(grown, data.indices), padY);
+  // With the measured field the strip lies on the skin itself, so the body keeps its skin under the strip and
+  // only the wound band is opened: no stepped hole rim beside the strip's straight edges.
+  const indices = outsidePadStrip(grown, splitNearStrip(grown, data.indices), field ? () => -Infinity : padY);
   if (seal && !field) sealStripEdge(grown, indices, padY);
   const placed = Float32Array.from(grown);
   const uvs = new Float32Array((placed.length / 3) * 2);
@@ -390,6 +392,10 @@ export function mountMeshBody(root: THREE.Object3D, siteId: string, padTop: numb
     const plane = cutPlane(placement);
     const cut = plane ? [plane] : null;
     (mesh.material as THREE.Material).clippingPlanes = cut;
+    if (field) {
+      // The skin under the strip stays; push it back in depth so the pad, a hair above it, always draws on top.
+      Object.assign(mesh.material as THREE.Material, { polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 4 });
+    }
     root.add(mesh);
     // Looking into the cut end shows the mesh's back faces: draw them as a flat flesh-coloured cut face,
     // but only within CUT_FACE_DEPTH of the cut, so other openings (eye sockets, open edges) stay plain.

@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.398 — Smooth skin outline round the practice strip
+
+- On the hand (and other body models with the measured skin shape), the body keeps its own skin under the practice strip and only opens along the wound, so the jagged, stepped outline beside the strip is gone.
+
 ## Build 0.397 — The practice strip blends into the hand
 
 - On the body models the hidden part of the practice pad no longer casts a shadow onto the skin, which showed as a darker band beside the strip. The strip now blends into the surrounding skin.
