@@ -56,7 +56,7 @@ export function createScene(container: HTMLElement) {
       const materials=(object as THREE.Mesh).material;
       for(const material of Array.isArray(materials)?materials:materials?[materials]:[]){
         if(!(material instanceof THREE.MeshStandardMaterial)||material.metalness<REFLECTIVE_METALNESS)continue;
-        material.envMap=enabled?studio:null;material.envMapIntensity=METAL_REFLECTION_INTENSITY;material.needsUpdate=true;
+        material.envMap=enabled?studio:null;material.envMapIntensity=material.userData.envMapIntensity??METAL_REFLECTION_INTENSITY;material.needsUpdate=true;
       }
     });
   };

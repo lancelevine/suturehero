@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.393 — Polished metal on the realistic instruments
+
+- With `instruments=realistic`, the steel is fully metallic and polished and reflects the room, and the gold rings and jaw inserts shine. The tracker mount is a slim coloured sleeve with steel bands instead of a box.
+
 ## Build 0.392 — More realistic instruments (trial switch)
 
 - Trial, off by default: add `instruments=realistic` to the address for a Mayo-Hegar needle driver (gold tungsten-carbide finger rings and serrated jaw inserts, box lock with screw, ratchet) and Adson tissue forceps (narrow toothed tip, broad fluted grip). Only the look changes: tips, jaw pivot, jaw opening and the tracker mount are where they were, so handling and scoring are the same. Proportions are approximate (scaled to the existing tool length).

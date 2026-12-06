@@ -2,7 +2,7 @@ import { steelSurface } from '../visuals/surfaceTextures';
 /** Polished surgical steel (2026-11-30 visual pass; was 0.5, which read as matte). */
 const STEEL_ROUGHNESS = 0.28;
 import { ForcepsArms } from './ForcepsArms';
-import { buildRealisticDriver, goldMaterial, realisticInstrumentsRequested, RealisticForcepsArms } from './realisticInstruments';
+import { buildRealisticDriver, goldMaterial, markerCollar, polishForRealism, realisticInstrumentsRequested, RealisticForcepsArms } from './realisticInstruments';
 import * as THREE from 'three';
 import type { ToolCommand, ToolId } from '../input/types';
 export class Instrument {
@@ -24,6 +24,7 @@ export class Instrument {
     const maps=steelSurface();
     const steel = new THREE.MeshStandardMaterial({color:0xffffff,metalness:0.8,roughness:STEEL_ROUGHNESS,map:maps.color,bumpMap:maps.height,bumpScale:0.0015,roughnessMap:maps.roughness});
     this.steel=steel;
+    if(this.realistic)polishForRealism(steel);
     const accent = new THREE.MeshStandardMaterial({color,metalness:0.4,roughness:0.4});
     // Local +Z runs from the working tip toward the handle; the root is the tip pivot.
     if(this.kind==='needle-driver') {
@@ -32,7 +33,7 @@ export class Instrument {
       this.forcepsArms=this.realistic?new RealisticForcepsArms(steel):new ForcepsArms(steel);
       this.root.add(this.forcepsArms.root);
     }
-    const collar=new THREE.Mesh(new THREE.BoxGeometry(0.18,0.12,0.18),accent);
+    const collar=this.realistic?markerCollar(accent):new THREE.Mesh(new THREE.BoxGeometry(0.18,0.12,0.18),accent);
     collar.position.z=2.75; this.root.add(collar);
     this.root.add(this.tip); this.root.traverse(object=>{if(object instanceof THREE.Mesh) { object.castShadow=true; object.receiveShadow=true; }}); this.reset();
   }

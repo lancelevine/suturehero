@@ -74,6 +74,12 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-06 — Claude: polished realistic instruments, build 0.393
+
+- `realisticInstruments.ts`: `polishForRealism` (metalness 1, roughness 0.2, reflection 1.6), shinier gold, `markerCollar` sleeve replaces the box (realistic only). `createScene.metalReflections` honours `material.userData.envMapIntensity`. Default instruments unchanged.
+- Also committed earlier today: thread/knot/target rings follow skin shape (8f4dc22); `woundLayout.ts` seeded stellate/jagged/curved layouts (396b290).
+- Checked: tsc, instruments + fileSize tests, scene screenshot.
+
 ### 2026-12-06 — Claude (fork): realistic instruments, build 0.392 (behind `instruments=realistic`)
 
 - Lance chose procedural models over downloads (licence/articulation). New `src/instruments/realisticInstruments.ts` (+test): `buildRealisticDriver` (Mayo-Hegar: jaws pivot at the old z = 0.35, gold TC rings/inserts, box lock, ratchet) and `RealisticForcepsArms` (Adson, same tip-gap formula as `ForcepsArms`, 8-vertex rounded sections, flutes, 1×2 teeth). `Instrument.ts` picks them when the switch is on; physics reads only root/tip/jawRadius, unchanged.
