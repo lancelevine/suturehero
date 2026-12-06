@@ -73,6 +73,13 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-06 — Claude — Build 0.384: hole in the forearm mesh under the wound
+
+- Lance: "the incision doesn't really look like an incision anymore, can't see the layers". Cause: the arm mesh's skin ran unbroken 0.5 mm under the pad, filling the wound gap.
+- `MeshBodyPart.ts`: `splitNearStrip` splits triangles near the strip twice (fine hole edge); `outsidePadStrip` removes triangles touching |x| ≤ 8 mm along the pad that lie wholly under the strip. Test: no arm top surface at x = 0 along the incision.
+- Self-review of 0.382–0.383: clipping planes are applied only to pad meshes present at mount (later additions are not clipped; none visible today). No other findings.
+- Checked: tsc, MeshBodyPart tests, screenshots (default, top, zoomed).
+
 ### 2026-12-06 — Claude — Build 0.383: forearm mesh refinements
 
 - Lance: looks good, fix the listed issues; physics only in the pad is fine (no physics narrowing planned).

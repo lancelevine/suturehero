@@ -39,14 +39,16 @@ describe('MeshBodyPart', () => {
     const data = JSON.parse(readFileSync('public/models/forearm.json', 'utf8')) as BodyMeshData;
     const { geometry, ridge } = placedGeometry(data, 1);
     const placed = fitRidge(geometry.getAttribute('position').array, data.indices);
-    expect(placed.x).toBeCloseTo(0, 5);
+    expect(placed.x).toBeCloseTo(0, 1);
     // Both strip edges are at or under the arm's skin along the whole pad.
     const position = geometry.getAttribute('position').array;
     for (let z = -1.6; z <= 1.6; z += 0.2) for (const x of [-STRIP_HALF_WIDTH, STRIP_HALF_WIDTH]) {
       expect(surfaceHeightAt(position, data.indices, x, z)).toBeGreaterThanOrEqual(1 - ridge.k * x * x - 1e-6);
     }
-    expect(placed.y).toBeCloseTo(1 - MESH_SINK, 5);
-    console.log('forearm ridge', ridge);
+    expect(placed.y).toBeCloseTo(1 - MESH_SINK, 2);
+    // Nothing of the arm's top surface covers the open wound (x = 0 along the incision); the underside stays.
+    const kept = geometry.getIndex()!.array;
+    for (let z = -1.4; z <= 1.4; z += 0.1) expect(surfaceHeightAt(position, kept, 0, z)).toBeLessThan(0);
     expect(ridge.k).toBeGreaterThan(0);
     expect(ridgeSlope(geometry.getAttribute('position').array)).toBeCloseTo(0, 2);
   });

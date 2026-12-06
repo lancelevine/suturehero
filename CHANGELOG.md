@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.384 — The forearm incision is open again
+
+- With `?caseBuilder=1&bodyModel=mesh`: the forearm model's own skin no longer fills the wound, so the open incision shows its layers again. The model has a narrow opening under the wound, hidden by the practice strip.
+
 ## Build 0.383 — Forearm model refined
 
 - With `?caseBuilder=1&bodyModel=mesh`: the practice strip now follows the forearm's real curve along its whole length, so its edges disappear under the arm's skin (no more fat sliver at the edge). The arm is turned so both sides of the wound fall away evenly.

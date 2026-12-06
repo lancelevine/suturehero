@@ -157,6 +157,58 @@ export function wrapUs(positions: ArrayLike<number>, uvs: Float32Array) {
   }
 }
 
+/** Half-width of the hole cut in the body mesh along the wound (8 mm). */
+export const WOUND_HOLE_HALF_WIDTH = 8 / SCENE_MM_PER_UNIT;
+/** Triangles within this margin of the strip are split (scene units) so the hole's edge is fine-grained. */
+const SPLIT_MARGIN = 0.4;
+/** Times the triangles near the strip are split into four. */
+const SPLIT_LEVELS = 2;
+
+/** Splits each triangle with a vertex near the pad strip into four (midpoints), SPLIT_LEVELS times. */
+export function splitNearStrip(positions: number[], indices: number[]) {
+  const near = (v: number) => Math.abs(positions[v * 3]) <= STRIP_HALF_WIDTH + SPLIT_MARGIN && Math.abs(positions[v * 3 + 2]) <= PAD_HALF_LENGTH + SPLIT_MARGIN;
+  let current = indices;
+  for (let level = 0; level < SPLIT_LEVELS; level++) {
+    const midpoints = new Map<string, number>();
+    const midpoint = (a: number, b: number) => {
+      const key = a < b ? `${a},${b}` : `${b},${a}`;
+      let index = midpoints.get(key);
+      if (index === undefined) {
+        index = positions.length / 3;
+        for (let c = 0; c < 3; c++) positions.push((positions[a * 3 + c] + positions[b * 3 + c]) / 2);
+        midpoints.set(key, index);
+      }
+      return index;
+    };
+    const next: number[] = [];
+    for (let t = 0; t < current.length; t += 3) {
+      const [a, b, c] = [current[t], current[t + 1], current[t + 2]];
+      if (!near(a) && !near(b) && !near(c)) { next.push(a, b, c); continue; }
+      const ab = midpoint(a, b), bc = midpoint(b, c), ca = midpoint(c, a);
+      next.push(a, ab, ca, ab, b, bc, ca, bc, c, ab, bc, ca);
+    }
+    current = next;
+  }
+  return current;
+}
+
+/**
+ * Triangles of the body mesh except those touching the band |x| ≤ WOUND_HOLE_HALF_WIDTH, |z| ≤ pad half
+ * length and lying wholly under the pad strip. The body's skin lies just under the pad, so without the
+ * hole it would fill the open wound instead of the pad's layers; the strip covers the hole.
+ */
+export function outsidePadStrip(positions: ArrayLike<number>, indices: ArrayLike<number>) {
+  const inBand = (v: number) => Math.abs(positions[v * 3]) <= WOUND_HOLE_HALF_WIDTH && Math.abs(positions[v * 3 + 2]) <= PAD_HALF_LENGTH;
+  const underStrip = (v: number) => Math.abs(positions[v * 3]) <= STRIP_HALF_WIDTH && Math.abs(positions[v * 3 + 2]) <= PAD_HALF_LENGTH;
+  const kept: number[] = [];
+  for (let t = 0; t < indices.length; t += 3) {
+    const [a, b, c] = [indices[t], indices[t + 1], indices[t + 2]];
+    if ((inBand(a) || inBand(b) || inBand(c)) && underStrip(a) && underStrip(b) && underStrip(c)) continue;
+    kept.push(a, b, c);
+  }
+  return kept;
+}
+
 /** Geometry with the ridge moved to (0, padTop − MESH_SINK), planar texture coordinates matching the pad's. */
 export function placedGeometry(data: BodyMeshData, padTop: number) {
   const positions = Float32Array.from(data.positions);
@@ -164,18 +216,21 @@ export function placedGeometry(data: BodyMeshData, padTop: number) {
   const slope = ridgeSlope(positions);
   for (let i = 0; i < positions.length; i += 3) positions[i + 1] -= slope * positions[i + 2];
   const ridge = fitRidge(positions, data.indices);
-  const uvs = new Float32Array((positions.length / 3) * 2);
-  for (let i = 0; i < positions.length / 3; i++) {
-    positions[i * 3] -= ridge.x;
-    positions[i * 3 + 1] += padTop - MESH_SINK - ridge.y;
-    uvs[i * 2 + 1] = (1.675 - positions[i * 3 + 2]) / 3.35;
+  for (let i = 0; i < positions.length; i += 3) {
+    positions[i] -= ridge.x;
+    positions[i + 1] += padTop - MESH_SINK - ridge.y;
   }
-  wrapUs(positions, uvs);
+  const grown = Array.from(positions);
+  const indices = outsidePadStrip(grown, splitNearStrip(grown, data.indices));
+  const placed = Float32Array.from(grown);
+  const uvs = new Float32Array((placed.length / 3) * 2);
+  for (let i = 0; i < placed.length / 3; i++) uvs[i * 2 + 1] = (1.675 - placed[i * 3 + 2]) / 3.35;
+  wrapUs(placed, uvs);
   const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  geometry.setAttribute('position', new THREE.BufferAttribute(placed, 3));
   geometry.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
-  geometry.setAttribute('color', new THREE.BufferAttribute(new Float32Array(positions.length).fill(1), 3));
-  geometry.setIndex(data.indices);
+  geometry.setAttribute('color', new THREE.BufferAttribute(new Float32Array(placed.length).fill(1), 3));
+  geometry.setIndex(indices);
   geometry.computeVertexNormals();
   return { geometry, ridge };
 }
