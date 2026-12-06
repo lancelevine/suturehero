@@ -592,8 +592,6 @@ Sterile field score (roadmap). Counts each time an instrument tip touches down o
 
 Tuning values (illustrative):
 
-- `FIELD_HALF_X` = 2.67
-- `FIELD_HALF_Z` = 1.675
 - `TOUCH_HEIGHT` = 0.03
 
 ## StitchAssessment
