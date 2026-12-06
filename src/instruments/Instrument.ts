@@ -2,7 +2,7 @@ import { steelSurface } from '../visuals/surfaceTextures';
 /** Polished surgical steel (2026-11-30 visual pass; was 0.5, which read as matte). */
 const STEEL_ROUGHNESS = 0.28;
 import { ForcepsArms } from './ForcepsArms';
-import { buildRealisticDriver, goldMaterial, markerCollar, polishForRealism, realisticInstrumentsRequested, RealisticForcepsArms } from './realisticInstruments';
+import { buildRealisticDriver, goldMaterial, polishForRealism, realisticInstrumentsRequested, RealisticForcepsArms } from './realisticInstruments';
 import * as THREE from 'three';
 import type { ToolCommand, ToolId } from '../input/types';
 export class Instrument {
@@ -33,8 +33,8 @@ export class Instrument {
       this.forcepsArms=this.realistic?new RealisticForcepsArms(steel):new ForcepsArms(steel);
       this.root.add(this.forcepsArms.root);
     }
-    const collar=this.realistic?markerCollar(accent):new THREE.Mesh(new THREE.BoxGeometry(0.18,0.12,0.18),accent);
-    collar.position.z=2.75; this.root.add(collar);
+    // The realistic instruments have no coloured marker block (Lance, 2026-12-06): plain steel, box lock only.
+    if(!this.realistic){const collar=new THREE.Mesh(new THREE.BoxGeometry(0.18,0.12,0.18),accent);collar.position.z=2.75;this.root.add(collar);}
     this.root.add(this.tip); this.root.traverse(object=>{if(object instanceof THREE.Mesh) { object.castShadow=true; object.receiveShadow=true; }}); this.reset();
   }
   setDriverStyle(style:'standard'|'castro'){

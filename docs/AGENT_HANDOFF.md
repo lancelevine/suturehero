@@ -74,6 +74,10 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-06 — Claude: no marker blocks on realistic instruments, build 0.395 (Lance)
+
+- `Instrument.ts` adds the coloured collar only for the simple models; `markerCollar` removed. Checked: tsc, instruments + fileSize tests, screenshot.
+
 ### 2026-12-06 — Claude: hand is the default scene, build 0.394 (Lance)
 
 - New `src/defaultScene.ts` (+test), loaded in `index.html` before `main.ts`: an empty address becomes `caseBuilder=1&bodyModel=mesh&site=hand&skinShape=field`. Automated browsers (`navigator.webdriver`) keep the flat pad so existing CI checks still test what they were written for; a check of the hand default is still to add. `scene=pad` keeps the old pad.

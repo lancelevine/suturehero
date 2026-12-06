@@ -45,26 +45,6 @@ export function polishForRealism(steel: THREE.MeshStandardMaterial) {
   steel.userData.envMapIntensity = REALISTIC_REFLECTION_INTENSITY;
 }
 
-/** Collar dimensions (scene units): a slim sleeve round the shank where the tracker mounts, instead of a box. */
-const COLLAR_RADIUS = 0.075;
-const COLLAR_LENGTH = 0.16;
-const COLLAR_BAND = 0.025;
-
-/** The tracker mount as a slim coloured sleeve with steel bands at both ends (same place as the old box). */
-export function markerCollar(accent: THREE.Material) {
-  const collar = new THREE.Group();
-  collar.name = 'marker-collar';
-  const sleeve = new THREE.Mesh(new THREE.CylinderGeometry(COLLAR_RADIUS, COLLAR_RADIUS, COLLAR_LENGTH, 24).rotateX(Math.PI / 2), accent);
-  collar.add(sleeve);
-  const bandMaterial = new THREE.MeshStandardMaterial({ color: 0xdfe3e6, metalness: 1, roughness: 0.25 });
-  bandMaterial.userData.envMapIntensity = REALISTIC_REFLECTION_INTENSITY;
-  for (const end of [-1, 1]) {
-    const band = new THREE.Mesh(new THREE.CylinderGeometry(COLLAR_RADIUS * 1.12, COLLAR_RADIUS * 1.12, COLLAR_BAND, 24).rotateX(Math.PI / 2), bandMaterial);
-    band.position.z = (end * (COLLAR_LENGTH - COLLAR_BAND)) / 2;
-    collar.add(band);
-  }
-  return collar;
-}
 
 /** A flat outline (x across, z along the instrument) extruded through ±thickness/2 in y, with rounded edges. */
 function plate(outline: [number, number][], thickness: number, material: THREE.Material, bevel = thickness * 0.25) {

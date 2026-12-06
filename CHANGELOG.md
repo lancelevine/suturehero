@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.395 — No marker blocks on the realistic instruments
+
+- With `instruments=realistic`, the red and green marker blocks are gone: plain steel, and the needle driver keeps just its box lock.
+
 ## Build 0.394 — The practice page opens on the hand
 
 - With nothing in the address, the practice page now opens on the real hand model, with the practice skin following the hand's shape. Add `?scene=pad` (or any other setting) for the old flat pad.
