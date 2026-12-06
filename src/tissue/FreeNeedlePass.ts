@@ -1,6 +1,7 @@
 import { SKID_MESSAGE, skids } from './needleSkid';
 import * as THREE from 'three';
 import { TISSUE_LAYERS } from './anatomy';
+import { PAD_HALF_BOX_WIDTH, PAD_HALF_LENGTH } from './padGeometry';
 
 /**
  * Free needle passes for the Sandbox (Stage B1, 2026-11-15): the needle can
@@ -17,8 +18,9 @@ import { TISSUE_LAYERS } from './anatomy';
 
 /** The skin surface (scene units) and the pad's extent. */
 export const SKIN_SURFACE_Y = TISSUE_LAYERS.epidermis.top;
-const PAD_HALF_X = 1.31;
-const PAD_HALF_Z = 1.675;
+/** Central part of the pad (half of one half's width) where a resting needle lies on the skin. */
+const PAD_HALF_X = PAD_HALF_BOX_WIDTH / 2;
+const PAD_HALF_Z = PAD_HALF_LENGTH;
 /** The wound runs along z at x = 0. */
 export const WOUND_X = 0;
 /** Forcing warning thresholds: rotation off the curve (degrees) and arc-centre displacement (scene units, ≈ 3 mm). */

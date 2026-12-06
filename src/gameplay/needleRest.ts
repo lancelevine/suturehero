@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { TISSUE_LAYERS } from '../tissue/anatomy';
+import { PAD_HALF_BOX_WIDTH, PAD_HALF_LENGTH } from '../tissue/padGeometry';
 
 /**
  * Sandbox (2026-11-15): a needle nobody holds falls and rests on the pad
@@ -9,8 +10,8 @@ import { TISSUE_LAYERS } from '../tissue/anatomy';
 
 /** Pad top (skin surface) and the pad's half extents, scene units (TissuePatch box 2.62 × 3.35). */
 const PAD_SURFACE_Y = TISSUE_LAYERS.epidermis.top;
-const PAD_HALF_X = 1.31;
-const PAD_HALF_Z = 1.675;
+const PAD_HALF_X = PAD_HALF_BOX_WIDTH / 2;
+const PAD_HALF_Z = PAD_HALF_LENGTH;
 /** Height of the base plate around the pad. */
 const BASE_Y = 0.04;
 /** Gap kept between the needle's lowest point and the surface. */

@@ -1,10 +1,11 @@
+import { PAD_HALF_LENGTH, PAD_HALF_WIDTH } from '../tissue/padGeometry';
 /** Sterile field score (roadmap). Counts each time an instrument tip touches down outside the
  * sterile field: the table beyond the practice pad. The instruments cannot go below their floor
  * height, so a tip at that floor outside the pad's footprint is resting on the table. Approximate. */
 
 /** Practice pad footprint (scene units): two halves 2.62 wide centred at ±1.36, 3.35 deep. */
-export const FIELD_HALF_X = 2.67;
-export const FIELD_HALF_Z = 1.675;
+export const FIELD_HALF_X = PAD_HALF_WIDTH;
+export const FIELD_HALF_Z = PAD_HALF_LENGTH;
 /** A tip within this height of its floor counts as touching the table (scene units). */
 export const TOUCH_HEIGHT = 0.03;
 

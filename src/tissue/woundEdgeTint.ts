@@ -1,3 +1,4 @@
+import { WOUND_GAP_HALF } from './padGeometry';
 /**
  * Wound edge tint (2026-11-30, visual pass toward the mockup): fresh laceration edges look redder than the
  * surrounding skin. Per-vertex colours on the epidermis fade from EDGE_TINT at the cut to white (no change) over
@@ -7,7 +8,7 @@ export const EDGE_TINT: readonly [number, number, number] = [0.98, 0.46, 0.42];
 /** Distance from the wound line (scene units, ~8 mm) over which the tint fades out. */
 export const EDGE_TINT_WIDTH = 0.3;
 /** The wound line is at x = 0; the pad's cut faces sit at about ±0.05. */
-export const WOUND_EDGE_X = 0.05;
+export const WOUND_EDGE_X = WOUND_GAP_HALF;
 
 /** Tint strength (0–1) at a world x position. */
 export function edgeTintStrength(worldX: number) {

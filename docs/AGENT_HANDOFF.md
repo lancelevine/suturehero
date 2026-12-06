@@ -6,7 +6,7 @@ entry when finishing.
 
 ## Status
 
-- **In progress:** Claude — Lance said start (2026-12-05). Work order: (1) case builder: 3D body-part models with skin/fat/muscle/bone (all sites, adjust later), incision length, curvature for all layers, knot slide in the course; (2) dog-ears at wound ends + sew-it-flat trainer; (3) suture memory per material; (4) built-in feedback mode for Lance; (5) split the animation loop out of main.ts. Reworks behind a switch; when blocked, move on and log the question.
+- **In progress:** Claude — pad/body-part pipeline (Lance 2026-12-06, in order): (1) one pad-geometry module ✔, (2) one wound setting with live rebuild, (3) placement file per body part, (4) dev placement picker, (5) generalised MakeHuman extraction + hand/scalp/face/back. Steps 3–5 behind `bodyModel=mesh`.
 - **Plan:** *Work order* at the top of `ROADMAP.md` (agreed 2026-11-30). When working on its own, Claude posts a short daily summary in its session.
 - **Questions for Lance:**
   1. (2026-12-02) Should bone physically stop the needle? (Lance 2026-12-05: bone/tendon contact is NOT scored; stays a warning.)
@@ -72,6 +72,11 @@ entry when finishing.
      stereo with them. Needs real-camera testing by Lance.
 
 ## Log
+
+### 2026-12-06 — Claude — Pad dimensions in one module (no behaviour change)
+
+- New `src/tissue/padGeometry.ts` (+ test): pad half width, half-box width, half centre, length, contact widths. Replaced literals in anatomy, TissuePatch, SkinThreadContact, FreeNeedlePass, needleRest, knotTissue, sterileField, TissueThreadGuide, BodyPartModel, MeshBodyPart, woundEdgeTint. Contact width 2.68 is written out (2.67 + 0.01 is not bit-identical).
+- Checked: tsc; tissue, knot, suture, scene, gameplay suites (611 tests).
 
 ### 2026-12-06 — Claude — Build 0.384: hole in the forearm mesh under the wound
 

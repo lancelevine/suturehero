@@ -19,6 +19,7 @@ import { PRACTICE_SETUP } from '../setup/PracticeSetup';
 import * as THREE from 'three';
 import type { WoundApproximation } from './WoundApproximation';
 import { edgeTintColors } from './woundEdgeTint';
+import { PAD_FULL_WIDTH, PAD_HALF_BOX_WIDTH, PAD_HALF_CENTRE_X, PAD_LENGTH } from './padGeometry';
 /** Three fully split anatomical layers follow the independent approximation model. */
 /** Wet sheen on the cut tissue layers (clear-coat strength and roughness). */
 const WET_CLEARCOAT=0.55,WET_CLEARCOAT_ROUGHNESS=0.3;
@@ -51,9 +52,9 @@ export class TissuePatch {
     {name:'subcutaneous-fat',...TISSUE_LAYERS.fat,material:new THREE.MeshPhysicalMaterial({map:fat.color,bumpMap:fat.height,bumpScale:0.018,roughness:0.8,clearcoat:WET_CLEARCOAT,clearcoatRoughness:WET_CLEARCOAT_ROUGHNESS})},
   ];
   for(const side of [-1,1])for(const layer of layers) {
-    const mesh=new THREE.Mesh(new THREE.BoxGeometry(2.62,layer.top-layer.bottom,3.35,24,2,32),layer.material);
+    const mesh=new THREE.Mesh(new THREE.BoxGeometry(PAD_HALF_BOX_WIDTH,layer.top-layer.bottom,PAD_LENGTH,24,2,32),layer.material);
     mesh.name=`${layer.name}-${side<0?'left':'right'}`;
-    mesh.position.set(side*1.36,(layer.top+layer.bottom)/2,0);group.add(mesh);
+    mesh.position.set(side*PAD_HALF_CENTRE_X,(layer.top+layer.bottom)/2,0);group.add(mesh);
     // Redder skin along the fresh wound edges (tissue/woundEdgeTint.ts); other layers ignore vertex colours.
     if(layer.name==='epidermis'){const position=mesh.geometry.getAttribute('position');const colors=edgeTintColors(Array.from({length:position.count},(_,i)=>position.getX(i)),mesh.position.x);if(CASE_BUILDER)whitenPastEnds(colors,position,this.woundHalf);mesh.geometry.setAttribute('color',new THREE.BufferAttribute(colors,3));}
     this.surfaces.push({mesh,original:Float32Array.from(mesh.geometry.getAttribute('position').array)});
@@ -63,7 +64,7 @@ export class TissuePatch {
   if(CASE_BUILDER){
     // Lance (2026-12-05): muscle above bone at every site for now.
     for(const [name,bottom,top,look] of [['muscle-layer',MUSCLE_BOTTOM,BASE_LAYER.top,BASE_LOOK[siteBase(PRACTICE_SETUP.skin.site?.id)]],['bone-layer',BASE_LAYER.bottom,MUSCLE_BOTTOM,BASE_LOOK.bone]] as const){
-      const slab=new THREE.Mesh(new THREE.BoxGeometry(5.34,top-bottom,3.35,SLAB_SEGMENTS,1,1),new THREE.MeshStandardMaterial({color:look.color,roughness:look.roughness}));
+      const slab=new THREE.Mesh(new THREE.BoxGeometry(PAD_FULL_WIDTH,top-bottom,PAD_LENGTH,SLAB_SEGMENTS,1,1),new THREE.MeshStandardMaterial({color:look.color,roughness:look.roughness}));
       slab.name=name;slab.position.set(0,(top+bottom)/2,0);group.add(slab);
       this.baseSlabs.push({mesh:slab,original:Float32Array.from(slab.geometry.getAttribute('position').array)});
     }

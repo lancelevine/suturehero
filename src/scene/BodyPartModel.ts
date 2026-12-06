@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { BASE_LOOK } from '../environments/siteBase';
+import { PAD_HALF_LENGTH, PAD_HALF_WIDTH } from '../tissue/padGeometry';
 
 /**
  * The body part the practice pad sits in (case builder, Lance 2026-12-05: "the suturing pad should
@@ -45,7 +46,7 @@ export const BODY_PARTS: Readonly<Record<string, BodyPartSpec>> = {
 };
 
 /** The practice pad's footprint (TissuePatch): half-width across, half-length along the wound, bottom. */
-export const PAD = { halfWidth: 2.67, halfLength: 1.675, bottom: 0.02 } as const;
+export const PAD = { halfWidth: PAD_HALF_WIDTH, halfLength: PAD_HALF_LENGTH, bottom: 0.02 } as const;
 
 const LAYER_COLORS = { fat: 0xf0d58c, muscle: BASE_LOOK.muscle.color, bone: BASE_LOOK.bone.color } as const;
 /** How far each inner layer stands proud of the one outside it at the cut ends (scene units). */

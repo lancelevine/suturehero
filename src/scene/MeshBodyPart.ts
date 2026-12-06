@@ -9,6 +9,7 @@
  */
 import * as THREE from 'three';
 import { SCENE_MM_PER_UNIT } from '../setup/sceneScale';
+import { PAD_HALF_BOX_WIDTH, PAD_HALF_LENGTH, PAD_LENGTH } from '../tissue/padGeometry';
 
 /** Half-width of the visible pad strip either side of the wound: 20 mm. */
 export const STRIP_HALF_WIDTH = 20 / SCENE_MM_PER_UNIT;
@@ -28,8 +29,7 @@ export const MESH_SITES: readonly string[] = ['forearm'];
 export interface BodyMeshData { positions: number[]; indices: number[] }
 export interface Ridge { x: number; y: number; k: number }
 
-/** Half the pad's length (scene units): the ridge is levelled between z = ±PAD_HALF_LENGTH. */
-const PAD_HALF_LENGTH = 1.675;
+
 
 /** Highest y among vertices within RIDGE_SLICE_HALF of z. */
 function ridgeHeightAt(positions: ArrayLike<number>, z: number) {
@@ -132,7 +132,7 @@ export function balancedRoll(positions: ArrayLike<number>, indices: ArrayLike<nu
 }
 
 /** Length of one texture tile across the arm (scene units): the pad half's width, as on the pad. */
-const TEXTURE_TILE_WIDTH = 2.62;
+const TEXTURE_TILE_WIDTH = PAD_HALF_BOX_WIDTH;
 /** Slice thickness along z for finding the arm's axis when wrapping the texture (scene units). */
 const WRAP_SLICE = 0.25;
 
@@ -224,7 +224,7 @@ export function placedGeometry(data: BodyMeshData, padTop: number) {
   const indices = outsidePadStrip(grown, splitNearStrip(grown, data.indices));
   const placed = Float32Array.from(grown);
   const uvs = new Float32Array((placed.length / 3) * 2);
-  for (let i = 0; i < placed.length / 3; i++) uvs[i * 2 + 1] = (1.675 - placed[i * 3 + 2]) / 3.35;
+  for (let i = 0; i < placed.length / 3; i++) uvs[i * 2 + 1] = (PAD_HALF_LENGTH - placed[i * 3 + 2]) / PAD_LENGTH;
   wrapUs(placed, uvs);
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute('position', new THREE.BufferAttribute(placed, 3));

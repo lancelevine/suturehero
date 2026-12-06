@@ -2,6 +2,7 @@ import type * as THREE from 'three';
 import { createMicroEnvironment, environments } from '../environments/PracticeEnvironment';
 import type { MicroTarget } from '../environments/MicroTargets';
 import { retainedSurfaceLift, type TissueSite } from '../tissue/StitchField';
+import { KNOT_CONTACT_MARGIN_Z, PAD_CONTACT_HALF_WIDTH, PAD_HALF_LENGTH } from '../tissue/padGeometry';
 
 /**
  * The tissue under free tying, as plain data (2026-11-15) so it can be sent to a knot
@@ -19,8 +20,8 @@ export interface KnotTissue {
 }
 
 /** Pad and tray extents used for the skin surface (scene units). */
-const PAD_HALF_X = 2.68;
-const PAD_HALF_Z = 1.68;
+const PAD_HALF_X = PAD_CONTACT_HALF_WIDTH;
+const PAD_HALF_Z = PAD_HALF_LENGTH + KNOT_CONTACT_MARGIN_Z;
 const TRAY_HALF_X = 3.5;
 const TRAY_HALF_Z = 2.5;
 

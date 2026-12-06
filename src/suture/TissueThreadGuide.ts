@@ -2,6 +2,7 @@ import {TRACT_START,TRACT_SWEEP} from '../tissue/sutureTract';
 import * as THREE from 'three';
 import { NEEDLE_ARC,NEEDLE_RADIUS } from './needleGeometry';
 import type { ThreadStrand } from './ThreadStrand';
+import { KNOT_CONTACT_MARGIN_Z, PAD_CONTACT_HALF_WIDTH, PAD_HALF_LENGTH } from '../tissue/padGeometry';
 /** Sliding material coordinates through the existing circular tissue tract. */
 export class TissueThreadGuide {
   private exteriorCount=1;
@@ -36,7 +37,7 @@ export class TissueThreadGuide {
   }
 }
 export function threadSurfaceAt(p:THREE.Vector3):number {
-  if(Math.abs(p.x)<=2.68 && Math.abs(p.z)<=1.68)return 0.423;
+  if(Math.abs(p.x)<=PAD_CONTACT_HALF_WIDTH && Math.abs(p.z)<=PAD_HALF_LENGTH+KNOT_CONTACT_MARGIN_Z)return 0.423;
   if(Math.abs(p.x)<=3.5 && Math.abs(p.z)<=2.5)return 0.055;
   return -0.075;
 }
