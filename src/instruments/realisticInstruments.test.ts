@@ -6,7 +6,8 @@ const box = (object: THREE.Object3D) => new THREE.Box3().setFromObject(object);
 
 describe('realistic instruments', () => {
   it('is off unless instruments=realistic', () => {
-    expect(realisticInstrumentsRequested('')).toBe(false);
+    expect(realisticInstrumentsRequested('')).toBe(true);
+    expect(realisticInstrumentsRequested('?instruments=simple')).toBe(false);
     expect(realisticInstrumentsRequested('?instruments=realistic')).toBe(true);
   });
   it('keeps the driver tip at the root, the jaw pivot and the ring end of the simple model', () => {

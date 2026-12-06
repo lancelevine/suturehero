@@ -74,6 +74,10 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-06 — Claude: realistic instruments by default, build 0.396 (Lance)
+
+- `realisticInstrumentsRequested` is true unless `instruments=simple`. Tips, pivot, jaw radius unchanged, so physics checks should not move; CI browser checks will confirm. Next (Lance: yes): match the hand strip's colour/texture to the hand while doing wound cuts.
+
 ### 2026-12-06 — Claude: no marker blocks on realistic instruments, build 0.395 (Lance)
 
 - `Instrument.ts` adds the coloured collar only for the simple models; `markerCollar` removed. Checked: tsc, instruments + fileSize tests, screenshot.

@@ -1,7 +1,7 @@
 /**
  * More realistic instrument bodies (Lance, 2026-12-06): a Mayo-Hegar needle driver with tungsten-carbide
  * (gold) ring handles and jaw inserts, box lock and ratchet, and Adson tissue forceps with a broad fluted
- * grip and a narrow toothed tip. Off unless `?instruments=realistic`; the simple models stay the default.
+ * grip and a narrow toothed tip. The default since 2026-12-06; `?instruments=simple` gives the old simple models.
  *
  * Only the look changes. Each model keeps the old one's frame (root = working tip, local +Z toward the
  * handle), the driver's jaw pivot at z = DRIVER_PIVOT_Z, the forceps' tip gap formula, and the length up
@@ -12,7 +12,8 @@
 import * as THREE from 'three';
 
 export function realisticInstrumentsRequested(search: string = (globalThis as { location?: { search?: string } }).location?.search ?? '') {
-  return new URLSearchParams(search).get('instruments') === 'realistic';
+  // Default since 2026-12-06 (Lance); `instruments=simple` keeps the old models.
+  return new URLSearchParams(search).get('instruments') !== 'simple';
 }
 
 /** Where the driver's jaws pivot (box lock screw), as in the simple model. */

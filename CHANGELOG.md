@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.396 — Realistic instruments are the default
+
+- The polished Mayo-Hegar needle driver and Adson forceps are now used everywhere by default. Add `?instruments=simple` for the old models. Handling and scoring are unchanged (same tips, pivot and jaws).
+
 ## Build 0.395 — No marker blocks on the realistic instruments
 
 - With `instruments=realistic`, the red and green marker blocks are gone: plain steel, and the needle driver keeps just its box lock.
