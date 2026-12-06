@@ -5,6 +5,12 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.386 — Body-part placement tool
+
+- New page `placement.html`: click a body model to set where the wound's centre goes, click again to set its direction. It draws the wound at your chosen length, says how well the practice strip will sit on the skin there, and writes the entry for `public/models/sites.json`. **Try in app** opens the practice scene with that placement (via `placement=` in the address) without saving anything.
+- The pad bends only across the wound, so wounds should run along a limb; the tool warns when the strip would stick out (for example a wound running around the arm).
+- A body model's clean cut (the forearm's, below the elbow) is now stored in the model's own coordinates, so it stays put whatever the wound direction.
+
 ## Build 0.385 — Any incision length in the case builder
 
 - The case builder's *Length* is now any length in mm (10–200), instead of three presets. A wound too long for the standard pad makes the pad longer, keeping about 15 mm of intact skin past each end. Old `woundLength=short|long` links still work.

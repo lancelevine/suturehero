@@ -6,7 +6,7 @@ entry when finishing.
 
 ## Status
 
-- **In progress:** Claude — pad/body-part pipeline (Lance 2026-12-06, in order): (1) one pad-geometry module ✔, (2) one wound setting ✔ (reload, not live: see log), (3) placement file per body part ✔, (4) dev placement picker, (5) generalised MakeHuman extraction + hand/scalp/face/back. Steps 3–5 behind `bodyModel=mesh`.
+- **In progress:** Claude — pad/body-part pipeline (Lance 2026-12-06, in order): (1) one pad-geometry module ✔, (2) one wound setting ✔ (reload, not live: see log), (3) placement file per body part ✔, (4) dev placement picker ✔, (5) generalised MakeHuman extraction + hand/scalp/face/back. Steps 3–5 behind `bodyModel=mesh`.
 - **Plan:** *Work order* at the top of `ROADMAP.md` (agreed 2026-11-30). When working on its own, Claude posts a short daily summary in its session.
 - **Questions for Lance:**
   1. (2026-12-02) Should bone physically stop the needle? (Lance 2026-12-05: bone/tendon contact is NOT scored; stays a warning.)
@@ -72,6 +72,13 @@ entry when finishing.
      stereo with them. Needs real-camera testing by Lance.
 
 ## Log
+
+### 2026-12-06 — Claude — Build 0.386: placement picker (`placement.html`)
+
+- New `placement.html` + `src/devtools/placementPicker.ts` (+ test), in the production build: click anchor (normal from the clicked face), click direction; shows the wound line, strip fit and the `sites.json` entry; "Try in app" passes `placement=` (JSON, validated by `MeshBodyPart.placementOverride`: mesh must be a plain `*.json` name).
+- `MeshBodyPart`: `placementFrame`, `cutPlane` (cut now `{point, normal}` in mesh coordinates; was `cutZ` in the wound frame, which broke for other directions), `fitError`/`placementFit` (how far the strip stands proud of the skin; picker warns above 2 mm).
+- Limitation found: the pad bends only across the wound (y = top − k·x²). A wound running around a limb curves away along its length and sticks out (25 mm in a test). Along-limb wounds fit (0.3 mm). Bending along the wound too would touch physics/scoring; not planned unless Lance asks.
+- Checked: tsc, `npm run build`, scene/tissue/devtools tests (161), picker driven in Chromium (clicks, entry, fit text), diagonal placement viewed in the app.
 
 ### 2026-12-06 — Claude — Body-part placements in `public/models/sites.json`
 

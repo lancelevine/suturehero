@@ -38,24 +38,41 @@ export interface SitePlacement {
   normal: Vec3;
   /** Direction the wound runs (projected onto the skin's tangent plane). */
   direction: Vec3;
-  /** Optional clean cut: the mesh is drawn only where z ≥ cutZ after placement (scene units). */
-  cutZ?: number;
+  /** Optional clean cut across the mesh (its own coordinates): only the side `normal` points to is drawn. */
+  cut?: { point: Vec3; normal: Vec3 };
+}
+
+/** The wound frame of a placement: maps mesh points (and directions) into it. */
+export function placementFrame(placement: SitePlacement) {
+  const up = new THREE.Vector3(...placement.normal).normalize();
+  const along = new THREE.Vector3(...placement.direction);
+  along.addScaledVector(up, -along.dot(up)).normalize();
+  const across = new THREE.Vector3().crossVectors(up, along);
+  const anchor = new THREE.Vector3(...placement.anchor);
+  const direction = (v: THREE.Vector3) => new THREE.Vector3(v.dot(across), v.dot(up), v.dot(along));
+  const point = (v: THREE.Vector3) => direction(v.clone().sub(anchor));
+  return { point, direction };
+}
+
+/** The placement's cut as a plane in the wound frame, or null. */
+export function cutPlane(placement: SitePlacement) {
+  if (!placement.cut) return null;
+  const frame = placementFrame(placement);
+  const normal = frame.direction(new THREE.Vector3(...placement.cut.normal).normalize());
+  return new THREE.Plane().setFromNormalAndCoplanarPoint(normal, frame.point(new THREE.Vector3(...placement.cut.point)));
 }
 
 /**
  * Moves the mesh into the wound's frame, in place: anchor → origin, normal → +y, direction → +z.
  */
 export function placeInFrame(positions: Float32Array, placement: SitePlacement) {
-  const up = new THREE.Vector3(...placement.normal).normalize();
-  const along = new THREE.Vector3(...placement.direction);
-  along.addScaledVector(up, -along.dot(up)).normalize();
-  const across = new THREE.Vector3().crossVectors(up, along);
+  const frame = placementFrame(placement);
   const point = new THREE.Vector3();
   for (let i = 0; i < positions.length; i += 3) {
-    point.set(positions[i] - placement.anchor[0], positions[i + 1] - placement.anchor[1], positions[i + 2] - placement.anchor[2]);
-    positions[i] = point.dot(across);
-    positions[i + 1] = point.dot(up);
-    positions[i + 2] = point.dot(along);
+    const placed = frame.point(point.set(positions[i], positions[i + 1], positions[i + 2]));
+    positions[i] = placed.x;
+    positions[i + 1] = placed.y;
+    positions[i + 2] = placed.z;
   }
 }
 export interface Ridge { x: number; y: number; k: number }
@@ -192,6 +209,36 @@ export function outsidePadStrip(positions: ArrayLike<number>, indices: ArrayLike
   return kept;
 }
 
+/** Points across and along the strip where the fit error is measured. */
+const FIT_SAMPLES = 9;
+
+/**
+ * How far (scene units) the bent pad strip (y = top − k·x²) rises above the body's skin anywhere over
+ * the strip, with the mesh already in the wound frame; where the strip is under the skin it is hidden,
+ * so that does not count. The pad bends only across the wound, so a wound
+ * that runs around a limb (skin curving away along the wound) fits badly.
+ */
+export function fitError(positions: ArrayLike<number>, indices: ArrayLike<number>, ridge: Ridge) {
+  let worst = 0;
+  for (let i = 0; i < FIT_SAMPLES; i++) {
+    for (let j = 0; j < FIT_SAMPLES; j++) {
+      const x = -STRIP_HALF_WIDTH + (2 * STRIP_HALF_WIDTH * i) / (FIT_SAMPLES - 1);
+      const z = -PAD_HALF_LENGTH + (2 * PAD_HALF_LENGTH * j) / (FIT_SAMPLES - 1);
+      const surface = surfaceHeightAt(positions, indices, x, z);
+      if (Number.isFinite(surface)) worst = Math.max(worst, ridge.y - ridge.k * x * x - surface);
+    }
+  }
+  return worst;
+}
+
+/** Fit of a placement without building geometry: curvature and how far the strip stands proud of the skin (mm). */
+export function placementFit(data: BodyMeshData, placement: SitePlacement) {
+  const positions = Float32Array.from(data.positions);
+  placeInFrame(positions, placement);
+  const ridge = fitRidge(positions, data.indices, 0);
+  return { k: ridge.k, errorMm: fitError(positions, data.indices, ridge) * SCENE_MM_PER_UNIT };
+}
+
 /** Geometry placed with the wound's centre at (0, padTop − MESH_SINK, 0), texture wrapped to match the pad's. */
 export function placedGeometry(data: BodyMeshData, padTop: number, placement: SitePlacement) {
   const positions = Float32Array.from(data.positions);
@@ -233,6 +280,24 @@ async function fetchJson<T>(file: string) {
   return await response.json() as T;
 }
 
+/** A placement as a URL value (`placement=`), for trying one from the placement picker before saving it. */
+export function encodePlacement(placement: SitePlacement) {
+  return JSON.stringify(placement);
+}
+
+/** The `placement=` URL override, or null if absent or malformed. */
+export function placementOverride(search: string = (globalThis as { location?: { search?: string } }).location?.search ?? ''): SitePlacement | null {
+  const value = new URLSearchParams(search).get('placement');
+  if (!value) return null;
+  try {
+    const parsed = JSON.parse(value) as SitePlacement;
+    const isVector = (v: unknown) => Array.isArray(v) && v.length === 3 && v.every((n) => typeof n === 'number' && Number.isFinite(n));
+    return typeof parsed.mesh === 'string' && /^[\w.-]+\.json$/.test(parsed.mesh) && isVector(parsed.anchor) && isVector(parsed.normal) && isVector(parsed.direction) ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
 /** The manifest of sites with a body mesh: site id → placement. */
 export function loadSitePlacements() {
   return fetchJson<Record<string, SitePlacement>>('sites.json');
@@ -254,10 +319,11 @@ export async function loadMeshBodyPart(siteId: string, placement: SitePlacement,
  */
 export function mountMeshBody(root: THREE.Object3D, siteId: string, padTop: number, skin: THREE.Material, setCurvature: (k: number) => void, onMissing: () => void) {
   loadSitePlacements().then(async (placements) => {
-    const placement = placements[siteId];
+    const placement = placementOverride() ?? placements[siteId];
     if (!placement) { onMissing(); return; }
     const { mesh, ridge } = await loadMeshBodyPart(siteId, placement, padTop, skin.clone());
-    const cut = placement.cutZ === undefined ? null : [new THREE.Plane(new THREE.Vector3(0, 0, 1), -placement.cutZ)];
+    const plane = cutPlane(placement);
+    const cut = plane ? [plane] : null;
     (mesh.material as THREE.Material).clippingPlanes = cut;
     root.add(mesh);
     // Looking into a cut end shows the mesh's back faces: draw them as a flat flesh-coloured cut face.

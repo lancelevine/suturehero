@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SutureHero · Body-part placement</title>
+  <style>
+    :root { color-scheme: dark; font-family: system-ui, sans-serif; }
+    body { margin: 0; display: grid; grid-template-columns: minmax(0, 1fr) 320px; height: 100vh; background: #111820; color: #e6edf3; }
+    #picker-view { position: relative; min-height: 300px; }
+    aside { padding: 16px; display: flex; flex-direction: column; gap: 10px; border-left: 1px solid #2b3642; overflow: auto; }
+    label { display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
+    select, input, textarea, button { font: inherit; padding: 6px; border-radius: 6px; border: 1px solid #3a4756; background: #1b2430; color: inherit; }
+    textarea { min-height: 120px; font-family: ui-monospace, monospace; font-size: 12px; }
+    button { cursor: pointer; } button:disabled { opacity: 0.5; cursor: default; }
+    #picker-status { font-size: 14px; color: #9fb3c8; }
+    @media (max-width: 700px) { body { grid-template-columns: 1fr; grid-template-rows: 60vh auto; } aside { border-left: 0; } }
+  </style>
+</head>
+<body>
+  <div id="picker-view"></div>
+  <aside>
+    <h1 style="font-size:18px;margin:0">Body-part placement</h1>
+    <p id="picker-status">Loading…</p>
+    <label>Mesh <select id="picker-mesh"></select></label>
+    <label>Body site
+      <select id="picker-site">
+        <option value="forearm">Forearm</option><option value="hand">Back of hand</option><option value="scalp">Scalp</option>
+        <option value="face">Face</option><option value="back">Back</option><option value="fragile">Fragile skin</option>
+      </select>
+    </label>
+    <label>Wound length (mm) <input id="picker-length" type="number" min="10" max="200" step="5" value="59"></label>
+    <label>Entry for public/models/sites.json <textarea id="picker-output" readonly></textarea></label>
+    <p id="picker-fit" style="font-size:14px;margin:0"></p>
+    <button id="picker-try" type="button" disabled>Try in app</button>
+    <p style="font-size:13px;color:#9fb3c8">Drag to orbit, scroll to zoom. Approximate placement tool for development; not anatomy guidance.</p>
+  </aside>
+  <script type="module">
+    import { mountPlacementPicker } from './src/devtools/placementPicker.ts';
+    window.__placementPicker = await mountPlacementPicker();
+  </script>
+</body>
+</html>

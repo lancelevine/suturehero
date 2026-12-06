@@ -1,3 +1,4 @@
+import * as THREE from 'three';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { fitRidge, surfaceHeightAt, meshBodyRequested, placedGeometry, placeInFrame, type SitePlacement, MESH_SINK, EDGE_TUCK, STRIP_HALF_WIDTH, type BodyMeshData } from './MeshBodyPart';
@@ -60,4 +61,21 @@ describe('MeshBodyPart', () => {
     // The placement keeps the skin level along the wound (within 1.5 mm at the pad's ends).
     expect(Math.abs(surfaceHeightAt(position, data.indices, 0, -1.6) - surfaceHeightAt(position, data.indices, 0, 1.6))).toBeLessThan(1.5 / 27);
   });
+});
+
+it('keeps a cut in the mesh’s own coordinates whatever the wound direction', async () => {
+  const { cutPlane } = await import('./MeshBodyPart');
+  const plane = cutPlane({ mesh: 'x.json', anchor: [0, 0, 0], normal: [0, 1, 0], direction: [1, 0, 0], cut: { point: [0, 0, -2], normal: [0, 0, 1] } })!;
+  // Wound runs along mesh x, so mesh z is the frame's −x: the cut keeps frame x ≤ 2.
+  expect(plane.distanceToPoint(new THREE.Vector3(1, 0, 0))).toBeGreaterThan(0);
+  expect(plane.distanceToPoint(new THREE.Vector3(3, 0, 0))).toBeLessThan(0);
+});
+
+it('reports a good strip fit along the forearm and a poor one across it', async () => {
+  const { placementFit } = await import('./MeshBodyPart');
+  const data = JSON.parse(readFileSync('public/models/forearm.json', 'utf8')) as BodyMeshData;
+  const along = (JSON.parse(readFileSync('public/models/sites.json', 'utf8')) as Record<string, SitePlacement>).forearm;
+  expect(placementFit(data, along).errorMm).toBeLessThan(2);
+  const across = { ...along, direction: [1, 0, 0] as [number, number, number] };
+  expect(placementFit(data, across).errorMm).toBeGreaterThan(2);
 });

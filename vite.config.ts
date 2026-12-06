@@ -13,5 +13,6 @@ export default defineConfig({
     main: fileURLToPath(new URL('./index.html', import.meta.url)),
     trackingEngine: fileURLToPath(new URL('./tracking-engine.html', import.meta.url)),
     tracking: fileURLToPath(new URL('./tracking.html', import.meta.url)),
+    placement: fileURLToPath(new URL('./placement.html', import.meta.url)),
   } } },
 });
