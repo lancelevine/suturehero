@@ -177,6 +177,10 @@ export function wrapUs(positions: ArrayLike<number>, uvs: Float32Array) {
 
 /** Half-width of the hole cut in the body mesh along the wound (8 mm). */
 export const WOUND_HOLE_HALF_WIDTH = 8 / SCENE_MM_PER_UNIT;
+/** The wound band opens only along the wound plus this margin (scene units, 3 mm) at each end, not the whole pad,
+ * so the body's skin stays past the wound ends (an opening there showed as a notch in the outline). */
+const WOUND_HOLE_END_MARGIN = 3 / SCENE_MM_PER_UNIT;
+const WOUND_HOLE_HALF_LENGTH = Math.min(PAD_HALF_LENGTH, woundSpec().halfLength + WOUND_HOLE_END_MARGIN);
 /** Triangles within this margin of the strip are split (scene units) so the hole's edge is fine-grained. */
 const SPLIT_MARGIN = 0.4;
 /** Times the triangles near the strip are split into four. */
@@ -219,7 +223,7 @@ export function splitNearStrip(positions: number[], indices: number[]) {
 export function outsidePadStrip(positions: ArrayLike<number>, indices: ArrayLike<number>, padY: (x: number, z: number) => number = () => Infinity) {
   const x = (v: number) => positions[v * 3];
   const z = (v: number) => positions[v * 3 + 2];
-  const inBand = (v: number) => Math.abs(x(v)) <= WOUND_HOLE_HALF_WIDTH && Math.abs(z(v)) <= PAD_HALF_LENGTH;
+  const inBand = (v: number) => Math.abs(x(v)) <= WOUND_HOLE_HALF_WIDTH && Math.abs(z(v)) <= WOUND_HOLE_HALF_LENGTH;
   const underStrip = (v: number) => Math.abs(x(v)) <= STRIP_HALF_WIDTH && Math.abs(z(v)) <= PAD_HALF_LENGTH;
   const belowPad = (v: number) => positions[v * 3 + 1] <= padY(x(v), z(v));
   const kept: number[] = [];
@@ -330,9 +334,20 @@ export function placedGeometry(data: BodyMeshData, padTop: number, placement: Si
   return { geometry, ridge, field };
 }
 
-/** Planes that keep only |x| ≤ STRIP_HALF_WIDTH of the pad visible. */
-export function stripClippingPlanes() {
-  return [new THREE.Plane(new THREE.Vector3(1, 0, 0), STRIP_HALF_WIDTH), new THREE.Plane(new THREE.Vector3(-1, 0, 0), STRIP_HALF_WIDTH)];
+/** How far the strip's cut sides lean inwards per unit of depth (1 = 45°), so below the skin they stay inside the body. */
+const STRIP_WALL_SLOPE = 1;
+
+/**
+ * Planes that keep only |x| ≤ STRIP_HALF_WIDTH of the pad visible at the skin (y = padTop), narrowing with depth.
+ * Straight-down sides poked out of the body where its skin curves away steeply (a notch in the outline).
+ */
+export function stripClippingPlanes(padTop = 0) {
+  return [1, -1].map((side) => {
+    // Keeps side·x ≤ W − slope·(padTop − y), i.e. −side·x + slope·y + (W − slope·padTop) ≥ 0.
+    const normal = new THREE.Vector3(-side, STRIP_WALL_SLOPE, 0);
+    const length = normal.length();
+    return new THREE.Plane(normal.divideScalar(length), (STRIP_HALF_WIDTH - STRIP_WALL_SLOPE * padTop) / length);
+  });
 }
 
 /** URL of a file in public/models/ (respects the deployed base path). */
@@ -407,7 +422,7 @@ export function mountMeshBody(root: THREE.Object3D, siteId: string, padTop: numb
     const interior = new THREE.Mesh(mesh.geometry, new THREE.MeshBasicMaterial({ color: INTERIOR_COLOR, side: THREE.BackSide, clippingPlanes: cut, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 }));
     interior.name = `${mesh.name}-inside`;
     root.add(cutFace, interior);
-    const planes = stripClippingPlanes();
+    const planes = stripClippingPlanes(padTop);
     root.traverse(object => {
       if (!(object instanceof THREE.Mesh) || object === mesh || object === cutFace || object === interior) return;
       // clipShadows: the hidden part of the pad must not cast a shadow on the body (it showed as a dark band beside the strip).

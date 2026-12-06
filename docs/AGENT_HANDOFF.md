@@ -74,6 +74,10 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-06 — Claude: no outline notch, build 0.399 (Lance)
+
+- The notch was the pad's straight-down cut side poking out where the hand curves away. `stripClippingPlanes(padTop)` now leans the sides in at 45° below the skin (`STRIP_WALL_SLOPE`). The wound-band opening in the body now stops 3 mm past the wound ends (`WOUND_HOLE_HALF_LENGTH`), not at the pad ends. Checked: tsc, scene + fileSize tests, hand close-up.
+
 ### 2026-12-06 — Claude: no stepped hole rim with the skin field, build 0.398 (Lance: jaggedness)
 
 - With `skinShape=field`, `placedGeometry` removes only wound-band triangles (the strip lies on the skin), and the body material gets a polygon offset so the pad draws on top. The stepped rim along the strip edges is gone; a small notch remains where the wound band meets the outline at the wound's far end. Checked: tsc, scene + fileSize tests, hand close-up.

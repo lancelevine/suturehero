@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.399 — No notch in the hand's outline
+
+- The practice strip's cut sides now lean inwards below the skin, so they stay inside the hand where its skin curves away, and the small notch in the outline beside the wound is gone. The body also keeps its skin past the wound's ends.
+
 ## Build 0.398 — Smooth skin outline round the practice strip
 
 - On the hand (and other body models with the measured skin shape), the body keeps its own skin under the practice strip and only opens along the wound, so the jagged, stepped outline beside the strip is gone.
