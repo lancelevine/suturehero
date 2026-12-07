@@ -1,0 +1,45 @@
+import { describe, expect, it } from 'vitest';
+import { chartForLayout, STRAIGHT_CHART } from './woundChart';
+import { generateWound, type WoundLayout } from './woundLayout';
+
+describe('woundChart', () => {
+  it('is the identity for the straight wound', () => {
+    expect(STRAIGHT_CHART.toWound(0.3, -0.7)).toEqual({ u: 0.3, v: -0.7, limb: 0 });
+    expect(STRAIGHT_CHART.toWorld(0.3, -0.7)).toEqual({ x: 0.3, z: -0.7 });
+  });
+  it('matches x and z for a straight generated cut along z', () => {
+    const line: WoundLayout = { kind: 'jagged', seed: 0, limbs: [{ points: [[0, -27], [0, 27]] }] };
+    const chart = chartForLayout(line, 27);
+    const p = chart.toWound(0.2, 0.5);
+    expect(p.u).toBeCloseTo(0.2, 9);
+    expect(p.v).toBeCloseTo(0.5, 9);
+    expect(chart.toWound(-0.2, 0.5).u).toBeCloseTo(-0.2, 9);
+  });
+  it('round-trips points near a curved cut and keeps u as the distance across it', () => {
+    const chart = chartForLayout(generateWound('curved', 5), 27);
+    for (const [x, z] of [[0.1, 0], [-0.15, 0.4], [0.05, -0.6]]) {
+      const w = chart.toWound(x, z);
+      const back = chart.toWorld(w.u, w.v);
+      expect(back.x).toBeCloseTo(x, 3);
+      expect(back.z).toBeCloseTo(z, 3);
+    }
+  });
+  it('lays stellate limbs end to end along v and tells the sides of a limb apart', () => {
+    const layout = generateWound('stellate', 4);
+    const chart = chartForLayout(layout, 27);
+    const [px, pz] = layout.limbs[1].points[10].map((value) => value / 27);
+    const [qx, qz] = layout.limbs[1].points[11].map((value) => value / 27);
+    const nx = qz - pz;
+    const nz = -(qx - px);
+    const length = Math.hypot(nx, nz);
+    // From the middle of a segment, so both sides project onto the same point of the cut.
+    const mx = (px + qx) / 2;
+    const mz = (pz + qz) / 2;
+    const right = chart.toWound(mx + (nx / length) * 0.01, mz + (nz / length) * 0.01);
+    const left = chart.toWound(mx - (nx / length) * 0.01, mz - (nz / length) * 0.01);
+    expect(right.limb).toBe(1);
+    expect(right.u).toBeGreaterThan(0);
+    expect(left.u).toBeLessThan(0);
+    expect(Math.abs(right.v - left.v)).toBeLessThan(1e-6);
+  });
+});
