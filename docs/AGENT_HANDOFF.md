@@ -75,6 +75,11 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-07 — Claude — build 0.422: view tools menu, clamp jaws (Lance's answers)
+- Lance: keep the four fixed cases for now; notes read fine; collapsible view-tools menu; clamp jaws shorter/wider.
+- New `src/ui/viewToolsToggle.ts` (+dom test), mounted in `WorkspaceLayout.ts`; storage key `suturehero.viewToolsOpen.v1`; CSS in `workspace.css` (toggle shown and tools folded only in the ≤760 px container). `AclandClamp.ts`: jaw widths 0.32/0.2, reach 0.75 × radius, body 0.36.
+- Browser checks at 1440 px have a medium-width scene, so `check-sandbox`, `check-knot` and `check-demo` now open the view tools via that storage key before loading. Ran: check-sandbox, check-practice-setup, check-guided-thread, check-layout, check-knot (pass). check-demo (12 min, not in CI) not run.
+
 ### 2026-12-07 — Claude — build 0.421: medium-width scene layout
 - `src/ui/workspace.css`: new `@container (max-width:760px)` block (scene tag hidden, `.workspace-view-tools` as a bottom strip, smaller challenge card at top 104px). Checked by screenshot (microsurgery artery at a 1400×900 window, scene ~577 px) and `check-layout`.
 

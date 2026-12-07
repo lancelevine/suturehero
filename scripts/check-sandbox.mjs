@@ -8,6 +8,8 @@ const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH??'
 try{
   const page=await browser.newPage({viewport:{width:1440,height:1000}}),errors=[];
   page.on('pageerror',e=>errors.push(e.message));
+  // The scene is medium width here, so the view buttons are folded away (ui/viewToolsToggle.ts): start with them open.
+  await page.addInitScript(()=>{try{localStorage.setItem('suturehero.viewToolsOpen.v1','1');}catch{}});
   await page.goto(process.env.SUTURE_TEST_URL??'http://127.0.0.1:5173/',{waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>window.__sutureHeroSandbox,{},{timeout:20000});
   // Drive the needle driver (holding the needle) about the needle's curve centre, one step per frame, like a real wrist turn.

@@ -13,15 +13,15 @@ const BAR_COLOR = 0xb8bcc2;
 /** Distance from each vessel's cut end to its clamp (scene units). */
 const CLAMP_INSET = 0.55;
 /** Jaw width along the vessel at the body and at the tip (scene units). */
-const JAW_WIDTH_BACK = 0.24;
-const JAW_WIDTH_TIP = 0.13;
+const JAW_WIDTH_BACK = 0.32;
+const JAW_WIDTH_TIP = 0.2;
 /** Jaw thickness (scene units). */
 const JAW_THICKNESS = 0.07;
 /** Jaw reach past the vessel's far side, and body depth behind the vessel, × the vessel's outer radius. */
-const JAW_REACH = 1.25;
+const JAW_REACH = 0.75;
 const BODY_DEPTH = 0.9;
 /** Body: wider than the jaws along the vessel, and taller (scene units). */
-const BODY_WIDTH = 0.3;
+const BODY_WIDTH = 0.36;
 const BODY_RISE = 0.12;
 const BAR_RADIUS = 0.028;
 /** Bar beyond each clamp body, and its flattened end (scene units). */

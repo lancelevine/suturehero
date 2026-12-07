@@ -4,6 +4,8 @@ import { chromium } from 'playwright-core';
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH ?? '/usr/bin/chromium',headless:true,args:['--no-sandbox','--enable-unsafe-swiftshader','--disable-dev-shm-usage']});
 try {
   const page=await browser.newPage({viewport:{width:1440,height:900}}); const errors=[]; page.on('pageerror',e=>errors.push(e.message));
+  // Medium-width scene: the view buttons are folded away (ui/viewToolsToggle.ts); start with them open.
+  await page.addInitScript(()=>{try{localStorage.setItem('suturehero.viewToolsOpen.v1','1');}catch{}});
   // Since build 0.160 the practice opens in the Sandbox (button: Start guided exercise); load the standard PS-2 so it does not reload with it (0.163).
   await page.goto(new URL('?needle=ps2',process.env.SUTURE_TEST_URL ?? 'http://127.0.0.1:5173/').href,{waitUntil:'domcontentloaded'});
   if(process.env.SUTURE_TEST_COURSE){await page.locator('#workspace-session-review').evaluate(e=>e.open=true);await page.locator('#start-course').click();assert.match(await page.locator('#course-status').innerText(),/Stitch 1 \/ 3/);assert.equal(await page.locator('#next-stitch').isDisabled(),true);}

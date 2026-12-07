@@ -5,6 +5,8 @@ import {chromium} from 'playwright-core';
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH??'/usr/bin/chromium',headless:true,args:['--no-sandbox','--enable-unsafe-swiftshader','--disable-dev-shm-usage']});
 try{
   const page=await browser.newPage({viewport:{width:1440,height:950}}),errors=[];
+  // Medium-width scene: the view buttons are folded away (ui/viewToolsToggle.ts); start with them open.
+  await page.addInitScript(()=>{try{localStorage.setItem('suturehero.viewToolsOpen.v1','1');}catch{}});
   page.on('pageerror',e=>errors.push(e.message));
   if(process.env.SUTURE_DEMO_TRACE)page.on('console',m=>{if(m.text().startsWith('DEMO '))console.log(m.text());});
   await page.goto(process.env.SUTURE_TEST_URL??'http://127.0.0.1:5173/',{waitUntil:'domcontentloaded'});

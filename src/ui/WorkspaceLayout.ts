@@ -1,3 +1,4 @@
+import {mountViewToolsToggle} from './viewToolsToggle';
 /** Reorganize existing practice controls without replacing their IDs or gameplay handlers. */
 export function mountWorkspaceLayout(app:HTMLElement){
  document.body.classList.add('workspace-first');
@@ -27,6 +28,8 @@ export function mountWorkspaceLayout(app:HTMLElement){
  side.innerHTML='<div class="workspace-drawer-bar"><span class="workspace-side-title"></span><button type="button" id="close-side-panel" aria-label="Close panel">✕</button></div><div class="workspace-side-body"></div>';
  stage.append(visual,calibration,side);
  const viewTools=document.createElement('div');viewTools.className='workspace-view-tools';const resetNeedle=document.createElement('button');resetNeedle.id='reset-needle';resetNeedle.type='button';resetNeedle.textContent='Reset needle';resetNeedle.title='Put the needle back at its starting point (Sandbox)';const undoPass=document.createElement('button');undoPass.id='undo-pass';undoPass.type='button';undoPass.textContent='Undo pass';undoPass.title='Take back the last needle pass or tear (Sandbox)';const replay=document.createElement('button');replay.id='replay';replay.type='button';replay.textContent='Replay ½×';replay.title='Play the last 12 s back in slow motion with the instrument tip paths (Sandbox); click again to stop';viewTools.append(workspace.querySelector('#close-up')!,workspace.querySelector('#camera')!,resetNeedle,undoPass,replay);viewport.append(viewTools);
+ // Medium-width scene: the view buttons fold away behind one button (ui/viewToolsToggle.ts).
+ mountViewToolsToggle(viewTools,viewport,(()=>{try{return localStorage;}catch{return null;}})());
  const heading=workspace.querySelector<HTMLElement>('.scene-heading')!;heading.classList.add('workspace-scene-title');viewport.append(heading);
  const setup=workspace.querySelector<HTMLElement>('.practice-setup')!;
  const sideBody=side.querySelector<HTMLElement>('.workspace-side-body')!;

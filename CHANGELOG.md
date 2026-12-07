@@ -5,6 +5,11 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.422 — View tools menu; stubbier clamp jaws
+
+- In a medium-width scene (520–760 px) the view buttons (reset view, demo, replay, vessel turns, …) fold away behind one "View tools" button at the bottom right, so the vessel is clear; the choice is remembered. Wider scenes are unchanged.
+- Acland clamp jaws are shorter and wider, closer to the real clamp.
+
 ## Build 0.421 — Scene controls no longer cover the vessel
 
 - When the 3D scene is medium width (520–760 px, e.g. beside the camera panel on a laptop): the view buttons sit in a low strip along the bottom instead of a tall block over the microsurgery vessel gap; the scene tag that sat under the timer is hidden (the title says the same); the challenge card is smaller and sits below the camera badge, clear of the forceps tip.
