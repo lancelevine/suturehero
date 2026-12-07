@@ -75,6 +75,9 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-07 — Claude — build 0.428: buried stitch holes and dermal bites
+- `FreeNeedlePass.holes()` / undo skip wall entry/exit points (no skin puncture). `PracticeSession.tieFreePass`: for a buried stitch, each side's dermal bite comes from either of the two passes (`freePassBites`), so `WoundApproximation` has support on both sides. Tear rents for torn wall bites are still drawn at the skin (kept: undo pops rents with torn passes). Tests: FreeNeedlePass, tissue, PracticeSession; tsc.
+
 ### 2026-12-07 — Claude — build 0.427: buried stitch knot anchors
 - `gameplay/buriedDermal.ts` `buriedKnotAnchors`: with `buriedStitch=1` and the last two passes complete wall bites, `PracticeSession.tieFreePass` ties between the first bite's entry and the second's exit. Unchanged otherwise. Test added; tsc, buriedDermal and PracticeSession tests. Known gaps (self-review of 0.426–0.427): the thread path still uses only the last bite's tract for dermal bites; puncture marks and tear rents for wall bites are drawn at points inside the wound; multi-layer scoring not done.
 

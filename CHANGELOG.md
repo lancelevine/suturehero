@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.428 — Buried stitch: no skin holes, dermal hold from both bites
+
+- `?buriedStitch=1`: bites through the wound wall no longer leave puncture marks on the skin, and tying a buried stitch takes the dermal hold on each side from its own bite, so the wound closes.
+
 ## Build 0.427 — Buried stitch knot ties deep
 
 - `?buriedStitch=1`: tying after two wall bites anchors the knot between the two deep ends (first bite's entry, second bite's exit), so it sits at the bottom of the wound instead of at the skin. Approximate.

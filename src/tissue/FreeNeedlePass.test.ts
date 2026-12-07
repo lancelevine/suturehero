@@ -203,6 +203,10 @@ describe('tissue shape, jitter, skin tears and undo', () => {
     expect(r.crossesWound).toBe(false);
     expect(r.entry.x).toBeCloseTo(halfGap, 1);
     expect(r.exit!.y).toBeGreaterThan(r.entry.y + 0.3);
+    // Through the wound wall: no puncture in the skin surface, also after an undo.
+    expect(on.holes()).toHaveLength(0);
+    on.undoLast();
+    expect(on.holes()).toHaveLength(0);
   });
 
   it('reports the entry angle to the surface (a 3/8 needle entering on a circle ≈ 60°)', () => {

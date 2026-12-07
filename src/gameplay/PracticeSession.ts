@@ -169,7 +169,10 @@ export class PracticeSession {
     const limb=activeChart().toWound((knotEntry.x+knotExit.x)/2,(knotEntry.z+knotExit.z)/2).limb;
     this.sandboxStitchZ=(this.inWound(knotEntry,limb).z+this.inWound(knotExit,limb).z)/2;
     this.freeKnot.entry.copy(this.tissuePoint(knotEntry));this.freeKnot.exit.copy(this.tissuePoint(knotExit));
-    this.wound.setDermalBites(...freePassBites(pass.tract,p=>this.inWound(p,limb)));
+    // A buried stitch holds the dermis on each side with its own bite: take each side's bite from either pass.
+    const bitesOf=(tract:typeof pass.tract)=>freePassBites(tract,p=>this.inWound(p,limb));
+    const own=bitesOf(pass.tract),other=buried?bitesOf(this.freePass.passes[this.freePass.passes.length-2].tract):[null,null];
+    this.wound.setDermalBites(own[0]??other[0],own[1]??other[1]);
     this.freeKnot.configureTissue?.(this.knotTissue);this.freeKnot.begin(this.instruments,'auto');this.freeFromPass=true;this.freeReleaseTime=0;this.freeLockClosure=null;this.freeSeatedThrows=0;
     return true;
   }

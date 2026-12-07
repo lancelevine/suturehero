@@ -476,8 +476,9 @@ export class FreeNeedlePass {
       const undone = this.passes.pop()!;
       this.undonePasses++;
       // Needle holes that last (tissue/punctureHoles.ts): the punctures stay after an undo.
-      this.undoneHoles.push(undone.entry.clone());
-      if (undone.exit) this.undoneHoles.push(undone.exit.clone());
+      // Buried bites (entryWall/exitWall) go in and out through the wound wall: no hole in the skin there.
+      if (!undone.entryWall) this.undoneHoles.push(undone.entry.clone());
+      if (undone.exit && !undone.exitWall) this.undoneHoles.push(undone.exit.clone());
     }
     return true;
   }
@@ -491,8 +492,8 @@ export class FreeNeedlePass {
   holes(): THREE.Vector3[] {
     const holes = [...this.undoneHoles];
     for (const record of [...this.passes, ...this.torn]) {
-      holes.push(record.entry);
-      if (record.exit) holes.push(record.exit);
+      if (!record.entryWall) holes.push(record.entry);
+      if (record.exit && !record.exitWall) holes.push(record.exit);
     }
     return holes;
   }
