@@ -75,6 +75,9 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-07 — Claude — build 0.429: multi-layer closure (placement)
+- New `gameplay/multiLayerClosure.ts` (`multiLayerSummary`, `describeMultiLayer`, `SUPPORT_RANGE_MM` 8) + test; appended to the buried note in `ui/woundExercises.ts` (position along the wound from `activeChart().toWound().v`). Scores order and placement only; tension sharing between layers is not modelled (would need stitch-to-stitch coupling in `WoundApproximation`). METRICS regenerated. Checked: tsc, new test, ui and docs tests.
+
 ### 2026-12-07 — Claude — build 0.428: buried stitch holes and dermal bites
 - `FreeNeedlePass.holes()` / undo skip wall entry/exit points (no skin puncture). `PracticeSession.tieFreePass`: for a buried stitch, each side's dermal bite comes from either of the two passes (`freePassBites`), so `WoundApproximation` has support on both sides. Tear rents for torn wall bites are still drawn at the skin (kept: undo pops rents with torn passes). Tests: FreeNeedlePass, tissue, PracticeSession; tsc.
 

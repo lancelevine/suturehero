@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.429 — Multi-layer closure feedback
+
+- `?buriedStitch=1`: the note now also counts buried and skin stitches, checks the deep layer went in first, and how many skin stitches sit over a buried stitch (within 8 mm along the wound). Placement only: the tension the deep layer takes off the skin is not simulated.
+
 ## Build 0.428 — Buried stitch: no skin holes, dermal hold from both bites
 
 - `?buriedStitch=1`: bites through the wound wall no longer leave puncture marks on the skin, and tying a buried stitch takes the dermal hold on each side from its own bite, so the wound closes.

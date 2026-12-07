@@ -8,7 +8,7 @@ simulator, not a validated benchmark, unless a line says otherwise. Distances ar
 millimetres in the simulator (27 mm per scene unit for skin; ~2.5 mm per unit under the microscope).
 Never treat these numbers as clinical assessments.
 
-90 metrics.
+91 metrics.
 
 ## airKnot
 
@@ -358,6 +358,16 @@ Tuning values (illustrative):
 - `DRIFT_Z` = 0.11
 - `PERIOD_X` = 9
 - `PERIOD_Z` = 13
+
+## multiLayerClosure
+
+Source: `src/gameplay/multiLayerClosure.ts`
+
+Multi-layer closure (roadmap, first version 2026-12-07, with `?buriedStitch=1`): buried dermal stitches first, then the skin layer over them. Scored from the order and placement of the passes only: whether every buried stitch came before the first skin stitch, and how many skin stitches have a buried stitch within SUPPORT_RANGE_MM along the wound under them. The tension the deep layer takes off the skin is NOT simulated; this is placement feedback, approximate and not validated.
+
+Tuning values (illustrative):
+
+- `SUPPORT_RANGE_MM` = 8
 
 ## needleBreak
 

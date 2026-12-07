@@ -27,6 +27,8 @@ import { SKIN_SURFACE_Y } from '../tissue/FreeNeedlePass';
 import { woundCase } from '../tissue/woundCases';
 import { buriedStitchRequested, describeBuriedStitch, gradeBuriedStitch } from '../gameplay/buriedDermal';
 import { activeWound } from '../tissue/woundGeometry';
+import { activeChart } from '../tissue/woundChart';
+import { describeMultiLayer, multiLayerSummary } from '../gameplay/multiLayerClosure';
 import { describeTipStitch, gradeTipStitch, type PathPoint } from '../gameplay/stellateTipStitch';
 import { tractPoint } from '../tissue/FreeNeedlePass';
 import { mountReloadToggle } from './reloadToggle';
@@ -149,7 +151,11 @@ export function mountWoundExercises({ scene, tissue, session, onSkin }: WoundExe
     buried: () => {
       if (!buriedStitch || !onSkin()) return '';
       const sideOf = (p: { x: number; z: number }) => activeWound()?.(p.x, p.z).side ?? (p.x < 0 ? 'left' : 'right');
-      return describeBuriedStitch(gradeBuriedStitch(session.freePass.passes, sideOf, TISSUE_LAYERS.dermis, SKIN_SURFACE_Y, SCENE_MM_PER_UNIT));
+      const passes = session.freePass.passes;
+      const buried = describeBuriedStitch(gradeBuriedStitch(passes, sideOf, TISSUE_LAYERS.dermis, SKIN_SURFACE_Y, SCENE_MM_PER_UNIT));
+      // Multi-layer closure (gameplay/multiLayerClosure.ts): deep layer first, skin stitches over buried ones.
+      const layers = describeMultiLayer(multiLayerSummary(passes, (p) => activeChart().toWound(p.x, p.z).v * SCENE_MM_PER_UNIT));
+      return layers ? `${buried} · ${layers}` : buried;
     },
     tipStitch: () => {
       if (!onSkin()) return '';
