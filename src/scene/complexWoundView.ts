@@ -90,6 +90,8 @@ const CLOSURE_SAMPLE_MM = 4;
 const CLOSURE_STEP = 0.05;
 /** Closure is looked up every this far along the cut when blending the skin (scene units, ~0.5 mm). */
 const CLOSURE_V_STEP = 0.02;
+/** Closure (0 open … 1 closed) from which the filler skin is drawn: by then the opening is nearly gone, so it fits. */
+const FILLER_CLOSURE = 0.95;
 
 export function mountComplexWound(scene: THREE.Scene, search = location.search, stitches: () => readonly WoundStitch[] = () => [], model?: WoundClosureModel) {
   const layout = woundLayoutRequested(search);
@@ -129,6 +131,7 @@ export function mountComplexWound(scene: THREE.Scene, search = location.search, 
     const wallAlong = alongOf(open.walls.positions);
     let targets: { skin: THREE.BufferGeometry; walls: THREE.BufferGeometry } | null = null;
     let last = '';
+    let blended = () => {};
     const blend = (geometry: THREE.BufferGeometry, from: Float32Array, to: Float32Array, along: Float32Array, closureOf: (v: number) => number) => {
       const position = geometry.getAttribute('position') as THREE.BufferAttribute;
       const out = position.array as Float32Array;
@@ -140,7 +143,7 @@ export function mountComplexWound(scene: THREE.Scene, search = location.search, 
       geometry.computeVertexNormals();
     };
     return {
-      attach(skin: THREE.BufferGeometry, walls: THREE.BufferGeometry) { targets = { skin, walls }; last = ''; },
+      attach(skin: THREE.BufferGeometry, walls: THREE.BufferGeometry, afterBlend: () => void) { targets = { skin, walls }; last = ''; blended = afterBlend; },
       update() {
         if (!targets || !model) return;
         // Closure along the cut, cached per CLOSURE_V_STEP of v (it changes slowly along the cut).
@@ -156,6 +159,7 @@ export function mountComplexWound(scene: THREE.Scene, search = location.search, 
         last = signature;
         blend(targets.skin, open.skin.positions, closed.skin.positions, skinAlong, closureOf);
         blend(targets.walls, open.walls.positions, closed.walls.positions, wallAlong, closureOf);
+        blended();
       },
     };
   };
@@ -168,7 +172,8 @@ export function mountComplexWound(scene: THREE.Scene, search = location.search, 
     builtFor = skinShapeVersion;
     for (const child of [...group.children]) {
       group.remove(child);
-      if (child instanceof THREE.Mesh) { child.geometry.dispose(); (child.material as THREE.Material).dispose(); }
+      // The filler shares the skin's material and attributes: disposed with the skin.
+      if (child instanceof THREE.Mesh && child.name !== 'complex-wound-skin-filler') { child.geometry.dispose(); (child.material as THREE.Material).dispose(); }
     }
     const halfWidth = meshBodyRequested(search) ? Math.min(PAD_HALF_WIDTH, STRIP_HALF_WIDTH) : PAD_HALF_WIDTH;
     const cutWith = (closure: (x: number, z: number) => number) => buildCutSkin({
@@ -211,8 +216,30 @@ export function mountComplexWound(scene: THREE.Scene, search = location.search, 
     const floor = woundFloor(layout, (x, z) => TISSUE_LAYERS.epidermis.top + LIFT - activeSkinDrop(x, z) - CUT_DEPTH);
     const floorMesh = new THREE.Mesh(floor, new THREE.MeshStandardMaterial({ color: new THREE.Color(...WALL_LAYERS[2].color.map((c) => c ** SRGB_GAMMA) as [number, number, number]), roughness: 0.55 }));
     floorMesh.name = 'complex-wound-floor';
-    group.add(skinMesh, wallMesh, floorMesh);
-    if (morph) morph.attach(skin, walls);
+    // Filler: skin triangles left out while open (tissue/cutSkinMesh.ts), shown where the wound is nearly closed.
+    const filler = new THREE.BufferGeometry();
+    for (const name of ['position', 'uv', 'color', 'normal']) filler.setAttribute(name, skin.getAttribute(name));
+    const rest = (closedCut ?? cut).skin.positions;
+    const fillerCentres = Array.from({ length: cut.fillerIndices.length / 3 }, (_, t) => {
+      const corners = [0, 1, 2].map((k) => cut.fillerIndices[t * 3 + k]);
+      return [corners.reduce((sum, i) => sum + rest[i * 3], 0) / 3, corners.reduce((sum, i) => sum + rest[i * 3 + 2], 0) / 3] as const;
+    });
+    const showFiller = () => {
+      const closureOf = unified ? (x: number, z: number) => model!.closureAt(x, z) : closureAt;
+      const shown: number[] = [];
+      fillerCentres.forEach(([x, z], t) => {
+        if (closureOf(x, z) >= FILLER_CLOSURE) for (let k = 0; k < 3; k++) shown.push(cut.fillerIndices[t * 3 + k]);
+      });
+      filler.setIndex(shown);
+      // Normals are recomputed on the shared skin geometry after each blend; the filler shares that attribute.
+      filler.setAttribute('normal', skin.getAttribute('normal'));
+    };
+    showFiller();
+    const fillerMesh = new THREE.Mesh(filler, skinMesh.material);
+    fillerMesh.name = 'complex-wound-skin-filler';
+    fillerMesh.receiveShadow = true;
+    group.add(skinMesh, fillerMesh, wallMesh, floorMesh);
+    if (morph) morph.attach(skin, walls, showFiller);
     if (meshBodyRequested(search)) {
       // Straight sides: the cut skin is a thin surface, and a sloped side would clip it where the body's skin drops.
       const planes = stripClippingPlanes(TISSUE_LAYERS.epidermis.top, 0);

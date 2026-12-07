@@ -91,4 +91,20 @@ describe('cutSkinMesh', () => {
       expect(longest, `stellate ${seed}`).toBeLessThan(0.15);
     }
   });
+  it('covers the whole strip once closed, counting the filler triangles (no holes)', () => {
+    // Without the filler, a closed stellate 4 lacked ~0.016 square units (~12 mm²) round its centre.
+    for (const [kind, seed] of [['stellate', 4], ['stellate', 9], ['jagged', 3], ['curved', 5]] as const) {
+      const { skin, fillerIndices } = buildCutSkin({ halfWidth: 1.2, halfLength: 1.6, limbs: layoutLimbs(generateWound(kind, seed), 27) as [number, number][][], surfaceY: () => 0.4, depth: 0.2, layers, gapeShape: gapeShapeFor(kind), closureAt: () => 1 });
+      const p = skin.positions;
+      let area = 0;
+      for (const ix of [skin.indices, fillerIndices]) {
+        for (let t = 0; t < ix.length; t += 3) {
+          const [a, b, c] = [ix[t], ix[t + 1], ix[t + 2]];
+          area += ((p[b * 3 + 2] - p[a * 3 + 2]) * (p[c * 3] - p[a * 3]) - (p[b * 3] - p[a * 3]) * (p[c * 3 + 2] - p[a * 3 + 2])) / 2;
+        }
+      }
+      // Before the fold fix (build 0.413) the closed stellate lacked 0.0009 (triangles turned over at rest).
+      expect(2.4 * 3.2 - area, `${kind} ${seed}`).toBeLessThan(0.001);
+    }
+  });
 });

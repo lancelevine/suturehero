@@ -45,6 +45,12 @@ export interface CutSkinOptions {
 export interface CutSkinGeometry {
   /** Skin surface: positions, uvs (x, z mapped over the strip), triangle indices. */
   skin: { positions: Float32Array; uvs: Float32Array; indices: Uint32Array };
+  /**
+   * Triangles left out of the skin because they misbehave while the wound is open (slivers along a cut, triangles
+   * across it). They are whole skin once it is closed, so a view shows them only where the wound is (nearly) closed;
+   * otherwise a closed wound has small holes. Same vertices as `skin`.
+   */
+  fillerIndices: Uint32Array;
   /** Walls of the cut: positions, vertex colours, triangle indices. */
   walls: { positions: Float32Array; colors: Float32Array; indices: Uint32Array };
   /** Number of grid points that were split along the cut. */
@@ -242,6 +248,8 @@ export function buildCutSkin(options: CutSkinOptions): CutSkinGeometry {
     return index;
   };
   const splitPoints = new Set<number>();
+  const fillerIndices: number[] = [];
+  const pendingFiller: (() => void)[] = [];
   const triangle = (a: number, b: number, c: number) => {
     const cx = (base[a].x + base[b].x + base[c].x) / 3;
     const cz = (base[a].z + base[b].z + base[c].z) / 3;
@@ -252,12 +260,17 @@ export function buildCutSkin(options: CutSkinOptions): CutSkinGeometry {
     // Snapping corners onto a jagged cut can turn a thin triangle over; it overlaps its neighbours, so leave it out.
     const restArea = (base[b].z - base[a].z) * (base[c].x - base[a].x) - (base[b].x - base[a].x) * (base[c].z - base[a].z);
     if (restArea <= 0) return;
-    // A triangle with every corner on the cut is a sliver along the cut line: it covers no skin and turns over when the gape opens.
-    if (base[a].onCut && base[b].onCut && base[c].onCut) return;
+    // A triangle with every corner on the cut is a sliver along the cut line: it turns over when the gape opens.
+    // Near a stellate centre such a triangle joins two limbs and is real skin: kept as filler for the closed wound.
+    // (Its vertices are made after the skin's, so a shared cut point moves as the skin triangle using it.)
+    const filler = (): void => {
+      pendingFiller.push(() => fillerIndices.push(...[a, b, c].map((i) => vertexFor(i, base[i].onCut ? key : 'all', cx, cz))));
+    };
+    if (base[a].onCut && base[b].onCut && base[c].onCut) return filler();
     // Also a triangle with a corner on the cut whose other corners lie on different sides: it would stretch across.
     if (near && !near.atEnd && near.distance < step) {
       const keys = new Set([a, b, c].filter((i) => !base[i].onCut).map((i) => sideKey(near, base[i].x, base[i].z)));
-      if (keys.size > 1) return;
+      if (keys.size > 1) return filler();
     }
     const ids = [a, b, c].map((i) => {
       if (base[i].onCut) splitPoints.add(i);
@@ -277,6 +290,7 @@ export function buildCutSkin(options: CutSkinOptions): CutSkinGeometry {
     }
   }
 
+  for (const make of pendingFiller) make();
   unfold(positions, uvs, indices, rest, onCutVertex, (x, z) => [surfaceY(x, z), ...(options.uvAt ? options.uvAt(x, z) : [(x + halfWidth) / (2 * halfWidth), (z + halfLength) / (2 * halfLength)])]);
 
   // Walls: skin edges along the cut (an edge between two split points used by only one triangle).
@@ -322,6 +336,7 @@ export function buildCutSkin(options: CutSkinOptions): CutSkinGeometry {
   }
   return {
     skin: { positions: Float32Array.from(positions), uvs: Float32Array.from(uvs), indices: Uint32Array.from(indices) },
+    fillerIndices: Uint32Array.from(fillerIndices),
     walls: { positions: Float32Array.from(wallPositions), colors: Float32Array.from(wallColors), indices: Uint32Array.from(wallIndices) },
     splitCount: splitPoints.size,
   };

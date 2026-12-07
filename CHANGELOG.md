@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.416 — No holes in a closed stellate centre
+
+- Small skin triangles that were left out to stop dark specks (0.414) are now drawn again where the wound is nearly closed (closure 95 % or more), so a stitched stellate centre has no holes showing the fat underneath. While open they stay hidden, so the specks and spikes do not come back.
+
 ## Build 0.415 — Smoother flaps round a stellate centre
 
 - The skin flaps round a stellate centre now pull back as smooth shapes instead of fans of long, spiky triangles. Each limb still pushes the skin away, but where several limbs push at once the combined pull is capped at the strongest single one. The centre still opens wider than the limb tips. Illustrative, not measured.
