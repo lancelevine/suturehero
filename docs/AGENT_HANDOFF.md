@@ -77,6 +77,10 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-07 — Claude — Split: scene heading
+
+- New `ui/sceneHeading.ts` (+ dom test): scene heading and toolbar mode label from the loop. Behaviour unchanged (no build bump); main.ts limit lowered. tsc (run last), fileSize pass. Previous deploy (test-type fix) succeeded.
+
 ### 2026-12-07 — Claude — Fix failed deploy + self-review of the loop split
 
 - Deploy of 5291f50 failed at `tsc`: the new `StrandBreaks` test's fake strand type did not match (tsc was run before the test was written). Test typed; tsc passes.
