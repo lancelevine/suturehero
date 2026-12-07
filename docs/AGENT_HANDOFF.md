@@ -77,6 +77,9 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-07 — Claude — build 0.434: flip clamp button on the scene (Lance)
+- Lance asked for a button to flip the clamp to the back wall. The flip existed ("Flip vessel") but was folded into View tools. `ui/vesselAnastomosis.ts`: renamed "Flip clamp · back wall", appended to `#viewport` with class `flip-clamp-button` (CSS in `ui/workspace.css`, bottom centre); same flip blockers. Checked: tsc, vesselAnastomosis dom test, check-layout, screenshot after flipping.
+
 ### 2026-12-07 — Claude — build 0.433: clamp squeezes the vessel (Lance)
 - Lance: the Acland clamp did not squeeze the vessels and could sit further from the anastomosis. New `tissue/clampPinch.ts` (`CLAMP_INSET` 0.75, was 0.55; `CLAMP_PINCH` 0.55; `pinchAt`, `pinchVessel`) + test. `ArteryTissue` flattens the outer wall and lumen under the jaws (not the nerve); `AclandClamp` closes the jaws to the squeezed height (per end with `vesselMismatch`). Checked: tsc, clampPinch and AclandClamp tests, check-practice-setup, screenshot.
 

@@ -23,14 +23,14 @@ it('turns, saves a stitch, runs the patency test and resets', () => {
   knot.add(new THREE.Mesh(new THREE.BoxGeometry(0.01, 0.01, 0.01)));
   const anastomosis = mountVesselAnastomosis({ getSession: () => session, vesselParts: [], profile: () => microProfile('artery'), knotRoot: () => knot, resetCourseTools: () => resets++, host });
   const buttons = Object.fromEntries(Array.from(host.querySelectorAll('button')).map((b) => [b.textContent, b]));
-  expect(Object.keys(buttons).sort()).toEqual(['Flip vessel', 'Patency test', 'Save stitch & turn', 'Turn vessel 45°']);
+  expect(Object.keys(buttons).sort()).toEqual(['Flip clamp · back wall', 'Patency test', 'Save stitch & turn', 'Turn vessel 45°']);
   anastomosis.reset(true);
-  expect(buttons['Flip vessel'].hidden).toBe(false);
+  expect(buttons['Flip clamp · back wall'].hidden).toBe(false);
 
   buttons['Turn vessel 45°'].click();
   expect(anastomosis.frame.angle).toBeCloseTo(Math.PI / 4);
   (session.pass as { phase: string }).phase = 'passing';
-  buttons['Flip vessel'].click();
+  buttons['Flip clamp · back wall'].click();
   expect(anastomosis.flipWarning().text).not.toBe('');
   expect(anastomosis.frame.angle).toBeCloseTo(Math.PI / 4);
   (session.pass as { phase: string }).phase = 'idle';

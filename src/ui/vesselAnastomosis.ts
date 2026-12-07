@@ -63,10 +63,11 @@ export function mountVesselAnastomosis(deps: VesselAnastomosisDeps) {
   const goal = () => suggestedStitchCount(diameterMm());
 
   // Turn / flip the vessel: the next stitch site comes to the top, as with the double clamp.
+  const FLIP_LABEL = 'Flip clamp · back wall';
   const turnButtons: HTMLButtonElement[] = (
     [
       ['Turn vessel 45°', Math.PI / 4],
-      ['Flip vessel', Math.PI],
+      [FLIP_LABEL, Math.PI],
     ] as const
   ).map(([label, turn]) => {
     const button = makeButton(label);
@@ -79,7 +80,13 @@ export function mountVesselAnastomosis(deps: VesselAnastomosisDeps) {
       }
       frame.turnBy(turn);
     });
-    host?.prepend(button);
+    // The flip (Lance 2026-12-07) sits on the scene itself, not in the folded View tools menu, so it is easy to find.
+    const scene = turn === Math.PI ? host?.closest('#viewport') : null;
+    if (scene) {
+      button.classList.add('flip-clamp-button');
+      button.title = 'Turn the double clamp over to expose the back wall';
+      scene.append(button);
+    } else host?.prepend(button);
     return button;
   });
 

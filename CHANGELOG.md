@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.434 — Flip clamp button on the scene
+
+- "Flip clamp · back wall" now sits on the microsurgery scene (bottom centre) instead of inside the View tools menu; it turns the double clamp and vessel over to expose the back wall, as Flip vessel did.
+
 ## Build 0.433 — Acland clamp squeezes the vessel
 
 - The clamp jaws now close onto each vessel end and flatten it under them (to about half its height), and both clamps sit further from the anastomosis (0.75 instead of 0.55 scene units from the cut end). Visual only.

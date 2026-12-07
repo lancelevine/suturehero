@@ -126,3 +126,6 @@
 .workspace-first .practice-hud .hud-challenge{top:104px;width:170px;padding:8px 10px}
 .workspace-first .practice-hud .hud-challenge ul{font-size:11px;gap:3px}
 }
+
+/* Flip the double clamp to the back wall (ui/vesselAnastomosis.ts): always on the scene in microsurgery, bottom centre. */
+.workspace-first #viewport .flip-clamp-button{position:absolute;left:50%;transform:translateX(-50%);bottom:34px;z-index:4;font-size:11px;padding:6px 12px;background:#1d6b4fd9;color:#fff;border:1px solid #3fae7e;border-radius:999px}
