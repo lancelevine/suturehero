@@ -14,6 +14,7 @@ import {pointTearFactor} from '../tissue/needlePoint';
 import {curvatureFor,skinDrop} from '../tissue/siteCurvature';
 import {activeWound} from '../tissue/woundGeometry';
 import {activeChart,deformThroughChart} from '../tissue/woundChart';
+import {gripThroughChart} from '../tissue/woundChartGrip';
 import {complexSkinSurface} from '../tissue/freeSkinSurface';
 import {threadStiffRequested} from '../suture/threadStiffness';
 import {memoryShare,sutureMemoryRequested} from '../suture/sutureMemory';
@@ -215,7 +216,7 @@ export class PracticeSession {
     const forceps=this.instruments.find(t=>t.kind==='forceps');if(!forceps)return;
     forceps.root.updateWorldMatrix(true,false);
     const guidedSite=this.preparingEdge||this.pass.phase==='passing';
-    this.eversion.update({jaw:forceps.root.localToWorld(new THREE.Vector3(0,0,0.05)),rotation:forceps.root.getWorldQuaternion(new THREE.Quaternion()),openness:forceps.openness},dt,allowGrasp && this.grasp?.holder!==forceps && (guidedSite||!this.grasp?.findGrip(forceps,this.pass.phase==='complete')),guidedSite);
+    this.eversion.update(this.gripInWound(forceps.root.localToWorld(new THREE.Vector3(0,0,0.05)),forceps.root.getWorldQuaternion(new THREE.Quaternion()),forceps.openness),dt,allowGrasp && this.grasp?.holder!==forceps && (guidedSite||!this.grasp?.findGrip(forceps,this.pass.phase==='complete')),guidedSite);
     if(this.environment.id==='skin'){this.handlingPeak=Math.max(this.handlingPeak,this.eversion.traction.peakLoad);this.handlingSlips+=this.eversion.slipSerial-this.observedSlipSerial;this.observedSlipSerial=this.eversion.slipSerial;}
     if(this.environment.id==='skin'&&this.eversion.held&&this.eversion.traction.state==='gentle'&&Math.abs(this.eversion.anchor.z)<.45)this.tissueResponse.prepare(this.eversion.anchor.x,this.eversion.angle);
   }
@@ -251,7 +252,7 @@ export class PracticeSession {
     const drop=this.thinSideDrop;
     // Body-site curvature (tissue/siteCurvature.ts, behind ?siteCurvature=1): the surface falls away across the wound.
     const curve=curvatureFor(PRACTICE_SETUP.skin.site?.id);
-    const source={halfGapAt,shapedTopAt:(x:number,z:number)=>this.eversion.deformPoint(this.tissuePoint(new THREE.Vector3(x,top,z))).y-(x<0?drop:0)-skinDrop(x,z,curve)};
+    const source={halfGapAt,shapedTopAt:(x:number,z:number)=>this.evertedTissuePoint(new THREE.Vector3(x,top,z)).y-(x<0?drop:0)-skinDrop(x,z,curve)};
     pass.halfGapAt=halfGapAt;
     // Generated wound (woundShape=…): the needle meets the cut skin around the nearest cut (tissue/woundGeometry.ts).
     const complex=activeWound();pass.woundAt=complex;
@@ -263,6 +264,13 @@ export class PracticeSession {
     const d=deformThroughChart(chart,p,(u,y,v)=>this.straightTissuePoint(new THREE.Vector3(u,y,v)));
     return new THREE.Vector3(d.x,d.y,d.z);
   }
+  /** Tissue deformation plus the forceps' edge lift, both in wound coordinates (EdgeEversion is written for x = 0). */
+  private evertedTissuePoint(p:THREE.Vector3){
+    const d=deformThroughChart(activeChart(),p,(u,y,v)=>this.eversion.deformPoint(this.straightTissuePoint(new THREE.Vector3(u,y,v))));
+    return new THREE.Vector3(d.x,d.y,d.z);
+  }
+  /** The forceps grip in wound coordinates: position through the chart, rotation turned so the local cut runs along z. */
+  private gripInWound(jaw:THREE.Vector3,rotation:THREE.Quaternion,openness:number){return {...gripThroughChart(activeChart(),jaw,rotation),openness};}
   /** World point in wound coordinates (x = across the cut, z = along it); unchanged for the straight wound. */
   private inWound(p:THREE.Vector3){const w=activeChart().toWound(p.x,p.z);return new THREE.Vector3(w.u,p.y,w.v);}
   /**
