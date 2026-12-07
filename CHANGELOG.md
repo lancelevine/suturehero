@@ -5,6 +5,12 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.408 — Stellate wounds open at the centre; any number of limbs
+
+- Stellate wounds now open widest at the centre, where the flaps retract, and narrow to closed at each limb tip (replaces 0.407's uniform widening). Fat shows in the floor of the open centre.
+- Stellate wounds have any number of limbs from 3 to 8 (was 3 to 5), chosen at random with the wound.
+- The skin around a generated wound is pushed back by every nearby limb at once, which removes the dark cracks inside the flaps.
+
 ## Build 0.407 — Stellate flaps spread wider; thinner epidermis in the cut
 
 - Stellate wounds gape 1.8× as wide as a single cut, so the flaps spread apart (illustrative).

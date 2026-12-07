@@ -10,7 +10,7 @@ import { buildCutSkin, layoutLimbs } from '../tissue/cutSkinMesh';
 import { TISSUE_LAYERS } from '../tissue/anatomy';
 import { PAD_HALF_LENGTH, PAD_HALF_WIDTH } from '../tissue/padGeometry';
 import { activeSkinDrop, skinShapeVersion } from '../tissue/siteCurvature';
-import { gapeFactorFor, woundLayoutRequested, type WoundLayout } from '../tissue/woundLayout';
+import { gapeShapeFor, woundLayoutRequested, type WoundLayout } from '../tissue/woundLayout';
 import { SCENE_MM_PER_UNIT } from '../setup/sceneScale';
 import { meshBodyRequested, STRIP_HALF_WIDTH, stripClippingPlanes, TEXTURE_TILE_WIDTH } from './MeshBodyPart';
 
@@ -38,6 +38,43 @@ const WALL_LAYERS = [
 
 /** A completed stitch: where it entered and came out (scene x, z). */
 export interface WoundStitch { entry: { x: number; z: number }; exit: { x: number; z: number } | null; crossesWound: boolean }
+
+/** Floor grid step (scene units) and how far it reaches past the cut lines (scene units, ~5 mm). */
+const FLOOR_STEP = 0.04;
+const FLOOR_MARGIN = 0.18;
+
+/** A grid at the bottom of the cut, covering the wound's extent plus a margin (hidden under the skin elsewhere). */
+function woundFloor(layout: WoundLayout, floorY: (x: number, z: number) => number) {
+  const points = layoutLimbs(layout, SCENE_MM_PER_UNIT).flat();
+  const xs = points.map(([x]) => x);
+  const zs = points.map(([, z]) => z);
+  const minX = Math.min(...xs) - FLOOR_MARGIN;
+  const maxX = Math.max(...xs) + FLOOR_MARGIN;
+  const minZ = Math.min(...zs) - FLOOR_MARGIN;
+  const maxZ = Math.max(...zs) + FLOOR_MARGIN;
+  const columns = Math.max(2, Math.ceil((maxX - minX) / FLOOR_STEP) + 1);
+  const rows = Math.max(2, Math.ceil((maxZ - minZ) / FLOOR_STEP) + 1);
+  const positions: number[] = [];
+  const indices: number[] = [];
+  for (let row = 0; row < rows; row++) {
+    for (let column = 0; column < columns; column++) {
+      const x = minX + ((maxX - minX) * column) / (columns - 1);
+      const z = minZ + ((maxZ - minZ) * row) / (rows - 1);
+      positions.push(x, floorY(x, z), z);
+    }
+  }
+  for (let row = 0; row < rows - 1; row++) {
+    for (let column = 0; column < columns - 1; column++) {
+      const i = row * columns + column;
+      indices.push(i, i + columns, i + 1, i + 1, i + columns, i + columns + 1);
+    }
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geometry.setIndex(indices);
+  geometry.computeVertexNormals();
+  return geometry;
+}
 
 export function mountComplexWound(scene: THREE.Scene, search = location.search, stitches: () => readonly WoundStitch[] = () => []) {
   const layout = woundLayoutRequested(search);
@@ -78,7 +115,7 @@ export function mountComplexWound(scene: THREE.Scene, search = location.search, 
       layers: WALL_LAYERS,
       // Same texture mapping as the pad and the body mesh's skin over the strip, so the skin matches.
       closureAt,
-      gapeScale: gapeFactorFor(layout.kind),
+      gapeShape: gapeShapeFor(layout.kind),
       uvAt: (x, z) => [x / TEXTURE_TILE_WIDTH, (PAD_HALF_LENGTH - z) / (2 * PAD_HALF_LENGTH)],
     });
     const skin = new THREE.BufferGeometry();
@@ -97,11 +134,15 @@ export function mountComplexWound(scene: THREE.Scene, search = location.search, 
     walls.computeVertexNormals();
     const wallMesh = new THREE.Mesh(walls, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, side: THREE.DoubleSide }));
     wallMesh.name = 'complex-wound-walls';
-    group.add(skinMesh, wallMesh);
+    // Floor of the wound: fat at the bottom of the cut, seen where the stellate centre opens wider than its walls.
+    const floor = woundFloor(layout, (x, z) => TISSUE_LAYERS.epidermis.top + LIFT - activeSkinDrop(x, z) - CUT_DEPTH);
+    const floorMesh = new THREE.Mesh(floor, new THREE.MeshStandardMaterial({ color: new THREE.Color(...WALL_LAYERS[2].color.map((c) => c ** SRGB_GAMMA) as [number, number, number]), roughness: 0.55 }));
+    floorMesh.name = 'complex-wound-floor';
+    group.add(skinMesh, wallMesh, floorMesh);
     if (meshBodyRequested(search)) {
       // Straight sides: the cut skin is a thin surface, and a sloped side would clip it where the body's skin drops.
       const planes = stripClippingPlanes(TISSUE_LAYERS.epidermis.top, 0);
-      for (const mesh of [skinMesh, wallMesh]) mesh.material.clippingPlanes = planes;
+      for (const mesh of [skinMesh, wallMesh, floorMesh]) mesh.material.clippingPlanes = planes;
     }
   };
   rebuild();

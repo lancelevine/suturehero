@@ -50,13 +50,15 @@ describe('stitchClosure', () => {
 });
 
 describe('stellate gape', () => {
-  it('spreads stellate flaps further apart than a single cut', async () => {
-    const { STELLATE_GAPE_FACTOR } = await import('./woundLayout');
-    const { gapeAt } = await import('./cutSkinMesh');
+  it('opens widest at the centre, where the flaps retract, and closes at each limb tip', async () => {
+    const { STELLATE_CENTRE_GAPE } = await import('./woundLayout');
+    const { CUT_GAPE_HALF } = await import('./cutSkinMesh');
     const layout = generateWound('stellate', 4);
-    const [mx, mz] = layout.limbs[0].points[10].map((v) => v / 27);
-    const frame = complexWound(layout, 27)(mx + 0.001, mz);
-    expect(STELLATE_GAPE_FACTOR).toBeGreaterThan(1);
-    expect(frame.halfGap).toBeGreaterThan(gapeAt(0.3));
+    const wound = complexWound(layout, 27);
+    const points = layout.limbs[0].points;
+    const at = (i: number) => wound(points[i][0] / 27 + 0.001, points[i][1] / 27).halfGap;
+    expect(at(1)).toBeGreaterThan(CUT_GAPE_HALF * STELLATE_CENTRE_GAPE * 0.9);
+    expect(at(1)).toBeLessThanOrEqual(CUT_GAPE_HALF * STELLATE_CENTRE_GAPE);
+    expect(at(points.length - 3)).toBeLessThan(at(1) * 0.3);
   });
 });

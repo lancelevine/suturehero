@@ -74,6 +74,11 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-07 — Claude — build 0.408: stellate centre opening, 3–8 limbs
+- Lance: the centre should be wider (flaps retract), not the whole limb; limb count arbitrary. `gapeShapeFor(kind)` + `STELLATE_CENTRE_GAPE` 1 (`woundLayout.ts`) replaces 0.407's factor; `STELLATE_LIMB_RANGE` 3–8. `cutSkinMesh`: shared centre is not a free end; pushes summed over all limbs (split copies use their triangle's centre); fat floor mesh in `complexWoundView`.
+- Checks: vitest tissue/scene/gameplay + fileSize (455); screenshots of seeds 4 and 9.
+- Known: some spiky wall triangles at the stellate centre.
+
 ### 2026-12-07 — Claude — build 0.407: stellate spread, 0.4 mm epidermis in cut walls
 - Lance: stellate should spread more; epidermis drawn at 0.4 mm. `STELLATE_GAPE_FACTOR` 1.8 (`woundLayout.ts`, used by `cutSkinMesh` `gapeScale` and `woundGeometry`); `WALL_EPIDERMIS_MM` 0.4 in `complexWoundView.ts` (visual only; physics epidermis still 0.8 mm).
 - Checks: tsc; vitest tissue/scene/gameplay (453) + fileSize; screenshot.

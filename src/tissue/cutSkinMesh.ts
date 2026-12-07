@@ -38,8 +38,8 @@ export interface CutSkinOptions {
   uvAt?: (x: number, z: number) => readonly [number, number];
   /** Closure (0 open … 1 closed) at a point on the cut, where stitches pull the edges together (default open). */
   closureAt?: (x: number, z: number) => number;
-  /** Multiplies the gape (default 1; stellate wounds spread more, tissue/woundLayout.ts). */
-  gapeScale?: number;
+  /** Gape along a limb (fraction of its length → × CUT_GAPE_HALF); default: closed at both ends, widest mid-limb. */
+  gapeShape?: (along: number) => number;
 }
 
 export interface CutSkinGeometry {
@@ -58,7 +58,7 @@ export function layoutLimbs(layout: WoundLayout, mmPerUnit: number) {
 
 interface Nearest { limb: number; distance: number; px: number; pz: number; tx: number; tz: number; along: number; atEnd: boolean }
 
-function nearestOnLimbs(limbs: CutSkinOptions['limbs'], x: number, z: number, lengths: number[]): Nearest {
+function nearestOnLimbs(limbs: CutSkinOptions['limbs'], x: number, z: number, lengths: number[], sharedCentre = false): Nearest {
   let best: Nearest = { limb: -1, distance: Infinity, px: 0, pz: 0, tx: 0, tz: 1, along: 0, atEnd: true };
   limbs.forEach((points, limb) => {
     let travelled = 0;
@@ -74,7 +74,7 @@ function nearestOnLimbs(limbs: CutSkinOptions['limbs'], x: number, z: number, le
       const distance = Math.hypot(x - px, z - pz);
       if (distance < best.distance) {
         const along = (travelled + t * segment) / (lengths[limb] || 1);
-        best = { limb, distance, px, pz, tx: dx / segment, tz: dz / segment, along, atEnd: (i === 1 && t === 0) || (i === points.length - 1 && t === 1) };
+        best = { limb, distance, px, pz, tx: dx / segment, tz: dz / segment, along, atEnd: (!sharedCentre && i === 1 && t === 0) || (i === points.length - 1 && t === 1) };
       }
       travelled += segment;
     }
@@ -102,10 +102,18 @@ export function buildCutSkin(options: CutSkinOptions): CutSkinGeometry {
   const order = limbs.map((points, index) => ({ index, angle: Math.atan2(points[Math.min(3, points.length - 1)][0] - points[0][0], points[Math.min(3, points.length - 1)][1] - points[0][1]) }))
     .sort((a, b) => a.angle - b.angle).map((entry) => entry.index);
   const rank = new Map(order.map((limb, position) => [limb, position]));
+  const sortedAngles = order.map((limb) => { const points = limbs[limb]; const probe = points[Math.min(3, points.length - 1)]; return Math.atan2(probe[0] - points[0][0], probe[1] - points[0][1]); });
   const sideKey = (near: Nearest, x: number, z: number) => {
     const cross = near.tx * (z - near.pz) - near.tz * (x - near.px);
     const left = cross > 0;
     if (!sharedCentre) return `${near.limb}:${left ? 'l' : 'r'}`;
+    // Nearest to the shared centre itself: the wedge is found by the direction from the centre.
+    if (near.along === 0) {
+      const angle = Math.atan2(x - near.px, z - near.pz);
+      let wedge = limbs.length - 1;
+      sortedAngles.forEach((limbAngle, k) => { if (angle >= limbAngle) wedge = k; });
+      return `w${wedge}`;
+    }
     const position = rank.get(near.limb)!;
     // With limbs ordered by angle measured from +z towards +x, the wedge after a limb is on its right (cross < 0).
     return `w${left ? (position - 1 + limbs.length) % limbs.length : position}`;
@@ -120,7 +128,7 @@ export function buildCutSkin(options: CutSkinOptions): CutSkinGeometry {
     for (let column = 0; column < columns; column++) {
       let x = -halfWidth + column * dx;
       let z = -halfLength + row * dz;
-      const near = limbs.length ? nearestOnLimbs(limbs, x, z, lengths) : { limb: -1, distance: Infinity } as Nearest;
+      const near = limbs.length ? nearestOnLimbs(limbs, x, z, lengths, sharedCentre) : { limb: -1, distance: Infinity } as Nearest;
       const onCut = near.distance < SNAP_FRACTION * step && !near.atEnd;
       if (onCut) { x = near.px; z = near.pz; }
       base.push({ x, z, near, onCut });
@@ -131,7 +139,8 @@ export function buildCutSkin(options: CutSkinOptions): CutSkinGeometry {
   const uvs: number[] = [];
   const indices: number[] = [];
   const copies = new Map<string, number>();
-  // Opening: each vertex moves away from its nearest cut, on the side of the triangle using it.
+  // Opening: each vertex moves away from the cuts near it; a split vertex to the side of the triangle using it.
+  /** `sideX`, `sideZ`: for a split point, the centre of the triangle using this copy. */
   const vertexFor = (gridIndex: number, key: string, sideX: number, sideZ: number) => {
     const id = `${gridIndex}|${key}`;
     const existing = copies.get(id);
@@ -139,15 +148,26 @@ export function buildCutSkin(options: CutSkinOptions): CutSkinGeometry {
     const point = base[gridIndex];
     let x = point.x;
     let z = point.z;
-    const near = point.near;
-    if (near.limb >= 0 && near.distance < GAPE_FALLOFF) {
+    // Every limb within reach pushes the skin away from itself, and the pushes add up: continuous across the skin
+    // (no jump where the nearest limb changes), and between two stellate limbs the flap retracts from the centre.
+    limbs.forEach((points, limb) => {
+      const near = nearestOnLimbs([points], point.x, point.z, [lengths[limb]], sharedCentre);
+      if (near.distance >= GAPE_FALLOFF) return;
+      // A split point lies on a cut: each copy moves as the triangle using it (seen from its centre), so the
+      // copies on the two sides part. Other points move by their own position.
+      const fromX = point.onCut ? sideX : point.x;
+      const fromZ = point.onCut ? sideZ : point.z;
+      const nearFrom = point.onCut ? nearestOnLimbs([points], fromX, fromZ, [lengths[limb]], sharedCentre) : near;
+      const dirX = fromX - nearFrom.px;
+      const dirZ = fromZ - nearFrom.pz;
+      const length = Math.hypot(dirX, dirZ);
+      if (length < 1e-9) return;
       const falloff = 1 - near.distance / GAPE_FALLOFF;
-      const length = Math.hypot(sideX, sideZ) || 1;
       const closure = options.closureAt ? Math.min(1, Math.max(0, options.closureAt(near.px, near.pz))) : 0;
-      const push = gapeAt(near.along) * (options.gapeScale ?? 1) * (1 - closure) * falloff * falloff;
-      x += (sideX / length) * push;
-      z += (sideZ / length) * push;
-    }
+      const push = (options.gapeShape ? CUT_GAPE_HALF * options.gapeShape(near.along) : gapeAt(near.along)) * (1 - closure) * falloff * falloff;
+      x += (dirX / length) * push;
+      z += (dirZ / length) * push;
+    });
     const index = positions.length / 3;
     positions.push(x, surfaceY(x, z), z);
     uvs.push(...(options.uvAt ? options.uvAt(x, z) : [(x + halfWidth) / (2 * halfWidth), (z + halfLength) / (2 * halfLength)]));
@@ -158,11 +178,8 @@ export function buildCutSkin(options: CutSkinOptions): CutSkinGeometry {
   const triangle = (a: number, b: number, c: number) => {
     const cx = (base[a].x + base[b].x + base[c].x) / 3;
     const cz = (base[a].z + base[b].z + base[c].z) / 3;
-    const near = limbs.length ? nearestOnLimbs(limbs, cx, cz, lengths) : null;
+    const near = limbs.length ? nearestOnLimbs(limbs, cx, cz, lengths, sharedCentre) : null;
     const key = near && near.distance < GAPE_FALLOFF ? sideKey(near, cx, cz) : 'all';
-    // Direction away from the cut on this triangle's side.
-    const sideX = near ? cx - near.px : 0;
-    const sideZ = near ? cz - near.pz : 0;
     // A triangle that straddles a cut without touching a split point would bridge the gape: leave it out.
     // (Past a limb's end the skin is whole: nothing to leave out there.)
     if (near && !near.atEnd && near.distance < step && ![a, b, c].some((i) => base[i].onCut)) {
@@ -173,8 +190,8 @@ export function buildCutSkin(options: CutSkinOptions): CutSkinGeometry {
       if (base[i].onCut) splitPoints.add(i);
       // Only points on the cut are split; every other point is one shared vertex and moves away from its own
       // nearest cut (so the skin past a limb's end stays whole, with no crack).
-      if (base[i].onCut) return vertexFor(i, key, sideX, sideZ);
-      return vertexFor(i, 'all', base[i].x - base[i].near.px, base[i].z - base[i].near.pz);
+      if (base[i].onCut) return vertexFor(i, key, cx, cz);
+      return vertexFor(i, 'all', 0, 0);
     });
     indices.push(ids[0], ids[1], ids[2]);
   };
@@ -209,7 +226,7 @@ export function buildCutSkin(options: CutSkinOptions): CutSkinGeometry {
     const x = positions[vertex * 3];
     const y = positions[vertex * 3 + 1];
     const z = positions[vertex * 3 + 2];
-    const near = nearestOnLimbs(limbs, x, z, lengths);
+    const near = nearestOnLimbs(limbs, x, z, lengths, sharedCentre);
     const start = wallPositions.length / 3;
     for (let r = 0; r <= WALL_ROWS; r++) {
       const f = r / WALL_ROWS;

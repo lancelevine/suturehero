@@ -5,8 +5,8 @@
  * is from the cut line, and how wide the wound gapes there. Each stitch then works in that frame as if the wound
  * were straight ("locally straight", agreed with Lance 2026-12-06). Gape widths are illustrative.
  */
-import { gapeAt } from './cutSkinMesh';
-import { gapeFactorFor, nearestCut, type WoundLayout } from './woundLayout';
+import { CUT_GAPE_HALF } from './cutSkinMesh';
+import { gapeShapeFor, nearestCut, type WoundLayout } from './woundLayout';
 
 export interface WoundFrame {
   /** Which side of the wound the point is on; two points on different sides are across the wound. */
@@ -41,6 +41,7 @@ export function complexWound(layout: WoundLayout, mmPerUnit: number, closureAt: 
     return Math.atan2(probe[0] - points[0][0], probe[1] - points[0][1]);
   };
   const order = layout.limbs.map((limb, index) => ({ index, angle: angleOf(limb.points) })).sort((a, b) => a.angle - b.angle).map((entry) => entry.index);
+  const gapeShape = gapeShapeFor(layout.kind);
   const rank = new Map(order.map((limb, position) => [limb, position]));
   const sortedAngles = order.map((limb) => angleOf(layout.limbs[limb].points));
   /** The wedge (between limb k and k+1 by angle) that a direction from the centre falls in. */
@@ -64,7 +65,7 @@ export function complexWound(layout: WoundLayout, mmPerUnit: number, closureAt: 
       const position = rank.get(near.limb)!;
       side = `w${left ? (position - 1 + layout.limbs.length) % layout.limbs.length : position}`;
     } else side = `${near.limb}:${left ? 'l' : 'r'}`;
-    const open = pastEnd ? 0 : gapeAt(near.along) * gapeFactorFor(layout.kind) * (1 - Math.min(1, Math.max(0, closureAt(px, pz))));
+    const open = pastEnd ? 0 : CUT_GAPE_HALF * gapeShape(near.along) * (1 - Math.min(1, Math.max(0, closureAt(px, pz))));
     return { side, distance: near.distance / mmPerUnit, halfGap: open, point: [px, pz], tangent: near.tangent };
   };
 }

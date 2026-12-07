@@ -27,15 +27,24 @@ export const WOUND_SPAN_MM = 60;
 export const LIMB_STEP_MM = 1;
 /** Largest sideways wander of a jagged edge (mm); real lacerations tear a few mm off line. */
 export const JAGGED_WANDER_MM = 2.5;
-/** Stellate wounds have this many limbs (inclusive range). */
-export const STELLATE_LIMB_RANGE = { min: 3, max: 5 } as const;
+/** Stellate wounds have this many limbs (inclusive range; any number in it, chosen by the seed). */
+export const STELLATE_LIMB_RANGE = { min: 3, max: 8 } as const;
 /** Bend of a curved wound: the sagitta (mm) of its arc over WOUND_SPAN_MM, range. */
 export const CURVE_SAGITTA_RANGE_MM = { min: 8, max: 18 } as const;
 
-/** How much more a stellate wound gapes than a single cut (Lance 2026-12-06: its flaps should spread apart more). Illustrative. */
-export const STELLATE_GAPE_FACTOR = 1.8;
-/** Gape multiplier for a wound kind. */
-export const gapeFactorFor = (kind: WoundKind) => (kind === 'stellate' ? STELLATE_GAPE_FACTOR : 1);
+/**
+ * Stellate gape at the centre, × a single cut's largest gape (Lance 2026-12-07: the centre opens wider as the
+ * flaps retract; the limbs narrow towards their tips). Illustrative.
+ */
+export const STELLATE_CENTRE_GAPE = 1;
+/**
+ * How much a limb gapes at fraction `along` of its length, × a single cut's largest gape. A single cut is closed at
+ * both ends and widest in the middle; a stellate limb is widest at the centre and closes at its tip.
+ */
+export function gapeShapeFor(kind: WoundKind): (along: number) => number {
+  if (kind === 'stellate') return (along) => STELLATE_CENTRE_GAPE * Math.cos((Math.PI / 2) * Math.min(1, Math.max(0, along)));
+  return (along) => Math.sin(Math.PI * Math.min(1, Math.max(0, along)));
+}
 
 /** Small, fast deterministic generator (mulberry32) so a seed always gives the same wound. */
 export function seededRandom(seed: number) {
