@@ -178,6 +178,33 @@ describe('tissue shape, jitter, skin tears and undo', () => {
     expect(r.exitEdge!).toBeCloseTo(Math.abs(r.exit!.x) - halfGap, 6);
   });
 
+  it('buriedStitch: bites from the open wound into its wall and back out, below the skin', () => {
+    const halfGap = 0.1;
+    const gap = (pass: FreeNeedlePass) => {
+      pass.surfaceAt = (x) => (Math.abs(x) < halfGap ? null : SKIN_SURFACE_Y);
+      pass.halfGapAt = () => halfGap;
+    };
+    // Circle centred in the gap, wholly below the skin: the tip starts at the bottom (in the gap) and sweeps up through the right wall.
+    const deep = new THREE.Vector3(-0.03, SKIN_SURFACE_Y - 0.35, 0.2);
+    const sweep = (pass: FreeNeedlePass) => {
+      for (let turn = -3.93; turn <= 1.5; turn += 0.01) pass.update(pose(deep, turn), true, true);
+    };
+    const off = new FreeNeedlePass(RADIUS, ARC);
+    gap(off);
+    sweep(off);
+    expect(off.passes).toHaveLength(0);
+    const on = new FreeNeedlePass(RADIUS, ARC);
+    gap(on);
+    on.wallBites = true;
+    sweep(on);
+    expect(on.passes).toHaveLength(1);
+    const r = on.passes[0];
+    expect(r.entryWall && r.exitWall).toBe(true);
+    expect(r.crossesWound).toBe(false);
+    expect(r.entry.x).toBeCloseTo(halfGap, 1);
+    expect(r.exit!.y).toBeGreaterThan(r.entry.y + 0.3);
+  });
+
   it('reports the entry angle to the surface (a 3/8 needle entering on a circle ≈ 60°)', () => {
     const pass = new FreeNeedlePass(RADIUS, ARC);
     drive(pass);

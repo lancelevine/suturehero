@@ -25,6 +25,8 @@ import { TISSUE_LAYERS } from '../tissue/anatomy';
 import type { FreeNeedlePass, FreePassRecord } from '../tissue/FreeNeedlePass';
 import { SKIN_SURFACE_Y } from '../tissue/FreeNeedlePass';
 import { woundCase } from '../tissue/woundCases';
+import { buriedStitchRequested, describeBuriedStitch, gradeBuriedStitch } from '../gameplay/buriedDermal';
+import { activeWound } from '../tissue/woundGeometry';
 import { describeTipStitch, gradeTipStitch, type PathPoint } from '../gameplay/stellateTipStitch';
 import { tractPoint } from '../tissue/FreeNeedlePass';
 import { mountReloadToggle } from './reloadToggle';
@@ -111,6 +113,7 @@ export function mountWoundExercises({ scene, tissue, session, onSkin }: WoundExe
   scene.add(cornerMarks.root);
 
   const lastPass = () => session.freePass.passes.at(-1);
+  const buriedStitch = buriedStitchRequested();
   const notes = {
     thickness: () => {
       if (!thickness || !onSkin()) return '';
@@ -141,6 +144,12 @@ export function mountWoundExercises({ scene, tissue, session, onSkin }: WoundExe
         return 'Generated wound: stitch across each limb, then tie and finish each stitch · the guided exercise uses the straight wound (open with scene=pad)';
       }
       return describeLimbStitches(limbStitches(complexWound.layout, crossing), complexWound.layout.limbs.length);
+    },
+    // Buried dermal stitch (gameplay/buriedDermal.ts, ?buriedStitch=1).
+    buried: () => {
+      if (!buriedStitch || !onSkin()) return '';
+      const sideOf = (p: { x: number; z: number }) => activeWound()?.(p.x, p.z).side ?? (p.x < 0 ? 'left' : 'right');
+      return describeBuriedStitch(gradeBuriedStitch(session.freePass.passes, sideOf, TISSUE_LAYERS.dermis, SKIN_SURFACE_Y, SCENE_MM_PER_UNIT));
     },
     tipStitch: () => {
       if (!onSkin()) return '';

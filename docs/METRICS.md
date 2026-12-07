@@ -8,7 +8,7 @@ simulator, not a validated benchmark, unless a line says otherwise. Distances ar
 millimetres in the simulator (27 mm per scene unit for skin; ~2.5 mm per unit under the microscope).
 Never treat these numbers as clinical assessments.
 
-89 metrics.
+90 metrics.
 
 ## airKnot
 
@@ -63,6 +63,12 @@ Tuning values (illustrative):
 - `MAX_POOL` = 0.18
 - `PRESSURE_REACH` = 0.12
 - `PRESSURE_SECONDS` = 3
+
+## buriedDermal
+
+Source: `src/gameplay/buriedDermal.ts`
+
+Buried dermal stitch (roadmap "Buried knot check" / "Multi-layer closure", first version 2026-12-07, behind `?buriedStitch=1`). The needle bites from inside the open wound: on one side deep to superficial, then on the other side superficial to deep, so the knot ends up at the bottom of the wound. Graded from two consecutive wall bites (tissue/FreeNeedlePass.ts `entryWall`/`exitWall`): opposite sides, the right direction on each side, and the shallow ends kept in the dermis (not through the skin). Scene units in, millimetres out; approximate practice feedback, not validated.
 
 ## buriedTip
 

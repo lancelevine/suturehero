@@ -101,7 +101,7 @@ import {describeVesselBites} from './gameplay/vesselBite';
 const app=document.querySelector<HTMLDivElement>('#app')!;
 /** User-facing build number: bump for each user-visible change (AGENTS.md → Versioning). */
 /** Camera-driven instruments stay inside this box (scene units); allocated once, not per frame. */
-const APP_BUILD='0.425';
+const APP_BUILD='0.426';
 app.innerHTML=practicePageMarkup({build:APP_BUILD,buildInfo:__SUTUREHERO_BUILD__,revision:__SUTUREHERO_REVISION__});
 const workspaceLayout=mountWorkspaceLayout(app);
 mountCalibrationPanel(workspaceLayout.calibrationHost);
@@ -526,7 +526,7 @@ try {
   let markedStitchStep=-1;
   // Instruction-line notes (ui/instructionNotes.ts): each feature registers here instead of a chain in the render loop.
   const instructionNotes=new InstructionNotes()
-   .register('drill','coach',drillNote).register('stellate','coach',stellateNote).register('limbs','coach',woundExercises.notes.limbs).register('tip-stitch','coach',woundExercises.notes.tipStitch).register('base-layer','warning',baseNote).register('bite-rotation','detail',()=>session.sandbox?describeLastBiteRotation(biteRotation.bites):'').register('vessel-knots','coach',()=>session.environment.id==='microsurgery'?describeVesselKnots(vesselKnotSides):'').register('ellipse','coach',ellipseNote).register('setup-check','warning',setupCheckNote).register('driver-grip','warning',driverGripNote)
+   .register('drill','coach',drillNote).register('stellate','coach',stellateNote).register('limbs','coach',woundExercises.notes.limbs).register('tip-stitch','coach',woundExercises.notes.tipStitch).register('buried','coach',woundExercises.notes.buried).register('base-layer','warning',baseNote).register('bite-rotation','detail',()=>session.sandbox?describeLastBiteRotation(biteRotation.bites):'').register('vessel-knots','coach',()=>session.environment.id==='microsurgery'?describeVesselKnots(vesselKnotSides):'').register('ellipse','coach',ellipseNote).register('setup-check','warning',setupCheckNote).register('driver-grip','warning',driverGripNote)
    .register('stretch','detail',stretchNote).register('undermined','detail',underminedNote)
    .register('patency','warning',()=>patency.text&&session.environment.id==='microsurgery'?patency.text:'')
    .register('buried-tip','warning',buriedTipNote).register('stay-tension','warning',stayTensionNote)

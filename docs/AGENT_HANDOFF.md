@@ -75,6 +75,9 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-07 — Claude — build 0.426: buried dermal stitch behind buriedStitch=1
+- Roadmap "buried and multi-layer stitches". `tissue/FreeNeedlePass.ts`: `wallBites` switch; a tip pushed from the open gap into the wall ≥ `WALL_MIN_DEPTH` below the skin starts a pass (`entryWall`), and such a pass may exit back into the gap (`exitWall`, `crossesWound` false). Default off: no change. New `gameplay/buriedDermal.ts` (switch, grader, note) + test; set in `PracticeSession` (skin only); note `buried` in woundExercises/main.ts. Checked: tsc, FreeNeedlePass/buriedDermal/ui/PracticeSession tests, check-sandbox, page load with the switch. Not done: thread and knot handling for wall bites (knot drawn at the skin, knot not buried), multi-layer closure scoring (deep layer taking tension). Lance to try: `?scene=pad&buriedStitch=1`, Sandbox, bite from inside the wound (needs the needle low in the gap; easier with a tracked driver).
+
 ### 2026-12-07 — Claude — step back: tracking.ts split
 - Looked at the remaining split items (`detectFrame`, the depth step in `updateLiveTargets`). The depth maths and filter are already tested modules (`input/monocularDepthMapping.ts`, `input/MonocularDepthFilter.ts`, `measureTrackerDistance`); what is left is glue reading page state (inputs, maps, overlay size). Moving it would add long argument lists without new test coverage, and it needs a real camera to verify. Proposal: drop this item unless tracking.ts grows again; tracking.ts is 830 lines under its limit. Moving on to the larger roadmap items.
 

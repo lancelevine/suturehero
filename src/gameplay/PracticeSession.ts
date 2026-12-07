@@ -1,3 +1,4 @@
+import {buriedStitchRequested} from './buriedDermal';
 import {cutThroughTension} from './cutThrough';
 import {holeStrength,holesNear} from '../tissue/punctureHoles';
 import {NeedleWear} from './needleWear';
@@ -254,6 +255,8 @@ export class PracticeSession {
     this.needleWear.tip=PRACTICE_SETUP.needle.tip;
     const steadied=(this.eversion.held?COUNTER_TRACTION_TEAR_FACTOR:1)*point*this.needleWear.tearFactor,tear=PRACTICE_SETUP.skin.tear;
     pass.tearLimits={degrees:tear.degrees*steadied,units:tear.units*steadied,seconds:tear.seconds};
+    // Buried stitch (gameplay/buriedDermal.ts, ?buriedStitch=1): bites from inside the open wound, skin only.
+    pass.wallBites=this.environment.id==='skin'&&buriedStitchRequested();
     if(this.environment.id!=='skin'){pass.surfaceAt=()=>SKIN_SURFACE_Y;pass.halfGapAt=()=>0;return;}
     const top=TISSUE_LAYERS.epidermis.top,edge=this.wound.initialGap/2;
     const halfGapAt=(z:number)=>Math.max(0,this.straightTissuePoint(new THREE.Vector3(edge,top,z)).x);

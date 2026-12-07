@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.426 — Buried dermal stitch (preview switch)
+
+- `?buriedStitch=1`: the needle can bite from inside the open wound into its wall and come back out into the wound, below the skin. Bite one side deep to superficial, then the other superficial to deep; the note grades sides, direction (knot ends up deep) and whether the shallow ends stayed in the dermis. Approximate; the knot itself is not yet drawn buried.
+
 ## Build 0.425 — Straight wound as one cut skin surface (preview switch)
 
 - `?woundSurface=cut` builds the standard straight wound as one skin surface with the cut in it (the same mesh as generated wounds), so the brown seam past the wound ends is gone. Free stitching (Sandbox) only for now; the guided exercise still uses the two-block pad, which stays the default.

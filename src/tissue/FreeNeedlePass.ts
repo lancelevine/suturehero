@@ -76,6 +76,10 @@ export interface FreePassRecord {
   entryAngleDeg: number;
   /** Entry and exit on opposite sides of the wound. */
   crossesWound: boolean;
+  /** Buried stitch (`buriedStitch=1`): the needle went in through the wound wall from the open wound. */
+  entryWall?: boolean;
+  /** Buried stitch: the tip came out through the wound wall into the open wound (exit height is the tip's). */
+  exitWall?: boolean;
   /** The needle was forced out of the tissue (torn) instead of completing the pass. */
   torn?: boolean;
   /** The thread was pulled so hard it cut through the tissue (cheese-wiring). */
@@ -122,6 +126,8 @@ export function layerAtDepth(depth: number): PassLayer {
   return y >= TISSUE_LAYERS.dermis.top ? 'epidermis' : y >= TISSUE_LAYERS.dermis.bottom ? 'dermis' : 'subcutaneous fat';
 }
 
+/** A wall bite starts at least this far below the skin (scene units, ≈ 0.5 mm), so a skin entry is never taken for one. */
+const WALL_MIN_DEPTH = 0.02;
 const overPad = (p: THREE.Vector3) => Math.abs(p.x) <= PAD_HALF_X && Math.abs(p.z) <= PAD_HALF_Z;
 
 interface Engagement {
@@ -168,6 +174,8 @@ export class FreeNeedlePass {
   }
   /** Tear limits for the current tissue. */
   tearLimits: TearLimits = DEFAULT_TEAR_LIMITS;
+  /** Buried stitch switch (`buriedStitch=1`): passes may start and end at the wound wall, below the skin. */
+  wallBites = false;
   /** Raw (unsmoothed) forcing this frame. */
   rawForcing = { degrees: 0, units: 0 };
   /** Completed passes before this index no longer carry the thread (Reset needle). */
@@ -233,6 +241,8 @@ export class FreeNeedlePass {
           this.rejection = null;
           this.engage(wanted, previous, tip, surfaceAbove, surfaceBelow);
         }
+      } else if (this.wallBites && driverHolds && previous && surfaceBelow !== null && tip.y < surfaceBelow - WALL_MIN_DEPTH && this.inOpenWound(previous)) {
+        this.engageWall(wanted, tip, surfaceBelow);
       }
       return wanted;
     }
@@ -340,6 +350,28 @@ export class FreeNeedlePass {
     };
   }
 
+  /** In the open wound: over the pad, in the gap (no skin above) and below the skin's level beside it. */
+  private inOpenWound(p: THREE.Vector3) {
+    return overPad(p) && this.surface(p) === null && p.y < SKIN_SURFACE_Y;
+  }
+
+  /** Buried bite: the tip pushed from the open wound into its wall, below the skin. */
+  private engageWall(wanted: { position: THREE.Vector3; quaternion: THREE.Quaternion }, tip: THREE.Vector3, surfaceAbove: number) {
+    this.order++;
+    const axis = new THREE.Vector3(0, -1, 0).applyQuaternion(wanted.quaternion).normalize();
+    this.engagement = {
+      centre: wanted.position.clone(),
+      axis,
+      baseQuaternion: wanted.quaternion.clone(),
+      basePosition: wanted.position.clone(),
+      angle: 0,
+      exitAngle: null,
+      record: { entry: tip.clone(), exit: null, depth: surfaceAbove - tip.y, deepestLayer: layerAtDepth(surfaceAbove - tip.y), crossesWound: false, order: this.order,
+        entryEdge: 0, exitEdge: null, entryAngleDeg: 90, entryLift: 0, entryWall: true,
+        tract: { centre: wanted.position.clone(), axis: axis.clone(), start: tip.clone().sub(wanted.position), exitAngle: null } },
+    };
+  }
+
   /** Deepest point and exit from the current pose. */
   private observe(e: Engagement, pose: { position: THREE.Vector3; quaternion: THREE.Quaternion }) {
     const r = e.record;
@@ -358,6 +390,14 @@ export class FreeNeedlePass {
       const exitFrame = this.frameAt(r.exit.x, r.exit.z);
       r.exitEdge = distanceFromEdge(exitFrame);
       r.crossesWound = this.woundAt ? acrossWound(this.frameAt(r.entry.x, r.entry.z), exitFrame) : Math.sign(r.entry.x - WOUND_X) !== Math.sign(r.exit.x - WOUND_X);
+      e.exitAngle = e.angle;
+      r.tract.exitAngle = e.angle;
+    } else if (!r.exit && r.entryWall && this.inOpenWound(tip) && tip.distanceTo(r.entry) > MIN_EXIT_DISTANCE) {
+      // Buried bite: back out through the wound wall into the open wound.
+      r.exit = tip.clone();
+      r.exitWall = true;
+      r.exitEdge = 0;
+      r.crossesWound = false;
       e.exitAngle = e.angle;
       r.tract.exitAngle = e.angle;
     }
