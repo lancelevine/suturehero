@@ -77,6 +77,13 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-07 — Claude — Daily summary
+
+- Done today: end-to-side anastomosis first pass (0.436–0.449: scene, grading, clamps, bites, patency flow, opening fixes after Lance's two reports); buried-bite tears in the wall (0.447); feedback-panel entry (0.446); animation-loop split into 15 small tested modules (main.ts 674 → 640).
+- One failed deploy (StrandBreaks test types), fixed within the hour.
+- Step back: (1) Slowdown: tsc must be the last step before commit. (2) Simpler: the remaining loop lines are one-liners; further splitting gives little. Better next: a per-frame `updatePanels(session)` grouping, or stop the split here. (3) Right problem: the hand scene with a real camera is still the most valuable next input from Lance; end-to-side needs his look.
+- Waiting on Lance: Questions 2–3 (spatulation/mismatch default; cut surface default); end-to-side look.
+
 ### 2026-12-07 — Claude — Split: pass-support state
 
 - New `ui/passSupport.ts` `passSupportState` (+ test) replaces a nested ternary in the loop. No build bump. tsc, fileSize pass.
