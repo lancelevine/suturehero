@@ -102,7 +102,7 @@ import {describeVesselBites} from './gameplay/vesselBite';
 const app=document.querySelector<HTMLDivElement>('#app')!;
 /** User-facing build number: bump for each user-visible change (AGENTS.md → Versioning). */
 /** Camera-driven instruments stay inside this box (scene units); allocated once, not per frame. */
-const APP_BUILD='0.411';
+const APP_BUILD='0.412';
 app.innerHTML=practicePageMarkup({build:APP_BUILD,buildInfo:__SUTUREHERO_BUILD__,revision:__SUTUREHERO_REVISION__});
 const workspaceLayout=mountWorkspaceLayout(app);
 mountCalibrationPanel(workspaceLayout.calibrationHost);
@@ -119,7 +119,7 @@ try {
   // Sandbox session summary, targets, progress and export (ui/SandboxSummaryPanel.ts).
   {const review=document.querySelector('#workspace-session-review');const host=document.createElement('div');if(review)review.querySelector('summary')?.after(host);else document.querySelector('.exercise-feedback')?.after(host);
    // Mounted after the session exists (it is created further down this setup).
-   setTimeout(()=>mountSandboxSummaryPanel(host,{openSpans:()=>skinOverlays.openSpans(),plannedZ:()=>plannedZ,snapshot:requestSnapshot,skillReport:()=>exportSkillReport(),firstPass:()=>({backOuts:session.freePass.backOuts,undone:session.freePass.undonePasses}),active:()=>session.sandbox||session.canFinishSandboxStitch||session.freePass.passes.length>0,passes:()=>session.freePass.passes,torn:()=>session.freePass.torn,stitches:()=>session.course.active?[]:session.course.completed.map(r=>({siteZ:r.site.siteZ,review:r.review,mismatch:r.site.mismatch})),build:()=>document.querySelector('.version')?.textContent??'',stitchRecords:()=>session.course.completed.map(r=>({number:r.number,review:r.review,meta:r.meta})),sessionSeconds:()=>session.clock.secondsSoFar}),0);}
+   setTimeout(()=>mountSandboxSummaryPanel(host,{openSpans:()=>skinOverlays.openSpans(),plannedZ:()=>plannedZ,snapshot:requestSnapshot,skillReport:()=>exportSkillReport(),firstPass:()=>({backOuts:session.freePass.backOuts,undone:session.freePass.undonePasses}),active:()=>session.sandbox||session.canFinishSandboxStitch||session.freePass.passes.length>0,passes:()=>session.scoredPasses,torn:()=>session.scoredTorn,stitches:()=>session.course.active?[]:session.course.completed.map(r=>({siteZ:r.site.siteZ,review:r.review,mismatch:r.site.mismatch})),build:()=>document.querySelector('.version')?.textContent??'',stitchRecords:()=>session.course.completed.map(r=>({number:r.number,review:r.review,meta:r.meta})),sessionSeconds:()=>session.clock.secondsSoFar}),0);}
   /** How long the "tissue torn" message stays (ms), and the torn passes already announced. */
   const recentEvents=new RecentEvents();view.scene.add(passMarks.root);
   const tipMarkers=new TipMarkers([{root:tools[0].root,color:0x65d8c1},{root:tools[1].root,color:0xe65353}]);view.scene.add(tipMarkers.root);
@@ -516,7 +516,7 @@ try {
   // Air knot (src/gameplay/airKnot.ts): first throw not seated before the next, from any knot engine.
   const airKnot=new AirKnotWatcher(),cutTails:number[]=[];pageFindings.register(()=>tailLengthFinding(cutTails));pageFindings.register(()=>session.freeKnot.active&&(session.freeKnot.sequence?.throws.length??0)>=2?airKnotFinding(airKnot.flagged):null).register(()=>knotPlacementFinding(knotSides));
   const airKnotNote=()=>{const free=session.freeKnot;if(!free.active){airKnot.reset();return '';}airKnot.update(free.sequence?.throws.length??0,free.seatedThrows,free.sequence?.sliding??false);return airKnot.flagged?AIR_KNOT_WARNING+' · ':'';};
-  const landmarkNote=()=>{if(!landmarkExercise||session.environment.id!=='skin')return '';const first=session.freePass.passes.find(p=>p.exit&&!p.torn);const z=session.course.completed[0]?.site.siteZ??(first?(first.entry.z+first.exit!.z)/2:null);return describeLandmark(z)+' · ';};
+  const landmarkNote=()=>{if(!landmarkExercise||session.environment.id!=='skin')return '';const first=session.scoredPasses.find(p=>p.exit&&!p.torn);const z=session.course.completed[0]?.site.siteZ??(first?(first.entry.z+first.exit!.z)/2:null);return describeLandmark(z)+' · ';};
   const tensionHoldNote=()=>{if(!session.sandbox||session.freeKnot.active)return '';const text=describeTensionHold(session.freeThread.loopSlackUnits());return text?text+' · ':'';};
   const pullNote=()=>{const free=session.freeKnot;if(!free.active){breakMonitors.long.reset();breakMonitors.short.reset();return '';}const peak=Math.max(breakMonitors.long.peakShare,breakMonitors.short.peakShare);return peak>0.05?describePull(peak,sutureSize)+' · ':'';};
   const vesselModeNote=()=>{if(session.environment.id!=='microsurgery')return '';
@@ -525,9 +525,9 @@ try {
    return '';};
   const dilationNote=()=>session.environment.id==='microsurgery'&&microSelect.value!=='nerve'?vesselEnds.describe()+' · ':'';
   const nerveNote=()=>session.environment.id!=='microsurgery'?'':(microSelect.value==='nerve'?describeNerveAlignment(endTools.twist()):describeVesselTwist(endTools.twist()))+' · ';
-  const unequalNote=()=>unequalExercise&&session.environment.id==='skin'?describeUnequalEdges(session.freePass.passes)+' · ':'';
-  const planNote=()=>{if(!plannedZ.length||session.environment.id!=='skin')return '';const actual=session.freePass.passes.filter(p=>p.exit&&!p.torn).map(p=>(p.entry.z+p.exit!.z)/2);const text=describePlan(plannedZ,actual);return text?text+' · ':'';};
-  const enduranceDrift=new EnduranceDrift();mountEnduranceChart(document.querySelector('#exercise-readout')!,()=>enduranceExercise&&session.environment.id==='skin'?{passes:session.freePass.passes,tremorPerPass:enduranceDrift.tremorPerPass,secondsPerPass:enduranceDrift.secondsPerPass}:null);const enduranceNote=()=>{if(!enduranceExercise||session.environment.id!=='skin')return '';const drift=enduranceDrift.update(session.freePass.passes.filter(p=>p.exit).length,skillRecorder.tremorTotals(),session.clock.secondsSoFar);return describeEndurance(session.freePass.passes,drift.tremorPerPass,drift.secondsPerPass)+' · ';};
+  const unequalNote=()=>unequalExercise&&session.environment.id==='skin'?describeUnequalEdges(session.scoredPasses)+' · ':'';
+  const planNote=()=>{if(!plannedZ.length||session.environment.id!=='skin')return '';const actual=session.scoredPasses.filter(p=>p.exit&&!p.torn).map(p=>(p.entry.z+p.exit!.z)/2);const text=describePlan(plannedZ,actual);return text?text+' · ':'';};
+  const enduranceDrift=new EnduranceDrift();mountEnduranceChart(document.querySelector('#exercise-readout')!,()=>enduranceExercise&&session.environment.id==='skin'?{passes:session.scoredPasses,tremorPerPass:enduranceDrift.tremorPerPass,secondsPerPass:enduranceDrift.secondsPerPass}:null);const enduranceNote=()=>{if(!enduranceExercise||session.environment.id!=='skin')return '';const drift=enduranceDrift.update(session.scoredPasses.filter(p=>p.exit).length,skillRecorder.tremorTotals(),session.clock.secondsSoFar);return describeEndurance(session.scoredPasses,drift.tremorPerPass,drift.secondsPerPass)+' · ';};
   const backWallNote=()=>{if(session.environment.id!=='microsurgery'||session.pass.phase!=='passing')return '';const bite=vesselBiteNote({centreY:session.pass.center.y,radius:session.pass.radius},microProfile(resolveMicroTarget(microSelect.value)),stayShape(artery.stayTension).height);if(bite.backWall)patency.markCaught();return bite.text?bite.text+' · ':'';};
   const stitchStepElements=Array.from(document.querySelectorAll<HTMLElement>('[data-stitch-step]'));
   let markedStitchStep=-1;

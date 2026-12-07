@@ -15,6 +15,7 @@ import {curvatureFor,skinDrop} from '../tissue/siteCurvature';
 import {activeWound} from '../tissue/woundGeometry';
 import {activeChart,deformThroughChart} from '../tissue/woundChart';
 import {gripThroughChart} from '../tissue/woundChartGrip';
+import {passesInWound} from '../tissue/woundPasses';
 import {EDGE_GRASP_Z_LIMIT} from '../tissue/EdgeEversion';
 import {complexSkinSurface} from '../tissue/freeSkinSurface';
 import {threadStiffRequested} from '../suture/threadStiffness';
@@ -121,6 +122,9 @@ export class PracticeSession {
   /** Free passes that belong to finished (tied) Sandbox stitches: only these hold a generated wound closed. */
   private tiedPassCount=0;
   get tiedPasses(){this.tiedPassCount=Math.min(this.tiedPassCount,this.freePass.passes.length);return this.freePass.passes.slice(0,this.tiedPassCount);}
+  /** Passes and tears in wound coordinates, for scoring (tissue/woundPasses.ts); the same records on the straight wound. */
+  get scoredPasses(){return passesInWound(activeChart(),this.freePass.passes);}
+  get scoredTorn(){return passesInWound(activeChart(),this.freePass.torn);}
   get canFinishSandboxStitch(){return !!this.freeKnotAnchors&&this.freeKnot.active&&(this.freeKnot.lockSeated||this.freeLockClosure!==null);}
   /**
    * Keeps the tied Sandbox stitch (closure at its own position, frozen strands)

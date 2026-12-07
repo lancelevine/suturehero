@@ -75,6 +75,12 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-07 — Claude — build 0.412: scoring in wound coordinates (step 2 start)
+- `src/tissue/woundPasses.ts` (+test): `passesInWound(chart, passes)` maps entry/exit to (u, v) on the limb under the pass's middle. `PracticeSession.scoredPasses/scoredTorn`; used by the Sandbox summary panel, skill report, landmark/unequal/plan/endurance notes (main.ts, skillChecks.ts). Drawing still uses world positions.
+- Left on world positions (straight-wound exercises, fine there): dog-ear, purse-string, corner, running-lock, targeting drill; results export keeps world positions.
+- Checks: full vitest (1224); browser smoke with/without switch.
+- Next in step 2: record wound kind/seed with results and exports.
+
 ### 2026-12-07 — Claude — build 0.411: code review of 0.407–0.410 (wound chart)
 - Review (medium, 9648945..734a411), 7 findings fixed: `LIMB_V_GAP` 3 units between limbs in the chart (closure bled into the neighbouring limb in v); `toWoundOnLimb` so both ends of a stitch use the limb under its middle; `EdgeEversion.zLimit` (grasp was clamped to ±1.55 in v); edge preparation and `epidermalAlignment` in wound coordinates; open/closed mesh length check with fallback; tests for `freePassBites` mapping, chart gaps, equal open/closed mesh, zLimit.
 - Checks: full vitest (1223); browser smoke with and without the switch; forced half-closure screenshot unchanged.

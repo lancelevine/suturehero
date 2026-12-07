@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.412 — Scores measured along the generated cut (`woundModel=chart`)
+
+- With the unified wound model on, the Sandbox summary and scorecard, skill report, landmark, unequal-edge, plan and endurance notes measure each pass across and along its own cut (wound coordinates), so squareness, spacing and positions mean the same on a curved or stellate wound as on the straight one. Unchanged without the switch.
+
 ## Build 0.411 — Review fixes for the unified wound model (`woundModel=chart`)
 
 - A stitch on one stellate limb no longer closes a neighbouring limb; stitches across the stellate centre measure both bites against the same limb; the forceps can grasp edges on every limb; edge preparation and the edge-alignment check work anywhere along a generated cut.

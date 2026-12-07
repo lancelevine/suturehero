@@ -154,7 +154,7 @@ export function mountSkillChecks(deps: SkillCheckDeps) {
       const session = getSession();
       return {
         viewMagnification: session.environment.id === 'microsurgery' ? MICROSCOPE_MAGNIFICATION : 1,
-        ...skillRecorder.report(session.clock.secondsSoFar, passSymmetries(), session.freePass.passes.map((p) => ({ x: p.entry.x * SCENE_MM_PER_UNIT, z: p.entry.z * SCENE_MM_PER_UNIT }))),
+        ...skillRecorder.report(session.clock.secondsSoFar, passSymmetries(), session.scoredPasses.map((p) => ({ x: p.entry.x * SCENE_MM_PER_UNIT, z: p.entry.z * SCENE_MM_PER_UNIT }))),
         tipCollisions: tipCollisions.count,
         sawingPulls: sawingPulls.count,
         rotatingShare: rotationScore.rotatingShare,
