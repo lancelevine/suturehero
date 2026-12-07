@@ -1,3 +1,4 @@
+import { endToSideRequested } from '../tissue/endToSide';
 import { endProfile, vesselMismatchRequested } from '../gameplay/vesselMismatch';
 import type * as THREE from 'three';
 import type { MicroTargetProfile } from '../environments/MicroTargets';
@@ -158,6 +159,9 @@ export function mountVesselAnastomosis(deps: VesselAnastomosisDeps) {
       backWallMarks.clear();
       bites.length = 0;
       for (const button of turnButtons) button.hidden = !micro;
+      // End-to-side (tissue/endToSide.ts): turning would swing the recipient about the donor's axis, so the turn
+      // and flip are off until the recipient turns on its own axis.
+      if (endToSideRequested()) for (const button of turnButtons) if (button.textContent !== 'Save stitch & turn' && button.textContent !== 'Patency test') button.hidden = true;
     },
   };
 }

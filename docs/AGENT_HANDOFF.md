@@ -77,6 +77,9 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-07 — Claude — build 0.437: end-to-side hides turn/flip
+- `ui/vesselAnastomosis.ts` `reset`: with `endToSide=1`, Turn vessel 45° and Flip clamp are hidden. "Save stitch & turn" still turns the frame (swings the recipient); fix with the grading step (save without turning in end-to-side). Checked: tsc, vesselAnastomosis dom test.
+
 ### 2026-12-07 — Claude — build 0.436: end-to-side step 1 (Lance: "you can work on end to side")
 - New `tissue/endToSide.ts` (`endToSideRequested`, `RECIPIENT_SCALE` 1.2, `ARTERIOTOMY_LENGTH` 1.4, `recipientOf`, `inArteriotomy`, `heelAndToe`, `cutArteriotomy`, `arteriotomyEdge`) + tests. `ArteryTissue` builds the recipient (along z, beside the gap) instead of the right end, cuts the arteriotomy and adds a rim; `AclandClamp` hidden with the switch; `END_TO_SIDE_NOTE` in `ui/microsurgeryNotes.ts`. Checked: tsc, endToSide/microsurgeryNotes/AclandClamp tests, screenshots.
 - Known gaps (next steps): (2) grading: bites around the opening, heel and toe first, even spacing on each side; the guided pass and bite checks still assume an end-to-end join; (3) Turn/Flip rotate about the donor axis, which swings the recipient (block them or turn only the donor); closure pulls the recipient toward the donor; (4) single clamps on the recipient.
