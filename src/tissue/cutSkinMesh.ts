@@ -194,7 +194,7 @@ export function buildCutSkin(options: CutSkinOptions): CutSkinGeometry {
     let moveX = 0;
     let moveZ = 0;
     let largestPush = 0;
-    // Every limb within reach pushes the skin away from itself, and the pushes add up: continuous across the skin
+    // Every limb within reach pushes the skin away from itself, and the pushes add up (capped below): continuous across the skin
     // (no jump where the nearest limb changes), and between two stellate limbs the flap retracts from the centre.
     limbs.forEach((points, limb) => {
       const near = nearestOnLimbs([points], point.x, point.z, [lengths[limb]], sharedCentre);

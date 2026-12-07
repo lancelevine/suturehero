@@ -58,7 +58,7 @@ entry when finishing.
   - The Demo fails below about 20 fps (a wrap is lost at 15 fps), on every engine.
 - **Lance's decisions (2026-11-28):** see the log entry of that date (build order, forehand = right-to-left, landmark as a separate centred exercise, body-site sliders with presets that look like the body part, vessel count by circumference + spacing, phone camera below the scene).
 - **Next up (proposed, not started):**
-  0. Complex wounds follow-ups (Lance 2026-12-07): rebuild the skin round the stellate centre as a circular grid (probably not needed after build 0.415's push cap; check by eye); guided exercise along generated wounds (parked by Lance 2026-12-07); stellate corner (tip) stitch scoring; complex-wound results in the scorecard; replace the straight wound's two-block pad with the single cut surface (removes the brown seam past its ends); flaps.
+  0. Complex wounds follow-ups (Lance 2026-12-07): rebuild the skin round the stellate centre as a circular grid (needed: see 2026-12-07 self review — closed stellate centre has ~12 mm² of holes); guided exercise along generated wounds (parked by Lance 2026-12-07); stellate corner (tip) stitch scoring; complex-wound results in the scorecard; replace the straight wound's two-block pad with the single cut surface (removes the brown seam past its ends); flaps.
   1. Split the 2026-11-28 feature wiring back out of `src/main.ts` (ghost replay, patency test,
      exercises, notes) into mount functions in their modules.
   2. Larger roadmap items left: thread loop topology (locks drawn through loops), buried and
@@ -74,6 +74,9 @@ entry when finishing.
      stereo with them. Needs real-camera testing by Lance.
 
 ## Log
+
+### 2026-12-07 — Claude — self review of builds 0.414–0.415 (cutSkinMesh)
+- Finding (not yet fixed): leaving out triangles with every corner on a cut (0.414) also drops real skin where two stellate limbs meet near the centre: with the wound fully closed, about 12 mm² of the closed stellate skin (seed 4) is missing (holes showing the fat floor; under 1 mm² before 0.414). Jagged wounds lose ~0.9 mm² from the straddle rule. Keeping cross-limb triangles fills the holes but brings back stretched triangles over the open centre (edges 0.18 units). Neither simple rule fixes both: the circular-grid remesh round the stellate centre (task D) is the proper fix and is now needed. Stale comment on the summed pushes fixed.
 
 ### 2026-12-07 — Claude — build 0.415: no spiky triangles at a stellate centre
 - Lance parked the guided pass on generated wounds (task E) for now. Started task D (stellate-centre remesh). Cause of the spikes: each skin point's push was summed over every limb within reach, so near a centre with 4–8 limbs it reached several gapes (edges up to ~7 mm). `cutSkinMesh.ts` now caps the summed push at the largest single limb's push; longest edge 0.25 → 0.11 units (stellate 4). With this the circular-grid remesh no longer looks needed; left on the list in case Lance still sees artefacts.
