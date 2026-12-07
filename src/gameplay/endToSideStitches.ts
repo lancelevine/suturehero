@@ -5,7 +5,7 @@
  * fill the upper and lower sides (largest gap over the even gap). Angles in radians; approximate teaching
  * feedback, not validated.
  */
-import { ARTERIOTOMY_LENGTH, arteriotomyEdge, recipientOf, type DonorProfile } from '../tissue/endToSide';
+import { ARTERIOTOMY_LENGTH, arteriotomyEdge, openingHalfHeight, recipientOf, type DonorProfile } from '../tissue/endToSide';
 import { BITE_TO_WALL, SIDE_MATCH } from './vesselBite';
 
 /** A stitch within this angle of the heel or toe counts as tacking it (radians, ≈ 20°). */
@@ -15,7 +15,7 @@ export const EVEN_GAP_RATIO = 1.5;
 
 /** Angle of a point around the arteriotomy (0 toe, π heel; upper side 0..π, lower side −π..0). */
 export function edgeAngle(point: { y: number; z: number }, donor: DonorProfile) {
-  return Math.atan2((point.y - donor.centerY) / donor.outerRadius, point.z / (donor.outerRadius * ARTERIOTOMY_LENGTH));
+  return Math.atan2((point.y - donor.centerY) / openingHalfHeight(donor), point.z / (donor.outerRadius * ARTERIOTOMY_LENGTH));
 }
 
 /** Angle of a donor-side point about the donor's axis, in the vessel frame's convention (scene/PatencyFlow.ts surfacePoint). */

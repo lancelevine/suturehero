@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.448 — End-to-side opening fixed
+
+The opening in the recipient vessel was taller than the recipient's lumen, so its top and bottom cut past the lumen and the blue floor showed through. It is now sized to the donor's lumen and stays inside the recipient.
+
 ## Build 0.447 — Buried-bite tears stay in the wound wall
 
 With the buried stitch on, a bite torn out of the wound wall leaves its split in the wall at the bite's depth, instead of on the skin surface, and no longer blocks skin bites above it.

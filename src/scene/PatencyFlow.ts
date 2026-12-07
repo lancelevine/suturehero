@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import type {PatencyResult} from '../gameplay/patencyTest';
-import {ARTERIOTOMY_LENGTH, RECIPIENT_LENGTH, recipientOf} from '../tissue/endToSide';
+import {ARTERIOTOMY_LENGTH, RECIPIENT_LENGTH, openingHalfHeight, recipientOf} from '../tissue/endToSide';
 
 /** Shows the patency test result in the scene (roadmap step 8, 2026-11-30): after the clamp is
  * released, blood fills the lumen. Patent: both ends fill. Back-walled: flow stops at the
@@ -104,7 +104,7 @@ export class PatencyFlow {
     const dropRadius = vessel.outerRadius * DROP_RADIUS_SHARE;
     const half = vessel.outerRadius * ARTERIOTOMY_LENGTH;
     for (const angle of leakAngles(result, angles)) {
-      const y = vessel.centerY + vessel.outerRadius * Math.sin(angle);
+      const y = vessel.centerY + openingHalfHeight(vessel) * Math.sin(angle);
       const fromAxis = y - recipient.centerY;
       const x = recipient.x - Math.sqrt(Math.max(0, recipient.outerRadius ** 2 - fromAxis * fromAxis));
       for (let n = 0; n < DROPS_PER_LEAK; n++) {

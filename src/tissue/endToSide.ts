@@ -8,6 +8,14 @@
 export const RECIPIENT_SCALE = 1.2;
 /** Half-length of the arteriotomy along the recipient, × the donor's outer radius. */
 export const ARTERIOTOMY_LENGTH = 1.4;
+/**
+ * Half-height of the arteriotomy across the recipient: the donor's lumen radius. It must stay inside the
+ * recipient's lumen (RECIPIENT_SCALE × the donor lumen), or the opening's top and bottom cut past the lumen and
+ * show the floor through the wall (Lance, 2026-12-07: "blue in the side hole" when it was the donor's outer radius).
+ */
+export function openingHalfHeight(donor: DonorProfile) {
+  return donor.innerRadius;
+}
 /** Recipient length along z (scene units). */
 export const RECIPIENT_LENGTH = 4;
 
@@ -29,7 +37,7 @@ export function inArteriotomy(point: { x: number; y: number; z: number }, donor:
   const recipient = recipientOf(donor);
   if (point.x >= recipient.x) return false;
   const along = point.z / (donor.outerRadius * ARTERIOTOMY_LENGTH);
-  const across = (point.y - donor.centerY) / donor.outerRadius;
+  const across = (point.y - donor.centerY) / openingHalfHeight(donor);
   return along * along + across * across < 1;
 }
 
@@ -67,7 +75,7 @@ export function arteriotomyEdge(donor: DonorProfile, samples = 64): { x: number;
   const half = donor.outerRadius * ARTERIOTOMY_LENGTH;
   return Array.from({ length: samples }, (_, i) => {
     const angle = (i / samples) * Math.PI * 2;
-    const y = donor.centerY + donor.outerRadius * Math.sin(angle);
+    const y = donor.centerY + openingHalfHeight(donor) * Math.sin(angle);
     const fromAxis = y - recipient.centerY;
     const x = recipient.x - Math.sqrt(Math.max(0, recipient.outerRadius ** 2 - fromAxis * fromAxis));
     return { x, y, z: half * Math.cos(angle) };

@@ -77,6 +77,10 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-07 — Claude — Build 0.448: end-to-side opening height (Lance: blue in the side hole)
+
+- Cause: the arteriotomy half-height was the donor's outer radius (0.4) but the recipient lumen radius is 0.384, so the cut passed beside the lumen and the floor showed. New `openingHalfHeight` (donor lumen radius) in `tissue/endToSide.ts`, used by the cut, the edge, `edgeAngle` and the patency drops. Test that it stays inside the recipient lumen; end-to-side tests, tsc; screenshot checked.
+
 ### 2026-12-07 — Claude — Split: scene heading
 
 - New `ui/sceneHeading.ts` (+ dom test): scene heading and toolbar mode label from the loop. Behaviour unchanged (no build bump); main.ts limit lowered. tsc (run last), fileSize pass. Previous deploy (test-type fix) succeeded.

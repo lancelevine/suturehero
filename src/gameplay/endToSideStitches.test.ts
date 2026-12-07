@@ -9,7 +9,7 @@ describe('end-to-side stitches', () => {
     const { heel, toe } = heelAndToe(donor);
     expect(edgeAngle(toe, donor)).toBeCloseTo(0);
     expect(Math.abs(edgeAngle(heel, donor))).toBeCloseTo(Math.PI);
-    expect(edgeAngle({ y: donor.centerY + donor.outerRadius, z: 0 }, donor)).toBeCloseTo(Math.PI / 2);
+    expect(edgeAngle({ y: donor.centerY + donor.innerRadius, z: 0 }, donor)).toBeCloseTo(Math.PI / 2);
   });
   it('places donor points in the vessel frame convention', () => {
     expect(donorAngle({ y: 1.01, z: 0 }, 0.01)).toBeCloseTo(0);

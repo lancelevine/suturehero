@@ -39,3 +39,9 @@ describe('end-to-side anastomosis', () => {
     expect(edge[16].z).toBeCloseTo(heel.z);
   });
 });
+
+it('keeps the opening inside the recipient lumen, so it never cuts past it', async () => {
+  const { openingHalfHeight, recipientOf } = await import('./endToSide');
+  const donor = { outerRadius: 0.4, innerRadius: 0.32, centerY: 0.01, gap: 0.3 };
+  expect(openingHalfHeight(donor)).toBeLessThan(recipientOf(donor).innerRadius);
+});
