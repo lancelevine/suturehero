@@ -45,3 +45,19 @@ it('keeps the opening inside the recipient lumen, so it never cuts past it', asy
   const donor = { outerRadius: 0.4, innerRadius: 0.32, centerY: 0.01, gap: 0.3 };
   expect(openingHalfHeight(donor)).toBeLessThan(recipientOf(donor).innerRadius);
 });
+
+it('closes the cut wall from the outer edge to the lumen edge all round the opening', async () => {
+  const { arteriotomyWall, recipientOf } = await import('./endToSide');
+  const donor = { outerRadius: 0.4, innerRadius: 0.32, centerY: 0.01, gap: 0.3 };
+  const recipient = recipientOf(donor);
+  const samples = 32;
+  const wall = arteriotomyWall(donor, samples);
+  expect(wall.index).toHaveLength(samples * 6);
+  for (let i = 0; i < samples; i++) {
+    const [ox, oy, oz] = wall.positions.slice(i * 3, i * 3 + 3);
+    const [ix, iy, iz] = wall.positions.slice((samples + i) * 3, (samples + i) * 3 + 3);
+    expect(Math.hypot(ox - recipient.x, oy - recipient.centerY)).toBeCloseTo(recipient.outerRadius, 6);
+    expect(Math.hypot(ix - recipient.x, iy - recipient.centerY)).toBeCloseTo(recipient.innerRadius, 6);
+    expect([iy, iz]).toEqual([oy, oz]);
+  }
+});

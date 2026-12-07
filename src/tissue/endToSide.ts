@@ -69,15 +69,36 @@ export function cutArteriotomy(positions: ArrayLike<number>, index: ArrayLike<nu
   return kept;
 }
 
-/** Points around the arteriotomy's edge on the recipient's outer wall (a closed loop, heel → toe → heel). */
-export function arteriotomyEdge(donor: DonorProfile, samples = 64): { x: number; y: number; z: number }[] {
+/**
+ * Points around the arteriotomy's edge (a closed loop, heel → toe → heel), on the recipient's outer wall, or on
+ * its lumen with `surface` 'inner' (same y and z, nearer the axis): the two edges of the cut wall.
+ */
+export function arteriotomyEdge(donor: DonorProfile, samples = 64, surface: 'outer' | 'inner' = 'outer'): { x: number; y: number; z: number }[] {
   const recipient = recipientOf(donor);
+  const radius = surface === 'outer' ? recipient.outerRadius : recipient.innerRadius;
   const half = donor.outerRadius * ARTERIOTOMY_LENGTH;
   return Array.from({ length: samples }, (_, i) => {
     const angle = (i / samples) * Math.PI * 2;
     const y = donor.centerY + openingHalfHeight(donor) * Math.sin(angle);
     const fromAxis = y - recipient.centerY;
-    const x = recipient.x - Math.sqrt(Math.max(0, recipient.outerRadius ** 2 - fromAxis * fromAxis));
+    const x = recipient.x - Math.sqrt(Math.max(0, radius ** 2 - fromAxis * fromAxis));
     return { x, y, z: half * Math.cos(angle) };
   });
+}
+
+/**
+ * The cut wall around the opening, closing the gap between the outer wall and the lumen (Lance, 2026-12-07: the
+ * floor showed through the bottom of the hole, seen between the two one-sided shells): a ribbon of triangles from
+ * the outer edge to the lumen edge, as positions and a triangle index.
+ */
+export function arteriotomyWall(donor: DonorProfile, samples = 128) {
+  const outer = arteriotomyEdge(donor, samples, 'outer');
+  const inner = arteriotomyEdge(donor, samples, 'inner');
+  const positions = [...outer, ...inner].flatMap((p) => [p.x, p.y, p.z]);
+  const index: number[] = [];
+  for (let i = 0; i < samples; i++) {
+    const next = (i + 1) % samples;
+    index.push(i, next, samples + i, next, samples + next, samples + i);
+  }
+  return { positions, index };
 }

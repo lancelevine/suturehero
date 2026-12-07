@@ -102,7 +102,7 @@ import {describeVesselBites} from './gameplay/vesselBite';
 const app=document.querySelector<HTMLDivElement>('#app')!;
 /** User-facing build number: bump for each user-visible change (AGENTS.md → Versioning). */
 /** Camera-driven instruments stay inside this box (scene units); allocated once, not per frame. */
-const APP_BUILD='0.448';
+const APP_BUILD='0.449';
 app.innerHTML=practicePageMarkup({build:APP_BUILD,buildInfo:__SUTUREHERO_BUILD__,revision:__SUTUREHERO_REVISION__});
 const workspaceLayout=mountWorkspaceLayout(app);
 mountCalibrationPanel(workspaceLayout.calibrationHost);
@@ -362,7 +362,7 @@ try {
     const closeUpButton=document.querySelector<HTMLButtonElement>('#close-up');if(closeUpButton?.getAttribute('aria-pressed')==='false')closeUpButton.click();
    });}
   // Development only: lets browser checks (scripts/check-sandbox.mjs) drive the Sandbox directly.
-  if((import.meta as ImportMeta&{env?:{DEV?:boolean}}).env?.DEV)(window as unknown as {__sutureHeroSandbox?:object}).__sutureHeroSandbox={session,needle,tools,grasp,heldDisplay,scene:view.scene};
+  if((import.meta as ImportMeta&{env?:{DEV?:boolean}}).env?.DEV)(window as unknown as {__sutureHeroSandbox?:object}).__sutureHeroSandbox={session,needle,tools,grasp,heldDisplay,scene:view.scene,camera:view.camera,controls:view.controls};
   document.querySelector('#replay')?.addEventListener('click',()=>{if(replay.replaying)replay.stop();else replay.start();});
   document.querySelector('#reset')?.addEventListener('click',()=>replay.clear());
   document.querySelector('#undo-pass')?.addEventListener('click',()=>{if(!session.sandbox)return;const wasIn=session.freePass.inTissue;if(session.freePass.undoLast()){if(wasIn)grasp.reset();session.freeThread.reset();session.freePass.rejection=null;}});

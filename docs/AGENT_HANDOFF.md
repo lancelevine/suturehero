@@ -77,6 +77,10 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-07 — Claude — Build 0.449: end-to-side cut wall (Lance: floor still visible through the bottom)
+
+- Cause: outer wall and lumen are separate one-sided shells; at the cut nothing joined them, so a slanted view into the bottom of the hole looked between them to the floor. New `arteriotomyWall` (ribbon outer edge → lumen edge; `arteriotomyEdge` takes 'outer'/'inner') drawn with the media material; recipient lumen material cloned as DoubleSide. Dev hook `__sutureHeroSandbox` now also exposes `camera` and `controls` (used to look into the opening from three angles: closed). Tests + tsc.
+
 ### 2026-12-07 — Claude — Build 0.448: end-to-side opening height (Lance: blue in the side hole)
 
 - Cause: the arteriotomy half-height was the donor's outer radius (0.4) but the recipient lumen radius is 0.384, so the cut passed beside the lumen and the floor showed. New `openingHalfHeight` (donor lumen radius) in `tissue/endToSide.ts`, used by the cut, the edge, `edgeAngle` and the patency drops. Test that it stays inside the recipient lumen; end-to-side tests, tsc; screenshot checked.

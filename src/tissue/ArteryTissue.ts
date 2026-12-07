@@ -1,4 +1,4 @@
-import {arteriotomyEdge,cutArteriotomy,endToSideRequested,recipientOf,RECIPIENT_LENGTH} from './endToSide';
+import {arteriotomyEdge,arteriotomyWall,cutArteriotomy,endToSideRequested,recipientOf,RECIPIENT_LENGTH} from './endToSide';
 import {pinchVessel} from './clampPinch';
 import {endScale,joinTaper,vesselMismatchRequested} from '../gameplay/vesselMismatch';
 import { LAYER_SHARE, type VesselLayer } from '../gameplay/vesselLayers';
@@ -57,7 +57,9 @@ export class ArteryTissue {
   const endToSide=this.target!=='nerve'&&endToSideRequested();
   if(endToSide){
    const recipient=recipientOf(ARTERY);
-   for(const [radius,material,name] of [[recipient.outerRadius,outer,'recipient-wall'],[recipient.innerRadius,inner,'recipient-lumen']] as const){
+   // The recipient lumen is drawn from both sides: seen through the opening at a slant, its outside must not vanish.
+   const recipientLumen=inner.clone();recipientLumen.side=THREE.DoubleSide;
+   for(const [radius,material,name] of [[recipient.outerRadius,outer,'recipient-wall'],[recipient.innerRadius,recipientLumen,'recipient-lumen']] as const){
     const geometry=new THREE.CylinderGeometry(radius,radius,RECIPIENT_LENGTH,160,160,true);
     geometry.rotateX(Math.PI/2);geometry.translate(recipient.x,recipient.centerY,0);
     geometry.setIndex(cutArteriotomy(geometry.getAttribute('position').array,geometry.getIndex()!.array,ARTERY));
@@ -69,6 +71,10 @@ export class ArteryTissue {
    const wall=recipient.outerRadius-recipient.innerRadius;
    const rim=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(edge,true),128,wall*.6,8,true);
    this.add(new THREE.Mesh(rim,cutLayers.media),'recipient-arteriotomy-rim');
+   // The cut wall face between the outer wall and the lumen all round the opening.
+   const cutWall=arteriotomyWall(ARTERY),wallGeometry=new THREE.BufferGeometry();
+   wallGeometry.setAttribute('position',new THREE.Float32BufferAttribute(cutWall.positions,3));wallGeometry.setIndex(cutWall.index);wallGeometry.computeVertexNormals();
+   this.add(new THREE.Mesh(wallGeometry,cutLayers.media),'recipient-arteriotomy-wall');
   }
   for(const side of [-1,1]){
    if(endToSide&&side===1)continue;

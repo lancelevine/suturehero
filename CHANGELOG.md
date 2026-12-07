@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.449 — End-to-side opening wall closed
+
+The floor could still be seen through the bottom of the end-to-side opening, between the vessel's outer wall and its lumen. The cut wall around the opening is now a solid face, and the recipient's lumen is drawn from both sides.
+
 ## Build 0.448 — End-to-side opening fixed
 
 The opening in the recipient vessel was taller than the recipient's lumen, so its top and bottom cut past the lumen and the blue floor showed through. It is now sized to the donor's lumen and stays inside the recipient.
