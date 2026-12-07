@@ -14,3 +14,14 @@ it('hides the placement guide once the pass is under way and both guides while t
   expect(guideVisibility({ ...base, sandbox: true })).toEqual({ grasp: false, placement: false });
   expect(guideVisibility({ ...base, positioningSkin: true })).toEqual({ grasp: false, placement: true });
 });
+
+it('overrides the pass guide for planning, the Sandbox, tying and the guide switch', async () => {
+  const { passGuideVisible } = await import('./guideVisibility');
+  const on = { canPlanBites: false, sandbox: false, needleGuideOn: true, tying: false };
+  expect(passGuideVisible(true, on)).toBe(true);
+  expect(passGuideVisible(false, on)).toBe(false);
+  expect(passGuideVisible(false, { ...on, canPlanBites: true })).toBe(true);
+  expect(passGuideVisible(true, { ...on, sandbox: true, canPlanBites: true })).toBe(false);
+  expect(passGuideVisible(true, { ...on, needleGuideOn: false })).toBe(false);
+  expect(passGuideVisible(true, { ...on, tying: true })).toBe(false);
+});

@@ -5,7 +5,7 @@ import {SKIN_SURFACE_Y} from './tissue/FreeNeedlePass';
 import {mountPracticeHud} from './ui/practiceHud';
 import {MICRO_MM_PER_UNIT,SCENE_MM_PER_UNIT} from './setup/sceneScale';
 import {setData,setDisabled,setHidden,setText} from './ui/setText';
-import {updateSandboxViewTools,updateTensionPanel} from './ui/practicePanels';import {createStitchStageDisplay} from './ui/stitchStageDisplay';import {updateScissorsButtons} from './ui/scissorsButtons';import {rightToolName} from './ui/toolNames';import {updateSceneHeading} from './ui/sceneHeading';import {updateGuidedButtons} from './ui/guidedButtons';import {updateKnotControls} from './ui/knotControls';import {mountCutStitchButton} from './ui/cutStitchButton';import {hideWhenFinished} from './scene/finishedCourseView';import {guideVisibility} from './scene/guideVisibility';
+import {updateSandboxViewTools,updateTensionPanel} from './ui/practicePanels';import {createStitchStageDisplay} from './ui/stitchStageDisplay';import {updateScissorsButtons} from './ui/scissorsButtons';import {rightToolName} from './ui/toolNames';import {updateSceneHeading} from './ui/sceneHeading';import {updateGuidedButtons} from './ui/guidedButtons';import {updateKnotControls} from './ui/knotControls';import {mountCutStitchButton} from './ui/cutStitchButton';import {hideWhenFinished} from './scene/finishedCourseView';import {guideVisibility,passGuideVisible} from './scene/guideVisibility';
 import {cachedQuery} from './ui/cachedQuery';import {mountCoursePanel} from './ui/coursePanel';import {updateSkinHandling} from './ui/skinHandlingPanel';import {RecentEvents} from './ui/recentEvents';
 import {mountIphoneStart} from './ui/iphoneStart';
 import {cameraMode as deviceCameraMode} from './input/cameraDevices';
@@ -596,7 +596,7 @@ try {
     knotView.update(knot,tools,session.wound.deformPoint(session.pass.entry),session.wound.deformPoint(session.pass.exit),needle.points[0].clone().applyMatrix4(needle.root.matrixWorld),session.knotSlack,session.pass.halfWidth);
     const exercise=session.placement; const pose=needle.getTipPose(); guide.update(pose.position,exercise);
     const title=frameQuery('#exercise-title')!;
-    const pass=session.pass; passGuide.update(pass); if(session.canPlanBites)passGuide.root.visible=true; if(session.sandbox)passGuide.root.visible=false; if(!showNeedleGuide.checked || knot.active || session.freeKnot.active) passGuide.root.visible=false;
+    const pass=session.pass; passGuide.update(pass); passGuide.root.visible=passGuideVisible(passGuide.root.visible,{canPlanBites:session.canPlanBites,sandbox:session.sandbox,needleGuideOn:showNeedleGuide.checked,tying:knot.active||session.freeKnot.active});
     updateSandboxViewTools(frameQuery,{replaying:replay.replaying,replayAvailable:replay.available,replayProgress:replay.progress,sandbox:session.sandbox,
      undoable:session.freePass.inTissue||session.freePass.passes.length>0||session.freePass.torn.length>0});
     updateSceneHeading(frameQuery,session.environment.id==='microsurgery'?MICRO_TARGETS[resolveMicroTarget(microSelect.value)].label:null,session.sandbox);

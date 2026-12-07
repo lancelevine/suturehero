@@ -77,6 +77,10 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-07 — Claude — Split: pass guide overrides
+
+- `scene/guideVisibility.ts` `passGuideVisible` (+ test) replaces three chained overrides in the loop (same precedence: planning on, then Sandbox/switch/tying off). No build bump. tsc, fileSize pass.
+
 ### 2026-12-07 — Claude — Split: guide visibility rules
 
 - New `scene/guideVisibility.ts` (+ test): the grasp and placement guide show/hide rules, now unit-tested. Behaviour unchanged (no build bump). tsc, fileSize pass.
