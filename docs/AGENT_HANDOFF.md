@@ -75,6 +75,9 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-07 — Claude — plan: vessel size mismatch (roadmap)
+- Buried/multi-layer batch (0.426–0.429) done and deployed; self-review notes in the 0.427/0.428 entries. Next roadmap item, vessel size mismatch, behind `vesselMismatch=1`: (1) per-end vessel profile (`microProfile` + end scale, small end ≈ 0.7×) used by the bite-layer and back-wall checks (`gameplay/vesselLayers.ts`) by which side the bite is on; (2) scale the small end's meshes in `tissue/ArteryTissue.ts`; (3) grade bite spacing per side (wider steps on the large end so both ends get the same stitch count) and offer spatulation later. Not visual-only: bites would otherwise be checked against the wrong wall.
+
 ### 2026-12-07 — Claude — build 0.429: multi-layer closure (placement)
 - New `gameplay/multiLayerClosure.ts` (`multiLayerSummary`, `describeMultiLayer`, `SUPPORT_RANGE_MM` 8) + test; appended to the buried note in `ui/woundExercises.ts` (position along the wound from `activeChart().toWound().v`). Scores order and placement only; tension sharing between layers is not modelled (would need stitch-to-stitch coupling in `WoundApproximation`). METRICS regenerated. Checked: tsc, new test, ui and docs tests.
 
