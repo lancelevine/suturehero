@@ -59,3 +59,19 @@ describe('deformThroughChart', () => {
     expect(deformThroughChart(STRAIGHT_CHART, { x: 0.2, y: 0.4, z: 0.1 }, close)).toEqual({ x: 0.1, y: 0.4, z: 0.1 });
   });
 });
+
+describe('limbs along v', () => {
+  it('leaves a gap wider than a stitch\'s closure reach between limbs, and maps to one limb on request', async () => {
+    const { LIMB_V_GAP } = await import('./woundChart');
+    const layout = generateWound('stellate', 4);
+    const chart = chartForLayout(layout, 27);
+    const endOf0 = chart.toWound(...(layout.limbs[0].points.at(-1)!.map((value) => value / 27) as [number, number])).v;
+    const startOf1 = chart.toWound(...(layout.limbs[1].points[3].map((value) => value / 27) as [number, number])).v;
+    expect(startOf1 - endOf0).toBeGreaterThan(LIMB_V_GAP * 0.9);
+    expect(LIMB_V_GAP).toBeGreaterThan(0.6 * 3);
+    const [x, z] = layout.limbs[2].points[20].map((value) => value / 27);
+    expect(chart.toWoundOnLimb(x, z, 2).limb).toBe(2);
+    expect(chart.toWoundOnLimb(x, z, 2).u).toBeCloseTo(0, 6);
+    expect(chart.vRange[1] - chart.vRange[0]).toBeGreaterThan(LIMB_V_GAP * (layout.limbs.length - 1));
+  });
+});

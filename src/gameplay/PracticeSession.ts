@@ -15,6 +15,7 @@ import {curvatureFor,skinDrop} from '../tissue/siteCurvature';
 import {activeWound} from '../tissue/woundGeometry';
 import {activeChart,deformThroughChart} from '../tissue/woundChart';
 import {gripThroughChart} from '../tissue/woundChartGrip';
+import {EDGE_GRASP_Z_LIMIT} from '../tissue/EdgeEversion';
 import {complexSkinSurface} from '../tissue/freeSkinSurface';
 import {threadStiffRequested} from '../suture/threadStiffness';
 import {memoryShare,sutureMemoryRequested} from '../suture/sutureMemory';
@@ -156,9 +157,11 @@ export class PracticeSession {
     this.grasp.release();this.grasp.needle.setThreadVisible(false);this.grasp.needle.root.position.set(3.1,.1,1.2);
     this.eversion.reset();
     this.freeKnotAnchors={entry:pass.entry.clone(),exit:pass.exit.clone()};
-    this.sandboxStitchZ=(this.inWound(pass.entry).z+this.inWound(pass.exit).z)/2;
+    // Both ends measured against the limb under the stitch's middle (near a stellate centre they could fall to different limbs).
+    const limb=activeChart().toWound((pass.entry.x+pass.exit.x)/2,(pass.entry.z+pass.exit.z)/2).limb;
+    this.sandboxStitchZ=(this.inWound(pass.entry,limb).z+this.inWound(pass.exit,limb).z)/2;
     this.freeKnot.entry.copy(this.tissuePoint(pass.entry));this.freeKnot.exit.copy(this.tissuePoint(pass.exit));
-    this.wound.setDermalBites(...freePassBites(pass.tract,p=>this.inWound(p)));
+    this.wound.setDermalBites(...freePassBites(pass.tract,p=>this.inWound(p,limb)));
     this.freeKnot.configureTissue?.(this.knotTissue);this.freeKnot.begin(this.instruments,'auto');this.freeFromPass=true;this.freeReleaseTime=0;this.freeLockClosure=null;this.freeSeatedThrows=0;
     return true;
   }
@@ -166,8 +169,9 @@ export class PracticeSession {
   private guidedEdge=false;
   oppositeEdgeRequired=false;
   get epidermalAlignment(){
-    const right=this.eversion.deformPoint(this.tissuePoint(new THREE.Vector3(.05,TISSUE_LAYERS.epidermis.top,0)));
-    const left=this.eversion.deformPoint(this.tissuePoint(new THREE.Vector3(-.05,TISSUE_LAYERS.epidermis.top,0)));
+    // In wound coordinates (eversion runs there; tissue/woundChart.ts): the two edges at the wound's middle.
+    const right=this.eversion.deformPoint(this.straightTissuePoint(new THREE.Vector3(.05,TISSUE_LAYERS.epidermis.top,0)));
+    const left=this.eversion.deformPoint(this.straightTissuePoint(new THREE.Vector3(-.05,TISSUE_LAYERS.epidermis.top,0)));
     const gap=right.x-left.x,heightDifference=left.y-right.y;
     return {left,right,gap,heightDifference,aligned:gap>=.006&&gap<=.028&&Math.abs(heightDifference)<=.03&&Math.abs(left.z-right.z)<=.06};
   }
@@ -216,9 +220,10 @@ export class PracticeSession {
     const forceps=this.instruments.find(t=>t.kind==='forceps');if(!forceps)return;
     forceps.root.updateWorldMatrix(true,false);
     const guidedSite=this.preparingEdge||this.pass.phase==='passing';
+    this.eversion.zLimit=activeChart().straight?EDGE_GRASP_Z_LIMIT:Infinity;
     this.eversion.update(this.gripInWound(forceps.root.localToWorld(new THREE.Vector3(0,0,0.05)),forceps.root.getWorldQuaternion(new THREE.Quaternion()),forceps.openness),dt,allowGrasp && this.grasp?.holder!==forceps && (guidedSite||!this.grasp?.findGrip(forceps,this.pass.phase==='complete')),guidedSite);
     if(this.environment.id==='skin'){this.handlingPeak=Math.max(this.handlingPeak,this.eversion.traction.peakLoad);this.handlingSlips+=this.eversion.slipSerial-this.observedSlipSerial;this.observedSlipSerial=this.eversion.slipSerial;}
-    if(this.environment.id==='skin'&&this.eversion.held&&this.eversion.traction.state==='gentle'&&Math.abs(this.eversion.anchor.z)<.45)this.tissueResponse.prepare(this.eversion.anchor.x,this.eversion.angle);
+    if(this.environment.id==='skin'&&this.eversion.held&&this.eversion.traction.state==='gentle'&&(!activeChart().straight||Math.abs(this.eversion.anchor.z)<.45))this.tissueResponse.prepare(this.eversion.anchor.x,this.eversion.angle);
   }
   readonly placement=new NeedlePlacement();
   readonly pass=new NeedlePass();
@@ -272,7 +277,7 @@ export class PracticeSession {
   /** The forceps grip in wound coordinates: position through the chart, rotation turned so the local cut runs along z. */
   private gripInWound(jaw:THREE.Vector3,rotation:THREE.Quaternion,openness:number){return {...gripThroughChart(activeChart(),jaw,rotation),openness};}
   /** World point in wound coordinates (x = across the cut, z = along it); unchanged for the straight wound. */
-  private inWound(p:THREE.Vector3){const w=activeChart().toWound(p.x,p.z);return new THREE.Vector3(w.u,p.y,w.v);}
+  private inWound(p:THREE.Vector3,limb?:number){const chart=activeChart(),w=limb===undefined?chart.toWound(p.x,p.z):chart.toWoundOnLimb(p.x,p.z,limb);return new THREE.Vector3(w.u,p.y,w.v);}
   /**
    * How closed the wound is at a skin point (0 open … 1 closed) from the closure model, for a generated wound's
    * opening (tissue/woundGeometry.ts): 1 − the deformed edge position over the rest edge, at the point's place along the cut.

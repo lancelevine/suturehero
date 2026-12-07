@@ -63,3 +63,10 @@ it('keeps opposite-edge apposition clear of neighboring closure along the incisi
  }
  edge.reset();expect(edge.opposingEdgeX).toBeUndefined();
 });
+it('grasps an edge far along a generated wound once the along-wound limit is lifted',()=>{
+ const point=new THREE.Vector3(0.05,0.395,3.2);
+ const limited=new EdgeEversion();limited.update(pose(point.clone(),0.7),0.01);limited.update(pose(point.clone(),0.1),0.01);
+ expect(limited.held).toBe(false);
+ const open=new EdgeEversion();open.zLimit=Infinity;open.update(pose(point.clone(),0.7),0.01);open.update(pose(point.clone(),0.1),0.01);
+ expect(open.held).toBe(true);
+});

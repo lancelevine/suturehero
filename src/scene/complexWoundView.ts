@@ -11,7 +11,7 @@ import { buildCutSkin, layoutLimbs, type CutSkinGeometry } from '../tissue/cutSk
 import { TISSUE_LAYERS } from '../tissue/anatomy';
 import { PAD_HALF_LENGTH, PAD_HALF_WIDTH } from '../tissue/padGeometry';
 import { activeSkinDrop, skinShapeVersion } from '../tissue/siteCurvature';
-import { cutLengthMm, gapeShapeFor, woundLayoutRequested, type WoundLayout } from '../tissue/woundLayout';
+import { gapeShapeFor, woundLayoutRequested, type WoundLayout } from '../tissue/woundLayout';
 import { SCENE_MM_PER_UNIT } from '../setup/sceneScale';
 import { meshBodyRequested, STRIP_HALF_WIDTH, stripClippingPlanes, TEXTURE_TILE_WIDTH } from './MeshBodyPart';
 
@@ -98,8 +98,8 @@ export function mountComplexWound(scene: THREE.Scene, search = location.search, 
   const unified = !!model && woundModelRequested(search);
   setActiveChart(unified ? chartForLayout(layout, SCENE_MM_PER_UNIT) : null);
   // Positions along the cut (v spans the total cut length, centred on 0) where a closure change triggers a re-blend.
-  const halfCut = cutLengthMm(layout) / SCENE_MM_PER_UNIT / 2;
-  const samplesAlong = Array.from({ length: 96 }, (_, i) => -halfCut + (2 * halfCut * i) / 95);
+  const [vMin, vMax] = unified ? activeChart().vRange : [0, 0];
+  const samplesAlong = Array.from({ length: 160 }, (_, i) => vMin + ((vMax - vMin) * i) / 159);
   const samples = layout.limbs.flatMap(({ points }) => points.filter((_, i) => i % CLOSURE_SAMPLE_MM === 0).map(([x, z]) => [x / SCENE_MM_PER_UNIT, z / SCENE_MM_PER_UNIT] as const));
   const closedStitches = () => (unified ? [] : stitches()).filter((s) => s.crossesWound && s.exit).map((s) => [(s.entry.x + s.exit!.x) / 2, (s.entry.z + s.exit!.z) / 2] as const);
   let stitchKey = '';
@@ -186,7 +186,11 @@ export function mountComplexWound(scene: THREE.Scene, search = location.search, 
     // Unified model: the skin is built fully open and fully closed (same mesh, the closure only scales the opening)
     // and blended per vertex by the session's closure each update, so stitches close it smoothly as they tighten.
     const cut = cutWith(unified ? () => 0 : closureAt);
-    morph = unified ? morphFor(cut, cutWith(() => 1)) : null;
+    const closedCut = unified ? cutWith(() => 1) : null;
+    // The blend needs the same mesh both ways; otherwise fall back to rebuilding on closure changes.
+    const sameMesh = !!closedCut && closedCut.skin.positions.length === cut.skin.positions.length && closedCut.walls.positions.length === cut.walls.positions.length;
+    if (closedCut && !sameMesh) console.warn('[woundShape] open and closed skin differ; closure will not blend');
+    morph = closedCut && sameMesh ? morphFor(cut, closedCut) : null;
     const skin = new THREE.BufferGeometry();
     skin.setAttribute('position', new THREE.BufferAttribute(cut.skin.positions, 3));
     skin.setAttribute('uv', new THREE.BufferAttribute(cut.skin.uvs, 2));

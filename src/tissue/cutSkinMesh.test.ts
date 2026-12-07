@@ -48,4 +48,13 @@ describe('cutSkinMesh', () => {
     const closed = buildCutSkin({ halfWidth: 0.6, halfLength: 1.2, limbs: [[[0, -0.8], [0, 0.8]]], surfaceY: () => 0.4, depth: 0.3, layers, step: 0.05, closureAt: () => 1 });
     for (let i = 0; i < closed.skin.positions.length; i += 3) if (Math.abs(closed.skin.positions[i + 2]) < 1e-6 && Math.abs(closed.skin.positions[i]) < 0.04) expect(Math.abs(closed.skin.positions[i])).toBeLessThan(1e-9);
   });
+  it('gives the same mesh open and closed, so the view can blend between them', () => {
+    const limbs = layoutLimbs(generateWound('stellate', 4), 27) as [number, number][][];
+    const make = (closure: number) => buildCutSkin({ halfWidth: 0.6, halfLength: 1.2, limbs, surfaceY: () => 0.4, depth: 0.3, layers, step: 0.05, closureAt: () => closure });
+    const open = make(0);
+    const closed = make(1);
+    expect(closed.skin.positions.length).toBe(open.skin.positions.length);
+    expect(closed.walls.positions.length).toBe(open.walls.positions.length);
+    expect(Array.from(closed.skin.indices)).toEqual(Array.from(open.skin.indices));
+  });
 });

@@ -75,6 +75,10 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-07 — Claude — build 0.411: code review of 0.407–0.410 (wound chart)
+- Review (medium, 9648945..734a411), 7 findings fixed: `LIMB_V_GAP` 3 units between limbs in the chart (closure bled into the neighbouring limb in v); `toWoundOnLimb` so both ends of a stitch use the limb under its middle; `EdgeEversion.zLimit` (grasp was clamped to ±1.55 in v); edge preparation and `epidermalAlignment` in wound coordinates; open/closed mesh length check with fallback; tests for `freePassBites` mapping, chart gaps, equal open/closed mesh, zLimit.
+- Checks: full vitest (1223); browser smoke with and without the switch; forced half-closure screenshot unchanged.
+
 ### 2026-12-07 — Claude — build 0.410: smooth closure of generated wounds (`woundModel=chart`)
 - `complexWoundView`: in unified mode the cut skin is built open and closed (same topology) and blended per vertex by `closureAlong(v)` (`PracticeSession.woundClosureAlong`), cached every 0.02 units of v; re-blended when 96 samples along the cut change. Non-unified mode unchanged (rebuild on tied stitches).
 - Checks: vitest scene/ui/gameplay/tissue + fileSize; browser: open render unchanged; forced closure on half the limbs closes them (screenshot).

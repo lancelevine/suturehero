@@ -1,6 +1,8 @@
 import {TissueTraction} from './TissueTraction';
 import { TISSUE_LAYERS } from './anatomy';
 import * as THREE from 'three';
+/** A new edge grasp is placed at most this far along the wound (scene units; the straight pad's length). */
+export const EDGE_GRASP_Z_LIMIT=1.55;
 export interface TissueGripPose {jaw:THREE.Vector3;rotation:THREE.Quaternion;openness:number}
 /** Local upper skin-edge tissue grip and visual roll, independent of input devices.
  * Prescribed deformation, not an elastic tissue or tissue-damage solver. */
@@ -13,6 +15,8 @@ export class EdgeEversion {
   edgeX=.05;
   opposingEdgeX?:number|((point:THREE.Vector3)=>number);
   padOffsetZ=0;
+  /** Along-wound limit for a new grasp (EDGE_GRASP_Z_LIMIT; unlimited on a generated wound's chart, whose v spans all limbs). */
+  zLimit=EDGE_GRASP_Z_LIMIT;
   readonly anchor=new THREE.Vector3(0.05,(TISSUE_LAYERS.epidermis.bottom+TISSUE_LAYERS.epidermis.top)/2,0);
   readonly target=this.anchor.clone();
   active=false;
@@ -30,7 +34,7 @@ export class EdgeEversion {
     if(this.held && pose.openness>=0.45){this.held=false;this.traction.release();}
     if(!this.held && allowGrasp && pose.openness<=0.2 && this.previousOpen>0.2){
       const resting=this.target.distanceTo(this.anchor)<0.01 && this.angle<0.02;
-      const candidate=guidedSite || !resting?this.target.clone():new THREE.Vector3(pose.jaw.x<0?-this.edgeX:this.edgeX,(TISSUE_LAYERS.epidermis.bottom+TISSUE_LAYERS.epidermis.top)/2,THREE.MathUtils.clamp(pose.jaw.z,-1.55-this.padOffsetZ,1.55-this.padOffsetZ));
+      const candidate=guidedSite || !resting?this.target.clone():new THREE.Vector3(pose.jaw.x<0?-this.edgeX:this.edgeX,(TISSUE_LAYERS.epidermis.bottom+TISSUE_LAYERS.epidermis.top)/2,THREE.MathUtils.clamp(pose.jaw.z,-this.zLimit-this.padOffsetZ,this.zLimit-this.padOffsetZ));
       if(pose.jaw.distanceTo(candidate)<0.09){
         if(resting && !guidedSite){this.anchor.copy(candidate);this.target.copy(candidate);this.angle=0;this.revision++;}
         this.held=true;this.active=true;this.traction.beginGrip();this.local.copy(this.target).sub(pose.jaw).applyQuaternion(pose.rotation.clone().invert());this.initialRotation.copy(pose.rotation);

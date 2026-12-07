@@ -27,3 +27,15 @@ it('has no bites for a pass too shallow to reach the dermis, or without an exit'
   expect(freePassBites(tract(RADIUS - 0.005))).toEqual([null, null]);
   expect(freePassBites({ ...tract(0.15), exitAngle: null })).toEqual([null, null]);
 });
+
+it('tells the bites apart in wound coordinates when given a mapping', async () => {
+  const THREE = await import('three');
+  const { freePassBites } = await import('./freePassKnot');
+  const { SKIN_SURFACE_Y } = await import('./FreeNeedlePass');
+  // A tract centred at x = 0.3: both dermis crossings have world x > 0, so no left bite without a mapping.
+  const tract = { centre: new THREE.Vector3(0.3, SKIN_SURFACE_Y + 0.15, 0), axis: new THREE.Vector3(0, 0, 1), start: new THREE.Vector3(-0.26, -0.15, 0), exitAngle: 2.1 };
+  expect(freePassBites(tract)[1]).toBeNull();
+  const [right, left] = freePassBites(tract, (p) => new THREE.Vector3(p.x - 0.3, p.y, p.z));
+  expect(right!.x).toBeGreaterThan(0);
+  expect(left!.x).toBeLessThan(0);
+});
