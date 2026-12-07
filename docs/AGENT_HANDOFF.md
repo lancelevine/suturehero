@@ -75,6 +75,10 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-07 — Claude — hand-scene tracking smoke test (no code change)
+- Ran `check-driver-depth` (synthetic camera) with the hand scene loaded (`caseBuilder=1&bodyModel=mesh&site=hand&skinShape=field&woundShape=stellate`): passes, no page errors, same locked/unlocked placement as the flat pad. The "farther" depth reading differs (0.32–0.40 vs 0.12–0.16, two runs each) only because the check samples mid-move as soon as depth passes +0.2 and the hand scene renders slower; not a tracking offset. Table-height calibration puts the table at the flat skin top, which equals the hand skin at the wound (the skin drop is relative to it).
+- ROADMAP step 5 (tracking with the hand scene: tip accuracy, latency) needs Lance's real-camera sessions; nothing more agents can measure until then.
+
 ### 2026-12-07 — Claude — build 0.418: wound record in all exports
 - `stitchesCsv(..., wound)` adds last column `wound` (Sandbox panel and `courseExport.ts` pass `woundRecordLabel`); `MotionRecorder.exportData(build, wound)` adds `wound` (`MotionMetricsPanel.ts`). Study mode only changes identity on these exports, so it is covered. `check-course-export` updated for the new column.
 - Also: AGENTS.md now says to continue working while a deploy runs (Lance, 2026-12-07).
