@@ -77,6 +77,11 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-07 — Claude — Build 0.440: recipient anchored
+
+- `tissue/ArteryTissue.ts` update skips `recipient-*` meshes (closure and eversion move only the donor). Test `tissue/ArteryTissue.endToSide.test.ts`; PracticeEnvironment test, tsc pass. 0.439 deploy succeeded.
+- Lance to check by eye: with `?endToSide=1`, the donor visibly reaches the opening when stitches close (closure maths is still the end-to-end gap).
+
 ### 2026-12-07 — Claude — Build 0.439: Save stitch label
 
 - `ui/vesselAnastomosis.ts` reset: label "Save stitch" in end-to-side; hide check compares button objects, not text. Checked: dom test, tsc. Deploy of 0.438 succeeded.

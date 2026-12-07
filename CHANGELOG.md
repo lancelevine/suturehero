@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.440 — End-to-side recipient stays still
+
+Tying end-to-side stitches no longer pulls the recipient vessel toward the donor; the donor end comes to the opening.
+
 ## Build 0.439 — End-to-side save button label
 
 In end-to-side the button reads "Save stitch", since it no longer turns the vessel.

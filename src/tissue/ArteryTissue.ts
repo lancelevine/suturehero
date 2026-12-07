@@ -156,6 +156,8 @@ export class ArteryTissue {
   // Vessel size mismatch (gameplay/vesselMismatch.ts): both ends taper to a shared size at the join as it closes.
   const profile=microProfile(this.target),mismatch=this.target!=='nerve'&&vesselMismatchRequested();
   for(const {mesh,original,side} of this.surfaces){
+   // End-to-side: the recipient is the larger, anchored vessel; closure brings the donor to it, so it stays put.
+   if(mesh.name.startsWith('recipient-'))continue;
    const position=mesh.geometry.getAttribute('position');
    const own=side?endScale(side,mismatch):1,other=side?endScale(side===1?-1:1,mismatch):1;
    for(let i=0;i<position.count;i++){
