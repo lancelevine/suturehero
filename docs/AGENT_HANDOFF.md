@@ -77,6 +77,10 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-07 — Claude — Split: knot-state line out of the animation loop
+
+- New `ui/knotStateDisplay.ts` (+ dom test) holds the free-tying knot-state update that was inline in `main.ts`'s loop; behaviour unchanged (no build bump). main.ts 674 → 668 lines; fileSize limit lowered to 668. 0.447 deploy succeeded.
+
 ### 2026-12-07 — Claude — Build 0.447: wall-bite tears
 
 - `tissue/FreeNeedlePass.ts`: `SkinRent.wall`; a torn `entryWall` pass keeps its rent at bite depth and the skin purchase check ignores wall rents. Test added; FreeNeedlePass, freePassMarks, PracticeSession tests and tsc pass. Closes the logged buried-stitch gap.
