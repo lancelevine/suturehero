@@ -5,7 +5,7 @@ import {SKIN_SURFACE_Y} from './tissue/FreeNeedlePass';
 import {mountPracticeHud} from './ui/practiceHud';
 import {MICRO_MM_PER_UNIT,SCENE_MM_PER_UNIT} from './setup/sceneScale';
 import {setData,setDisabled,setHidden,setText} from './ui/setText';
-import {updateSandboxViewTools,updateTensionPanel} from './ui/practicePanels';import {createStitchStageDisplay} from './ui/stitchStageDisplay';import {updateScissorsButtons} from './ui/scissorsButtons';import {rightToolName} from './ui/toolNames';import {updateSceneHeading} from './ui/sceneHeading';import {updateGuidedButtons} from './ui/guidedButtons';import {updateKnotControls} from './ui/knotControls';import {mountCutStitchButton} from './ui/cutStitchButton';
+import {updateSandboxViewTools,updateTensionPanel} from './ui/practicePanels';import {createStitchStageDisplay} from './ui/stitchStageDisplay';import {updateScissorsButtons} from './ui/scissorsButtons';import {rightToolName} from './ui/toolNames';import {updateSceneHeading} from './ui/sceneHeading';import {updateGuidedButtons} from './ui/guidedButtons';import {updateKnotControls} from './ui/knotControls';import {mountCutStitchButton} from './ui/cutStitchButton';import {hideWhenFinished} from './scene/finishedCourseView';
 import {cachedQuery} from './ui/cachedQuery';import {mountCoursePanel} from './ui/coursePanel';import {updateSkinHandling} from './ui/skinHandlingPanel';import {RecentEvents} from './ui/recentEvents';
 import {mountIphoneStart} from './ui/iphoneStart';
 import {cameraMode as deviceCameraMode} from './input/cameraDevices';
@@ -608,8 +608,7 @@ try {
     handoffGuide.update(selectedWorld,!edge.held && pass.phase==='complete' && pull.phase==='waiting',grasp.candidate?.kind==='forceps' || !!grasp.receiver);
     guide.root.visible=!session.sandbox && !edge.held && !session.preparingEdge && !session.freeKnot.active && !knot.active && (pass.phase==='idle' || pass.phase==='interrupted');
     freeView.update(session.freeKnot);
-    needle.root.visible=!course.finished;
-    if(course.finished){freeView.root.visible=knotView.root.visible=passGuide.root.visible=guide.root.visible=graspGuide.root.visible=handoffGuide.root.visible=edgeMarker.visible=false;}
+    hideWhenFinished(course.finished,needle.root,[freeView.root,knotView.root,passGuide.root,guide.root,graspGuide.root,handoffGuide.root,edgeMarker]);
     // Sandbox (PracticeSession.sandbox): free play until a guided exercise starts.
     const freePass=session.freePass,inSkin=freePass.current;
     // A pass that just tore out (forced off the curve): say so for a few seconds.
