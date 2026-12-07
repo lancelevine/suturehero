@@ -77,6 +77,10 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-07 — Claude — Split: scissors buttons out of the animation loop
+
+- New `ui/scissorsButtons.ts` (+ dom test). Behaviour unchanged (no build bump); main.ts 660 → 658, limit lowered. tsc and fileSize pass.
+
 ### 2026-12-07 — Claude — Split: stitch stage display out of the animation loop
 
 - New `ui/stitchStageDisplay.ts` (+ dom test): stage/quality lines, complete flag, step-list marking, formerly inline in `main.ts`. Behaviour unchanged (no build bump); main.ts limit lowered to match. tsc, practicePanels, fileSize pass.

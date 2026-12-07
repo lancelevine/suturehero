@@ -5,7 +5,7 @@ import {SKIN_SURFACE_Y} from './tissue/FreeNeedlePass';
 import {mountPracticeHud} from './ui/practiceHud';
 import {MICRO_MM_PER_UNIT,SCENE_MM_PER_UNIT} from './setup/sceneScale';
 import {setData,setDisabled,setHidden,setText} from './ui/setText';
-import {updateSandboxViewTools,updateTensionPanel} from './ui/practicePanels';import {createStitchStageDisplay} from './ui/stitchStageDisplay';
+import {updateSandboxViewTools,updateTensionPanel} from './ui/practicePanels';import {createStitchStageDisplay} from './ui/stitchStageDisplay';import {updateScissorsButtons} from './ui/scissorsButtons';
 import {cachedQuery} from './ui/cachedQuery';import {mountCoursePanel} from './ui/coursePanel';import {updateSkinHandling} from './ui/skinHandlingPanel';import {RecentEvents} from './ui/recentEvents';
 import {mountIphoneStart} from './ui/iphoneStart';
 import {cameraMode as deviceCameraMode} from './input/cameraDevices';
@@ -569,9 +569,7 @@ try {
     scissors.root.visible=input.scissorsActive;scissors.update(input.sampleScissors(),dt);
     jawReadings.apply('scissors',scissors,time);
     if(cameraEnabled)applyCameraPose('scissors',scissors.root);
-    const cuttingButton=frameQuery('#select-scissors') as HTMLButtonElement;
-    setDisabled(cuttingButton,!canUseScissors());setDisabled(saveVesselButton,!session.canSaveVesselStitch);setText(cuttingButton,input.scissorsActive?'Use needle driver':'Use scissors');const scissorsPressed=String(input.scissorsActive);if(cuttingButton.getAttribute('aria-pressed')!==scissorsPressed)cuttingButton.setAttribute('aria-pressed',scissorsPressed);
-    setDisabled((frameQuery('#position-scissors') as HTMLButtonElement),!canUseScissors());
+    updateScissorsButtons(frameQuery,canUseScissors(),input.scissorsActive);setDisabled(saveVesselButton,!session.canSaveVesselStitch);
     const cut=scissors.findCut(input.scissorsActive?(session.freeKnot.active?session.freeKnot.strands:[session.knotSlack.short,session.knotSlack.long]):[]);
     if(cut){
       if(session.freeKnot.active){const free=session.freeKnot,tail=tailLengthMm(cut.coordinate,free.minimumCut(cut.strand),cut.strand.restLength,SCENE_MM_PER_UNIT);const done=free.cut(cut.strand,cut.coordinate);if(done)cutTails.push(tail);cutFeedback=free.cutMessage+(done?' · '+describeTail(tail):'');}
