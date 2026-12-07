@@ -28,4 +28,9 @@ describe('microsurgery notes', () => {
     expect(notes.backWall()).not.toBe('');
     expect(caught).toBe(1);
   });
+  it('adds the size-mismatch lumen match to the dilation note', () => {
+    const notes = microsurgeryNotes(sources({ mismatch: () => true, endDilations: () => ({ left: 1, right: 1.3 }) }));
+    expect(notes.dilation()).toMatch(/^Dilated 120% · Size mismatch: small end opens to 91% .*✓ · $/);
+    expect(microsurgeryNotes(sources({ endDilations: () => ({ left: 1, right: 1 }) })).dilation()).toBe('Dilated 120% · ');
+  });
 });

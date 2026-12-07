@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.435 — Size mismatch: tapered join and lumen match
+
+- `?vesselMismatch=1`: as the anastomosis closes, both ends taper to a shared size at the join (no step), and the dilation note says how far the small end opens compared with the large end (its size × its dilation; matched at 90%), with a prompt to dilate the small end. Approximate.
+
 ## Build 0.434 — Flip clamp button on the scene
 
 - "Flip clamp · back wall" now sits on the microsurgery scene (bottom centre) instead of inside the View tools menu; it turns the double clamp and vessel over to expose the back wall, as Flip vessel did.

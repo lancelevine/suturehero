@@ -77,6 +77,9 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-07 — Claude — build 0.435: mismatch join taper and lumen match (Lance: "the former")
+- `gameplay/vesselMismatch.ts`: `joinTaper` (ends meet at the mean size, easing over `JOIN_TAPER` 0.35, scaled by closure), `describeLumenMatch` (`LUMEN_MATCHED` 0.9) + tests. `ArteryTissue.update` applies the taper per end (surfaces now record their side from the mesh name). `ui/microsurgeryNotes.ts` dilation note adds the lumen match from `endDilations` (main.ts passes them on the same line). Checked: tsc, vesselMismatch/microsurgeryNotes/fileSize/docs tests, screenshot with the join forced closed (smooth taper). Spatulation still waits on Questions 2.
+
 ### 2026-12-07 — Claude — self-review 0.430–0.434
 - Mismatch, clamp squeeze and flip button reviewed: pinch uses |x| from the gap so both ends match; jaws use the per-end radius; the flip button keeps the same blockers. No bugs found. Open, waiting for Lance: spatulation and mismatch size (Questions 2), cut surface default (Question 3). Next unblocked work: mismatch closed join and dilation per end.
 

@@ -1,5 +1,5 @@
 import {pinchVessel} from './clampPinch';
-import {endScale,vesselMismatchRequested} from '../gameplay/vesselMismatch';
+import {endScale,joinTaper,vesselMismatchRequested} from '../gameplay/vesselMismatch';
 import { LAYER_SHARE, type VesselLayer } from '../gameplay/vesselLayers';
 import {stayShape} from './stayTension';
 import * as THREE from 'three';
@@ -29,7 +29,7 @@ export function wallBands<M>(materials:Record<VesselLayer,M>){
 /** Two hollow arterial ends. Outer wall, lumen and cut faces remain separate. */
 export class ArteryTissue {
  readonly root=new THREE.Group();
- private surfaces:{mesh:THREE.Mesh;original:Float32Array}[]=[];
+ private surfaces:{mesh:THREE.Mesh;original:Float32Array;side:-1|1|0}[]=[];
  private lastClosure=NaN;private lastEversion=-1;
  target:MicroTarget='artery';
  private builtGap=NaN;
@@ -122,7 +122,7 @@ export class ArteryTissue {
   const radians=THREE.MathUtils.degToRad(degrees);
   for(const child of this.root.children)if(/^fascicle(-end)?-1-|^stripe-1$/.test(child.name)){child.rotation.x=radians;child.position.set(0,0,0);}
  }
- private add(mesh:THREE.Mesh,name:string){mesh.name=name;mesh.castShadow=true;mesh.receiveShadow=true;this.root.add(mesh);this.surfaces.push({mesh,original:Float32Array.from(mesh.geometry.getAttribute('position').array)});}
+ private add(mesh:THREE.Mesh,name:string){mesh.name=name;mesh.castShadow=true;mesh.receiveShadow=true;this.root.add(mesh);const side=/-(-1|1)(?:-|$)/.exec(name)?.[1];this.surfaces.push({mesh,original:Float32Array.from(mesh.geometry.getAttribute('position').array),side:side==='-1'?-1:side==='1'?1:0});}
  /** How taut the stay sutures are held, 0 (slack) to 1 (taut). */
  stayTension=1;
  update(wound:WoundApproximation,eversion:EdgeEversion){
@@ -134,10 +134,17 @@ export class ArteryTissue {
   if(wound.closure===this.lastClosure&&eversion.revision===this.lastEversion)return;
   this.lastClosure=wound.closure;this.lastEversion=eversion.revision;
   const point=new THREE.Vector3();
-  for(const {mesh,original} of this.surfaces){
+  // Vessel size mismatch (gameplay/vesselMismatch.ts): both ends taper to a shared size at the join as it closes.
+  const profile=microProfile(this.target),mismatch=this.target!=='nerve'&&vesselMismatchRequested();
+  for(const {mesh,original,side} of this.surfaces){
    const position=mesh.geometry.getAttribute('position');
+   const own=side?endScale(side,mismatch):1,other=side?endScale(side===1?-1:1,mismatch):1;
    for(let i=0;i<position.count;i++){
-    point.fromArray(original,i*3);wound.deformPoint(point,point);eversion.deformPoint(point,point);position.setXYZ(i,point.x,point.y,point.z);
+    point.fromArray(original,i*3);
+    const taper=joinTaper(point.x,profile.gap,wound.closure,own,other);
+    wound.deformPoint(point,point);eversion.deformPoint(point,point);
+    if(taper!==1){point.y=profile.centerY+(point.y-profile.centerY)*taper;point.z*=taper;}
+    position.setXYZ(i,point.x,point.y,point.z);
    }
    position.needsUpdate=true;mesh.geometry.computeVertexNormals();mesh.geometry.computeBoundingSphere();
   }

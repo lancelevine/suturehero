@@ -7,7 +7,7 @@ import { microProfile, resolveMicroTarget } from '../environments/MicroTargets';
 import { describeNerveAlignment, describeVesselTwist } from '../gameplay/nerveAlignment';
 import { vesselBiteNote } from '../gameplay/vesselLayers';
 import { stayShape } from '../tissue/stayTension';
-import { endProfile, vesselMismatchRequested } from '../gameplay/vesselMismatch';
+import { describeLumenMatch, endProfile, endScale, vesselMismatchRequested } from '../gameplay/vesselMismatch';
 
 export interface MicrosurgeryNoteSources {
   microsurgery(): boolean;
@@ -20,6 +20,8 @@ export interface MicrosurgeryNoteSources {
   /** Vessel size mismatch (gameplay/vesselMismatch.ts): the right end is smaller. Default: `?vesselMismatch=1`. */
   mismatch?(): boolean;
   dilation(): string;
+  /** Each end's dilation (lumen stretch), for the size-mismatch note. */
+  endDilations?(): { left: number; right: number };
   twist(): number;
   inkShown(): boolean;
   stayTension(): number;
@@ -38,7 +40,13 @@ export function microsurgeryNotes(sources: MicrosurgeryNoteSources) {
       if (target === 'diseased-artery') return 'Diseased artery: take inside-out bites that pin the plaque and intima to the wall · ';
       return '';
     },
-    dilation: () => (inScene() && sources.target() !== 'nerve' ? sources.dilation() + ' · ' : ''),
+    dilation: () => {
+      if (!inScene() || sources.target() === 'nerve') return '';
+      const ends = sources.endDilations?.();
+      // Size mismatch: the join opens to the small end's lumen (its size × its dilation) against the large end's.
+      const match = mismatch && ends ? describeLumenMatch(endScale(-1, true) * ends.left, endScale(1, true) * ends.right) + ' · ' : '';
+      return sources.dilation() + ' · ' + match;
+    },
     nerve: () => {
       if (!inScene()) return '';
       const text = sources.target() === 'nerve' ? describeNerveAlignment(sources.twist()) : describeVesselTwist(sources.twist(), sources.inkShown());

@@ -101,7 +101,7 @@ import {describeVesselBites} from './gameplay/vesselBite';
 const app=document.querySelector<HTMLDivElement>('#app')!;
 /** User-facing build number: bump for each user-visible change (AGENTS.md → Versioning). */
 /** Camera-driven instruments stay inside this box (scene units); allocated once, not per frame. */
-const APP_BUILD='0.434';
+const APP_BUILD='0.435';
 app.innerHTML=practicePageMarkup({build:APP_BUILD,buildInfo:__SUTUREHERO_BUILD__,revision:__SUTUREHERO_REVISION__});
 const workspaceLayout=mountWorkspaceLayout(app);
 mountCalibrationPanel(workspaceLayout.calibrationHost);
@@ -521,7 +521,7 @@ try {
   const unequalNote=()=>unequalExercise&&session.environment.id==='skin'?describeUnequalEdges(session.scoredPasses)+' · ':'';
   const planNote=()=>{if(!plannedZ.length||session.environment.id!=='skin')return '';const actual=session.scoredPasses.filter(p=>p.exit&&!p.torn).map(p=>(p.entry.z+p.exit!.z)/2);const text=describePlan(plannedZ,actual);return text?text+' · ':'';};
   const enduranceDrift=new EnduranceDrift();mountEnduranceChart(document.querySelector('#exercise-readout')!,()=>enduranceExercise&&session.environment.id==='skin'?{passes:session.scoredPasses,tremorPerPass:enduranceDrift.tremorPerPass,secondsPerPass:enduranceDrift.secondsPerPass}:null);const enduranceNote=()=>{if(!enduranceExercise||session.environment.id!=='skin')return '';const drift=enduranceDrift.update(session.scoredPasses.filter(p=>p.exit).length,skillRecorder.tremorTotals(),session.clock.secondsSoFar);return describeEndurance(session.scoredPasses,drift.tremorPerPass,drift.secondsPerPass)+' · ';};
-  const microNotes=microsurgeryNotes({microsurgery:()=>session.environment.id==='microsurgery',target:()=>microSelect.value,wallHeld:()=>session.eversion.held,passCircle:()=>session.pass.phase==='passing'?{centreY:session.pass.center.y,radius:session.pass.radius,x:session.pass.center.x}:null,dilation:()=>vesselEnds.describe(),twist:()=>endTools.twist(),inkShown:()=>endTools.inkShown(),stayTension:()=>artery.stayTension,backWallCaught:()=>patency.markCaught()});
+  const microNotes=microsurgeryNotes({microsurgery:()=>session.environment.id==='microsurgery',target:()=>microSelect.value,wallHeld:()=>session.eversion.held,passCircle:()=>session.pass.phase==='passing'?{centreY:session.pass.center.y,radius:session.pass.radius,x:session.pass.center.x}:null,dilation:()=>vesselEnds.describe(),endDilations:()=>({left:vesselEnds.ends.left.dilation,right:vesselEnds.ends.right.dilation}),twist:()=>endTools.twist(),inkShown:()=>endTools.inkShown(),stayTension:()=>artery.stayTension,backWallCaught:()=>patency.markCaught()});
   const stitchStepElements=Array.from(document.querySelectorAll<HTMLElement>('[data-stitch-step]'));
   let markedStitchStep=-1;
   // Instruction-line notes (ui/instructionNotes.ts): each feature registers here instead of a chain in the render loop.

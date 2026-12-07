@@ -892,6 +892,8 @@ Vessel size mismatch (roadmap, first step 2026-12-07, behind `?vesselMismatch=1`
 Tuning values (illustrative):
 
 - `MISMATCH_SCALE` = 0.7
+- `JOIN_TAPER` = 0.35
+- `LUMEN_MATCHED` = 0.9
 
 ## vesselStitchCount
 
