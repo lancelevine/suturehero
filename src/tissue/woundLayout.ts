@@ -7,7 +7,9 @@
  *
  * Step 1 of the complex-wound rework: geometry only. Cutting the pad and stitching along limbs come next.
  */
-import { caseLayout, woundCase } from './woundCases';
+import { caseLayout, straightLayout, woundCase } from './woundCases';
+import { woundHalfLength } from '../gameplay/woundLength';
+import { SCENE_MM_PER_UNIT } from '../setup/sceneScale';
 
 export type WoundKind = 'stellate' | 'jagged' | 'curved';
 
@@ -21,6 +23,8 @@ export interface WoundLayout {
   seed: number;
   /** Set for a hand-designed case (tissue/woundCases.ts); generated wounds have none. */
   caseId?: string;
+  /** The default straight wound built as one cut skin surface (`woundSurface=cut`), not a generated shape. */
+  straight?: boolean;
   limbs: readonly WoundLimb[];
 }
 
@@ -170,7 +174,10 @@ export function woundLayoutRequested(search: string, randomSeed: () => number = 
   const seed = params.has('woundSeed') && Number.isFinite(seedParam) ? Math.floor(seedParam) : randomSeed();
   const kinds: WoundKind[] = ['stellate', 'jagged', 'curved'];
   const kind = requested === 'random' ? kinds[seed % kinds.length] : requested;
-  if (kind !== 'stellate' && kind !== 'jagged' && kind !== 'curved') return null;
+  if (kind !== 'stellate' && kind !== 'jagged' && kind !== 'curved') {
+    // Switch (roadmap 2026-12-07): the straight wound as one cut skin surface instead of the two-block pad.
+    return params.get('woundSurface') === 'cut' ? straightLayout(woundHalfLength(search) * SCENE_MM_PER_UNIT) : null;
+  }
   return generateWound(kind, seed);
 }
 
@@ -183,6 +190,7 @@ export interface WoundRecord { kind: WoundKind | 'straight'; seed: number | null
 export function woundRecord(search: string, randomSeed: () => number = pageRandomSeed): WoundRecord {
   const layout = woundLayoutRequested(search, randomSeed);
   const model = new URLSearchParams(search).get('woundModel') === 'simple' ? 'simple' : 'chart';
+  if (layout?.straight) return { kind: 'straight', seed: null, model };
   if (layout?.caseId) return { kind: layout.kind, seed: null, model, caseId: layout.caseId };
   return layout ? { kind: layout.kind, seed: layout.seed, model } : { kind: 'straight', seed: null, model };
 }

@@ -58,7 +58,7 @@ entry when finishing.
   - The Demo fails below about 20 fps (a wrap is lost at 15 fps), on every engine.
 - **Lance's decisions (2026-11-28):** see the log entry of that date (build order, forehand = right-to-left, landmark as a separate centred exercise, body-site sliders with presets that look like the body part, vessel count by circumference + spacing, phone camera below the scene).
 - **Next up (proposed, not started):**
-  0. Complex wounds follow-ups (Lance 2026-12-07): circular-grid remesh round the stellate centre dropped (filler skin in 0.416 instead; revisit only for tip-stitch physics); guided exercise along generated wounds (parked by Lance 2026-12-07); stellate corner (tip) stitch scoring; complex-wound results in the scorecard; replace the straight wound's two-block pad with the single cut surface (removes the brown seam past its ends); flaps.
+  0. Complex wounds follow-ups (Lance 2026-12-07): circular-grid remesh round the stellate centre dropped (filler skin in 0.416 instead; revisit only for tip-stitch physics); guided exercise along generated wounds (parked by Lance 2026-12-07); tip-stitch scoring and limb closure in the scorecard done (0.424); single cut surface for the straight wound: preview switch `woundSurface=cut` (0.425), default needs the guided pass on it; flaps.
   1. Split the 2026-11-28 feature wiring back out of `src/main.ts` (ghost replay, patency test,
      exercises, notes) into mount functions in their modules.
   2. Larger roadmap items left: thread loop topology (locks drawn through loops), buried and
@@ -74,6 +74,9 @@ entry when finishing.
      stereo with them. Needs real-camera testing by Lance.
 
 ## Log
+
+### 2026-12-07 — Claude — build 0.425: woundSurface=cut switch
+- Roadmap follow-up "replace the straight pad's two blocks with the single cut surface", behind a switch. `tissue/woundCases.ts` `straightLayout(halfMm)`; `woundLayoutRequested` returns it for `woundSurface=cut` when no shape/case is asked (`WoundLayout.straight`; `woundRecord` still says `straight`). The guided pass is not offered on it (`canBeginPass`: it deforms the pad blocks; needs the parked guided-pass-along-any-cut work), so it is a Sandbox preview. Test in woundCases.test.ts; tissue/scene/gameplay/ui tests pass; screenshot compared with the old pad. Lance to try: `?scene=pad&woundSurface=cut`. Step back: making it the default is blocked on the guided pass (parked); is the brown seam worth that work, or is hiding the seam on the old pad enough?
 
 ### 2026-12-07 — Claude — build 0.424: limb closure finding; stellate tip stitch
 - Roadmap complex-wound follow-ups. `gameplay/limbStitches.ts` `limbClosureFinding` (metric `limbClosure`, in scorecard "Closure result"), registered in `ui/woundExercises.ts`. New `gameplay/stellateTipStitch.ts` (flap tips on the wedge bisectors 2 mm from the centre; grades all finished passes near the centre: tips caught at dermal depth, tips punctured by entry/exit); instruction note `tip-stitch` (main.ts, same line). Tests: limbStitches, stellateTipStitch; tsc; METRICS regenerated. Lance to try: `?woundShape=stellate` tip stitch notes.

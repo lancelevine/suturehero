@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.425 — Straight wound as one cut skin surface (preview switch)
+
+- `?woundSurface=cut` builds the standard straight wound as one skin surface with the cut in it (the same mesh as generated wounds), so the brown seam past the wound ends is gone. Free stitching (Sandbox) only for now; the guided exercise still uses the two-block pad, which stays the default.
+
 ## Build 0.424 — Wound limbs in the scorecard; stellate tip-stitch feedback
 
 - Generated and fixed wounds: the scorecard (Closure result) now says whether every limb got a stitch and whether the stitches are square and evenly spaced.

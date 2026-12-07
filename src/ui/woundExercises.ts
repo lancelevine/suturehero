@@ -137,6 +137,7 @@ export function mountWoundExercises({ scene, tissue, session, onSkin }: WoundExe
         // A hand-designed case (tissue/woundCases.ts) shows its teaching point until the first stitch.
         const fixed = woundCase(complexWound.layout.caseId ?? null);
         if (fixed) return `${fixed.title}: ${fixed.note}`;
+        if (complexWound.layout.straight) return 'Straight wound, single cut surface (woundSurface=cut, preview): free stitching only · the guided exercise uses the standard pad';
         return 'Generated wound: stitch across each limb, then tie and finish each stitch · the guided exercise uses the straight wound (open with scene=pad)';
       }
       return describeLimbStitches(limbStitches(complexWound.layout, crossing), complexWound.layout.limbs.length);

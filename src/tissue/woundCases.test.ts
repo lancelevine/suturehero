@@ -3,6 +3,8 @@ import { caseLayout, WOUND_CASES, woundCase } from './woundCases';
 import { LIMB_STEP_MM, woundLayoutRequested, woundRecord, woundRecordLabel } from './woundLayout';
 import { buildCutSkin, layoutLimbs } from './cutSkinMesh';
 import { gapeShapeFor } from './woundLayout';
+import { woundHalfLength } from '../gameplay/woundLength';
+import { SCENE_MM_PER_UNIT } from '../setup/sceneScale';
 
 const layers = [{ depth: 0.03, color: [1, 0.8, 0.7] as const }, { depth: 0.3, color: [0.8, 0.4, 0.4] as const }, { depth: 1, color: [1, 0.9, 0.5] as const }];
 
@@ -41,5 +43,15 @@ describe('hand-designed wound cases', () => {
   });
   it('returns null for an unknown id', () => {
     expect(woundCase('nope')).toBeNull();
+  });
+  it('builds the straight wound as one cut when woundSurface=cut', () => {
+    const layout = woundLayoutRequested('?woundSurface=cut')!;
+    expect(layout.straight).toBe(true);
+    const points = layout.limbs[0].points;
+    expect(points[0][1]).toBeCloseTo(-woundHalfLength('') * SCENE_MM_PER_UNIT);
+    expect(points.every(([x]) => x === 0)).toBe(true);
+    expect(woundRecord('?woundSurface=cut')).toEqual({ kind: 'straight', seed: null, model: 'chart' });
+    expect(woundLayoutRequested('')).toBeNull();
+    expect(woundLayoutRequested('?woundSurface=cut&woundShape=stellate&woundSeed=1')!.kind).toBe('stellate');
   });
 });

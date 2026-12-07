@@ -57,6 +57,11 @@ export const WOUND_CASES: readonly WoundCase[] = [
   },
 ];
 
+/** The default straight wound along z (half-length in mm) as a layout, for the single cut skin surface. */
+export function straightLayout(halfLengthMm: number): WoundLayout {
+  return { kind: 'curved', seed: 0, straight: true, limbs: [{ points: fillIn([[0, -halfLengthMm], [0, halfLengthMm]]) }] };
+}
+
 /** Corner points filled in every LIMB_STEP_MM (or closer), keeping the corners. */
 function fillIn(corners: ReadonlyArray<readonly [number, number]>): [number, number][] {
   const points: [number, number][] = [[corners[0][0], corners[0][1]]];
