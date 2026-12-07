@@ -1,3 +1,4 @@
+import {arteriotomyEdge,cutArteriotomy,endToSideRequested,recipientOf,RECIPIENT_LENGTH} from './endToSide';
 import {pinchVessel} from './clampPinch';
 import {endScale,joinTaper,vesselMismatchRequested} from '../gameplay/vesselMismatch';
 import { LAYER_SHARE, type VesselLayer } from '../gameplay/vesselLayers';
@@ -52,7 +53,25 @@ export class ArteryTissue {
     media:new THREE.MeshStandardMaterial({color:LAYER_COLORS.media,roughness:.7,side:THREE.DoubleSide}),
     intima:new THREE.MeshStandardMaterial({color:LAYER_COLORS.intima,roughness:.3,side:THREE.DoubleSide}),
   };
+  // End-to-side (tissue/endToSide.ts, ?endToSide=1): the right end is replaced by a recipient vessel with an arteriotomy.
+  const endToSide=this.target!=='nerve'&&endToSideRequested();
+  if(endToSide){
+   const recipient=recipientOf(ARTERY);
+   for(const [radius,material,name] of [[recipient.outerRadius,outer,'recipient-wall'],[recipient.innerRadius,inner,'recipient-lumen']] as const){
+    const geometry=new THREE.CylinderGeometry(radius,radius,RECIPIENT_LENGTH,160,160,true);
+    geometry.rotateX(Math.PI/2);geometry.translate(recipient.x,recipient.centerY,0);
+    geometry.setIndex(cutArteriotomy(geometry.getAttribute('position').array,geometry.getIndex()!.array,ARTERY));
+    geometry.computeVertexNormals();
+    this.add(new THREE.Mesh(geometry,material),name);
+   }
+   // Cut wall around the opening: a rim along its edge, as thick as the recipient wall, hides the stepped triangle edge.
+   const edge=arteriotomyEdge(ARTERY).map(p=>new THREE.Vector3(p.x,p.y,p.z));
+   const wall=recipient.outerRadius-recipient.innerRadius;
+   const rim=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(edge,true),128,wall*.6,8,true);
+   this.add(new THREE.Mesh(rim,cutLayers.media),'recipient-arteriotomy-rim');
+  }
   for(const side of [-1,1]){
+   if(endToSide&&side===1)continue;
    const x=side*(ARTERY.gap/2+ARTERY.length/2);
    // Vessel size mismatch (gameplay/vesselMismatch.ts, ?vesselMismatch=1): the right end is smaller, same axis.
    const endSize=endScale(side as -1|1,this.target!=='nerve'&&vesselMismatchRequested());

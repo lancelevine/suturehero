@@ -7,6 +7,9 @@ import { microProfile, resolveMicroTarget } from '../environments/MicroTargets';
 import { describeNerveAlignment, describeVesselTwist } from '../gameplay/nerveAlignment';
 import { vesselBiteNote } from '../gameplay/vesselLayers';
 import { stayShape } from '../tissue/stayTension';
+import { endToSideRequested } from '../tissue/endToSide';
+
+export const END_TO_SIDE_NOTE = 'End-to-side: tack the heel and toe of the opening first, then fill each side between them · ';
 import { describeLumenMatch, endProfile, endScale, vesselMismatchRequested } from '../gameplay/vesselMismatch';
 
 export interface MicrosurgeryNoteSources {
@@ -20,6 +23,8 @@ export interface MicrosurgeryNoteSources {
   /** Vessel size mismatch (gameplay/vesselMismatch.ts): the right end is smaller. Default: `?vesselMismatch=1`. */
   mismatch?(): boolean;
   dilation(): string;
+  /** End-to-side anastomosis (tissue/endToSide.ts). Default: `?endToSide=1`. */
+  endToSide?(): boolean;
   /** Each end's dilation (lumen stretch), for the size-mismatch note. */
   endDilations?(): { left: number; right: number };
   twist(): number;
@@ -38,6 +43,8 @@ export function microsurgeryNotes(sources: MicrosurgeryNoteSources) {
       const target = sources.target();
       if (target === 'vein') return sources.wallHeld() ? 'Vein held open · take the bite now · ' : 'Vein collapsed · hold the wall open with forceps counterpressure before each bite · ';
       if (target === 'diseased-artery') return 'Diseased artery: take inside-out bites that pin the plaque and intima to the wall · ';
+      // End-to-side (tissue/endToSide.ts): the opening's two ends anchor the join.
+      if (sources.endToSide?.() ?? endToSideRequested()) return END_TO_SIDE_NOTE;
       return '';
     },
     dilation: () => {

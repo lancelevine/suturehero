@@ -1,3 +1,4 @@
+import { endToSideRequested } from '../tissue/endToSide';
 import { CLAMP_INSET, CLAMP_PINCH } from '../tissue/clampPinch';
 import { endScale, vesselMismatchRequested } from '../gameplay/vesselMismatch';
 import * as THREE from 'three';
@@ -61,6 +62,8 @@ export class AclandClamp {
 
   /** Place the clamp for this vessel profile (its gap follows the clamp setting); hidden when not visible. */
   update(profile: MicroTargetProfile, visible: boolean) {
+    // End-to-side (tissue/endToSide.ts): the double clamp does not fit the recipient; single clamps come later.
+    visible &&= !endToSideRequested();
     this.root.visible = visible;
     const key = `${profile.id}:${profile.gap}`;
     if (!visible || key === this.key) return;

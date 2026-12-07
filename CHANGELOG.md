@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.436 — End-to-side anastomosis, step 1 (preview switch)
+
+- `?endToSide=1` in microsurgery: the left vessel end (donor) meets the side of a recipient vessel running across the scene, with an elliptical arteriotomy facing the donor and a cut-wall rim; the note coaches heel and toe stitches first. The double clamp is hidden for now. Stitch grading for end-to-side comes next. Illustrative proportions.
+
 ## Build 0.435 — Size mismatch: tapered join and lumen match
 
 - `?vesselMismatch=1`: as the anastomosis closes, both ends taper to a shared size at the join (no step), and the dilation note says how far the small end opens compared with the large end (its size × its dilation; matched at 90%), with a prompt to dilate the small end. Approximate.

@@ -77,6 +77,10 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-07 — Claude — build 0.436: end-to-side step 1 (Lance: "you can work on end to side")
+- New `tissue/endToSide.ts` (`endToSideRequested`, `RECIPIENT_SCALE` 1.2, `ARTERIOTOMY_LENGTH` 1.4, `recipientOf`, `inArteriotomy`, `heelAndToe`, `cutArteriotomy`, `arteriotomyEdge`) + tests. `ArteryTissue` builds the recipient (along z, beside the gap) instead of the right end, cuts the arteriotomy and adds a rim; `AclandClamp` hidden with the switch; `END_TO_SIDE_NOTE` in `ui/microsurgeryNotes.ts`. Checked: tsc, endToSide/microsurgeryNotes/AclandClamp tests, screenshots.
+- Known gaps (next steps): (2) grading: bites around the opening, heel and toe first, even spacing on each side; the guided pass and bite checks still assume an end-to-end join; (3) Turn/Flip rotate about the donor axis, which swings the recipient (block them or turn only the donor); closure pulls the recipient toward the donor; (4) single clamps on the recipient.
+
 ### 2026-12-07 — Claude — build 0.435: mismatch join taper and lumen match (Lance: "the former")
 - `gameplay/vesselMismatch.ts`: `joinTaper` (ends meet at the mean size, easing over `JOIN_TAPER` 0.35, scaled by closure), `describeLumenMatch` (`LUMEN_MATCHED` 0.9) + tests. `ArteryTissue.update` applies the taper per end (surfaces now record their side from the mesh name). `ui/microsurgeryNotes.ts` dilation note adds the lumen match from `endDilations` (main.ts passes them on the same line). Checked: tsc, vesselMismatch/microsurgeryNotes/fileSize/docs tests, screenshot with the join forced closed (smooth taper). Spatulation still waits on Questions 2.
 

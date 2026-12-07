@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { microsurgeryNotes, type MicrosurgeryNoteSources } from './microsurgeryNotes';
+import { END_TO_SIDE_NOTE, microsurgeryNotes, type MicrosurgeryNoteSources } from './microsurgeryNotes';
 import { microProfile } from '../environments/MicroTargets';
 
 const sources = (over: Partial<MicrosurgeryNoteSources> = {}): MicrosurgeryNoteSources => ({
@@ -32,5 +32,9 @@ describe('microsurgery notes', () => {
     const notes = microsurgeryNotes(sources({ mismatch: () => true, endDilations: () => ({ left: 1, right: 1.3 }) }));
     expect(notes.dilation()).toMatch(/^Dilated 120% · Size mismatch: small end opens to 91% .*✓ · $/);
     expect(microsurgeryNotes(sources({ endDilations: () => ({ left: 1, right: 1 }) })).dilation()).toBe('Dilated 120% · ');
+  });
+  it('coaches heel and toe first for an end-to-side join', () => {
+    expect(microsurgeryNotes(sources({ endToSide: () => true })).vesselMode()).toBe(END_TO_SIDE_NOTE);
+    expect(microsurgeryNotes(sources({ endToSide: () => false })).vesselMode()).toBe('');
   });
 });
