@@ -5,7 +5,7 @@ import {SKIN_SURFACE_Y} from './tissue/FreeNeedlePass';
 import {mountPracticeHud} from './ui/practiceHud';
 import {MICRO_MM_PER_UNIT,SCENE_MM_PER_UNIT} from './setup/sceneScale';
 import {setData,setDisabled,setHidden,setText} from './ui/setText';
-import {updateSandboxViewTools,updateTensionPanel} from './ui/practicePanels';import {createStitchStageDisplay} from './ui/stitchStageDisplay';import {updateScissorsButtons} from './ui/scissorsButtons';import {rightToolName} from './ui/toolNames';import {updateSceneHeading} from './ui/sceneHeading';import {updateGuidedButtons} from './ui/guidedButtons';import {updateKnotControls} from './ui/knotControls';import {mountCutStitchButton} from './ui/cutStitchButton';import {hideWhenFinished} from './scene/finishedCourseView';
+import {updateSandboxViewTools,updateTensionPanel} from './ui/practicePanels';import {createStitchStageDisplay} from './ui/stitchStageDisplay';import {updateScissorsButtons} from './ui/scissorsButtons';import {rightToolName} from './ui/toolNames';import {updateSceneHeading} from './ui/sceneHeading';import {updateGuidedButtons} from './ui/guidedButtons';import {updateKnotControls} from './ui/knotControls';import {mountCutStitchButton} from './ui/cutStitchButton';import {hideWhenFinished} from './scene/finishedCourseView';import {guideVisibility} from './scene/guideVisibility';
 import {cachedQuery} from './ui/cachedQuery';import {mountCoursePanel} from './ui/coursePanel';import {updateSkinHandling} from './ui/skinHandlingPanel';import {RecentEvents} from './ui/recentEvents';
 import {mountIphoneStart} from './ui/iphoneStart';
 import {cameraMode as deviceCameraMode} from './input/cameraDevices';
@@ -603,10 +603,10 @@ try {
     updateGuidedButtons(frameQuery,{sandbox:session.sandbox,preparingEdge:session.preparingEdge,positioningSkin:session.positioningSkin,oppositeEdgeNext:pass.phase==='passing'&&session.oppositeEdgeRequired,canBeginPass:session.canBeginPass,canPositionForceps:session.canPositionForceps});
     const pull=session.pull;
     const selectedLocal=session.selectedGripPoint;
-    graspGuide.update(grasp,selectedLocal,session.canPositionForceps); graspGuide.root.visible=!knot.active && !session.freeKnot.active && !edge.held && !session.positioningSkin && !session.sandbox;
+    graspGuide.update(grasp,selectedLocal,session.canPositionForceps); const shownGuides=guideVisibility({sandbox:session.sandbox,guidedKnot:knot.active,freeKnot:session.freeKnot.active,edgeHeld:edge.held,positioningSkin:session.positioningSkin,preparingEdge:session.preparingEdge,passPhase:pass.phase}); graspGuide.root.visible=shownGuides.grasp;
     const selectedWorld=selectedLocal.clone().applyMatrix4(needle.root.matrixWorld);
     handoffGuide.update(selectedWorld,!edge.held && pass.phase==='complete' && pull.phase==='waiting',grasp.candidate?.kind==='forceps' || !!grasp.receiver);
-    guide.root.visible=!session.sandbox && !edge.held && !session.preparingEdge && !session.freeKnot.active && !knot.active && (pass.phase==='idle' || pass.phase==='interrupted');
+    guide.root.visible=shownGuides.placement;
     freeView.update(session.freeKnot);
     hideWhenFinished(course.finished,needle.root,[freeView.root,knotView.root,passGuide.root,guide.root,graspGuide.root,handoffGuide.root,edgeMarker]);
     // Sandbox (PracticeSession.sandbox): free play until a guided exercise starts.

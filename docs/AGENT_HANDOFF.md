@@ -77,6 +77,10 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-07 — Claude — Split: guide visibility rules
+
+- New `scene/guideVisibility.ts` (+ test): the grasp and placement guide show/hide rules, now unit-tested. Behaviour unchanged (no build bump). tsc, fileSize pass.
+
 ### 2026-12-07 — Claude — Split: finished-course hiding
 
 - New `scene/finishedCourseView.ts` `hideWhenFinished` (+ test) replaces two loop lines. Behaviour unchanged (no build bump); main.ts 641 → 640, limit lowered. tsc (last), fileSize pass.
