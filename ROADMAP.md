@@ -1,13 +1,23 @@
 # SutureHero Roadmap
 
 A living list of where SutureHero is headed. Updated as ideas are discussed.
-Last updated: 2026-11-30
+Last updated: 2026-12-07
 
 ## Vision
 
 **Practice. Play. Get better.** A clean, high-tech surgical skills trainer: suturing challenges, skill analytics and microsurgery training, growing over time to cover more types of surgery than just suturing.
 
-## Work order (agreed with Lance 2026-11-30)
+## Work order (revised with Lance 2026-12-07)
+
+Lance: the app is for both student training and research; real-camera use of the hand scene starts soon (week of 2026-12-07).
+
+1. **Unified wound model:** a wound is a set of cut lines; closure, eversion, knot anchors, the guided pass and scoring all use the local frame of the nearest cut edge. The straight wound becomes one case of it. Behind a switch until its checks pass. Includes the stellate-centre remesh.
+2. **Scoring on any wound:** migrate the metrics that assume a straight wound at x = 0; record the wound (kind, seed) with every result so scores compare like with like.
+3. **Hand-designed cases:** fixed wounds for research sessions and teaching.
+4. **Waiting items:** dog-ears at wound ends + sew-it-flat trainer, then suture memory per material.
+5. **Tracking with the hand scene** once Lance uses it with a real camera (OV9281 when they arrive): tip accuracy and latency first.
+
+## Earlier work order (agreed with Lance 2026-11-30; mostly done)
 
 Agents work down this list in order; feature details are in the sections below.
 
