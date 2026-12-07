@@ -75,6 +75,9 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-07 — Claude — step back: tracking.ts split
+- Looked at the remaining split items (`detectFrame`, the depth step in `updateLiveTargets`). The depth maths and filter are already tested modules (`input/monocularDepthMapping.ts`, `input/MonocularDepthFilter.ts`, `measureTrackerDistance`); what is left is glue reading page state (inputs, maps, overlay size). Moving it would add long argument lists without new test coverage, and it needs a real camera to verify. Proposal: drop this item unless tracking.ts grows again; tracking.ts is 830 lines under its limit. Moving on to the larger roadmap items.
+
 ### 2026-12-07 — Claude — split microsurgery notes out of main.ts (no build bump)
 - Housekeeping (Next up 1). Vessel-mode, dilation, nerve/twist and back-wall notes moved from `src/main.ts` into `src/ui/microsurgeryNotes.ts` (`microsurgeryNotes(sources)`) with a unit test; main.ts 680 → 673 lines. Same text and order. Checked: tsc, new test, fileSize, check-practice-setup. Most other 2026-11-28 wiring (ghost replay, patency, exercises) was already in modules.
 
