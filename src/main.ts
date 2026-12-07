@@ -5,7 +5,7 @@ import {SKIN_SURFACE_Y} from './tissue/FreeNeedlePass';
 import {mountPracticeHud} from './ui/practiceHud';
 import {MICRO_MM_PER_UNIT,SCENE_MM_PER_UNIT} from './setup/sceneScale';
 import {setData,setDisabled,setHidden,setText} from './ui/setText';
-import {updateSandboxViewTools,updateTensionPanel} from './ui/practicePanels';import {createStitchStageDisplay} from './ui/stitchStageDisplay';import {updateScissorsButtons} from './ui/scissorsButtons';import {rightToolName} from './ui/toolNames';import {updateSceneHeading} from './ui/sceneHeading';import {updateGuidedButtons} from './ui/guidedButtons';import {updateKnotControls} from './ui/knotControls';
+import {updateSandboxViewTools,updateTensionPanel} from './ui/practicePanels';import {createStitchStageDisplay} from './ui/stitchStageDisplay';import {updateScissorsButtons} from './ui/scissorsButtons';import {rightToolName} from './ui/toolNames';import {updateSceneHeading} from './ui/sceneHeading';import {updateGuidedButtons} from './ui/guidedButtons';import {updateKnotControls} from './ui/knotControls';import {mountCutStitchButton} from './ui/cutStitchButton';
 import {cachedQuery} from './ui/cachedQuery';import {mountCoursePanel} from './ui/coursePanel';import {updateSkinHandling} from './ui/skinHandlingPanel';import {RecentEvents} from './ui/recentEvents';
 import {mountIphoneStart} from './ui/iphoneStart';
 import {cameraMode as deviceCameraMode} from './input/cameraDevices';
@@ -317,9 +317,7 @@ try {
   // Langer's lines (environments/langerLines.ts): faint skin tension lines for the chosen body site (flat, so off on the curved case-builder pad).
   {const lines=new LangerLinesView(SKIN_SURFACE_Y,CASE_BUILDER?null:langerAngle(PRACTICE_SETUP.skin.site?.id));view.scene.add(lines.root);}
   // Redoing a bad stitch (roadmap): cut out the newest Sandbox stitch; its edges spring apart again.
-  const cutStitchButton=document.createElement('button');cutStitchButton.type='button';cutStitchButton.className='vessel-turn';cutStitchButton.textContent='Cut out last stitch';cutStitchButton.hidden=true;cutStitchButton.title='Redo a bad stitch: cut it out; the edges spring apart there and its needle holes stay';
-  cutStitchButton.addEventListener('click',()=>{if(session.course.removeLastSandbox()){completedView.removeLast();knotSlide.slider.removeLast();}cutStitchButton.blur();});
-  document.querySelector('.workspace-view-tools')?.prepend(cutStitchButton);
+  const cutStitch=mountCutStitchButton({removeLastSandbox:()=>session.course.removeLastSandbox(),onRemoved:()=>{completedView.removeLast();knotSlide.slider.removeLast();}});
   // Wound shapes and wound exercises (ui/woundExercises.ts).
   const woundExercises=mountWoundExercises({scene:view.scene,tissue,session,onSkin:()=>session.environment.id==='skin'});
   const {thickness:thicknessNote,stellate:stellateNote,ellipse:ellipseNote,base:baseNote,undermined:underminedNote,purse:purseNote,corner:cornerNote}=woundExercises.notes;
@@ -624,7 +622,7 @@ try {
     setData((frameQuery('#exercise-title') as HTMLElement),'passSupport',pass.phase==='passing'?(session.oppositeEdgeRequired?(session.oppositeEdgeReady?'aligned':'opposite'):'entry'):'idle');
     {const free=session.freeKnot,outcome=session.sandboxStitchOutcome;
      vesselChecks.update(dt);
-     freshNeedleButton.hidden=!session.sandbox||session.environment.id!=='skin';cutStitchButton.hidden=!session.sandbox||session.environment.id!=='skin'||session.course.active||!session.course.completed.length;
+     freshNeedleButton.hidden=!session.sandbox||session.environment.id!=='skin';cutStitch.update({sandboxSkin:session.sandbox&&session.environment.id==='skin',courseActive:session.course.active,completed:session.course.completed.length});
      ghostReplay.update();
      const composedNotes=instructionNotes.compose();showMoreFeedback(composedNotes.more);
      setText(frameQuery('#exercise-readout'),exam?examText():composedNotes.line+exerciseReadout({sandbox:session.sandbox,edge,tractionAlert,preparingEdge:session.preparingEdge,oppositeEdgeRequired:session.oppositeEdgeRequired,oppositeEdgeInstruction:session.oppositeEdgeInstruction,

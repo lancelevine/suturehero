@@ -77,6 +77,10 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-07 — Claude — Split: cut-out-stitch button
+
+- New `ui/cutStitchButton.ts` `mountCutStitchButton` (+ dom test): the Sandbox "Cut out last stitch" button's setup and visibility from `main.ts`. Same text and placement (no build bump); main.ts 644 → 642, limit lowered. tsc, fileSize pass; check-sandbox run after commit.
+
 ### 2026-12-07 — Claude — Split: knot controls
 
 - New `ui/knotControls.ts` (+ dom test): knot action button, grip settings and knot notes from the loop. Behaviour unchanged (no build bump); main.ts 649 → 644, limit lowered. tsc (last), fileSize pass.
