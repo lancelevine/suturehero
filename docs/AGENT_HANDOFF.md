@@ -77,6 +77,10 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-07 — Claude — Split: pass-support state
+
+- New `ui/passSupport.ts` `passSupportState` (+ test) replaces a nested ternary in the loop. No build bump. tsc, fileSize pass.
+
 ### 2026-12-07 — Claude — Split: pass guide overrides
 
 - `scene/guideVisibility.ts` `passGuideVisible` (+ test) replaces three chained overrides in the loop (same precedence: planning on, then Sandbox/switch/tying off). No build bump. tsc, fileSize pass.
