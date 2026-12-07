@@ -75,6 +75,12 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-07 — Claude — build 0.409: wound chart, unified wound model step 1 (behind `woundModel=chart`)
+- Audit: ~50 files assume the wound is on x = 0 (21 read `entry.x`/`exit.x`, 22 use `siteZ`, 9 use the sign of x). Decision (reversible, logged): instead of rewriting each, a **wound chart** (`src/tissue/woundChart.ts`) maps skin points to wound coordinates (u across the nearest cut, v along the cuts; identity for the straight wound) and the existing straight-wound code runs in (u, v).
+- Wired: `PracticeSession.tissuePoint` goes through the chart (`deformThroughChart`); tied stitch `siteZ` = v; dermal bites sorted by side in wound coordinates (`freePassBites(tract, toWound)`); `woundClosureAt(x, z)` drives the generated wound's opening and needle gape (`complexWoundView`, rebuilt when sampled closure changes by 0.05).
+- Checks: tests for the chart and a PracticeSession test tying a stitch across a cut 8 mm off the old wound line (closure at the stitch, kept at its v); vitest tissue/gameplay/suture/knot/scene/ui + fileSize (776); browser load with and without the switch, no errors.
+- Next: scoring modules on wound coordinates (step 2), guided pass on the chart, stellate-centre remesh, then make the switch the default.
+
 ### 2026-12-07 — Claude — build 0.408: stellate centre opening, 3–8 limbs
 - Lance: the centre should be wider (flaps retract), not the whole limb; limb count arbitrary. `gapeShapeFor(kind)` + `STELLATE_CENTRE_GAPE` 1 (`woundLayout.ts`) replaces 0.407's factor; `STELLATE_LIMB_RANGE` 3–8. `cutSkinMesh`: shared centre is not a free end; pushes summed over all limbs (split copies use their triangle's centre); fat floor mesh in `complexWoundView`.
 - Checks: vitest tissue/scene/gameplay + fileSize (455); screenshots of seeds 4 and 9.

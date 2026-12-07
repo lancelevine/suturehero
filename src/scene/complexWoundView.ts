@@ -4,6 +4,7 @@
  * on top of the pad. Needle passes follow its cuts (tissue/woundGeometry.ts); completed stitches across the cut pull it closed.
  * Rebuilt whenever the shown skin shape changes (body meshes load after the page).
  */
+import { chartForLayout, setActiveChart, woundModelRequested } from '../tissue/woundChart';
 import { complexWound, setActiveWound, stitchClosure } from '../tissue/woundGeometry';
 import * as THREE from 'three';
 import { buildCutSkin, layoutLimbs } from '../tissue/cutSkinMesh';
@@ -76,17 +77,33 @@ function woundFloor(layout: WoundLayout, floorY: (x: number, z: number) => numbe
   return geometry;
 }
 
-export function mountComplexWound(scene: THREE.Scene, search = location.search, stitches: () => readonly WoundStitch[] = () => []) {
+/** The closure model of the practice session (unified wound model): how closed the wound is at a skin point, 0 … 1. */
+export interface WoundClosureModel { closureAt(x: number, z: number): number }
+
+/** Closure is sampled along the cuts every this many mm to notice when the opening needs rebuilding. */
+const CLOSURE_SAMPLE_MM = 4;
+/** Closure changes smaller than this do not rebuild the skin. */
+const CLOSURE_STEP = 0.05;
+
+export function mountComplexWound(scene: THREE.Scene, search = location.search, stitches: () => readonly WoundStitch[] = () => [], model?: WoundClosureModel) {
   const layout = woundLayoutRequested(search);
   if (!layout) return null;
-  const closedStitches = () => stitches().filter((s) => s.crossesWound && s.exit).map((s) => [(s.entry.x + s.exit!.x) / 2, (s.entry.z + s.exit!.z) / 2] as const);
+  // Unified wound model (woundModel=chart): the session's closure model runs along this wound's cuts.
+  const unified = !!model && woundModelRequested(search);
+  setActiveChart(unified ? chartForLayout(layout, SCENE_MM_PER_UNIT) : null);
+  const samples = layout.limbs.flatMap(({ points }) => points.filter((_, i) => i % CLOSURE_SAMPLE_MM === 0).map(([x, z]) => [x / SCENE_MM_PER_UNIT, z / SCENE_MM_PER_UNIT] as const));
+  const closedStitches = () => (unified ? [] : stitches()).filter((s) => s.crossesWound && s.exit).map((s) => [(s.entry.x + s.exit!.x) / 2, (s.entry.z + s.exit!.z) / 2] as const);
   let stitchKey = '';
+  /** Changes when the opening should be rebuilt: the tied stitches, or (unified model) the closure along the cuts. */
+  const closureKey = () => unified
+    ? samples.map(([x, z]) => Math.round(model!.closureAt(x, z) / CLOSURE_STEP)).join(',')
+    : closedStitches().map(([x, z]) => `${x.toFixed(3)},${z.toFixed(3)}`).join(';');
   let closureAt = stitchClosure([]);
   // The needle and stitches use this wound's cuts from now on (tissue/woundGeometry.ts).
   const applyStitches = () => {
     const midpoints = closedStitches();
-    stitchKey = midpoints.map(([x, z]) => `${x.toFixed(3)},${z.toFixed(3)}`).join(';');
-    closureAt = stitchClosure(midpoints);
+    stitchKey = closureKey();
+    closureAt = unified ? (x, z) => model!.closureAt(x, z) : stitchClosure(midpoints);
     setActiveWound(complexWound(layout, SCENE_MM_PER_UNIT, closureAt));
   };
   applyStitches();
@@ -154,8 +171,7 @@ export function mountComplexWound(scene: THREE.Scene, search = location.search, 
     group,
     /** Call each frame: rebuilds only when the skin shape has changed. */
     update() {
-      const key = closedStitches().map(([x, z]) => `${x.toFixed(3)},${z.toFixed(3)}`).join(';');
-      if (key !== stitchKey) { applyStitches(); builtFor = -1; }
+      if (closureKey() !== stitchKey) { applyStitches(); builtFor = -1; }
       if (builtFor !== skinShapeVersion) { rebuild(); hidePad(); }
     },
   };

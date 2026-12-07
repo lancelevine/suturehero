@@ -5,6 +5,11 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.409 — Unified wound model, first step (behind `woundModel=chart`)
+
+- Trial switch: add `woundModel=chart` to a generated wound and the practice session's own closure and edge-lift model runs along the generated cuts. Bites are told apart by side of the cut, each tied stitch is kept at its place along the cut, and the opening closes as the knot pulls the edges together (instead of the fixed 5 mm closing of 0.402).
+- Off by default; nothing changes without the switch.
+
 ## Build 0.408 — Stellate wounds open at the centre; any number of limbs
 
 - Stellate wounds now open widest at the centre, where the flaps retract, and narrow to closed at each limb tip (replaces 0.407's uniform widening). Fat shows in the floor of the open centre.

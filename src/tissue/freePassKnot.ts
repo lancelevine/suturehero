@@ -14,7 +14,8 @@ import { tractPoint, type FreeTract } from './FreeNeedlePass';
 /** Samples along the tract when searching for the dermal crossings. */
 const SAMPLES = 64;
 
-export function freePassBites(tract: FreeTract): [THREE.Vector3 | null, THREE.Vector3 | null] {
+/** `toWound` maps a point into wound coordinates (tissue/woundChart.ts) before sides are told apart; identity by default. */
+export function freePassBites(tract: FreeTract, toWound: (point: THREE.Vector3) => THREE.Vector3 = (point) => point): [THREE.Vector3 | null, THREE.Vector3 | null] {
   const end = tract.exitAngle;
   if (end === null) return [null, null];
   const crossings: THREE.Vector3[] = [];
@@ -22,7 +23,7 @@ export function freePassBites(tract: FreeTract): [THREE.Vector3 | null, THREE.Ve
   for (let i = 1; i <= SAMPLES; i++) {
     const point = tractPoint(tract, (end * i) / SAMPLES);
     const before = previous.y - DERMAL_MIDPOINT, after = point.y - DERMAL_MIDPOINT;
-    if (before === 0 || Math.sign(before) !== Math.sign(after)) crossings.push(previous.clone().lerp(point, before / (before - after || 1)));
+    if (before === 0 || Math.sign(before) !== Math.sign(after)) crossings.push(toWound(previous.clone().lerp(point, before / (before - after || 1))));
     previous = point;
   }
   const right = crossings.filter((p) => p.x > 0).sort((a, b) => b.x - a.x)[0] ?? null;

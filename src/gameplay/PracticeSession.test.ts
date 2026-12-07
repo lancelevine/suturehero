@@ -393,3 +393,39 @@ it('saves vessel stitches only in microsurgery once a stitch is complete, and re
   session.setEnvironment('microsurgery');
   expect(session.vesselStitches).toBe(0);
 });
+it('closes a generated wound along its own cut through the wound chart (unified wound model)',async()=>{
+ const {chartForLayout,setActiveChart}=await import('../tissue/woundChart');
+ const {complexWound,setActiveWound}=await import('../tissue/woundGeometry');
+ // A cut 8.1 mm (0.3 units) to the side of the straight wound line: only the chart puts the bites on either side of it.
+ const layout={kind:'jagged' as const,seed:0,limbs:[{points:[[8.1,-40],[8.1,40]] as [number,number][]}]};
+ setActiveChart(chartForLayout(layout,27));setActiveWound(complexWound(layout,27));
+ try{
+  const needle=new SutureModel(),left=new Instrument('left',0),right=new Instrument('right',0);
+  const scene=new THREE.Scene();scene.add(needle.root,left.root,right.root);
+  const session=new PracticeSession({sample:()=>({translation:[0,0,0],rotation:[0,0,0],jaw:0}),dispose:()=>{}},[left,right],new NeedleGrasp(needle));
+  const step=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,0,1),.01);
+  const seated=vi.spyOn(session.freeKnot,'lockSeated','get');
+  left.root.position.set(3,3,3);
+  const centre=new THREE.Vector3(.3,.41+.18,.2);
+  session.grasp!.release();
+  needle.root.position.copy(centre);needle.root.quaternion.setFromAxisAngle(new THREE.Vector3(1,0,0),-Math.PI/2);needle.root.updateWorldMatrix(true,false);
+  right.root.position.set(.8,1,.2);right.root.quaternion.identity();right.root.updateWorldMatrix(true,false);right.openness=.1;
+  session.grasp!.attach(right);
+  for(let i=0;i<600&&session.freePass.passes.length===0;i++){
+   right.root.position.sub(centre).applyQuaternion(step).add(centre);right.root.quaternion.premultiply(step);right.root.updateWorldMatrix(true,false);
+   session.update(1/60);
+  }
+  expect(session.freePass.passes[0].crossesWound).toBe(true);
+  expect(session.tieFreePass()).toBe(true);
+  expect(session.wound.hasDermalSupport).toBe(true);
+  for(let i=0;i<30;i++)session.update(1/60);
+  // As if the knot had been pulled tight.
+  session.wound.closure=1;
+  seated.mockReturnValue(true);
+  expect(session.finishSandboxStitch()).toBe(true);
+  seated.mockRestore();
+  // Kept at its place along the cut (v ≈ the stitch's z here), and the cut is closed there, not far along it.
+  expect(session.course.completed[0].site.siteZ).toBeCloseTo(.2,1);
+  expect(session.woundClosureAt(.3,.2)).toBeGreaterThan(session.woundClosureAt(.3,1.2));
+ }finally{setActiveChart(null);setActiveWound(null);}
+});

@@ -43,3 +43,19 @@ describe('woundChart', () => {
     expect(Math.abs(right.v - left.v)).toBeLessThan(1e-6);
   });
 });
+
+describe('deformThroughChart', () => {
+  it('pulls points towards a curved cut the way the straight wound pulls them towards x = 0', async () => {
+    const { deformThroughChart } = await import('./woundChart');
+    const layout = generateWound('curved', 5);
+    const chart = chartForLayout(layout, 27);
+    const close = (u: number, y: number, v: number) => ({ x: u * 0.5, y, z: v });
+    const start = chart.toWorld(0.2, 0.1);
+    const moved = deformThroughChart(chart, { x: start.x, y: 0.4, z: start.z }, close);
+    const after = chart.toWound(moved.x, moved.z);
+    expect(after.u).toBeCloseTo(0.1, 3);
+    expect(after.v).toBeCloseTo(0.1, 3);
+    expect(moved.y).toBe(0.4);
+    expect(deformThroughChart(STRAIGHT_CHART, { x: 0.2, y: 0.4, z: 0.1 }, close)).toEqual({ x: 0.1, y: 0.4, z: 0.1 });
+  });
+});

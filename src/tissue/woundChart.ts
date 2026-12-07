@@ -72,3 +72,33 @@ export function chartForLayout(layout: WoundLayout, mmPerUnit: number): WoundCha
     },
   };
 }
+
+/** `woundModel=chart` turns the unified wound model on (off by default until its checks pass; ROADMAP step 1). */
+export function woundModelRequested(search: string) {
+  return new URLSearchParams(search).get('woundModel') === 'chart';
+}
+
+/** The chart in use: set by a generated wound when the unified wound model is on; the straight chart otherwise. */
+let active: WoundChart = STRAIGHT_CHART;
+export function setActiveChart(chart: WoundChart | null) {
+  active = chart ?? STRAIGHT_CHART;
+}
+export function activeChart(): WoundChart {
+  return active;
+}
+
+/**
+ * Applies a straight-wound deformation (written for a wound on x = 0 along z) to a world point through the chart:
+ * world → wound coordinates → deform → world. Height (y) is passed through. The identity chart skips the mapping.
+ */
+export function deformThroughChart<T extends { x: number; y: number; z: number }>(
+  chart: WoundChart,
+  point: T,
+  deform: (u: number, y: number, v: number) => { x: number; y: number; z: number },
+) {
+  if (chart.straight) return deform(point.x, point.y, point.z);
+  const w = chart.toWound(point.x, point.z);
+  const d = deform(w.u, point.y, w.v);
+  const back = chart.toWorld(d.x, d.z);
+  return { x: back.x, y: d.y, z: back.z };
+}

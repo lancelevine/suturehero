@@ -13,6 +13,7 @@ export {TAPER_IN_SKIN_TEAR_FACTOR} from '../tissue/needlePoint';
 import {pointTearFactor} from '../tissue/needlePoint';
 import {curvatureFor,skinDrop} from '../tissue/siteCurvature';
 import {activeWound} from '../tissue/woundGeometry';
+import {activeChart,deformThroughChart} from '../tissue/woundChart';
 import {complexSkinSurface} from '../tissue/freeSkinSurface';
 import {threadStiffRequested} from '../suture/threadStiffness';
 import {memoryShare,sutureMemoryRequested} from '../suture/sutureMemory';
@@ -154,9 +155,9 @@ export class PracticeSession {
     this.grasp.release();this.grasp.needle.setThreadVisible(false);this.grasp.needle.root.position.set(3.1,.1,1.2);
     this.eversion.reset();
     this.freeKnotAnchors={entry:pass.entry.clone(),exit:pass.exit.clone()};
-    this.sandboxStitchZ=(pass.entry.z+pass.exit.z)/2;
+    this.sandboxStitchZ=(this.inWound(pass.entry).z+this.inWound(pass.exit).z)/2;
     this.freeKnot.entry.copy(this.tissuePoint(pass.entry));this.freeKnot.exit.copy(this.tissuePoint(pass.exit));
-    this.wound.setDermalBites(...freePassBites(pass.tract));
+    this.wound.setDermalBites(...freePassBites(pass.tract,p=>this.inWound(p)));
     this.freeKnot.configureTissue?.(this.knotTissue);this.freeKnot.begin(this.instruments,'auto');this.freeFromPass=true;this.freeReleaseTime=0;this.freeLockClosure=null;this.freeSeatedThrows=0;
     return true;
   }
@@ -245,7 +246,7 @@ export class PracticeSession {
     pass.tearLimits={degrees:tear.degrees*steadied,units:tear.units*steadied,seconds:tear.seconds};
     if(this.environment.id!=='skin'){pass.surfaceAt=()=>SKIN_SURFACE_Y;pass.halfGapAt=()=>0;return;}
     const top=TISSUE_LAYERS.epidermis.top,edge=this.wound.initialGap/2;
-    const halfGapAt=(z:number)=>Math.max(0,this.tissuePoint(new THREE.Vector3(edge,top,z)).x);
+    const halfGapAt=(z:number)=>Math.max(0,this.straightTissuePoint(new THREE.Vector3(edge,top,z)).x);
     // Edges of different thickness (gameplay/edgeThickness.ts): the thin left side sits lower.
     const drop=this.thinSideDrop;
     // Body-site curvature (tissue/siteCurvature.ts, behind ?siteCurvature=1): the surface falls away across the wound.
@@ -256,7 +257,23 @@ export class PracticeSession {
     const complex=activeWound();pass.woundAt=complex;
     pass.surfaceAt=complex?(x,z)=>complexSkinSurface(complex(x,z),source.shapedTopAt(x,z)):(x,z)=>shapedSkinSurface(x,z,source);
   }
+  /** Tissue deformation around the wound: written for a straight wound on x = 0, applied through the wound chart (tissue/woundChart.ts). */
   private tissuePoint(p:THREE.Vector3){
+    const chart=activeChart();if(chart.straight)return this.straightTissuePoint(p);
+    const d=deformThroughChart(chart,p,(u,y,v)=>this.straightTissuePoint(new THREE.Vector3(u,y,v)));
+    return new THREE.Vector3(d.x,d.y,d.z);
+  }
+  /** World point in wound coordinates (x = across the cut, z = along it); unchanged for the straight wound. */
+  private inWound(p:THREE.Vector3){const w=activeChart().toWound(p.x,p.z);return new THREE.Vector3(w.u,p.y,w.v);}
+  /**
+   * How closed the wound is at a skin point (0 open … 1 closed) from the closure model, for a generated wound's
+   * opening (tissue/woundGeometry.ts): 1 − the deformed edge position over the rest edge, at the point's place along the cut.
+   */
+  woundClosureAt(x:number,z:number){
+    const edge=this.wound.initialGap/2,v=activeChart().toWound(x,z).v;
+    return Math.min(1,Math.max(0,1-Math.max(0,this.straightTissuePoint(new THREE.Vector3(edge,TISSUE_LAYERS.epidermis.top,v)).x)/edge));
+  }
+  private straightTissuePoint(p:THREE.Vector3){
     if(!this.fieldInUse)return this.wound.deformPoint(p);
     const z=p.z+this.course.siteZ,sites=this.tissueField;
     return new THREE.Vector3(p.x-Math.sign(p.x)*fieldShift(p.x,z,sites,p.y),p.y+fieldLift(p.x,p.y,z,sites),p.z);
