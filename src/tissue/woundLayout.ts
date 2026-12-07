@@ -7,6 +7,7 @@
  *
  * Step 1 of the complex-wound rework: geometry only. Cutting the pad and stitching along limbs come next.
  */
+import { caseLayout, woundCase } from './woundCases';
 
 export type WoundKind = 'stellate' | 'jagged' | 'curved';
 
@@ -18,6 +19,8 @@ export interface WoundLimb {
 export interface WoundLayout {
   kind: WoundKind;
   seed: number;
+  /** Set for a hand-designed case (tissue/woundCases.ts); generated wounds have none. */
+  caseId?: string;
   limbs: readonly WoundLimb[];
 }
 
@@ -159,6 +162,9 @@ const pageRandomSeed = () => (pageSeed ??= Math.floor(Math.random() * 1e9));
 
 export function woundLayoutRequested(search: string, randomSeed: () => number = pageRandomSeed): WoundLayout | null {
   const params = new URLSearchParams(search);
+  // A hand-designed case (woundCase=<id>) wins over a generated shape, so a case link works on the default scene.
+  const fixed = woundCase(params.get('woundCase'));
+  if (fixed) return caseLayout(fixed);
   const requested = params.get('woundShape');
   const seedParam = Number(params.get('woundSeed'));
   const seed = params.has('woundSeed') && Number.isFinite(seedParam) ? Math.floor(seedParam) : randomSeed();
@@ -172,15 +178,17 @@ export function woundLayoutRequested(search: string, randomSeed: () => number = 
  * The wound a session used, for results and exports (Lance 2026-12-07: training and research; scores only compare
  * like with like). `model` is the wound model switch (unified `chart` by default; `woundModel=simple` for the earlier one).
  */
-export interface WoundRecord { kind: WoundKind | 'straight'; seed: number | null; model: 'chart' | 'simple' }
+export interface WoundRecord { kind: WoundKind | 'straight'; seed: number | null; model: 'chart' | 'simple'; caseId?: string }
 
 export function woundRecord(search: string, randomSeed: () => number = pageRandomSeed): WoundRecord {
   const layout = woundLayoutRequested(search, randomSeed);
   const model = new URLSearchParams(search).get('woundModel') === 'simple' ? 'simple' : 'chart';
+  if (layout?.caseId) return { kind: layout.kind, seed: null, model, caseId: layout.caseId };
   return layout ? { kind: layout.kind, seed: layout.seed, model } : { kind: 'straight', seed: null, model };
 }
 
 /** Short text for a CSV column, e.g. "stellate seed 4 (chart)" or "straight". */
 export function woundRecordLabel(record: WoundRecord) {
+  if (record.caseId) return `case ${record.caseId} (${record.model})`;
   return record.kind === 'straight' ? 'straight' : `${record.kind} seed ${record.seed} (${record.model})`;
 }

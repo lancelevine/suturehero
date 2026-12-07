@@ -24,6 +24,7 @@ import { SCENE_MM_PER_UNIT } from '../setup/sceneScale';
 import { TISSUE_LAYERS } from '../tissue/anatomy';
 import type { FreeNeedlePass, FreePassRecord } from '../tissue/FreeNeedlePass';
 import { SKIN_SURFACE_Y } from '../tissue/FreeNeedlePass';
+import { woundCase } from '../tissue/woundCases';
 import { mountReloadToggle } from './reloadToggle';
 
 /** Wound shapes and wound exercises set up from the practice setup (moved out of main.ts,
@@ -108,7 +109,12 @@ export function mountWoundExercises({ scene, tissue, session, onSkin }: WoundExe
       if (!complexWound || !onSkin()) return '';
       const toMm = (v: { x: number; z: number }) => [v.x * SCENE_MM_PER_UNIT, v.z * SCENE_MM_PER_UNIT] as const;
       const crossing = session.freePass.passes.filter((p) => p.crossesWound && p.exit).map((p) => ({ entry: toMm(p.entry), exit: toMm(p.exit!) }));
-      if (!crossing.length) return 'Generated wound: stitch across each limb, then tie and finish each stitch · the guided exercise uses the straight wound (open with scene=pad)';
+      if (!crossing.length) {
+        // A hand-designed case (tissue/woundCases.ts) shows its teaching point until the first stitch.
+        const fixed = woundCase(complexWound.layout.caseId ?? null);
+        if (fixed) return `${fixed.title}: ${fixed.note}`;
+        return 'Generated wound: stitch across each limb, then tie and finish each stitch · the guided exercise uses the straight wound (open with scene=pad)';
+      }
       return describeLimbStitches(limbStitches(complexWound.layout, crossing), complexWound.layout.limbs.length);
     },
     stellate: () => (stellate && onSkin() ? 'Stellate wound: close each limb tip with a corner stitch first, then the limbs and main cut with simple stitches' : ''),

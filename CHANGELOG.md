@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.419 — Hand-designed wound cases
+
+- Four fixed wounds for teaching and research sessions, the same for every trainee: three-limbed stellate (Y), zigzag laceration, C-shaped curve and a short straight cut. Choose one under Case → Fixed wound, or with `woundCase=<id>` in the address (`y-stellate`, `zigzag`, `c-curve`, `short-straight`). Each shows its teaching point before the first stitch, and results record the case (e.g. `case zigzag (chart)`). Shapes are illustrative, not from real patients.
+
 ## Build 0.418 — Every export says which wound was used
 
 - The stitches CSV (Sandbox and guided course) has a new last column `wound`, and the motion-metrics JSON has a `wound` field, like the sessions CSV and Sandbox JSON since 0.413. Results from different wounds can be kept apart in research data.

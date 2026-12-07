@@ -33,3 +33,16 @@ it('gathers the site, wound and shape into one Case section', () => {
   expect(assigned.at(-1)).toContain('woundLengthMm=45');
   expect((section.querySelector('#case-strip') as HTMLInputElement).closest('label')!.hidden).toBe(true);
 });
+
+it('offers the hand-designed wound cases and reloads with the chosen one', () => {
+  document.body.innerHTML = '<div id="setup"><label>Body site <select id="body-site"><option value="">—</option></select></label></div>';
+  const assigned: string[] = [];
+  const location = { search: '?caseBuilder=1&woundCase=zigzag', href: 'http://x/?caseBuilder=1&woundCase=zigzag', assign: (u: string) => assigned.push(u) } as unknown as Location;
+  const section = mountCaseBuilder(document, location, true)!;
+  const fixed = section.querySelector('#case-fixed-wound') as HTMLSelectElement;
+  expect(fixed.value).toBe('zigzag');
+  expect([...fixed.options].map((o) => o.value)).toContain('y-stellate');
+  fixed.value = '';
+  fixed.dispatchEvent(new Event('change'));
+  expect(assigned.at(-1)).not.toContain('woundCase');
+});

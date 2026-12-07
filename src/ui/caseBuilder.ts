@@ -2,6 +2,7 @@ import { BODY_SITES } from '../environments/bodySites';
 import { caseBuilderRequested, siteBase } from '../environments/siteBase';
 import { STRIP_MM_RANGE, WOUND_LENGTH_MM_RANGE, woundSpec } from '../gameplay/woundLength';
 import { SCENE_MM_PER_UNIT } from '../setup/sceneScale';
+import { WOUND_CASES } from '../tissue/woundCases';
 
 /** Wound choices in the case builder; the value is the existing `?wound=` switch ('' = clean cut). */
 export const CASE_WOUNDS: ReadonlyArray<{ value: string; label: string }> = [
@@ -55,6 +56,20 @@ export function mountCaseBuilder(doc: Document = document, location: Location = 
   wound.value = params.get('wound') ?? '';
   wound.addEventListener('change', () => reloadWith('wound', wound.value));
   woundLabel.append(wound);
+  // Hand-designed cases (tissue/woundCases.ts): the same wound for every trainee; '' keeps the generated wound.
+  const fixedLabel = doc.createElement('label');
+  fixedLabel.textContent = 'Fixed wound ';
+  const fixed = doc.createElement('select');
+  fixed.id = 'case-fixed-wound';
+  for (const [value, text] of [['', 'None (generated)'], ...WOUND_CASES.map((entry) => [entry.id, entry.title])]) {
+    const option = doc.createElement('option');
+    option.value = value;
+    option.textContent = text;
+    fixed.append(option);
+  }
+  fixed.value = params.get('woundCase') ?? '';
+  fixed.addEventListener('change', () => reloadWith('woundCase', fixed.value));
+  fixedLabel.append(fixed);
   const spec = woundSpec(location.search);
   const numberField = (id: string, text: string, value: number, range: { min: number; max: number }, step: number, apply: (value: number) => void) => {
     const label = doc.createElement('label');
@@ -95,7 +110,7 @@ export function mountCaseBuilder(doc: Document = document, location: Location = 
   const panelSummary = panel?.querySelector(':scope > summary');
   if (panelSummary) panelSummary.after(section);
   else siteField.parentElement.insertBefore(section, siteField);
-  section.append(legend, siteField, woundLabel, lengthLabel, stripLabel, shapeLabel, summary);
+  section.append(legend, siteField, woundLabel, fixedLabel, lengthLabel, stripLabel, shapeLabel, summary);
   const siteSelect = doc.getElementById('body-site') as HTMLSelectElement | null;
   const refresh = () => {
     summary.textContent = describeCase(siteSelect?.value || undefined, wound.value, shape.checked);

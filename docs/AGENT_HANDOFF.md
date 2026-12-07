@@ -75,6 +75,11 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-07 — Claude — build 0.419: hand-designed wound cases (work order step 3)
+- New `src/tissue/woundCases.ts` (+test): `WOUND_CASES` (id, title, teaching note, gape kind, corner points in mm, filled in at `LIMB_STEP_MM`), `caseLayout`. `woundLayoutRequested` uses `woundCase=<id>` before `woundShape`; `WoundLayout.caseId`, `WoundRecord.caseId`, label `case <id> (model)`. Case builder: new "Fixed wound" select (`#case-fixed-wound`, dom test). Limb note shows the case's teaching point until the first stitch (`woundExercises.ts`).
+- Checks: tissue/ui vitest, tsc; browser: each case loads with its note and no page errors; zigzag mesh checked top-down (opens along its whole length).
+- Questions for Lance: which real cases to add (sizes, sites, shapes) and whether the teaching notes read right.
+
 ### 2026-12-07 — Claude — hand-scene tracking smoke test (no code change)
 - Ran `check-driver-depth` (synthetic camera) with the hand scene loaded (`caseBuilder=1&bodyModel=mesh&site=hand&skinShape=field&woundShape=stellate`): passes, no page errors, same locked/unlocked placement as the flat pad. The "farther" depth reading differs (0.32–0.40 vs 0.12–0.16, two runs each) only because the check samples mid-move as soon as depth passes +0.2 and the hand scene renders slower; not a tracking offset. Table-height calibration puts the table at the flat skin top, which equals the hand skin at the wound (the skin drop is relative to it).
 - ROADMAP step 5 (tracking with the hand scene: tip accuracy, latency) needs Lance's real-camera sessions; nothing more agents can measure until then.
