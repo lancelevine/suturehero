@@ -77,6 +77,10 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-07 — Claude — Build 0.439: Save stitch label
+
+- `ui/vesselAnastomosis.ts` reset: label "Save stitch" in end-to-side; hide check compares button objects, not text. Checked: dom test, tsc. Deploy of 0.438 succeeded.
+
 ### 2026-12-07 — Claude — Build 0.438: end-to-side grading
 
 - New `src/gameplay/endToSideStitches.ts` (+ test): stitch angle around the arteriotomy, heel/toe-first check (`CORNER_REACH` 0.35 rad), side spread (`EVEN_GAP_RATIO` 1.5).

@@ -170,7 +170,9 @@ export function mountVesselAnastomosis(deps: VesselAnastomosisDeps) {
       for (const button of turnButtons) button.hidden = !micro;
       // End-to-side (tissue/endToSide.ts): turning would swing the recipient about the donor's axis, so the turn
       // and flip are off until the recipient turns on its own axis.
-      if (endToSideRequested()) for (const button of turnButtons) if (button.textContent !== 'Save stitch & turn' && button.textContent !== 'Patency test') button.hidden = true;
+      const endToSide = endToSideRequested();
+      saveButton.textContent = endToSide ? 'Save stitch' : 'Save stitch & turn';
+      if (endToSide) for (const button of turnButtons) if (button !== saveButton && button !== patencyButton) button.hidden = true;
     },
   };
 }
