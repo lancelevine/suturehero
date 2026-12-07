@@ -77,6 +77,12 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-07 — Claude — Fix failed deploy + self-review of the loop split
+
+- Deploy of 5291f50 failed at `tsc`: the new `StrandBreaks` test's fake strand type did not match (tsc was run before the test was written). Test typed; tsc passes.
+- Self-review of the split commits (knotStateDisplay, stitchStageDisplay, scissorsButtons, toolNames, crossSectionPanel, StrandBreaks): behaviour matches the inline code; only difference is one snap message per frame (logged). No other findings.
+- Step back: (1) Slowdown: running tsc before the last file is written; run it as the final step. (2)/(3) The loop split is mechanical and safe in small pieces; main.ts 674 → 653 today.
+
 ### 2026-12-07 — Claude — Split: suture snapping
 
 - `gameplay/sutureStrength.ts` `StrandBreaks` (+ test) holds both strands' break monitors, the snap cut and the pull note, formerly inline in `main.ts`. One snap message per frame even if both strands snap at once (was one per strand; same text). Otherwise unchanged (no build bump). tsc, docs, fileSize pass.

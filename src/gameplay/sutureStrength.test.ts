@@ -24,8 +24,8 @@ describe('StrandBreaks', () => {
       long: strand('long'),
       short: strand('short'),
       tension: { long: { demand: size.breakDemand * 1.2 }, short: { demand: 0 } },
-      minimumCut: () => 10,
-      cut: (s: { name: string }, at: number) => { cuts.push([s.name, at]); return true; },
+      minimumCut: (_s: { name: string; count: number }) => 10,
+      cut: (s: { name: string; count: number }, at: number) => { cuts.push([s.name, at]); return true; },
     };
     const breaks = new StrandBreaks();
     expect(breaks.update(free, SNAP_HOLD_SECONDS / 2, size)).toBe(false);
