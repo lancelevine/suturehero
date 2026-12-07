@@ -5,7 +5,7 @@ import {SKIN_SURFACE_Y} from './tissue/FreeNeedlePass';
 import {mountPracticeHud} from './ui/practiceHud';
 import {MICRO_MM_PER_UNIT,SCENE_MM_PER_UNIT} from './setup/sceneScale';
 import {setData,setDisabled,setHidden,setText} from './ui/setText';
-import {markStitchSteps,updateSandboxViewTools,updateTensionPanel} from './ui/practicePanels';
+import {updateSandboxViewTools,updateTensionPanel} from './ui/practicePanels';import {createStitchStageDisplay} from './ui/stitchStageDisplay';
 import {cachedQuery} from './ui/cachedQuery';import {mountCoursePanel} from './ui/coursePanel';import {updateSkinHandling} from './ui/skinHandlingPanel';import {RecentEvents} from './ui/recentEvents';
 import {mountIphoneStart} from './ui/iphoneStart';
 import {cameraMode as deviceCameraMode} from './input/cameraDevices';
@@ -523,8 +523,7 @@ try {
   const planNote=()=>{if(!plannedZ.length||session.environment.id!=='skin')return '';const actual=session.scoredPasses.filter(p=>p.exit&&!p.torn).map(p=>(p.entry.z+p.exit!.z)/2);const text=describePlan(plannedZ,actual);return text?text+' · ':'';};
   const enduranceDrift=new EnduranceDrift();mountEnduranceChart(document.querySelector('#exercise-readout')!,()=>enduranceExercise&&session.environment.id==='skin'?{passes:session.scoredPasses,tremorPerPass:enduranceDrift.tremorPerPass,secondsPerPass:enduranceDrift.secondsPerPass}:null);const enduranceNote=()=>{if(!enduranceExercise||session.environment.id!=='skin')return '';const drift=enduranceDrift.update(session.scoredPasses.filter(p=>p.exit).length,skillRecorder.tremorTotals(),session.clock.secondsSoFar);return describeEndurance(session.scoredPasses,drift.tremorPerPass,drift.secondsPerPass)+' · ';};
   const microNotes=microsurgeryNotes({endToSideGrade:()=>anastomosis.endToSideText(),microsurgery:()=>session.environment.id==='microsurgery',target:()=>microSelect.value,wallHeld:()=>session.eversion.held,passCircle:()=>session.pass.phase==='passing'?{centreY:session.pass.center.y,radius:session.pass.radius,x:session.pass.center.x}:null,dilation:()=>vesselEnds.describe(),endDilations:()=>({left:vesselEnds.ends.left.dilation,right:vesselEnds.ends.right.dilation}),twist:()=>endTools.twist(),inkShown:()=>endTools.inkShown(),stayTension:()=>artery.stayTension,backWallCaught:()=>patency.markCaught()});
-  const stitchStepElements=Array.from(document.querySelectorAll<HTMLElement>('[data-stitch-step]'));
-  let markedStitchStep=-1;
+  const updateStitchStage=createStitchStageDisplay(Array.from(document.querySelectorAll<HTMLElement>('[data-stitch-step]')));
   // Instruction-line notes (ui/instructionNotes.ts): each feature registers here instead of a chain in the render loop.
   const instructionNotes=new InstructionNotes()
    .register('drill','coach',drillNote).register('stellate','coach',stellateNote).register('limbs','coach',woundExercises.notes.limbs).register('tip-stitch','coach',woundExercises.notes.tipStitch).register('buried','coach',woundExercises.notes.buried).register('base-layer','warning',baseNote).register('bite-rotation','detail',()=>session.sandbox?describeLastBiteRotation(biteRotation.bites):'').register('vessel-knots','coach',()=>session.environment.id==='microsurgery'?describeVesselKnots(vesselKnotSides):'').register('ellipse','coach',ellipseNote).register('setup-check','warning',setupCheckNote).register('driver-grip','warning',driverGripNote)
@@ -594,14 +593,7 @@ try {
     setDisabled((frameQuery('#begin-free-knot') as HTMLButtonElement),!session.canBeginKnot);
     const course=session.course;
     coursePanel.update();
-    const assessment=session.stitchAssessment;
-    const currentStep=Number(assessment.stage.match(/^(\d)/)?.[1]??0);
-    // The step list is static page markup: re-mark it only when the step changes.
-    if(currentStep!==markedStitchStep){markedStitchStep=currentStep;markStitchSteps(stitchStepElements,currentStep);}
-    for(const [selector,text] of [['#stitch-stage',assessment.stage],['#stitch-quality',[...assessment.feedback,...(session.freeKnot.active&&session.freeKnot.sequence?.locked?[`Release hold: ${Math.round(session.freeReleaseProgress*100)}%`]:[])].join(' · ')]]){
-      const element=frameQuery(selector)!;if(element.textContent!==text)element.textContent=text;
-    }
-    setData((frameQuery('#stitch-stage') as HTMLElement),'complete',String(assessment.complete||assessment.labFinished));
+    updateStitchStage(frameQuery,session.stitchAssessment,session.freeKnot.active&&session.freeKnot.sequence?.locked?[`Release hold: ${Math.round(session.freeReleaseProgress*100)}%`]:[]);
     // Strand tension meters and cue (src/ui/practicePanels.ts).
     skinOverlays.update();
     sampleSkill();
@@ -643,7 +635,7 @@ try {
     const {tornMessageUntil,cutMessageUntil}=recentEvents.update(freePass.torn.length,session.cutThroughs,performance.now());
     // Trainee instructions (src/ui/practiceMessages.ts).
     const sandboxMessage=sandboxTitle({now:performance.now(),cutMessageUntil,tornMessageUntil,rejection:freePass.rejection,inSkin,forcingWarning:freePass.forcingWarning,threadGripIds:[...session.threadGrasp.grips.keys()],holder:grasp.holder,heldPoint:grasp.heldPoint,candidate:grasp.candidate});
-    const message=exerciseTitle({sandbox:session.sandbox,sandboxTitle:sandboxMessage,edge,tractionAlert,preparingEdge:session.preparingEdge,passPhase:pass.phase,pullPhase:pull.phase,oppositeEdgeRequired:session.oppositeEdgeRequired,oppositeEdgeInstruction:session.oppositeEdgeInstruction,tailsTrimmed:session.knotSlack.trimmed,trimmedTails:session.knotSlack.trimmedTails.size,stitchComplete:assessment.complete,freeKnotActive:session.freeKnot.active,knot,forcepsOpenness:tools[0].openness,loadTest:session.loadTest,releaseInstruction:session.releaseCheck.instruction,holderKind:grasp.holder?.kind??null,candidateKind:grasp.candidate?.kind??null,hasReceiver:!!grasp.receiver});
+    const message=exerciseTitle({sandbox:session.sandbox,sandboxTitle:sandboxMessage,edge,tractionAlert,preparingEdge:session.preparingEdge,passPhase:pass.phase,pullPhase:pull.phase,oppositeEdgeRequired:session.oppositeEdgeRequired,oppositeEdgeInstruction:session.oppositeEdgeInstruction,tailsTrimmed:session.knotSlack.trimmed,trimmedTails:session.knotSlack.trimmedTails.size,stitchComplete:session.stitchAssessment.complete,freeKnotActive:session.freeKnot.active,knot,forcepsOpenness:tools[0].openness,loadTest:session.loadTest,releaseInstruction:session.releaseCheck.instruction,holderKind:grasp.holder?.kind??null,candidateKind:grasp.candidate?.kind??null,hasReceiver:!!grasp.receiver});
     if(title.textContent!==message) title.textContent=message;
     setData((frameQuery('#exercise-title') as HTMLElement),'passSupport',pass.phase==='passing'?(session.oppositeEdgeRequired?(session.oppositeEdgeReady?'aligned':'opposite'):'entry'):'idle');
     {const free=session.freeKnot,outcome=session.sandboxStitchOutcome;

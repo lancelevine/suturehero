@@ -77,6 +77,10 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-07 — Claude — Split: stitch stage display out of the animation loop
+
+- New `ui/stitchStageDisplay.ts` (+ dom test): stage/quality lines, complete flag, step-list marking, formerly inline in `main.ts`. Behaviour unchanged (no build bump); main.ts limit lowered to match. tsc, practicePanels, fileSize pass.
+
 ### 2026-12-07 — Claude — Split: knot-state line out of the animation loop
 
 - New `ui/knotStateDisplay.ts` (+ dom test) holds the free-tying knot-state update that was inline in `main.ts`'s loop; behaviour unchanged (no build bump). main.ts 674 → 668 lines; fileSize limit lowered to 668. 0.447 deploy succeeded.
