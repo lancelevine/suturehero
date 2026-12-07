@@ -87,6 +87,46 @@ export function gapeAt(along: number) {
   return CUT_GAPE_HALF * Math.sin(Math.PI * Math.min(1, Math.max(0, along)));
 }
 
+/** Most rounds of pulling folded skin back (each takes back UNFOLD_SHARE of the opening at a fold). */
+const UNFOLD_ROUNDS = 40;
+const UNFOLD_SHARE = 0.35;
+
+/**
+ * Removes folds: where skin is squeezed between two close limbs, their pushes from opposite sides can turn triangles
+ * over (seen as dark specks). Each round, the corners of turned-over triangles move back part of the way to where
+ * they started, until no triangle is turned over. Points on the cut keep their opening for the first half of the
+ * rounds and give some of it up only where a fold remains.
+ */
+function unfold(positions: number[], uvs: number[], indices: number[], rest: number[], onCut: boolean[], surfaceAt: (x: number, z: number) => readonly number[]) {
+  for (let round = 0; round < UNFOLD_ROUNDS; round++) {
+    const folded = new Set<number>();
+    let anyFolded = false;
+    for (let t = 0; t < indices.length; t += 3) {
+      const [a, b, c] = [indices[t], indices[t + 1], indices[t + 2]];
+      const ux = positions[b * 3] - positions[a * 3];
+      const uz = positions[b * 3 + 2] - positions[a * 3 + 2];
+      const vx = positions[c * 3] - positions[a * 3];
+      const vz = positions[c * 3 + 2] - positions[a * 3 + 2];
+      // Triangles are wound for +y normals: this cross product is positive when the triangle faces up.
+      if (uz * vx - ux * vz >= 0) continue;
+      anyFolded = true;
+      // Points on the cut move only in the later rounds: pulling them back narrows the gape.
+      for (const i of [a, b, c]) if (!onCut[i] || round >= UNFOLD_ROUNDS / 2) folded.add(i);
+    }
+    if (!anyFolded) return;
+    for (const i of folded) {
+      const x = positions[i * 3] + (rest[i * 2] - positions[i * 3]) * UNFOLD_SHARE;
+      const z = positions[i * 3 + 2] + (rest[i * 2 + 1] - positions[i * 3 + 2]) * UNFOLD_SHARE;
+      const [y, u, v] = surfaceAt(x, z);
+      positions[i * 3] = x;
+      positions[i * 3 + 1] = y;
+      positions[i * 3 + 2] = z;
+      uvs[i * 2] = u;
+      uvs[i * 2 + 1] = v;
+    }
+  }
+}
+
 export function buildCutSkin(options: CutSkinOptions): CutSkinGeometry {
   const step = options.step ?? CUT_GRID_STEP;
   const { halfWidth, halfLength, limbs, surfaceY } = options;
@@ -139,6 +179,9 @@ export function buildCutSkin(options: CutSkinOptions): CutSkinGeometry {
   const uvs: number[] = [];
   const indices: number[] = [];
   const copies = new Map<string, number>();
+  /** Each vertex's grid position before the opening, and whether it lies on a cut (for unfolding below). */
+  const rest: number[] = [];
+  const onCutVertex: boolean[] = [];
   // Opening: each vertex moves away from the cuts near it; a split vertex to the side of the triangle using it.
   /** `sideX`, `sideZ`: for a split point, the centre of the triangle using this copy. */
   const vertexFor = (gridIndex: number, key: string, sideX: number, sideZ: number) => {
@@ -153,13 +196,25 @@ export function buildCutSkin(options: CutSkinOptions): CutSkinGeometry {
     limbs.forEach((points, limb) => {
       const near = nearestOnLimbs([points], point.x, point.z, [lengths[limb]], sharedCentre);
       if (near.distance >= GAPE_FALLOFF) return;
-      // A split point lies on a cut: each copy moves as the triangle using it (seen from its centre), so the
-      // copies on the two sides part. Other points move by their own position.
-      const fromX = point.onCut ? sideX : point.x;
-      const fromZ = point.onCut ? sideZ : point.z;
-      const nearFrom = point.onCut ? nearestOnLimbs([points], fromX, fromZ, [lengths[limb]], sharedCentre) : near;
-      const dirX = fromX - nearFrom.px;
-      const dirZ = fromZ - nearFrom.pz;
+      // A split point lies on a cut. Its copy moves straight out from that cut (along the cut's normal, to the side
+      // of the triangle using it; radially at a stellate centre), so neighbouring copies move alike and the skin does
+      // not fold over. Other points move away from the nearest point of each cut, by their own position.
+      let dirX: number;
+      let dirZ: number;
+      if (point.onCut && near.distance < 1e-6) {
+        if (sharedCentre && near.along === 0) {
+          dirX = sideX - near.px;
+          dirZ = sideZ - near.pz;
+        } else {
+          const side = Math.sign(near.tx * (sideZ - near.pz) - near.tz * (sideX - near.px)) || 1;
+          // Left of the cut's direction (cross > 0) is the normal (−tz, tx).
+          dirX = -near.tz * side;
+          dirZ = near.tx * side;
+        }
+      } else {
+        dirX = point.x - near.px;
+        dirZ = point.z - near.pz;
+      }
       const length = Math.hypot(dirX, dirZ);
       if (length < 1e-9) return;
       const falloff = 1 - near.distance / GAPE_FALLOFF;
@@ -169,6 +224,8 @@ export function buildCutSkin(options: CutSkinOptions): CutSkinGeometry {
       z += (dirZ / length) * push;
     });
     const index = positions.length / 3;
+    rest.push(point.x, point.z);
+    onCutVertex.push(point.onCut);
     positions.push(x, surfaceY(x, z), z);
     uvs.push(...(options.uvAt ? options.uvAt(x, z) : [(x + halfWidth) / (2 * halfWidth), (z + halfLength) / (2 * halfLength)]));
     copies.set(id, index);
@@ -182,8 +239,14 @@ export function buildCutSkin(options: CutSkinOptions): CutSkinGeometry {
     const key = near && near.distance < GAPE_FALLOFF ? sideKey(near, cx, cz) : 'all';
     // A triangle that straddles a cut without touching a split point would bridge the gape: leave it out.
     // (Past a limb's end the skin is whole: nothing to leave out there.)
-    if (near && !near.atEnd && near.distance < step && ![a, b, c].some((i) => base[i].onCut)) {
-      const keys = new Set([a, b, c].map((i) => sideKey(near, base[i].x, base[i].z)));
+    // Snapping corners onto a jagged cut can turn a thin triangle over; it overlaps its neighbours, so leave it out.
+    const restArea = (base[b].z - base[a].z) * (base[c].x - base[a].x) - (base[b].x - base[a].x) * (base[c].z - base[a].z);
+    if (restArea <= 0) return;
+    // A triangle with every corner on the cut is a sliver along the cut line: it covers no skin and turns over when the gape opens.
+    if (base[a].onCut && base[b].onCut && base[c].onCut) return;
+    // Also a triangle with a corner on the cut whose other corners lie on different sides: it would stretch across.
+    if (near && !near.atEnd && near.distance < step) {
+      const keys = new Set([a, b, c].filter((i) => !base[i].onCut).map((i) => sideKey(near, base[i].x, base[i].z)));
       if (keys.size > 1) return;
     }
     const ids = [a, b, c].map((i) => {
@@ -203,6 +266,8 @@ export function buildCutSkin(options: CutSkinOptions): CutSkinGeometry {
       triangle(i + 1, i + columns, i + columns + 1);
     }
   }
+
+  unfold(positions, uvs, indices, rest, onCutVertex, (x, z) => [surfaceY(x, z), ...(options.uvAt ? options.uvAt(x, z) : [(x + halfWidth) / (2 * halfWidth), (z + halfLength) / (2 * halfLength)])]);
 
   // Walls: skin edges along the cut (an edge between two split points used by only one triangle).
   const edgeUse = new Map<string, { a: number; b: number; count: number }>();

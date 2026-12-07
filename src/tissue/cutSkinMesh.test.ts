@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { buildCutSkin, gapeAt, layoutLimbs } from './cutSkinMesh';
-import { generateWound } from './woundLayout';
+import { gapeShapeFor, generateWound } from './woundLayout';
 
 const layers = [{ depth: 0.03, color: [1, 0.8, 0.7] as const }, { depth: 0.3, color: [0.8, 0.4, 0.4] as const }, { depth: 1, color: [1, 0.9, 0.5] as const }];
 const build = (limbs: [number, number][][]) => buildCutSkin({ halfWidth: 0.6, halfLength: 1.2, limbs, surfaceY: () => 0.4, depth: 0.3, layers, step: 0.05 });
@@ -56,5 +56,22 @@ describe('cutSkinMesh', () => {
     expect(closed.skin.positions.length).toBe(open.skin.positions.length);
     expect(closed.walls.positions.length).toBe(open.walls.positions.length);
     expect(Array.from(closed.skin.indices)).toEqual(Array.from(open.skin.indices));
+  });
+  it('does not fold the skin over (no turned-over triangles bigger than a sliver), open or closed', () => {
+    for (const [kind, seed] of [['stellate', 4], ['stellate', 9], ['jagged', 3], ['curved', 5]] as const) {
+      for (const closure of [0, 1]) {
+        const { skin } = buildCutSkin({ halfWidth: 1.2, halfLength: 1.6, limbs: layoutLimbs(generateWound(kind, seed), 27) as [number, number][][], surfaceY: () => 0.4, depth: 0.2, layers, gapeShape: gapeShapeFor(kind), closureAt: () => closure });
+        const p = skin.positions;
+        const ix = skin.indices;
+        let foldedArea = 0;
+        for (let t = 0; t < ix.length; t += 3) {
+          const [a, b, c] = [ix[t], ix[t + 1], ix[t + 2]];
+          const area = ((p[b * 3 + 2] - p[a * 3 + 2]) * (p[c * 3] - p[a * 3]) - (p[b * 3] - p[a * 3]) * (p[c * 3 + 2] - p[a * 3 + 2])) / 2;
+          if (area < 0) foldedArea -= area;
+        }
+        // Grid triangles are about 4.5e-4 square units; folds were up to 1e-2 each before unfolding.
+        expect(foldedArea, `${kind} ${seed} closure ${closure}`).toBeLessThan(5e-5);
+      }
+    }
   });
 });

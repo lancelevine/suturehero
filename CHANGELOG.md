@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.414 — No dark specks around generated wounds
+
+- Small dark patches next to generated wounds (most visible around a stellate centre) were skin triangles turned upside down where pushes from two nearby limbs met. Turned-over triangles are now left out or pulled back flat, and points on a cut are pushed straight away from it. Synthetic test: no folded skin bigger than a sliver on stellate, jagged and curved wounds, open or closed.
+
 ## Build 0.413 — Results record which wound was used
 
 - Saved Sandbox sessions, the sessions CSV (new last column `wound`) and the Sandbox JSON export now say which wound the session used: straight, or the generated kind and seed and whether the unified wound model was on. Scores from different wounds can then be kept apart.

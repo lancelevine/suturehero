@@ -75,6 +75,11 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-07 — Claude — build 0.414: no folded skin (dark specks) at generated wounds
+- Lance saw dark specks near the stellate wound: back faces of turned-over skin triangles. `cutSkinMesh.ts`: skip triangles flipped at rest, triangles with every corner on the cut (slivers), and triangles straddling a cut; on-cut copies push along the cut normal (radially at a stellate centre); new `unfold()` pulls folded corners back toward rest (cut points only in later rounds; a stop bug where all-cut folds ended the loop early was fixed).
+- Test: `cutSkinMesh.test.ts` "does not fold the skin over" (stellate 4/9, jagged 3, curved 5; open and closed; folded area < 5e-5). Checked visually with a double-sided/magenta back-face render.
+- Lance to check: stellate and curved wounds by eye on a real screen.
+
 ### 2026-12-07 — Claude — build 0.413: wound recorded with results
 - `woundRecord(search)` / `woundRecordLabel` in `woundLayout.ts` (+test); `SavedSession.wound`, sessions CSV column `wound` (last), Sandbox JSON `wound` (`SandboxSummaryPanel.ts`). Other exports (stitches CSV, study export, motion metrics) do not carry it yet.
 - Checks: full vitest (1225).
