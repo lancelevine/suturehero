@@ -77,6 +77,10 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-07 — Claude — Split: suture snapping
+
+- `gameplay/sutureStrength.ts` `StrandBreaks` (+ test) holds both strands' break monitors, the snap cut and the pull note, formerly inline in `main.ts`. One snap message per frame even if both strands snap at once (was one per strand; same text). Otherwise unchanged (no build bump). tsc, docs, fileSize pass.
+
 ### 2026-12-07 — Claude — Split: cross-section panel
 
 - New `ui/crossSectionPanel.ts` `mountCrossSectionPanel` (+ dom test): setup and per-frame show/draw moved from `main.ts`. Behaviour unchanged (no build bump); main.ts 658 → 653, limit lowered. tsc, fileSize pass.

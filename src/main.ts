@@ -86,7 +86,7 @@ import {describeVesselCount} from './gameplay/vesselStitchCount';
 import {describeLandmark} from './gameplay/landmark';
 import {describeTensionHold} from './gameplay/tensionHold';
 import {BODY_SITES} from './environments/bodySites';
-import {BreakMonitor,describePull,resolveSize} from './gameplay/sutureStrength';
+import {StrandBreaks,resolveSize} from './gameplay/sutureStrength';
 import {startingTwist} from './gameplay/nerveAlignment';
 import {describeUnequalEdges} from './gameplay/unequalEdges';
 import {loadSoundOn,saveSoundOn,SoundCues} from './ui/sound';
@@ -205,7 +205,7 @@ try {
   // Suture size and breaking strength (src/gameplay/sutureStrength.ts).
   const sutureSize=resolveSize(new URL(location.href).searchParams.get('size'));
   const sizeSelect=document.querySelector('#suture-size') as HTMLSelectElement;sizeSelect.value=sutureSize.id;
-  const breakMonitors={long:new BreakMonitor(),short:new BreakMonitor()};
+  const strandBreaks=new StrandBreaks();
   const techniqueSelect=document.querySelector('#knot-technique') as HTMLSelectElement;
   const knotEngineSelect=document.querySelector('#knot-engine') as HTMLSelectElement;knotEngineSelect.value=knotEngineEntry(PRACTICE_SETUP.knotEngine).id;
   needleSelect.value=PRACTICE_SETUP.needle.id;materialSelect.value=PRACTICE_SETUP.suture.id;
@@ -515,7 +515,7 @@ try {
   const airKnotNote=()=>{const free=session.freeKnot;if(!free.active){airKnot.reset();return '';}airKnot.update(free.sequence?.throws.length??0,free.seatedThrows,free.sequence?.sliding??false);return airKnot.flagged?AIR_KNOT_WARNING+' · ':'';};
   const landmarkNote=()=>{if(!landmarkExercise||session.environment.id!=='skin')return '';const first=session.scoredPasses.find(p=>p.exit&&!p.torn);const z=session.course.completed[0]?.site.siteZ??(first?(first.entry.z+first.exit!.z)/2:null);return describeLandmark(z)+' · ';};
   const tensionHoldNote=()=>{if(!session.sandbox||session.freeKnot.active)return '';const text=describeTensionHold(session.freeThread.loopSlackUnits());return text?text+' · ':'';};
-  const pullNote=()=>{const free=session.freeKnot;if(!free.active){breakMonitors.long.reset();breakMonitors.short.reset();return '';}const peak=Math.max(breakMonitors.long.peakShare,breakMonitors.short.peakShare);return peak>0.05?describePull(peak,sutureSize)+' · ':'';};
+  const pullNote=()=>strandBreaks.note(session.freeKnot.active,sutureSize);
   const unequalNote=()=>unequalExercise&&session.environment.id==='skin'?describeUnequalEdges(session.scoredPasses)+' · ':'';
   const planNote=()=>{if(!plannedZ.length||session.environment.id!=='skin')return '';const actual=session.scoredPasses.filter(p=>p.exit&&!p.torn).map(p=>(p.entry.z+p.exit!.z)/2);const text=describePlan(plannedZ,actual);return text?text+' · ':'';};
   const enduranceDrift=new EnduranceDrift();mountEnduranceChart(document.querySelector('#exercise-readout')!,()=>enduranceExercise&&session.environment.id==='skin'?{passes:session.scoredPasses,tremorPerPass:enduranceDrift.tremorPerPass,secondsPerPass:enduranceDrift.secondsPerPass}:null);const enduranceNote=()=>{if(!enduranceExercise||session.environment.id!=='skin')return '';const drift=enduranceDrift.update(session.scoredPasses.filter(p=>p.exit).length,skillRecorder.tremorTotals(),session.clock.secondsSoFar);return describeEndurance(session.scoredPasses,drift.tremorPerPass,drift.secondsPerPass)+' · ';};
@@ -574,7 +574,7 @@ try {
     }
     playCues();noteMistakes(time/1000);replayTimeline.update(replay.replaying,replay.progress,mistakeLog.within(replay.window));
     // Suture breaking strength: a pull held past this size's breaking point snaps the strand.
-    if(session.freeKnot.active){const free=session.freeKnot;for(const key of ['long','short'] as const){if(breakMonitors[key].update(free.tension[key].demand,dt,sutureSize)){const strand=free[key];const at=Math.max(free.minimumCut(strand)+1,Math.floor(strand.count*0.6));if(free.cut(strand,at)){cutFeedback=`Suture snapped (${sutureSize.label}) · pulled too hard`;mistakeLog.add(time/1000,'suture snapped');}}}}
+    if(strandBreaks.update(session.freeKnot,dt,sutureSize)){cutFeedback=`Suture snapped (${sutureSize.label}) · pulled too hard`;mistakeLog.add(time/1000,'suture snapped');}
     fragmentsView.update(session.freeKnot.active?session.freeKnot.fragments:session.knotSlack.fragments);
     setText(frameQuery('#right-tool-name'),rightToolName(input.scissorsActive,session.environment.id==='microsurgery',leftHanded)); if(session.environment.id==='skin'){tissue.setTargets(session.pass.entry,session.pass.exit);{const tip=session.sandbox&&!session.freePass.inTissue&&grasp.holder?.kind==='needle-driver'?needle.getTipPose().position:null;tissue.setTent(tip?{x:tip.x,y:tip.y,z:tip.z+session.course.siteZ}:null);}tissue.update(session.wound,session.eversion,session.course.tissueSites,session.course.siteZ,session.tissueField);}else artery.update(session.wound,session.eversion);
     updateCrossSection(session.environment.id==='skin',()=>[session.tissueField,session.course.siteZ,session.pass,session.eversion]);
