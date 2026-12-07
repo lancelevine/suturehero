@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.423 — Vessel ink line: thinner, violet, off by default
+
+- The orientation line on each vessel end now looks like a surgical marker's ink line (thin, violet, lit with the scene) and is off by default. Turn it on with View tools → Ink line (remembered). With it off, the twist hint says how to turn it on.
+
 ## Build 0.422 — View tools menu; stubbier clamp jaws
 
 - In a medium-width scene (520–760 px) the view buttons (reset view, demo, replay, vessel turns, …) fold away behind one "View tools" button at the bottom right, so the vessel is clear; the choice is remembered. Wider scenes are unchanged.

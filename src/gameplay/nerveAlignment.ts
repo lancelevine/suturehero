@@ -26,9 +26,11 @@ export function describeNerveAlignment(twistDegrees: number) {
 }
 
 /** Vessel twist check (roadmap, 2026-11-28): the same alignment, read from the ink stripe on each end. */
-export function describeVesselTwist(twistDegrees: number) {
+/** `inkShown`: whether the ink line is drawn (View tools → Ink line); without it the hint says how to see the twist. */
+export function describeVesselTwist(twistDegrees: number, inkShown = true) {
   const twist = Math.abs(normaliseTwist(twistDegrees));
-  return twist <= ALIGNED_DEGREES
-    ? `Vessel ends in line (${twist.toFixed(0)}° twist) ✓`
-    : `Vessel ends twisted ${twist.toFixed(0)}° · line up the stripes before the stay sutures`;
+  if (twist <= ALIGNED_DEGREES) return `Vessel ends in line (${twist.toFixed(0)}° twist) ✓`;
+  return inkShown
+    ? `Vessel ends twisted ${twist.toFixed(0)}° · line up the ink lines before the stay sutures`
+    : `Vessel ends twisted ${twist.toFixed(0)}° · turn on Ink line (View tools) to see the twist, then line up the ends`;
 }

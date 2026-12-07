@@ -13,4 +13,5 @@ it('reports vessel twist from the stripes', async () => {
   const { describeVesselTwist } = await import('./nerveAlignment');
   expect(describeVesselTwist(20)).toMatch(/^Vessel ends twisted 20°/);
   expect(describeVesselTwist(-2)).toMatch(/in line/);
+  expect(describeVesselTwist(20, false)).toMatch(/turn on Ink line/);
 });

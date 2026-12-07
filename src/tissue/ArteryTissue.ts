@@ -3,6 +3,8 @@ import {stayShape} from './stayTension';
 import * as THREE from 'three';
 import {microProfile,type MicroTarget} from '../environments/MicroTargets';
 import type {WoundApproximation} from './WoundApproximation';
+/** Orientation ink line: thickness and width (scene units, ~0.1 mm and ~0.5 mm) and gentian-violet colour. */
+const INK_LINE={thickness:.004,width:.018,color:0x5a2d8c} as const;
 import type {EdgeEversion} from './EdgeEversion';
 /** Vein height when not held open (share of round). */
 const VEIN_COLLAPSED=.62;
@@ -56,9 +58,11 @@ export class ArteryTissue {
     this.add(new THREE.Mesh(geometry,material),`${name}-${side}`);
    }
    if(this.target!=='nerve'){
-    // Orientation stripe along the top of each end (roadmap: vessel twist check), like a surgeon's ink line.
-    const stripe=new THREE.BoxGeometry(ARTERY.length*.92,.012,.035);stripe.translate(x,ARTERY.centerY+ARTERY.outerRadius+.004,0);
-    this.add(new THREE.Mesh(stripe,new THREE.MeshBasicMaterial({color:0x1b2b6b})),`stripe-${side}`);
+    // Orientation stripe along the top of each end (roadmap: vessel twist check), like a surgical marker's ink line:
+    // thin, gentian-violet and lit like the vessel (Lance 2026-12-07); hidden unless the Ink line setting is on.
+    const stripe=new THREE.BoxGeometry(ARTERY.length*.92,INK_LINE.thickness,INK_LINE.width);stripe.translate(x,ARTERY.centerY+ARTERY.outerRadius+INK_LINE.thickness/2,0);
+    const ink=new THREE.Mesh(stripe,new THREE.MeshStandardMaterial({color:INK_LINE.color,roughness:.7}));ink.visible=this.inkLine;
+    this.add(ink,`stripe-${side}`);
    }
    if(this.target==='diseased-artery'){
     // Plaque nodules on the lumen wall (roadmap: diseased artery mode).
@@ -99,6 +103,12 @@ export class ArteryTissue {
  setDilation(factor:number,side?:-1|1){
   const profile=microProfile(this.target),scale=Math.min(factor,profile.outerRadius/profile.innerRadius*.97);
   for(const child of this.root.children)if(/^lumen-/.test(child.name)&&(side===undefined||child.name===`lumen-${side}`)){child.scale.set(1,scale,scale);child.position.set(0,profile.centerY*(1-scale),0);}
+ }
+ /** Show the orientation ink line on each vessel end (off by default; ui/vesselEndTools.ts). */
+ inkLine=false;
+ setInkLine(visible:boolean){
+  this.inkLine=visible;
+  for(const child of this.root.children)if(/^stripe-/.test(child.name))child.visible=visible;
  }
  /** Nerve repair: turn the right end's fascicle bundles about the nerve axis (degrees). */
  setFascicleTwist(degrees:number){

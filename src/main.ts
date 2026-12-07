@@ -102,7 +102,7 @@ import {describeVesselBites} from './gameplay/vesselBite';
 const app=document.querySelector<HTMLDivElement>('#app')!;
 /** User-facing build number: bump for each user-visible change (AGENTS.md → Versioning). */
 /** Camera-driven instruments stay inside this box (scene units); allocated once, not per frame. */
-const APP_BUILD='0.422';
+const APP_BUILD='0.423';
 app.innerHTML=practicePageMarkup({build:APP_BUILD,buildInfo:__SUTUREHERO_BUILD__,revision:__SUTUREHERO_REVISION__});
 const workspaceLayout=mountWorkspaceLayout(app);
 mountCalibrationPanel(workspaceLayout.calibrationHost);
@@ -524,7 +524,7 @@ try {
    if(microSelect.value==='diseased-artery')return 'Diseased artery: take inside-out bites that pin the plaque and intima to the wall · ';
    return '';};
   const dilationNote=()=>session.environment.id==='microsurgery'&&microSelect.value!=='nerve'?vesselEnds.describe()+' · ':'';
-  const nerveNote=()=>session.environment.id!=='microsurgery'?'':(microSelect.value==='nerve'?describeNerveAlignment(endTools.twist()):describeVesselTwist(endTools.twist()))+' · ';
+  const nerveNote=()=>session.environment.id!=='microsurgery'?'':(microSelect.value==='nerve'?describeNerveAlignment(endTools.twist()):describeVesselTwist(endTools.twist(),endTools.inkShown()))+' · ';
   const unequalNote=()=>unequalExercise&&session.environment.id==='skin'?describeUnequalEdges(session.scoredPasses)+' · ':'';
   const planNote=()=>{if(!plannedZ.length||session.environment.id!=='skin')return '';const actual=session.scoredPasses.filter(p=>p.exit&&!p.torn).map(p=>(p.entry.z+p.exit!.z)/2);const text=describePlan(plannedZ,actual);return text?text+' · ':'';};
   const enduranceDrift=new EnduranceDrift();mountEnduranceChart(document.querySelector('#exercise-readout')!,()=>enduranceExercise&&session.environment.id==='skin'?{passes:session.scoredPasses,tremorPerPass:enduranceDrift.tremorPerPass,secondsPerPass:enduranceDrift.secondsPerPass}:null);const enduranceNote=()=>{if(!enduranceExercise||session.environment.id!=='skin')return '';const drift=enduranceDrift.update(session.scoredPasses.filter(p=>p.exit).length,skillRecorder.tremorTotals(),session.clock.secondsSoFar);return describeEndurance(session.scoredPasses,drift.tremorPerPass,drift.secondsPerPass)+' · ';};

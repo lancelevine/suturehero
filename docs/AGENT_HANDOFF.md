@@ -75,6 +75,9 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-07 — Claude — build 0.423: vessel ink line setting
+- Lance: the dark stripe should look like real ink, have a setting, default off. `ArteryTissue.ts`: `INK_LINE` (0.004 × 0.018 units, 0x5a2d8c, MeshStandardMaterial), `inkLine` / `setInkLine`. `vesselEndTools.ts`: "Ink line: on/off" button (vessels only, not nerve), key `suturehero.vesselInkLine.v1`, `inkShown()`. `describeVesselTwist(twist, inkShown)` hint without the line. Tests: vesselEndTools dom test, nerveAlignment test. Browser: screenshot with line on; check-practice-setup, check-guided-thread pass.
+
 ### 2026-12-07 — Claude — build 0.422: view tools menu, clamp jaws (Lance's answers)
 - Lance: keep the four fixed cases for now; notes read fine; collapsible view-tools menu; clamp jaws shorter/wider.
 - New `src/ui/viewToolsToggle.ts` (+dom test), mounted in `WorkspaceLayout.ts`; storage key `suturehero.viewToolsOpen.v1`; CSS in `workspace.css` (toggle shown and tools folded only in the ≤760 px container). `AclandClamp.ts`: jaw widths 0.32/0.2, reach 0.75 × radius, body 0.36.
