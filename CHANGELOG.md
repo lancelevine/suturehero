@@ -5,6 +5,14 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.406 — Fixes from code review of the generated-wound builds
+
+- A generated wound now closes only where a stitch has been tied and finished, not as soon as the needle crosses it.
+- On generated wounds the needle meets skin that responds to forceps eversion and tissue movement again.
+- The guided exercise is greyed out while a generated wound is shown (it only knows the straight wound); open with `scene=pad` for it. The instruction line says so.
+- Stitches right at the centre of a stellate wound now count as crossing; the shared centre no longer counts as a gap end.
+- Toughness and tension sliders are back to a 2× maximum; only thickness goes to 2.5×, in fine steps so each body site's preset is exact.
+
 ## Build 0.405 — Real dermis thickness per body site; fat shows in the wound
 
 - Body sites now use typical adult dermis thicknesses (approximate, rounded from published ultrasound measurements): back of hand 1.1 mm, forearm 1.3 mm, face 1.4 mm, scalp 1.6 mm, back 2.8 mm, fragile elderly skin 0.7 mm. The dermis was about 3.8 mm before, much too thick. The thickness slider now multiplies 1.3 mm and goes up to 2.5×.

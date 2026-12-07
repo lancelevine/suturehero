@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { FreeNeedlePass, layerAtDepth, SKIN_SURFACE_Y } from './FreeNeedlePass';
+import { complexWound } from './woundGeometry';
 
 const RADIUS = 0.3, ARC = Math.PI * 0.75;
 /** Needle circle in the world XY plane around `centre`; advancing the tip is a rotation about world +Z. */
@@ -263,5 +264,25 @@ describe('thread cut-through', () => {
     expect(rent.from.distanceTo(record.exit!)).toBeLessThan(1e-9);
     expect(Math.abs(rent.to.x)).toBeCloseTo(0.05, 6);
     expect(pass.cutThrough()).toBeNull();
+  });
+});
+
+describe('free needle pass on a generated wound', () => {
+  const centre = new THREE.Vector3(0, SKIN_SURFACE_Y + 0.15, 0.2);
+  const drive = (cutXmm: number) => {
+    const pass = new FreeNeedlePass(RADIUS, ARC);
+    pass.woundAt = complexWound({ kind: 'jagged', seed: 0, limbs: [{ points: [[cutXmm, -40], [cutXmm, 40]] }] }, 27);
+    for (let turn = 0; turn <= Math.PI * 1.9; turn += 0.01) pass.update(pose(centre, turn), true, true);
+    return pass.passes[0];
+  };
+  it('counts a bite as crossing only when entry and exit are on different sides of the cut', () => {
+    expect(drive(0).crossesWound).toBe(true);
+    // The cut lies 0.5 units to the side: both ends of the bite are on the same flap.
+    expect(drive(13.5).crossesWound).toBe(false);
+  });
+  it('measures entry and exit from the nearest cut, less its gape', () => {
+    const record = drive(13.5);
+    const gape = complexWound({ kind: 'jagged', seed: 0, limbs: [{ points: [[13.5, -40], [13.5, 40]] }] }, 27)(record.entry.x, record.entry.z).halfGap;
+    expect(record.entryEdge).toBeCloseTo(0.5 - record.entry.x - gape, 3);
   });
 });

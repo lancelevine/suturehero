@@ -26,6 +26,11 @@ describe('woundGeometry', () => {
     const sides = new Set<string>();
     for (let angle = 0; angle < Math.PI * 2; angle += 0.05) sides.add(wound(Math.sin(angle) * 0.3, Math.cos(angle) * 0.3).side);
     expect(sides.size).toBe(layout.limbs.length);
+    // Right at the centre the flaps are still told apart, and none counts as past a limb's end.
+    const nearCentre = new Set<string>();
+    for (let angle = 0; angle < Math.PI * 2; angle += 0.05) nearCentre.add(wound(Math.sin(angle) * 0.005, Math.cos(angle) * 0.005).side);
+    expect(nearCentre.has('past-end')).toBe(false);
+    expect(nearCentre.size).toBe(layout.limbs.length);
   });
   it('narrows the gape where stitches have closed it', () => {
     const layout = generateWound('jagged', 3);

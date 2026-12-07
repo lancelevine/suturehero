@@ -42,6 +42,8 @@ function limbLength(points: ReadonlyArray<readonly [number, number]>) {
 /** `stitches`: completed stitches that cross the wound, entry and exit in mm ([x, z]) on the wound's frame. */
 export function limbStitches(layout: WoundLayout, stitches: ReadonlyArray<{ entry: readonly [number, number]; exit: readonly [number, number] }>): LimbStitchSummary {
   const lengths = layout.limbs.map(({ points }) => limbLength(points));
+  const starts = layout.limbs.map(({ points }) => points[0]);
+  const sharedCentre = layout.limbs.length > 1 && starts.every(([x, z]) => Math.hypot(x - starts[0][0], z - starts[0][1]) < 1e-6);
   const result: LimbStitch[] = stitches.map(({ entry, exit }, index) => {
     const midX = (entry[0] + exit[0]) / 2;
     const midZ = (entry[1] + exit[1]) / 2;
@@ -58,7 +60,7 @@ export function limbStitches(layout: WoundLayout, stitches: ReadonlyArray<{ entr
     const positions = result.filter((s) => s.limb === limb).map((s) => s.alongMm).sort((a, b) => a - b);
     if (!positions.length) { open.push(limb); return null; }
     // Stellate limbs share their start at the centre, so only the outer end counts as an end there.
-    const ends = [0, ...positions, lengths[limb]];
+    const ends = sharedCentre ? [...positions, lengths[limb]] : [0, ...positions, lengths[limb]];
     let largest = 0;
     for (let i = 1; i < ends.length; i++) largest = Math.max(largest, ends[i] - ends[i - 1]);
     return largest;

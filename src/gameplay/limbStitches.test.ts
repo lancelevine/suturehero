@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { describeLimbStitches, limbStitches } from './limbStitches';
-import { generateWound, type WoundLayout } from '../tissue/woundLayout';
+import { cutLengthMm, generateWound, type WoundLayout } from '../tissue/woundLayout';
 
 const straight: WoundLayout = { kind: 'jagged', seed: 0, limbs: [{ points: [[0, -30], [0, 30]] }] };
 
@@ -21,7 +21,9 @@ describe('limbStitches', () => {
     const across = [tangent[1] / length * 3, -tangent[0] / length * 3];
     const summary = limbStitches(wound, [{ entry: [x - across[0], z - across[1]], exit: [x + across[0], z + across[1]] }]);
     expect(summary.open.length).toBe(wound.limbs.length - 1);
-    expect(summary.largestGapMm[0]).toBeGreaterThan(10);
+    // The centre is shared, not a free end: only the stretch out to the limb's tip counts.
+    const limbMm = cutLengthMm({ ...wound, limbs: [wound.limbs[0]] });
+    expect(summary.largestGapMm[0]).toBeCloseTo(limbMm - summary.stitches[0].alongMm, 6);
     expect(describeLimbStitches(summary, wound.limbs.length)).toContain(`1/${wound.limbs.length} limbs stitched`);
   });
 });

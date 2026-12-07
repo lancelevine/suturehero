@@ -74,6 +74,11 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-07 — Claude — build 0.406: code review fixes (0.401–0.405)
+- Review (medium) of a7e33d0..2919507: 6 real findings fixed: closure from tied passes only (`PracticeSession.tiedPasses`); complex surface built on `shapedTopAt` (eversion); guided pass disabled with a generated wound (`canBeginPass`); stellate centre is a wedge, not past-end (`woundGeometry.ts`); limb gaps ignore the shared centre; separate `SITE_THICKNESS_SLIDER` (toughness/tension back to max 2). Nits: step 0.01 thickness, `SCENE_MM_PER_UNIT` import, tests for FreeNeedlePass `woundAt` and `complexSkinSurface`.
+- Checks: full vitest (1211 pass); browser smoke: no errors, guided button disabled with generated wound and enabled with scene=pad, slider maxes 250/200.
+- Follow-up: guided exercise along generated wounds.
+
 ### 2026-12-06 — Claude — build 0.405: per-site dermis thickness, fat visible in cuts
 - Lance: dermis thinner, matched to body part. `dermisMm` per site in `src/environments/bodySites.ts` (hand 1.1, forearm 1.3, face 1.4, scalp 1.6, back 2.8, fragile 0.7; approximate literature values); slider × 1.3 mm, max 2.5. `complexWoundView` cuts 4 mm into fat.
 - Changes what depth feedback means on body sites (Lance asked for it). Skin types without a site unchanged.

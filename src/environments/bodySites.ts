@@ -1,4 +1,5 @@
 import { SKIN_TYPES } from './SkinTypes';
+import { SCENE_MM_PER_UNIT } from '../setup/sceneScale';
 
 /**
  * Body sites with different skin (roadmap; Lance 2026-11-28: sliders with presets, and the pad
@@ -33,8 +34,10 @@ export interface BodySite {
 
 /** Site dermis thickness that the thickness slider multiplies (mm; the dorsal forearm). */
 export const SITE_STANDARD_DERMIS_MM = 1.3;
-/** Slider range (× standard). Max 2.5 so the back (about 2.8 mm, 2.15×) fits. */
-export const SITE_SLIDER = { min: 0.5, max: 2.5, step: 0.05 } as const;
+/** Toughness and tension slider range (× standard). */
+export const SITE_SLIDER = { min: 0.5, max: 2, step: 0.05 } as const;
+/** Thickness slider range (× SITE_STANDARD_DERMIS_MM): up to 2.5 so the back (about 2.8 mm, 2.15×) fits; fine steps so every preset is on the grid. */
+export const SITE_THICKNESS_SLIDER = { min: 0.5, max: 2.5, step: 0.01 } as const;
 
 export const BODY_SITES: readonly BodySite[] = [
   { id: 'forearm', label: 'Forearm', dermisMm: 1.3, thickness: 1.0, toughness: 1, tension: 1, look: { tone: [202, 150, 133], pores: 1500, creases: 16, hair: 0, freckles: 0 } },
@@ -47,8 +50,6 @@ export const BODY_SITES: readonly BodySite[] = [
 ];
 
 const STANDARD = SKIN_TYPES[1];
-/** Scene scale (mm per unit, as src/setup/sceneScale.ts). */
-const MM_PER_UNIT = 27;
 /** Top of the dermis (scene units, as src/tissue/anatomy.ts). */
 const DERMIS_TOP = 0.38;
 /** Deepest the dermis may go (keeps some fat below). */
@@ -56,14 +57,14 @@ const DERMIS_FLOOR = 0.08;
 /** Standard wound gap (scene units, as PracticeSession). */
 export const STANDARD_GAP = 0.1;
 
-const clampSlider = (value: number) => Math.min(SITE_SLIDER.max, Math.max(SITE_SLIDER.min, Number.isFinite(value) ? value : 1));
+const clampSlider = (value: number, range: { min: number; max: number } = SITE_SLIDER) => Math.min(range.max, Math.max(range.min, Number.isFinite(value) ? value : 1));
 
 /** The skin for a body site, with optional slider overrides (each × standard). */
 export function siteSkin(site: BodySite, overrides: Partial<Pick<BodySite, 'thickness' | 'toughness' | 'tension'>> = {}) {
-  const thickness = clampSlider(overrides.thickness ?? site.thickness);
+  const thickness = clampSlider(overrides.thickness ?? site.thickness, SITE_THICKNESS_SLIDER);
   const toughness = clampSlider(overrides.toughness ?? site.toughness);
   const tension = clampSlider(overrides.tension ?? site.tension);
-  const standardDepth = SITE_STANDARD_DERMIS_MM / MM_PER_UNIT;
+  const standardDepth = SITE_STANDARD_DERMIS_MM / SCENE_MM_PER_UNIT;
   return {
     id: `site-${site.id}`,
     label: `${site.label} skin`,

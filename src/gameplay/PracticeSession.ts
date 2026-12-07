@@ -115,6 +115,9 @@ export class PracticeSession {
   private freeLockClosure:number|null=null;
   /** Most throws seen seated while the lock was seated (they stay tied after letting go). */
   private freeSeatedThrows=0;
+  /** Free passes that belong to finished (tied) Sandbox stitches: only these hold a generated wound closed. */
+  private tiedPassCount=0;
+  get tiedPasses(){this.tiedPassCount=Math.min(this.tiedPassCount,this.freePass.passes.length);return this.freePass.passes.slice(0,this.tiedPassCount);}
   get canFinishSandboxStitch(){return !!this.freeKnotAnchors&&this.freeKnot.active&&(this.freeKnot.lockSeated||this.freeLockClosure!==null);}
   /**
    * Keeps the tied Sandbox stitch (closure at its own position, frozen strands)
@@ -134,6 +137,7 @@ export class PracticeSession {
     const review=[...this.stitchAssessment.feedback,`Knot: ${outcome.knot.security} · ${outcome.knot.notes.join(' · ')}`,...(kept<1?['Knot loosened after release']:[]),`Edges: ${outcome.edges.notes.join(' · ')}`];
     const meta=this.clock.stitchDone(knotSummary(this.freeKnot.sequence,knotEngineEntry(PRACTICE_SETUP.knotEngine).id,outcome.knot.security));
     if(!this.course.recordSandbox(site,review,[this.freeKnot.long.points,this.freeKnot.short.points],meta))return false;
+    this.tiedPassCount=this.freePass.passes.length;
     this.resetCurrent();
     this.freeKnotAnchors=null;this.sandboxStitchZ=null;
     this.freePass.abortCurrent();this.freePass.unthreadAll();this.freeThread.reset();
@@ -250,7 +254,7 @@ export class PracticeSession {
     pass.halfGapAt=halfGapAt;
     // Generated wound (woundShape=…): the needle meets the cut skin around the nearest cut (tissue/woundGeometry.ts).
     const complex=activeWound();pass.woundAt=complex;
-    pass.surfaceAt=complex?(x,z)=>complexSkinSurface(complex(x,z),top-skinDrop(x,z,curve)):(x,z)=>shapedSkinSurface(x,z,source);
+    pass.surfaceAt=complex?(x,z)=>complexSkinSurface(complex(x,z),source.shapedTopAt(x,z)):(x,z)=>shapedSkinSurface(x,z,source);
   }
   private tissuePoint(p:THREE.Vector3){
     if(!this.fieldInUse)return this.wound.deformPoint(p);
@@ -322,6 +326,8 @@ export class PracticeSession {
   get selectedGripPoint() { return this.grasp?.needle.getPointAt(this.gripFraction)??new THREE.Vector3(); }
   constructor(private input: InputDevice, readonly instruments: readonly Instrument[], readonly grasp?: NeedleGrasp) {this.configureTissueResponse();}
   get canBeginPass() {
+    // Guided passes follow the straight practice wound only: not offered while a generated wound is shown.
+    if(this.sandbox&&activeWound()) return false;
     return !this.course.finished && !this.freeKnot.active && !this.knot.active && !!this.grasp && (this.pass.phase==='idle' || this.pass.phase==='interrupted') && (!this.guidedEdge || this.eversion.ready);
   }
   beginPass() {
@@ -537,6 +543,6 @@ export class PracticeSession {
       this.placement.update(pose.position,pose.tangent,this.grasp.holder?.kind==='needle-driver',step);
     }
   }
-  reset(){this.clock.restart();this.cutThroughs=0;this.cutTime=0;this.freeKnotAnchors=null;this.sandboxStitchZ=null;this.freePass.reset();this.freeThread.reset();this.threadGrasp.reset();this.pass.resetBites();this.bitePlanLimited=false;this.course.reset();this.resetCurrent();this.configureTissueResponse();}
+  reset(){this.clock.restart();this.tiedPassCount=0;this.cutThroughs=0;this.cutTime=0;this.freeKnotAnchors=null;this.sandboxStitchZ=null;this.freePass.reset();this.freeThread.reset();this.threadGrasp.reset();this.pass.resetBites();this.bitePlanLimited=false;this.course.reset();this.resetCurrent();this.configureTissueResponse();}
   private resetCurrent() {this.freeLockClosure=null;this.freeSeatedThrows=0;this.handlingPeak=this.handlingSlips=0;this.observedSlipSerial=this.eversion.slipSerial;this.freeFromPass=false;this.freeReleaseTime=0; for(const tool of this.instruments) tool.reset(); this.grasp?.reset(); this.placement.reset(); this.pass.reset();this.guidedEdge=false;this.oppositeEdgeRequired=false;this.eversion.reset(); this.pull.reset(); this.knot.reset(); this.wound.reset();this.tissueResponse.reset(); this.knotSlack.reset(); this.releaseCheck.reset();this.loadTest.reset();this.freeKnot.reset(); }
 }

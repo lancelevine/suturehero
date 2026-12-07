@@ -42,18 +42,29 @@ export function complexWound(layout: WoundLayout, mmPerUnit: number, closureAt: 
   };
   const order = layout.limbs.map((limb, index) => ({ index, angle: angleOf(limb.points) })).sort((a, b) => a.angle - b.angle).map((entry) => entry.index);
   const rank = new Map(order.map((limb, position) => [limb, position]));
+  const sortedAngles = order.map((limb) => angleOf(layout.limbs[limb].points));
+  /** The wedge (between limb k and k+1 by angle) that a direction from the centre falls in. */
+  const wedgeAt = (angle: number) => {
+    let wedge = sortedAngles.length - 1;
+    for (let k = 0; k < sortedAngles.length; k++) if (angle >= sortedAngles[k]) wedge = k;
+    return wedge;
+  };
   return (x, z) => {
     const near = nearestCut(layout, x * mmPerUnit, z * mmPerUnit);
     const [px, pz] = [near.point[0] / mmPerUnit, near.point[1] / mmPerUnit];
     const cross = near.tangent[0] * (z - pz) - near.tangent[1] * (x - px);
     const left = cross > 0;
     let side: string;
-    if (near.atEnd) side = 'past-end';
+    // The shared centre of a stellate wound is a junction between flaps, not a free end of a limb.
+    const atCentre = sharedCentre && near.atEnd && near.along === 0;
+    const pastEnd = near.atEnd && !atCentre;
+    if (atCentre) side = `w${wedgeAt(Math.atan2(x - px, z - pz))}`;
+    else if (pastEnd) side = 'past-end';
     else if (sharedCentre) {
       const position = rank.get(near.limb)!;
       side = `w${left ? (position - 1 + layout.limbs.length) % layout.limbs.length : position}`;
     } else side = `${near.limb}:${left ? 'l' : 'r'}`;
-    const open = near.atEnd ? 0 : gapeAt(near.along) * (1 - Math.min(1, Math.max(0, closureAt(px, pz))));
+    const open = pastEnd ? 0 : gapeAt(near.along) * (1 - Math.min(1, Math.max(0, closureAt(px, pz))));
     return { side, distance: near.distance / mmPerUnit, halfGap: open, point: [px, pz], tangent: near.tangent };
   };
 }

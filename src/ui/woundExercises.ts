@@ -22,7 +22,7 @@ import { StellateMarks } from '../scene/StellateMarks';
 import { PRACTICE_SETUP, UNDERMINED_GAP_FACTOR } from '../setup/PracticeSetup';
 import { SCENE_MM_PER_UNIT } from '../setup/sceneScale';
 import { TISSUE_LAYERS } from '../tissue/anatomy';
-import type { FreeNeedlePass } from '../tissue/FreeNeedlePass';
+import type { FreeNeedlePass, FreePassRecord } from '../tissue/FreeNeedlePass';
 import { SKIN_SURFACE_Y } from '../tissue/FreeNeedlePass';
 import { mountReloadToggle } from './reloadToggle';
 
@@ -32,7 +32,7 @@ import { mountReloadToggle } from './reloadToggle';
 export interface WoundExerciseDeps {
   scene: THREE.Scene;
   tissue: { jagged: boolean; setThinSideDrop(drop: number): void; setCurvature(k: number): void };
-  session: { thinSideDrop: number; freePass: FreeNeedlePass };
+  session: { thinSideDrop: number; freePass: FreeNeedlePass; readonly tiedPasses: readonly FreePassRecord[] };
   onSkin: () => boolean;
 }
 
@@ -62,7 +62,7 @@ export function mountWoundExercises({ scene, tissue, session, onSkin }: WoundExe
   // Generated complex wound (woundShape=…): one skin surface with the wound cut in, rebuilt when the skin shape changes.
   let complexWound: ReturnType<typeof mountComplexWound> = null;
   // A failure here must not stop the practice page from starting.
-  try { complexWound = mountComplexWound(scene, location.search, () => session.freePass.passes); } catch (error) { console.warn('[woundShape]', error); }
+  try { complexWound = mountComplexWound(scene, location.search, () => session.tiedPasses); } catch (error) { console.warn('[woundShape]', error); }
   if (complexWound) setInterval(() => { complexWound.group.visible = onSkin(); complexWound.update(); }, APEX_VISIBILITY_MS);
   const dogEarCones = new DogEarCones(SKIN_SURFACE_Y, WOUND_ENDS);
   scene.add(dogEarCones.root);
@@ -108,6 +108,7 @@ export function mountWoundExercises({ scene, tissue, session, onSkin }: WoundExe
       if (!complexWound || !onSkin()) return '';
       const toMm = (v: { x: number; z: number }) => [v.x * SCENE_MM_PER_UNIT, v.z * SCENE_MM_PER_UNIT] as const;
       const crossing = session.freePass.passes.filter((p) => p.crossesWound && p.exit).map((p) => ({ entry: toMm(p.entry), exit: toMm(p.exit!) }));
+      if (!crossing.length) return 'Generated wound: stitch across each limb, then tie and finish each stitch · the guided exercise uses the straight wound (open with scene=pad)';
       return describeLimbStitches(limbStitches(complexWound.layout, crossing), complexWound.layout.limbs.length);
     },
     stellate: () => (stellate && onSkin() ? 'Stellate wound: close each limb tip with a corner stitch first, then the limbs and main cut with simple stitches' : ''),

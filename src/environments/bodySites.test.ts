@@ -18,7 +18,7 @@ it('reads a site and slider overrides from the URL, clamped to the slider range'
   expect(resolveSiteSkin(params({}))).toBeNull();
   const face = resolveSiteSkin(params({ site: 'face', tension: '9' }))!;
   expect(face.label).toBe('Face skin');
-  expect(face.site.tension).toBe(2.5);
+  expect(face.site.tension).toBe(2);
   expect(face.site.thickness).toBe(1.08);
 });
 
