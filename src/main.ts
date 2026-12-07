@@ -62,6 +62,7 @@ import {FpsCounter} from './diagnostics/FrameRates';
 import {describeLastBiteRotation} from './gameplay/rotationScore';
 import {MAGNIFICATION_STEPS,nextMagnification} from './scene/magnification';
 import {mountGhostReplay} from './ui/ghostReplay';
+import {microsurgeryNotes} from './ui/microsurgeryNotes';
 import {mountClipButton} from './ui/clipRecorder';
 import {mountTyingNotes} from './ui/tyingNotes';
 import {mountRunningStitch} from './ui/runningStitchNotes';
@@ -71,14 +72,12 @@ import {groupSetupButtons} from './ui/setupGroups';
 import {describeSetupCheck,setupCheck} from './input/setupCheck';
 import {mountComplications} from './ui/complications';
 import {mountCurriculumPanel} from './ui/CurriculumPanel';
-import {stayShape} from './tissue/stayTension';
 import {langerAngle} from './environments/langerLines';
 import {LangerLinesView} from './scene/LangerLinesView';import {CASE_BUILDER} from './tissue/anatomy';
 import {mountPracticeModes} from './ui/practiceModes';
 import {captureCanvas,createViewSnapshot} from './ui/viewSnapshot';
 import {describeVesselKnots} from './gameplay/vesselKnots';
 import {mountVesselChecks} from './ui/vesselChecks';
-import {vesselBiteNote} from './gameplay/vesselLayers';
 import {AIR_KNOT_WARNING,AirKnotWatcher} from './gameplay/airKnot';
 import {describeVesselEversion} from './gameplay/stitchOutcome';
 import {knotPoint,knotSide,type KnotSide} from './gameplay/knotPlacement';
@@ -87,7 +86,7 @@ import {describeLandmark} from './gameplay/landmark';
 import {describeTensionHold} from './gameplay/tensionHold';
 import {BODY_SITES} from './environments/bodySites';
 import {BreakMonitor,describePull,resolveSize} from './gameplay/sutureStrength';
-import {describeNerveAlignment,describeVesselTwist,startingTwist} from './gameplay/nerveAlignment';
+import {startingTwist} from './gameplay/nerveAlignment';
 import {describeUnequalEdges} from './gameplay/unequalEdges';
 import {loadSoundOn,saveSoundOn,SoundCues} from './ui/sound';
 import {describeTail,tailLengthMm} from './gameplay/tailLength';
@@ -519,16 +518,10 @@ try {
   const landmarkNote=()=>{if(!landmarkExercise||session.environment.id!=='skin')return '';const first=session.scoredPasses.find(p=>p.exit&&!p.torn);const z=session.course.completed[0]?.site.siteZ??(first?(first.entry.z+first.exit!.z)/2:null);return describeLandmark(z)+' · ';};
   const tensionHoldNote=()=>{if(!session.sandbox||session.freeKnot.active)return '';const text=describeTensionHold(session.freeThread.loopSlackUnits());return text?text+' · ':'';};
   const pullNote=()=>{const free=session.freeKnot;if(!free.active){breakMonitors.long.reset();breakMonitors.short.reset();return '';}const peak=Math.max(breakMonitors.long.peakShare,breakMonitors.short.peakShare);return peak>0.05?describePull(peak,sutureSize)+' · ':'';};
-  const vesselModeNote=()=>{if(session.environment.id!=='microsurgery')return '';
-   if(microSelect.value==='vein')return session.eversion.held?'Vein held open · take the bite now · ':'Vein collapsed · hold the wall open with forceps counterpressure before each bite · ';
-   if(microSelect.value==='diseased-artery')return 'Diseased artery: take inside-out bites that pin the plaque and intima to the wall · ';
-   return '';};
-  const dilationNote=()=>session.environment.id==='microsurgery'&&microSelect.value!=='nerve'?vesselEnds.describe()+' · ':'';
-  const nerveNote=()=>session.environment.id!=='microsurgery'?'':(microSelect.value==='nerve'?describeNerveAlignment(endTools.twist()):describeVesselTwist(endTools.twist(),endTools.inkShown()))+' · ';
   const unequalNote=()=>unequalExercise&&session.environment.id==='skin'?describeUnequalEdges(session.scoredPasses)+' · ':'';
   const planNote=()=>{if(!plannedZ.length||session.environment.id!=='skin')return '';const actual=session.scoredPasses.filter(p=>p.exit&&!p.torn).map(p=>(p.entry.z+p.exit!.z)/2);const text=describePlan(plannedZ,actual);return text?text+' · ':'';};
   const enduranceDrift=new EnduranceDrift();mountEnduranceChart(document.querySelector('#exercise-readout')!,()=>enduranceExercise&&session.environment.id==='skin'?{passes:session.scoredPasses,tremorPerPass:enduranceDrift.tremorPerPass,secondsPerPass:enduranceDrift.secondsPerPass}:null);const enduranceNote=()=>{if(!enduranceExercise||session.environment.id!=='skin')return '';const drift=enduranceDrift.update(session.scoredPasses.filter(p=>p.exit).length,skillRecorder.tremorTotals(),session.clock.secondsSoFar);return describeEndurance(session.scoredPasses,drift.tremorPerPass,drift.secondsPerPass)+' · ';};
-  const backWallNote=()=>{if(session.environment.id!=='microsurgery'||session.pass.phase!=='passing')return '';const bite=vesselBiteNote({centreY:session.pass.center.y,radius:session.pass.radius},microProfile(resolveMicroTarget(microSelect.value)),stayShape(artery.stayTension).height);if(bite.backWall)patency.markCaught();return bite.text?bite.text+' · ':'';};
+  const microNotes=microsurgeryNotes({microsurgery:()=>session.environment.id==='microsurgery',target:()=>microSelect.value,wallHeld:()=>session.eversion.held,passCircle:()=>session.pass.phase==='passing'?{centreY:session.pass.center.y,radius:session.pass.radius}:null,dilation:()=>vesselEnds.describe(),twist:()=>endTools.twist(),inkShown:()=>endTools.inkShown(),stayTension:()=>artery.stayTension,backWallCaught:()=>patency.markCaught()});
   const stitchStepElements=Array.from(document.querySelectorAll<HTMLElement>('[data-stitch-step]'));
   let markedStitchStep=-1;
   // Instruction-line notes (ui/instructionNotes.ts): each feature registers here instead of a chain in the render loop.
@@ -544,9 +537,9 @@ try {
    .register('throw-pull','detail',pullNoteTying).register('needle-wear','detail',needleWearNote)
    .register('flip','warning',()=>performance.now()<anastomosis.flipWarning().until?anastomosis.flipWarning().text:'')
    .register('vessel-grasp','detail',vesselGraspNote).register('endurance','coach',enduranceNote).register('plan','coach',planNote)
-   .register('unequal','coach',unequalNote).register('dilation','coach',dilationNote).register('vessel-mode','coach',vesselModeNote)
-   .register('nerve','coach',nerveNote).register('break-strength','warning',pullNote).register('tension-hold','detail',tensionHoldNote)
-   .register('landmark','coach',landmarkNote).register('air-knot','detail',airKnotNote).register('back-wall','warning',backWallNote)
+   .register('unequal','coach',unequalNote).register('dilation','coach',microNotes.dilation).register('vessel-mode','coach',microNotes.vesselMode)
+   .register('nerve','coach',microNotes.nerve).register('break-strength','warning',pullNote).register('tension-hold','detail',tensionHoldNote)
+   .register('landmark','coach',landmarkNote).register('air-knot','detail',airKnotNote).register('back-wall','warning',microNotes.backWall)
    .register('vessel','detail',vesselNote);
   // Notes left off the instruction line (details, extra coaching) are listed in the review drawer.
   const moreFeedback=document.createElement('ul');moreFeedback.id='more-feedback';moreFeedback.className='more-feedback';

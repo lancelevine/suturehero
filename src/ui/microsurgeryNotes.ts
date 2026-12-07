@@ -1,0 +1,52 @@
+/**
+ * Instruction-line notes for the microsurgery scene (moved out of main.ts, 2026-12-07): vessel type (vein, diseased
+ * artery), end dilation, twist or fascicle alignment, and the back-wall catch warning during a vessel bite.
+ * Each returns '' outside microsurgery; non-empty notes end with ' · ' as the instruction line expects.
+ */
+import { microProfile, resolveMicroTarget } from '../environments/MicroTargets';
+import { describeNerveAlignment, describeVesselTwist } from '../gameplay/nerveAlignment';
+import { vesselBiteNote } from '../gameplay/vesselLayers';
+import { stayShape } from '../tissue/stayTension';
+
+export interface MicrosurgeryNoteSources {
+  microsurgery(): boolean;
+  /** Value of the anastomosis select (artery, vein, nerve, …). */
+  target(): string;
+  /** The forceps hold the vein wall open. */
+  wallHeld(): boolean;
+  /** The needle's circle while a pass is under way, else null. */
+  passCircle(): { centreY: number; radius: number } | null;
+  dilation(): string;
+  twist(): number;
+  inkShown(): boolean;
+  stayTension(): number;
+  /** Called when a bite catches the back wall (the patency test fails later). */
+  backWallCaught(): void;
+}
+
+export function microsurgeryNotes(sources: MicrosurgeryNoteSources) {
+  const inScene = () => sources.microsurgery();
+  return {
+    vesselMode: () => {
+      if (!inScene()) return '';
+      const target = sources.target();
+      if (target === 'vein') return sources.wallHeld() ? 'Vein held open · take the bite now · ' : 'Vein collapsed · hold the wall open with forceps counterpressure before each bite · ';
+      if (target === 'diseased-artery') return 'Diseased artery: take inside-out bites that pin the plaque and intima to the wall · ';
+      return '';
+    },
+    dilation: () => (inScene() && sources.target() !== 'nerve' ? sources.dilation() + ' · ' : ''),
+    nerve: () => {
+      if (!inScene()) return '';
+      const text = sources.target() === 'nerve' ? describeNerveAlignment(sources.twist()) : describeVesselTwist(sources.twist(), sources.inkShown());
+      return text + ' · ';
+    },
+    backWall: () => {
+      const circle = sources.passCircle();
+      if (!inScene() || !circle) return '';
+      const vessel = microProfile(resolveMicroTarget(sources.target()));
+      const bite = vesselBiteNote(circle, vessel, stayShape(sources.stayTension()).height);
+      if (bite.backWall) sources.backWallCaught();
+      return bite.text ? bite.text + ' · ' : '';
+    },
+  };
+}

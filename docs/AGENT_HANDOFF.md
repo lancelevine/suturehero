@@ -75,6 +75,9 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-07 — Claude — split microsurgery notes out of main.ts (no build bump)
+- Housekeeping (Next up 1). Vessel-mode, dilation, nerve/twist and back-wall notes moved from `src/main.ts` into `src/ui/microsurgeryNotes.ts` (`microsurgeryNotes(sources)`) with a unit test; main.ts 680 → 673 lines. Same text and order. Checked: tsc, new test, fileSize, check-practice-setup. Most other 2026-11-28 wiring (ghost replay, patency, exercises) was already in modules.
+
 ### 2026-12-07 — Claude — build 0.425: woundSurface=cut switch
 - Roadmap follow-up "replace the straight pad's two blocks with the single cut surface", behind a switch. `tissue/woundCases.ts` `straightLayout(halfMm)`; `woundLayoutRequested` returns it for `woundSurface=cut` when no shape/case is asked (`WoundLayout.straight`; `woundRecord` still says `straight`). The guided pass is not offered on it (`canBeginPass`: it deforms the pad blocks; needs the parked guided-pass-along-any-cut work), so it is a Sandbox preview. Test in woundCases.test.ts; tissue/scene/gameplay/ui tests pass; screenshot compared with the old pad. Lance to try: `?scene=pad&woundSurface=cut`. Self-review of 0.419–0.425: no bugs found; noted that `woundRecord` labels both straight surfaces `straight` (same geometry for scoring). Step back: making it the default is blocked on the guided pass (parked); is the brown seam worth that work, or is hiding the seam on the old pad enough?
 
