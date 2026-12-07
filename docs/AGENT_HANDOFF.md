@@ -77,6 +77,12 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-07 — Claude — Build 0.441: end-to-side patency fix + self-review 0.436–0.440
+
+- Self-review of the end-to-side batch (inline). Found and fixed: the patency test used vessel-turn angles, all 0 in end-to-side, so it reported false leaks; it now uses edge angles (`ui/vesselAnastomosis.ts`), and the dom test covers end-to-side.
+- Logged, not fixed: `vesselBite` still grades end-to-side bites as end-to-end across the gap; back-wall marks are drawn at angle 0; no patency flow drawing in end-to-side; recipient has no clamps.
+- Step back: no slowdowns this batch; the simpler route (anchor the recipient rather than model its pull) was taken.
+
 ### 2026-12-07 — Claude — Build 0.440: recipient anchored
 
 - `tissue/ArteryTissue.ts` update skips `recipient-*` meshes (closure and eversion move only the donor). Test `tissue/ArteryTissue.endToSide.test.ts`; PracticeEnvironment test, tsc pass. 0.439 deploy succeeded.

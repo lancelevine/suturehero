@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.441 — End-to-side patency test
+
+In end-to-side the patency test now judges leaks by where the stitches sit around the opening (before, every stitch counted as the same spot because the vessel no longer turns). The flow drawing is left out there for now.
+
 ## Build 0.440 — End-to-side recipient stays still
 
 Tying end-to-side stitches no longer pulls the recipient vessel toward the donor; the donor end comes to the opening.

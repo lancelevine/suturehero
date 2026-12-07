@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import * as THREE from 'three';
-import { expect, it } from 'vitest';
+import { vi, expect, it } from 'vitest';
 import { microProfile } from '../environments/MicroTargets';
 import type { PracticeSession } from '../gameplay/PracticeSession';
 import { mountVesselAnastomosis } from './vesselAnastomosis';
@@ -50,4 +50,16 @@ it('turns, saves a stitch, runs the patency test and resets', () => {
   expect(anastomosis.angles).toHaveLength(0);
   expect(anastomosis.frame.angle).toBe(0);
   expect(buttons['Save stitch & turn'].hidden).toBe(true);
+
+  // End-to-side: saving keeps the vessel still and the patency test uses the stitches' places around the opening.
+  vi.stubGlobal('location', { search: '?endToSide=1' });
+  anastomosis.reset(true);
+  expect(buttons['Save stitch & turn'].textContent).toBe('Save stitch');
+  expect(buttons['Turn vessel 45°'].hidden).toBe(true);
+  buttons['Save stitch & turn'].click();
+  expect(anastomosis.frame.angle).toBe(0);
+  expect(anastomosis.endToSideText()).toMatch(/^End-to-side: 1 stitch/);
+  buttons['Patency test'].click();
+  expect(anastomosis.patency.text).toMatch(/^Patency test:/);
+  vi.unstubAllGlobals();
 });
