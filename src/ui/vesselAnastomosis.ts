@@ -132,9 +132,13 @@ export function mountVesselAnastomosis(deps: VesselAnastomosisDeps) {
   // Patency test (gameplay/patencyTest.ts): release the clamp and see leaks or a back-walled vessel.
   const patencyButton = makeButton('Patency test', 'Release the clamp: shows leaks between stitches and any stitch that caught the back wall');
   patencyButton.addEventListener('click', () => {
-    // End-to-side: the vessel does not turn, so leaks are judged by the stitches' places around the opening
-    // (edge angles); the flow drawing is around the donor's axis, so it is left out there.
-    if (endToSideRequested()) { patency.run(edgeAngles, goal()); patencyButton.blur(); return; }
+    // End-to-side: the vessel does not turn, so leaks are judged by the stitches' places around the opening (edge angles).
+    if (endToSideRequested()) {
+      patency.run(edgeAngles, goal());
+      patencyFlow.showEndToSide(patencyTest(edgeAngles, patency.backWalled, goal()), edgeAngles, deps.profile());
+      patencyButton.blur();
+      return;
+    }
     patency.run(angles, goal());
     patencyFlow.show(patencyTest(angles, patency.backWalled, goal()), angles, deps.profile());
     patencyButton.blur();

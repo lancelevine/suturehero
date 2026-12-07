@@ -35,3 +35,12 @@ describe('PatencyFlow', () => {
     expect(point.z).toBeCloseTo(0);
   });
 });
+
+it('fills the recipient and stops the donor at the opening when back-walled in end-to-side', () => {
+  const vessel = { centerY: 0.01, innerRadius: 0.32, outerRadius: 0.4, gap: 0.3, length: 2.6 };
+  const flow = new PatencyFlow();
+  flow.showEndToSide({ patent: false, backWalled: [1], leaks: [{ after: 1, degrees: 180 }] }, [0], vessel);
+  expect(flow.root.children.filter((c) => c.name === 'patency-blood')).toHaveLength(2);
+  expect(flow.root.getObjectByName('patency-clot')?.position.x).toBeCloseTo(-0.15);
+  expect(flow.root.children.filter((c) => c.name === 'patency-leak')).toHaveLength(3);
+});

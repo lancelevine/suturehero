@@ -77,6 +77,11 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-07 — Claude — Build 0.445: end-to-side patency flow
+
+- `scene/PatencyFlow.ts` `showEndToSide` (recipient fill along z, donor fill to the opening or a clot, leak drops at the edge); called from `ui/vesselAnastomosis.ts`. Tests: PatencyFlow, vesselAnastomosis dom, tsc. 0.444 deploy succeeded.
+- End-to-side list from 0.436 is now done; next: self-review 0.441–0.445, then back to the work order.
+
 ### 2026-12-07 — Claude — Build 0.444: end-to-side bites
 
 - `gameplay/endToSideStitches.ts` `endToSideBite` (donor from cut end, recipient from nearest arteriotomy-edge sample, same `BITE_TO_WALL`/`SIDE_MATCH`); used by `ui/vesselAnastomosis.ts` in end-to-side. Tests + tsc + METRICS. 0.443 deploy succeeded.

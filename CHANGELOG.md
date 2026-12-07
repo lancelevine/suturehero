@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.445 — End-to-side patency flow
+
+The end-to-side patency test now draws the blood: it fills the recipient and the donor through the opening, stops at the opening with a clot if a stitch caught the back wall, and shows drops at wide gaps. Illustrative, not a flow simulation.
+
 ## Build 0.444 — End-to-side bite sizes
 
 In end-to-side, the bite feedback now measures the recipient side from the edge of the opening (and the donor side from its cut end), each in its own wall thickness. Approximate.

@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type {PatencyResult} from '../gameplay/patencyTest';
+import {ARTERIOTOMY_LENGTH, RECIPIENT_LENGTH, recipientOf} from '../tissue/endToSide';
 
 /** Shows the patency test result in the scene (roadmap step 8, 2026-11-30): after the clamp is
  * released, blood fills the lumen. Patent: both ends fill. Back-walled: flow stops at the
@@ -64,6 +65,51 @@ export class PatencyFlow {
       for (let n = 0; n < DROPS_PER_LEAK; n++) {
         const drop = new THREE.Mesh(new THREE.SphereGeometry(dropRadius * (1 - n * 0.2), 12, 8), blood);
         drop.position.copy(surfacePoint(angle, vessel.outerRadius + dropRadius * (1 + 2 * n), 0, vessel.centerY));
+        drop.name = 'patency-leak';
+        this.root.add(drop);
+      }
+    }
+  }
+
+  /**
+   * End-to-side (tissue/endToSide.ts): blood fills the recipient (along z) and the donor up to the opening;
+   * back-walled stops the donor short with a clot at the opening; leak drops sit outside the opening's edge at
+   * each wide gap. `angles` are the stitches' edge angles (gameplay/endToSideStitches.ts edgeAngle).
+   */
+  showEndToSide(result: PatencyResult, angles: readonly number[], vessel: VesselShape) {
+    this.clear();
+    const blood = new THREE.MeshStandardMaterial({color: BLOOD_COLOR, roughness: 0.3, transparent: true, opacity: BLOOD_OPACITY});
+    const recipient = recipientOf(vessel);
+    const recipientFill = new THREE.Mesh(new THREE.CylinderGeometry(recipient.innerRadius * BLOOD_RADIUS_SHARE, recipient.innerRadius * BLOOD_RADIUS_SHARE, RECIPIENT_LENGTH, 32), blood);
+    recipientFill.geometry.rotateX(Math.PI / 2);
+    recipientFill.position.set(recipient.x, recipient.centerY, 0);
+    recipientFill.name = 'patency-blood';
+    this.root.add(recipientFill);
+    const radius = vessel.innerRadius * BLOOD_RADIUS_SHARE;
+    const start = -(vessel.gap / 2 + vessel.length);
+    const blocked = result.backWalled.length > 0;
+    const end = blocked ? -vessel.gap / 2 : recipient.x;
+    const donorFill = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, end - start, 32), blood);
+    donorFill.geometry.rotateZ(Math.PI / 2);
+    donorFill.position.set((start + end) / 2, vessel.centerY, 0);
+    donorFill.name = 'patency-blood';
+    this.root.add(donorFill);
+    if (blocked) {
+      const clot = new THREE.Mesh(new THREE.SphereGeometry(radius, 20, 12), new THREE.MeshStandardMaterial({color: CLOT_COLOR, roughness: 0.6}));
+      clot.scale.set(0.5, 1, 1);
+      clot.position.set(end, vessel.centerY, 0);
+      clot.name = 'patency-clot';
+      this.root.add(clot);
+    }
+    const dropRadius = vessel.outerRadius * DROP_RADIUS_SHARE;
+    const half = vessel.outerRadius * ARTERIOTOMY_LENGTH;
+    for (const angle of leakAngles(result, angles)) {
+      const y = vessel.centerY + vessel.outerRadius * Math.sin(angle);
+      const fromAxis = y - recipient.centerY;
+      const x = recipient.x - Math.sqrt(Math.max(0, recipient.outerRadius ** 2 - fromAxis * fromAxis));
+      for (let n = 0; n < DROPS_PER_LEAK; n++) {
+        const drop = new THREE.Mesh(new THREE.SphereGeometry(dropRadius * (1 - n * 0.2), 12, 8), blood);
+        drop.position.set(x - dropRadius * (1 + 2 * n), y, half * Math.cos(angle));
         drop.name = 'patency-leak';
         this.root.add(drop);
       }
