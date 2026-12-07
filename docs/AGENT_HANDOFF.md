@@ -77,6 +77,11 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-07 — Claude — Self-review 0.441–0.445 (end-to-side)
+
+- Inline review of patency, back-wall marks, clamps, bites, flow. Checked: clamp pinch only touches donor ends (no pinch on the recipient), flow and marks share the vessel-frame convention, per-scene state cleared in `reset`. No real findings.
+- Step back: nothing slowing work; end-to-side is feature-complete for a first pass and waits on Lance's look. Back to the work order next.
+
 ### 2026-12-07 — Claude — Build 0.445: end-to-side patency flow
 
 - `scene/PatencyFlow.ts` `showEndToSide` (recipient fill along z, donor fill to the opening or a clot, leak drops at the edge); called from `ui/vesselAnastomosis.ts`. Tests: PatencyFlow, vesselAnastomosis dom, tsc. 0.444 deploy succeeded.
