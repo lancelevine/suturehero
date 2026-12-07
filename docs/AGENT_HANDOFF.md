@@ -77,6 +77,10 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-07 — Claude — Build 0.447: wall-bite tears
+
+- `tissue/FreeNeedlePass.ts`: `SkinRent.wall`; a torn `entryWall` pass keeps its rent at bite depth and the skin purchase check ignores wall rents. Test added; FreeNeedlePass, freePassMarks, PracticeSession tests and tsc pass. Closes the logged buried-stitch gap.
+
 ### 2026-12-07 — Claude — Build 0.446: end-to-side feedback entry
 
 - `ui/featureFeedback.ts` entry `endToSide`. featureFeedback tests pass.

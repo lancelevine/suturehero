@@ -107,6 +107,8 @@ export interface FreeTract {
 export interface SkinRent {
   from: THREE.Vector3;
   to: THREE.Vector3;
+  /** Torn from a buried bite in the wound wall (wallBites): the split stays at the bite's depth, not on the skin. */
+  wall?: boolean;
 }
 
 /** Distance from `p` to the segment a-b, horizontally (x, z). */
@@ -236,7 +238,7 @@ export class FreeNeedlePass {
       // The "no purchase" note lasts until the needle is lifted clear of the skin.
       if (surfaceBelow === null || tip.y > surfaceBelow + REJECTION_CLEAR_HEIGHT) this.rejection = null;
       if (driverHolds && previous && surfaceBelow !== null && surfaceAbove !== null && previous.y >= surfaceAbove && tip.y < surfaceBelow) {
-        if (this.rents.some((rent) => horizontalSegmentDistance(tip, rent.from, rent.to) < RENT_CLEARANCE)) this.rejection = 'torn skin holds no stitch';
+        if (this.rents.some((rent) => !rent.wall && horizontalSegmentDistance(tip, rent.from, rent.to) < RENT_CLEARANCE)) this.rejection = 'torn skin holds no stitch';
         else {
           this.rejection = null;
           this.engage(wanted, previous, tip, surfaceAbove, surfaceBelow);
@@ -303,6 +305,7 @@ export class FreeNeedlePass {
     direction.normalize();
     const length = THREE.MathUtils.clamp(RENT_MIN + this.forcing.units * 0.5, RENT_MIN, RENT_MAX);
     const to = from.clone().addScaledVector(direction, length);
+    if (e.record.entryWall) return { from, to, wall: true };
     to.y = this.surface(to) ?? from.y;
     return { from, to };
   }

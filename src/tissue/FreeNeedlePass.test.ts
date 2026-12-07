@@ -209,6 +209,25 @@ describe('tissue shape, jitter, skin tears and undo', () => {
     expect(on.holes()).toHaveLength(0);
   });
 
+  it('buriedStitch: a torn wall bite leaves its split in the wall, not on the skin', () => {
+    const halfGap = 0.1;
+    const pass = new FreeNeedlePass(RADIUS, ARC);
+    pass.surfaceAt = (x) => (Math.abs(x) < halfGap ? null : SKIN_SURFACE_Y);
+    pass.halfGapAt = () => halfGap;
+    pass.wallBites = true;
+    const deep = new THREE.Vector3(-0.03, SKIN_SURFACE_Y - 0.35, 0.2);
+    let turn = -3.93;
+    while (!pass.inTissue && turn < 1.5) pass.update(pose(deep, (turn += 0.01)), true, true);
+    expect(pass.inTissue).toBe(true);
+    const twist = pose(deep, turn, new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), 1));
+    for (let frames = 0; pass.inTissue && frames < 200; frames++) pass.update(twist, true, true, 1 / 60);
+    expect(pass.rents).toHaveLength(1);
+    const rent = pass.rents[0];
+    expect(rent.wall).toBe(true);
+    expect(rent.to.y).toBeCloseTo(rent.from.y);
+    expect(rent.from.y).toBeLessThan(SKIN_SURFACE_Y - 0.01);
+  });
+
   it('reports the entry angle to the surface (a 3/8 needle entering on a circle ≈ 60°)', () => {
     const pass = new FreeNeedlePass(RADIUS, ARC);
     drive(pass);

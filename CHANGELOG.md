@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.447 — Buried-bite tears stay in the wound wall
+
+With the buried stitch on, a bite torn out of the wound wall leaves its split in the wall at the bite's depth, instead of on the skin surface, and no longer blocks skin bites above it.
+
 ## Build 0.446 — End-to-side in the feedback panel
 
 The feedback panel (`?feedback=1`) lists end-to-side anastomosis so it can be opened and rated.
