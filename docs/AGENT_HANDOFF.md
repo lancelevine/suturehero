@@ -77,6 +77,9 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-07 — Claude — self-review 0.430–0.434
+- Mismatch, clamp squeeze and flip button reviewed: pinch uses |x| from the gap so both ends match; jaws use the per-end radius; the flip button keeps the same blockers. No bugs found. Open, waiting for Lance: spatulation and mismatch size (Questions 2), cut surface default (Question 3). Next unblocked work: mismatch closed join and dilation per end.
+
 ### 2026-12-07 — Claude — build 0.434: flip clamp button on the scene (Lance)
 - Lance asked for a button to flip the clamp to the back wall. The flip existed ("Flip vessel") but was folded into View tools. `ui/vesselAnastomosis.ts`: renamed "Flip clamp · back wall", appended to `#viewport` with class `flip-clamp-button` (CSS in `ui/workspace.css`, bottom centre); same flip blockers. Checked: tsc, vesselAnastomosis dom test, check-layout, screenshot after flipping.
 
