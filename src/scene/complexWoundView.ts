@@ -10,7 +10,7 @@ import { buildCutSkin, layoutLimbs } from '../tissue/cutSkinMesh';
 import { TISSUE_LAYERS } from '../tissue/anatomy';
 import { PAD_HALF_LENGTH, PAD_HALF_WIDTH } from '../tissue/padGeometry';
 import { activeSkinDrop, skinShapeVersion } from '../tissue/siteCurvature';
-import { woundLayoutRequested, type WoundLayout } from '../tissue/woundLayout';
+import { gapeFactorFor, woundLayoutRequested, type WoundLayout } from '../tissue/woundLayout';
 import { SCENE_MM_PER_UNIT } from '../setup/sceneScale';
 import { meshBodyRequested, STRIP_HALF_WIDTH, stripClippingPlanes, TEXTURE_TILE_WIDTH } from './MeshBodyPart';
 
@@ -23,9 +23,16 @@ const CUT_DEPTH = TISSUE_LAYERS.epidermis.top - Math.max(TISSUE_LAYERS.fat.botto
 /** Approximate sRGB → linear conversion for the wall vertex colours. */
 const SRGB_GAMMA = 2.2;
 /** Wall colours from the skin down (sRGB, illustrative; converted to linear for vertex colours). */
+/**
+ * Epidermis band shown in the cut walls (mm). Thinner than the pad's 0.8 mm physics layer (Lance 2026-12-07: a
+ * little thinner, not the true ~0.1 mm, which would not show). Visual only; the dermis band below keeps the site's
+ * dermis thickness.
+ */
+const WALL_EPIDERMIS_MM = 0.4;
+const WALL_EPIDERMIS = WALL_EPIDERMIS_MM / SCENE_MM_PER_UNIT;
 const WALL_LAYERS = [
-  { depth: TISSUE_LAYERS.epidermis.top - TISSUE_LAYERS.epidermis.bottom, color: [0.93, 0.62, 0.55] as const },
-  { depth: TISSUE_LAYERS.epidermis.top - TISSUE_LAYERS.dermis.bottom, color: [0.78, 0.36, 0.36] as const },
+  { depth: WALL_EPIDERMIS, color: [0.93, 0.62, 0.55] as const },
+  { depth: WALL_EPIDERMIS + TISSUE_LAYERS.dermis.top - TISSUE_LAYERS.dermis.bottom, color: [0.78, 0.36, 0.36] as const },
   { depth: Infinity, color: [0.96, 0.82, 0.45] as const },
 ];
 
@@ -71,6 +78,7 @@ export function mountComplexWound(scene: THREE.Scene, search = location.search, 
       layers: WALL_LAYERS,
       // Same texture mapping as the pad and the body mesh's skin over the strip, so the skin matches.
       closureAt,
+      gapeScale: gapeFactorFor(layout.kind),
       uvAt: (x, z) => [x / TEXTURE_TILE_WIDTH, (PAD_HALF_LENGTH - z) / (2 * PAD_HALF_LENGTH)],
     });
     const skin = new THREE.BufferGeometry();

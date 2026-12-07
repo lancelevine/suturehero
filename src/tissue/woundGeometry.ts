@@ -6,7 +6,7 @@
  * were straight ("locally straight", agreed with Lance 2026-12-06). Gape widths are illustrative.
  */
 import { gapeAt } from './cutSkinMesh';
-import { nearestCut, type WoundLayout } from './woundLayout';
+import { gapeFactorFor, nearestCut, type WoundLayout } from './woundLayout';
 
 export interface WoundFrame {
   /** Which side of the wound the point is on; two points on different sides are across the wound. */
@@ -64,7 +64,7 @@ export function complexWound(layout: WoundLayout, mmPerUnit: number, closureAt: 
       const position = rank.get(near.limb)!;
       side = `w${left ? (position - 1 + layout.limbs.length) % layout.limbs.length : position}`;
     } else side = `${near.limb}:${left ? 'l' : 'r'}`;
-    const open = pastEnd ? 0 : gapeAt(near.along) * (1 - Math.min(1, Math.max(0, closureAt(px, pz))));
+    const open = pastEnd ? 0 : gapeAt(near.along) * gapeFactorFor(layout.kind) * (1 - Math.min(1, Math.max(0, closureAt(px, pz))));
     return { side, distance: near.distance / mmPerUnit, halfGap: open, point: [px, pz], tangent: near.tangent };
   };
 }

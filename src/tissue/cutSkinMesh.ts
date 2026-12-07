@@ -38,6 +38,8 @@ export interface CutSkinOptions {
   uvAt?: (x: number, z: number) => readonly [number, number];
   /** Closure (0 open … 1 closed) at a point on the cut, where stitches pull the edges together (default open). */
   closureAt?: (x: number, z: number) => number;
+  /** Multiplies the gape (default 1; stellate wounds spread more, tissue/woundLayout.ts). */
+  gapeScale?: number;
 }
 
 export interface CutSkinGeometry {
@@ -142,7 +144,7 @@ export function buildCutSkin(options: CutSkinOptions): CutSkinGeometry {
       const falloff = 1 - near.distance / GAPE_FALLOFF;
       const length = Math.hypot(sideX, sideZ) || 1;
       const closure = options.closureAt ? Math.min(1, Math.max(0, options.closureAt(near.px, near.pz))) : 0;
-      const push = gapeAt(near.along) * (1 - closure) * falloff * falloff;
+      const push = gapeAt(near.along) * (options.gapeScale ?? 1) * (1 - closure) * falloff * falloff;
       x += (sideX / length) * push;
       z += (sideZ / length) * push;
     }

@@ -48,3 +48,15 @@ describe('stitchClosure', () => {
     expect(closure(0, STITCH_CLOSURE_REACH * 1.1)).toBe(0);
   });
 });
+
+describe('stellate gape', () => {
+  it('spreads stellate flaps further apart than a single cut', async () => {
+    const { STELLATE_GAPE_FACTOR } = await import('./woundLayout');
+    const { gapeAt } = await import('./cutSkinMesh');
+    const layout = generateWound('stellate', 4);
+    const [mx, mz] = layout.limbs[0].points[10].map((v) => v / 27);
+    const frame = complexWound(layout, 27)(mx + 0.001, mz);
+    expect(STELLATE_GAPE_FACTOR).toBeGreaterThan(1);
+    expect(frame.halfGap).toBeGreaterThan(gapeAt(0.3));
+  });
+});

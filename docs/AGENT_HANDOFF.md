@@ -74,6 +74,11 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-07 — Claude — build 0.407: stellate spread, 0.4 mm epidermis in cut walls
+- Lance: stellate should spread more; epidermis drawn at 0.4 mm. `STELLATE_GAPE_FACTOR` 1.8 (`woundLayout.ts`, used by `cutSkinMesh` `gapeScale` and `woundGeometry`); `WALL_EPIDERMIS_MM` 0.4 in `complexWoundView.ts` (visual only; physics epidermis still 0.8 mm).
+- Checks: tsc; vitest tissue/scene/gameplay (453) + fileSize; screenshot.
+- Open: physics epidermis 0.38–0.41 left at 0.8 mm (many modules use 0.38 as dermis top).
+
 ### 2026-12-07 — Claude — build 0.406: code review fixes (0.401–0.405)
 - Review (medium) of a7e33d0..2919507: 6 real findings fixed: closure from tied passes only (`PracticeSession.tiedPasses`); complex surface built on `shapedTopAt` (eversion); guided pass disabled with a generated wound (`canBeginPass`); stellate centre is a wedge, not past-end (`woundGeometry.ts`); limb gaps ignore the shared centre; separate `SITE_THICKNESS_SLIDER` (toughness/tension back to max 2). Nits: step 0.01 thickness, `SCENE_MM_PER_UNIT` import, tests for FreeNeedlePass `woundAt` and `complexSkinSurface`.
 - Checks: full vitest (1211 pass); browser smoke: no errors, guided button disabled with generated wound and enabled with scene=pad, slider maxes 250/200.

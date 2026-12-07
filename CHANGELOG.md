@@ -5,6 +5,11 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.407 — Stellate flaps spread wider; thinner epidermis in the cut
+
+- Stellate wounds gape 1.8× as wide as a single cut, so the flaps spread apart (illustrative).
+- The epidermis band in the walls of generated wounds is drawn 0.4 mm thick (was 0.8 mm); the dermis band below keeps the body site's dermis thickness. Drawing only: the needle and scoring still use the 0.8 mm layer.
+
 ## Build 0.406 — Fixes from code review of the generated-wound builds
 
 - A generated wound now closes only where a stitch has been tied and finished, not as soon as the needle crosses it.

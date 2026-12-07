@@ -32,6 +32,11 @@ export const STELLATE_LIMB_RANGE = { min: 3, max: 5 } as const;
 /** Bend of a curved wound: the sagitta (mm) of its arc over WOUND_SPAN_MM, range. */
 export const CURVE_SAGITTA_RANGE_MM = { min: 8, max: 18 } as const;
 
+/** How much more a stellate wound gapes than a single cut (Lance 2026-12-06: its flaps should spread apart more). Illustrative. */
+export const STELLATE_GAPE_FACTOR = 1.8;
+/** Gape multiplier for a wound kind. */
+export const gapeFactorFor = (kind: WoundKind) => (kind === 'stellate' ? STELLATE_GAPE_FACTOR : 1);
+
 /** Small, fast deterministic generator (mulberry32) so a seed always gives the same wound. */
 export function seededRandom(seed: number) {
   let state = seed >>> 0;
