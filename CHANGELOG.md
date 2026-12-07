@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.410 — Generated wounds close smoothly as stitches tighten (`woundModel=chart`)
+
+- With the unified wound model switched on, the generated wound's skin blends between open and closed at each point along the cut as the session's closure changes, so a stitch closes the wound as its knot tightens instead of in steps. Lifting an edge with the forceps now also lifts that edge of a generated cut for the needle (not yet drawn).
+
 ## Build 0.409 — Unified wound model, first step (behind `woundModel=chart`)
 
 - Trial switch: add `woundModel=chart` to a generated wound and the practice session's own closure and edge-lift model runs along the generated cuts. Bites are told apart by side of the cut, each tied stitch is kept at its place along the cut, and the opening closes as the knot pulls the edges together (instead of the fixed 5 mm closing of 0.402).

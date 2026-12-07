@@ -277,8 +277,10 @@ export class PracticeSession {
    * How closed the wound is at a skin point (0 open … 1 closed) from the closure model, for a generated wound's
    * opening (tissue/woundGeometry.ts): 1 − the deformed edge position over the rest edge, at the point's place along the cut.
    */
-  woundClosureAt(x:number,z:number){
-    const edge=this.wound.initialGap/2,v=activeChart().toWound(x,z).v;
+  woundClosureAt(x:number,z:number){return this.woundClosureAlong(activeChart().toWound(x,z).v);}
+  /** As woundClosureAt, at position v along the cut (wound coordinates). */
+  woundClosureAlong(v:number){
+    const edge=this.wound.initialGap/2;
     return Math.min(1,Math.max(0,1-Math.max(0,this.straightTissuePoint(new THREE.Vector3(edge,TISSUE_LAYERS.epidermis.top,v)).x)/edge));
   }
   private straightTissuePoint(p:THREE.Vector3){

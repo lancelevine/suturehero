@@ -4,14 +4,14 @@
  * on top of the pad. Needle passes follow its cuts (tissue/woundGeometry.ts); completed stitches across the cut pull it closed.
  * Rebuilt whenever the shown skin shape changes (body meshes load after the page).
  */
-import { chartForLayout, setActiveChart, woundModelRequested } from '../tissue/woundChart';
+import { activeChart, chartForLayout, setActiveChart, woundModelRequested } from '../tissue/woundChart';
 import { complexWound, setActiveWound, stitchClosure } from '../tissue/woundGeometry';
 import * as THREE from 'three';
-import { buildCutSkin, layoutLimbs } from '../tissue/cutSkinMesh';
+import { buildCutSkin, layoutLimbs, type CutSkinGeometry } from '../tissue/cutSkinMesh';
 import { TISSUE_LAYERS } from '../tissue/anatomy';
 import { PAD_HALF_LENGTH, PAD_HALF_WIDTH } from '../tissue/padGeometry';
 import { activeSkinDrop, skinShapeVersion } from '../tissue/siteCurvature';
-import { gapeShapeFor, woundLayoutRequested, type WoundLayout } from '../tissue/woundLayout';
+import { cutLengthMm, gapeShapeFor, woundLayoutRequested, type WoundLayout } from '../tissue/woundLayout';
 import { SCENE_MM_PER_UNIT } from '../setup/sceneScale';
 import { meshBodyRequested, STRIP_HALF_WIDTH, stripClippingPlanes, TEXTURE_TILE_WIDTH } from './MeshBodyPart';
 
@@ -78,12 +78,18 @@ function woundFloor(layout: WoundLayout, floorY: (x: number, z: number) => numbe
 }
 
 /** The closure model of the practice session (unified wound model): how closed the wound is at a skin point, 0 … 1. */
-export interface WoundClosureModel { closureAt(x: number, z: number): number }
+export interface WoundClosureModel {
+  closureAt(x: number, z: number): number;
+  /** Closure at position v along the cut (wound coordinates, tissue/woundChart.ts). */
+  closureAlong(v: number): number;
+}
 
 /** Closure is sampled along the cuts every this many mm to notice when the opening needs rebuilding. */
 const CLOSURE_SAMPLE_MM = 4;
 /** Closure changes smaller than this do not rebuild the skin. */
 const CLOSURE_STEP = 0.05;
+/** Closure is looked up every this far along the cut when blending the skin (scene units, ~0.5 mm). */
+const CLOSURE_V_STEP = 0.02;
 
 export function mountComplexWound(scene: THREE.Scene, search = location.search, stitches: () => readonly WoundStitch[] = () => [], model?: WoundClosureModel) {
   const layout = woundLayoutRequested(search);
@@ -91,6 +97,9 @@ export function mountComplexWound(scene: THREE.Scene, search = location.search, 
   // Unified wound model (woundModel=chart): the session's closure model runs along this wound's cuts.
   const unified = !!model && woundModelRequested(search);
   setActiveChart(unified ? chartForLayout(layout, SCENE_MM_PER_UNIT) : null);
+  // Positions along the cut (v spans the total cut length, centred on 0) where a closure change triggers a re-blend.
+  const halfCut = cutLengthMm(layout) / SCENE_MM_PER_UNIT / 2;
+  const samplesAlong = Array.from({ length: 96 }, (_, i) => -halfCut + (2 * halfCut * i) / 95);
   const samples = layout.limbs.flatMap(({ points }) => points.filter((_, i) => i % CLOSURE_SAMPLE_MM === 0).map(([x, z]) => [x / SCENE_MM_PER_UNIT, z / SCENE_MM_PER_UNIT] as const));
   const closedStitches = () => (unified ? [] : stitches()).filter((s) => s.crossesWound && s.exit).map((s) => [(s.entry.x + s.exit!.x) / 2, (s.entry.z + s.exit!.z) / 2] as const);
   let stitchKey = '';
@@ -111,6 +120,45 @@ export function mountComplexWound(scene: THREE.Scene, search = location.search, 
   group.name = 'complex-wound';
   scene.add(group);
   let builtFor = -1;
+  let morph: ReturnType<typeof morphFor> | null = null;
+  /** Blends between the open and closed skin by the closure at each vertex's place along the cut. */
+  const morphFor = (open: CutSkinGeometry, closed: CutSkinGeometry) => {
+    const chart = activeChart();
+    const alongOf = (positions: Float32Array) => Float32Array.from({ length: positions.length / 3 }, (_, i) => chart.toWound(positions[i * 3], positions[i * 3 + 2]).v);
+    const skinAlong = alongOf(open.skin.positions);
+    const wallAlong = alongOf(open.walls.positions);
+    let targets: { skin: THREE.BufferGeometry; walls: THREE.BufferGeometry } | null = null;
+    let last = '';
+    const blend = (geometry: THREE.BufferGeometry, from: Float32Array, to: Float32Array, along: Float32Array, closureOf: (v: number) => number) => {
+      const position = geometry.getAttribute('position') as THREE.BufferAttribute;
+      const out = position.array as Float32Array;
+      for (let i = 0; i < along.length; i++) {
+        const c = closureOf(along[i]);
+        for (let k = 0; k < 3; k++) out[i * 3 + k] = from[i * 3 + k] + (to[i * 3 + k] - from[i * 3 + k]) * c;
+      }
+      position.needsUpdate = true;
+      geometry.computeVertexNormals();
+    };
+    return {
+      attach(skin: THREE.BufferGeometry, walls: THREE.BufferGeometry) { targets = { skin, walls }; last = ''; },
+      update() {
+        if (!targets || !model) return;
+        // Closure along the cut, cached per CLOSURE_V_STEP of v (it changes slowly along the cut).
+        const cache = new Map<number, number>();
+        const closureOf = (v: number) => {
+          const key = Math.round(v / CLOSURE_V_STEP);
+          let value = cache.get(key);
+          if (value === undefined) { value = model.closureAlong(key * CLOSURE_V_STEP); cache.set(key, value); }
+          return value;
+        };
+        const signature = samplesAlong.map((v) => Math.round(closureOf(v) / CLOSURE_STEP * 4)).join(',');
+        if (signature === last) return;
+        last = signature;
+        blend(targets.skin, open.skin.positions, closed.skin.positions, skinAlong, closureOf);
+        blend(targets.walls, open.walls.positions, closed.walls.positions, wallAlong, closureOf);
+      },
+    };
+  };
   const skinMaterial = (): THREE.Material => {
     const pad = scene.getObjectByName('epidermis-left') as THREE.Mesh | undefined;
     const material = pad?.material as THREE.Material | undefined;
@@ -123,7 +171,7 @@ export function mountComplexWound(scene: THREE.Scene, search = location.search, 
       if (child instanceof THREE.Mesh) { child.geometry.dispose(); (child.material as THREE.Material).dispose(); }
     }
     const halfWidth = meshBodyRequested(search) ? Math.min(PAD_HALF_WIDTH, STRIP_HALF_WIDTH) : PAD_HALF_WIDTH;
-    const cut = buildCutSkin({
+    const cutWith = (closure: (x: number, z: number) => number) => buildCutSkin({
       halfWidth,
       halfLength: PAD_HALF_LENGTH,
       limbs: layoutLimbs(layout, SCENE_MM_PER_UNIT),
@@ -131,10 +179,14 @@ export function mountComplexWound(scene: THREE.Scene, search = location.search, 
       depth: CUT_DEPTH,
       layers: WALL_LAYERS,
       // Same texture mapping as the pad and the body mesh's skin over the strip, so the skin matches.
-      closureAt,
+      closureAt: closure,
       gapeShape: gapeShapeFor(layout.kind),
       uvAt: (x, z) => [x / TEXTURE_TILE_WIDTH, (PAD_HALF_LENGTH - z) / (2 * PAD_HALF_LENGTH)],
     });
+    // Unified model: the skin is built fully open and fully closed (same mesh, the closure only scales the opening)
+    // and blended per vertex by the session's closure each update, so stitches close it smoothly as they tighten.
+    const cut = cutWith(unified ? () => 0 : closureAt);
+    morph = unified ? morphFor(cut, cutWith(() => 1)) : null;
     const skin = new THREE.BufferGeometry();
     skin.setAttribute('position', new THREE.BufferAttribute(cut.skin.positions, 3));
     skin.setAttribute('uv', new THREE.BufferAttribute(cut.skin.uvs, 2));
@@ -156,6 +208,7 @@ export function mountComplexWound(scene: THREE.Scene, search = location.search, 
     const floorMesh = new THREE.Mesh(floor, new THREE.MeshStandardMaterial({ color: new THREE.Color(...WALL_LAYERS[2].color.map((c) => c ** SRGB_GAMMA) as [number, number, number]), roughness: 0.55 }));
     floorMesh.name = 'complex-wound-floor';
     group.add(skinMesh, wallMesh, floorMesh);
+    if (morph) morph.attach(skin, walls);
     if (meshBodyRequested(search)) {
       // Straight sides: the cut skin is a thin surface, and a sloped side would clip it where the body's skin drops.
       const planes = stripClippingPlanes(TISSUE_LAYERS.epidermis.top, 0);
@@ -171,8 +224,9 @@ export function mountComplexWound(scene: THREE.Scene, search = location.search, 
     group,
     /** Call each frame: rebuilds only when the skin shape has changed. */
     update() {
-      if (closureKey() !== stitchKey) { applyStitches(); builtFor = -1; }
+      if (!unified && closureKey() !== stitchKey) { applyStitches(); builtFor = -1; }
       if (builtFor !== skinShapeVersion) { rebuild(); hidePad(); }
+      morph?.update();
     },
   };
 }

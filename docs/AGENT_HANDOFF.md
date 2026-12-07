@@ -75,6 +75,10 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-07 — Claude — build 0.410: smooth closure of generated wounds (`woundModel=chart`)
+- `complexWoundView`: in unified mode the cut skin is built open and closed (same topology) and blended per vertex by `closureAlong(v)` (`PracticeSession.woundClosureAlong`), cached every 0.02 units of v; re-blended when 96 samples along the cut change. Non-unified mode unchanged (rebuild on tied stitches).
+- Checks: vitest scene/ui/gameplay/tissue + fileSize; browser: open render unchanged; forced closure on half the limbs closes them (screenshot).
+
 ### 2026-12-07 — Claude — build 0.409: wound chart, unified wound model step 1 (behind `woundModel=chart`)
 - Audit: ~50 files assume the wound is on x = 0 (21 read `entry.x`/`exit.x`, 22 use `siteZ`, 9 use the sign of x). Decision (reversible, logged): instead of rewriting each, a **wound chart** (`src/tissue/woundChart.ts`) maps skin points to wound coordinates (u across the nearest cut, v along the cuts; identity for the straight wound) and the existing straight-wound code runs in (u, v).
 - Wired: `PracticeSession.tissuePoint` goes through the chart (`deformThroughChart`); tied stitch `siteZ` = v; dermal bites sorted by side in wound coordinates (`freePassBites(tract, toWound)`); `woundClosureAt(x, z)` drives the generated wound's opening and needle gape (`complexWoundView`, rebuilt when sampled closure changes by 0.05).
