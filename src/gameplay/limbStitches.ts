@@ -6,6 +6,7 @@
  * validated against expert grading.
  */
 import { nearestCut, type WoundLayout } from '../tissue/woundLayout';
+import type { Finding } from './scorecard';
 
 /** A stitch more than this far off square across the cut is called slanted (degrees). */
 export const LIMB_SLANT_LIMIT_DEG = 20;
@@ -80,4 +81,27 @@ export function describeLimbStitches(summary: LimbStitchSummary, limbCount: numb
   const gaps = summary.largestGapMm.map((gap, limb) => ({ gap, limb })).filter(({ gap }) => gap !== null && gap > LIMB_GAP_LIMIT_MM);
   if (gaps.length) parts.push(`gap over ${LIMB_GAP_LIMIT_MM} mm on limb ${gaps.map(({ limb }) => limb + 1).join(', ')}`);
   return parts.join(' · ');
+}
+
+/**
+ * Scorecard finding for a generated or fixed wound (Closure result): poor while a limb has no stitch, fair when a
+ * limb has a gap over LIMB_GAP_LIMIT_MM or a stitch is slanted or shifts the edges, good otherwise. Null before the
+ * first stitch. Practice targets in this sim, not validated standards.
+ */
+export function limbClosureFinding(summary: LimbStitchSummary, limbCount: number): Finding | null {
+  if (!summary.stitches.length) return null;
+  const gaps = summary.largestGapMm.filter((gap) => gap !== null && gap > LIMB_GAP_LIMIT_MM).length;
+  const slanted = summary.stitches.filter((s) => s.slantDeg > LIMB_SLANT_LIMIT_DEG).length;
+  const shifted = summary.stitches.filter((s) => s.edgeShiftMm > EDGE_SHIFT_LIMIT_MM).length;
+  if (summary.open.length) {
+    return { metric: 'limbClosure', level: 'poor', text: `Wound limbs: ${summary.open.length} of ${limbCount} without a stitch` };
+  }
+  const issues = [
+    gaps ? `${gaps} limb${gaps === 1 ? '' : 's'} with a gap over ${LIMB_GAP_LIMIT_MM} mm` : '',
+    slanted ? `${slanted} slanted stitch${slanted === 1 ? '' : 'es'}` : '',
+    shifted ? `${shifted} stitch${shifted === 1 ? '' : 'es'} shifting the edges` : '',
+  ].filter(Boolean);
+  return issues.length
+    ? { metric: 'limbClosure', level: 'fair', text: `Wound limbs: all stitched · ${issues.join(' · ')}` }
+    : { metric: 'limbClosure', level: 'good', text: `Wound limbs: all ${limbCount} closed, square and evenly spaced` };
 }

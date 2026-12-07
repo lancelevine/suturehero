@@ -7,7 +7,7 @@ export const SCORECARD_DOMAINS = {
   'Bite placement': ['biteConsistency', 'biteDepth', 'biteShape', 'deadSpace', 'siteTargets', 'planVsActual', 'stitchOrder', 'stitchDensity'],
   'Knot quality': ['stitchOutcome', 'airKnot', 'unevenPull', 'knotPlacement', 'pullDirection', 'wrapPlacement', 'tailLength'],
   'Tissue handling': ['crushScore', 'edgePresentation', 'rotationScore', 'sawingPulls', 'threadDrag', 'threadCatch', 'threadTangle', 'cutThrough', 'driverGrip', 'threadCrimp'],
-  'Closure result': ['gapScan', 'stepOff', 'edgeShear', 'healingOutlook', 'dogEar'],
+  'Closure result': ['gapScan', 'stepOff', 'edgeShear', 'healingOutlook', 'dogEar', 'limbClosure'],
   Efficiency: ['skillAnalysis', 'firstPassRate', 'needleHandling', 'tipCollisions', 'knotTimer'],
 } as const;
 

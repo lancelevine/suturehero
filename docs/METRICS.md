@@ -8,7 +8,7 @@ simulator, not a validated benchmark, unless a line says otherwise. Distances ar
 millimetres in the simulator (27 mm per scene unit for skin; ~2.5 mm per unit under the microscope).
 Never treat these numbers as clinical assessments.
 
-88 metrics.
+89 metrics.
 
 ## airKnot
 
@@ -585,6 +585,19 @@ Tuning values (illustrative):
 Source: `src/gameplay/skillTiers.ts`
 
 Skill tiers (roadmap, 2026-11-28): bronze, silver or gold per skill from the Skill Analysis report. Thresholds are practice targets in this sim, not validated standards.
+
+## stellateTipStitch
+
+Source: `src/gameplay/stellateTipStitch.ts`
+
+Tip stitch for a generated or fixed stellate wound (roadmap complex-wound follow-up, 2026-12-07). The flaps between neighbouring limbs all meet at the centre; a tip (corner) stitch passes horizontally through every flap tip in the dermis and enters and leaves the skin away from the tips, so the tips sit flush without being strangled. Graded from the needle's path: which tips it caught at dermal depth, and whether it punctured a tip where it entered or left the skin. Millimetres on the skin; approximate practice feedback, not validated.
+
+Tuning values (illustrative):
+
+- `TIP_INSET_MM` = 2
+- `TIP_REACH_MM` = 1.5
+- `TIP_PUNCTURE_MM` = 2
+- `TIP_ATTEMPT_MM` = 5
 
 ## stepOff
 

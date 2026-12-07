@@ -75,6 +75,9 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-07 — Claude — build 0.424: limb closure finding; stellate tip stitch
+- Roadmap complex-wound follow-ups. `gameplay/limbStitches.ts` `limbClosureFinding` (metric `limbClosure`, in scorecard "Closure result"), registered in `ui/woundExercises.ts`. New `gameplay/stellateTipStitch.ts` (flap tips on the wedge bisectors 2 mm from the centre; grades all finished passes near the centre: tips caught at dermal depth, tips punctured by entry/exit); instruction note `tip-stitch` (main.ts, same line). Tests: limbStitches, stellateTipStitch; tsc; METRICS regenerated. Lance to try: `?woundShape=stellate` tip stitch notes.
+
 ### 2026-12-07 — Claude — build 0.423: vessel ink line setting
 - Lance: the dark stripe should look like real ink, have a setting, default off. `ArteryTissue.ts`: `INK_LINE` (0.004 × 0.018 units, 0x5a2d8c, MeshStandardMaterial), `inkLine` / `setInkLine`. `vesselEndTools.ts`: "Ink line: on/off" button (vessels only, not nerve), key `suturehero.vesselInkLine.v1`, `inkShown()`. `describeVesselTwist(twist, inkShown)` hint without the line. Tests: vesselEndTools dom test, nerveAlignment test. Browser: screenshot with line on; check-practice-setup, check-guided-thread pass.
 

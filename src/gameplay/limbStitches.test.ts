@@ -27,3 +27,17 @@ describe('limbStitches', () => {
     expect(describeLimbStitches(summary, wound.limbs.length)).toContain(`1/${wound.limbs.length} limbs stitched`);
   });
 });
+
+describe('limbClosureFinding', () => {
+  const twoLimbs = { kind: 'stellate' as const, seed: 0, limbs: [{ points: [[0, 0], [0, 20]] as [number, number][] }, { points: [[0, 0], [20, 0]] as [number, number][] }] };
+  it('is poor while a limb has no stitch, fair with a gap, good when every limb is closed evenly', async () => {
+    const { limbClosureFinding } = await import('./limbStitches');
+    expect(limbClosureFinding(limbStitches(twoLimbs, []), 2)).toBeNull();
+    expect(limbClosureFinding(limbStitches(twoLimbs, [{ entry: [-3, 5], exit: [3, 5] }]), 2)?.level).toBe('poor');
+    const sparse = limbClosureFinding(limbStitches(twoLimbs, [{ entry: [-3, 5], exit: [3, 5] }, { entry: [5, -3], exit: [5, 3] }]), 2);
+    expect(sparse?.level).toBe('fair');
+    expect(sparse?.text).toMatch(/gap over 10 mm/);
+    const even = [4, 10, 16].flatMap((d) => [{ entry: [-3, d], exit: [3, d] }, { entry: [d, -3], exit: [d, 3] }]) as { entry: [number, number]; exit: [number, number] }[];
+    expect(limbClosureFinding(limbStitches(twoLimbs, even), 2)).toEqual({ metric: 'limbClosure', level: 'good', text: 'Wound limbs: all 2 closed, square and evenly spaced' });
+  });
+});

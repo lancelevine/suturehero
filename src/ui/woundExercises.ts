@@ -1,5 +1,5 @@
 import { mountComplexWound } from '../scene/complexWoundView';
-import { describeLimbStitches, limbStitches } from '../gameplay/limbStitches';
+import { describeLimbStitches, limbClosureFinding, limbStitches } from '../gameplay/limbStitches';
 import { BASE_LAYER, CASE_BUILDER } from '../tissue/anatomy';
 import { describeBaseHit, siteBase } from '../environments/siteBase';
 import { curvatureFor } from '../tissue/siteCurvature';
@@ -25,6 +25,8 @@ import { TISSUE_LAYERS } from '../tissue/anatomy';
 import type { FreeNeedlePass, FreePassRecord } from '../tissue/FreeNeedlePass';
 import { SKIN_SURFACE_Y } from '../tissue/FreeNeedlePass';
 import { woundCase } from '../tissue/woundCases';
+import { describeTipStitch, gradeTipStitch, type PathPoint } from '../gameplay/stellateTipStitch';
+import { tractPoint } from '../tissue/FreeNeedlePass';
 import { mountReloadToggle } from './reloadToggle';
 
 /** Wound shapes and wound exercises set up from the practice setup (moved out of main.ts,
@@ -73,6 +75,29 @@ export function mountWoundExercises({ scene, tissue, session, onSkin }: WoundExe
     dogEarCones.root.visible = onSkin();
     dogEarCones.update(state.near.excess, state.far.excess);
   }, APEX_VISIBILITY_MS);
+  /** Completed stitches across the wound, entry and exit in mm on the skin (for gameplay/limbStitches.ts). */
+  const crossingMm = () => {
+    const toMm = (v: { x: number; z: number }) => [v.x * SCENE_MM_PER_UNIT, v.z * SCENE_MM_PER_UNIT] as const;
+    return session.freePass.passes.filter((p) => p.crossesWound && p.exit).map((p) => ({ entry: toMm(p.entry), exit: toMm(p.exit!) }));
+  };
+  /** Stellate tip stitch (gameplay/stellateTipStitch.ts): every finished pass's needle path in mm, depth below the skin. */
+  const TIP_PATH_SAMPLES = 32;
+  const tipStitchGrade = () => {
+    if (!complexWound) return null;
+    const finished = session.freePass.passes.filter((p) => p.exit && p.tract.exitAngle !== null);
+    const path: PathPoint[] = finished.flatMap((p) => Array.from({ length: TIP_PATH_SAMPLES + 1 }, (_, i) => {
+      const point = tractPoint(p.tract, (p.tract.exitAngle! * i) / TIP_PATH_SAMPLES);
+      return { x: point.x * SCENE_MM_PER_UNIT, z: point.z * SCENE_MM_PER_UNIT, depthMm: (SKIN_SURFACE_Y - point.y) * SCENE_MM_PER_UNIT };
+    }));
+    const skinPoints = finished.flatMap((p) => [p.entry, p.exit!]).map((v) => ({ x: v.x * SCENE_MM_PER_UNIT, z: v.z * SCENE_MM_PER_UNIT }));
+    const dermisMm = { top: (SKIN_SURFACE_Y - TISSUE_LAYERS.dermis.top) * SCENE_MM_PER_UNIT, bottom: (SKIN_SURFACE_Y - TISSUE_LAYERS.dermis.bottom) * SCENE_MM_PER_UNIT };
+    return gradeTipStitch(complexWound.layout, path, skinPoints, dermisMm);
+  };
+  // Generated or fixed wound: limb closure in the scorecard (gameplay/limbStitches.ts).
+  pageFindings.register(() => {
+    if (!complexWound) return null;
+    return limbClosureFinding(limbStitches(complexWound.layout, crossingMm()), complexWound.layout.limbs.length);
+  });
   if (dogEarsOn) pageFindings.register(() => dogEarFinding(dogEarState(), SCENE_MM_PER_UNIT, crossingStitchCount(session.freePass.passes)));
   const undermined = !!PRACTICE_SETUP.skin.undermined;
   mountReloadToggle({ id: 'undermine', param: 'undermined', value: '1', labelOn: 'Undo undermining', labelOff: 'Undermine edges', title: 'Free the wound edges before closing: they come together under less tension' });
@@ -107,8 +132,7 @@ export function mountWoundExercises({ scene, tissue, session, onSkin }: WoundExe
     // Generated wound (woundShape=…): stitches per limb, gaps, and edge shift along the cut (gameplay/limbStitches.ts).
     limbs: () => {
       if (!complexWound || !onSkin()) return '';
-      const toMm = (v: { x: number; z: number }) => [v.x * SCENE_MM_PER_UNIT, v.z * SCENE_MM_PER_UNIT] as const;
-      const crossing = session.freePass.passes.filter((p) => p.crossesWound && p.exit).map((p) => ({ entry: toMm(p.entry), exit: toMm(p.exit!) }));
+      const crossing = crossingMm();
       if (!crossing.length) {
         // A hand-designed case (tissue/woundCases.ts) shows its teaching point until the first stitch.
         const fixed = woundCase(complexWound.layout.caseId ?? null);
@@ -116,6 +140,11 @@ export function mountWoundExercises({ scene, tissue, session, onSkin }: WoundExe
         return 'Generated wound: stitch across each limb, then tie and finish each stitch · the guided exercise uses the straight wound (open with scene=pad)';
       }
       return describeLimbStitches(limbStitches(complexWound.layout, crossing), complexWound.layout.limbs.length);
+    },
+    tipStitch: () => {
+      if (!onSkin()) return '';
+      const grade = tipStitchGrade();
+      return grade ? describeTipStitch(grade) : '';
     },
     stellate: () => (stellate && onSkin() ? 'Stellate wound: close each limb tip with a corner stitch first, then the limbs and main cut with simple stitches' : ''),
     undermined: () => (undermined && onSkin() ? `Edges undermined · the wound closes under ${Math.round((1 - UNDERMINED_GAP_FACTOR) * 100)}% less pull` : ''),
