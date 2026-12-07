@@ -133,3 +133,23 @@ describe('material friction through the tissue', () => {
     expect(peak(1.45)).toBeGreaterThan(peak(1));
   });
 });
+
+describe('locked running stitch thread (lockThread)', () => {
+  it('pins the loose thread through the loop above a locked exit, and not otherwise', async () => {
+    const { LOCK_LOOP_LIFT } = await import('./FreeThreadGuide');
+    const older = tractAt(-0.3), newer = tractAt(0.2);
+    const passes = [{ tract: newer, eyeAngle: Infinity }, { tract: older, eyeAngle: Infinity }];
+    const eye = tractPoint(newer, newer.exitAngle!).add(new THREE.Vector3(0.3, 0.2, 0));
+    const olderExit = tractPoint(older, older.exitAngle!);
+    const loopPin = (pins: Map<number, THREE.Vector3>) => [...pins.values()].some((p) => Math.hypot(p.x - olderExit.x, p.z - olderExit.z) < 1e-9 && Math.abs(p.y - olderExit.y - LOCK_LOOP_LIFT) < 1e-9);
+    const plain = new FreeThreadGuide();
+    expect(loopPin(plain.anchors(new ThreadStrand(), eye, passes))).toBe(false);
+    const locked = new FreeThreadGuide();
+    locked.lockedExits = [olderExit.clone().add(new THREE.Vector3(0.005, 0, 0))];
+    const pins = locked.anchors(new ThreadStrand(), eye, passes);
+    expect(loopPin(pins)).toBe(true);
+    // The loop pin sits on the strand right after the exit pin (towards the needle).
+    const exitIndex = [...pins].find(([, p]) => p.distanceTo(olderExit) < 1e-9)![0];
+    expect(pins.get(exitIndex - 1)!.y).toBeCloseTo(olderExit.y + LOCK_LOOP_LIFT);
+  });
+});

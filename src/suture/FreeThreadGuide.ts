@@ -48,7 +48,22 @@ export interface ThreadedPass {
   eyeAngle: number;
 }
 
+/** A locked stitch's loop centre sits this far above its exit (scene units; scene/LockMarks.ts draws the loop there). */
+export const LOCK_LOOP_LIFT = 0.02;
+/** A pass's exit matches a locked exit within this distance (scene units, ≈ 0.5 mm: the recorded exit is the tip where it crossed the skin). */
+const LOCKED_EXIT_MATCH = 0.02;
+
+export function lockThreadRequested(search: string = (globalThis as { location?: { search?: string } }).location?.search ?? '') {
+  return new URLSearchParams(search).get('lockThread') === '1';
+}
+
 export class FreeThreadGuide {
+  /**
+   * Locked running stitch (gameplay/runningLock.ts; behind `?lockThread=1`, 2026-12-07): exits of locked stitches.
+   * The loose thread from such a stitch's exit to the next bite is pinned through its loop, just above the exit,
+   * so the thread is drawn passing through the loop. Empty: no lock pins (the default).
+   */
+  lockedExits: THREE.Vector3[] = [];
   /** Suture material grip through tissue (1 = Prolene; braided silk drags more). Divides the slide speed. */
   materialFriction = 1;
   private exteriorCount = 1;
@@ -164,6 +179,9 @@ export class FreeThreadGuide {
         start = index + segments;
         if (start + pass.arcCount > last) break;
         pins.set(start, pass.exit);
+        // Locked: the loose span leaves this exit through the loop lying just above it.
+        const exit = pass.exit;
+        if (k > 0 && segments >= 2 && this.lockedExits.some((p) => p.distanceTo(exit) < LOCKED_EXIT_MATCH)) pins.set(start - 1, exit.clone().setY(exit.y + LOCK_LOOP_LIFT));
       } else if (k > 0) break;
       const steps = Math.max(1, Math.min(pass.arcCount, last - start));
       for (let i = start === 0 ? 1 : 0; i <= steps; i++) pins.set(start + i, tractPoint(pass.tract, pass.insideEnd * (1 - i / steps)));

@@ -32,6 +32,7 @@ export const SWITCHED_FEATURES: readonly SwitchedFeature[] = [
   { id: 'woundSurface', label: 'Straight wound as one cut skin surface (Sandbox only)', params: { woundSurface: 'cut', scene: 'pad' }, build: '0.425' },
   { id: 'stellateTip', label: 'Stellate wound with tip-stitch grading', params: { woundShape: 'stellate' }, build: '0.424' },
   { id: 'endToSide', label: 'End-to-side anastomosis (heel and toe, recipient clamps, patency)', params: { endToSide: '1', environment: 'microsurgery' }, build: '0.436–0.445' },
+  { id: 'lockThread', label: 'Locked running stitch: thread drawn through each lock loop (Sandbox)', params: { lockThread: '1' }, build: '0.450' },
 ];
 
 export interface FeatureRating {

@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.450 — Locked running stitch: thread through the loop (preview)
+
+With `?lockThread=1`, when a running stitch is locked (needle passed through the loop at the last exit), the thread is pinned through that loop on its way to the next bite, so it is drawn passing through it. Off by default; illustrative.
+
 ## Build 0.449 — End-to-side opening wall closed
 
 The floor could still be seen through the bottom of the end-to-side opening, between the vessel's outer wall and its lumen. The cut wall around the opening is now a solid face, and the recipient's lumen is drawn from both sides.

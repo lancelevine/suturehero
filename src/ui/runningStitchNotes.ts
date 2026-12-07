@@ -5,6 +5,7 @@ import { assessTieOff, describeTieOff } from '../gameplay/runningTieOff';
 import { LockMarks } from '../scene/LockMarks';
 import { SCENE_MM_PER_UNIT } from '../setup/sceneScale';
 import type { SutureModel } from '../suture/SutureModel';
+import { lockThreadRequested } from '../suture/FreeThreadGuide';
 
 /** Running stitch wiring (moved out of main.ts, 2026-11-28): lock detection and loops drawn at the
  * locked exits (gameplay/runningLock.ts), and the tie-off graded from the loop slack captured when
@@ -12,6 +13,7 @@ import type { SutureModel } from '../suture/SutureModel';
  * loop slack the lock note recorded on the previous frame. */
 export function mountRunningStitch(scene: THREE.Scene, session: PracticeSession, needle: SutureModel) {
   const locks = new RunningLockTracker();
+  const lockThread = lockThreadRequested();
   const marks = new LockMarks();
   scene.add(marks.root);
   let lineLoops: number[] = [];
@@ -34,13 +36,16 @@ export function mountRunningStitch(scene: THREE.Scene, session: PracticeSession,
   };
 
   const lockNote = () => {
-    if (!relevant()) { marks.update([]); return ''; }
+    if (!relevant()) { marks.update([]); if (lockThread) session.freeThread.lockedExits = []; return ''; }
     const passes = session.freePass.passes.filter((p) => p.exit && p.order !== undefined);
     locks.keepOnly(passes.map((p) => p.order!));
     const threaded = session.freePass.threadedPasses().length;
     const newest = passes.at(-1);
     locks.update(newest ? { order: newest.order!, exit: newest.exit! } : null, threaded, needle.getTipPose().position, session.freePass.inTissue);
-    marks.update(passes.filter((p) => locks.locked.has(p.order!)).map((p) => p.exit!));
+    const lockedExits = passes.filter((p) => locks.locked.has(p.order!)).map((p) => p.exit!);
+    marks.update(lockedExits);
+    // `?lockThread=1`: the thread is pinned through each drawn loop (suture/FreeThreadGuide.ts lockedExits).
+    if (lockThread) session.freeThread.lockedExits = lockedExits;
     const chain = passes.slice(-Math.min(passes.length, threaded));
     if (chain.length < 2) {
       if (!session.freeKnot.active) lineLoops = [];

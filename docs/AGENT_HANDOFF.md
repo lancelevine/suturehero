@@ -78,6 +78,11 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-07 — Claude — Build 0.450: thread through lock loops (switch)
+
+- `suture/FreeThreadGuide.ts`: `lockedExits` + `LOCK_LOOP_LIFT`; for a locked older pass the loose span gets a pin just above its exit (through the drawn loop). `lockThreadRequested` (`?lockThread=1`, off by default). Wired in `ui/runningStitchNotes.ts`; feedback-panel entry. Test in FreeThreadGuide.test; tsc.
+- Not yet checked in the browser with a real locked running stitch (hard to script); Lance to try: Sandbox, `?lockThread=1`, running stitch, pass the needle through the last loop before each bite.
+
 ### 2026-12-07 — Claude — Daily summary
 
 - Done today: end-to-side anastomosis first pass (0.436–0.449: scene, grading, clamps, bites, patency flow, opening fixes after Lance's two reports); buried-bite tears in the wall (0.447); feedback-panel entry (0.446); animation-loop split into 15 small tested modules (main.ts 674 → 640).
