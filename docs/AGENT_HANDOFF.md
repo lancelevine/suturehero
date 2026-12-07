@@ -77,6 +77,10 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-07 — Claude — Split: knot controls
+
+- New `ui/knotControls.ts` (+ dom test): knot action button, grip settings and knot notes from the loop. Behaviour unchanged (no build bump); main.ts 649 → 644, limit lowered. tsc (last), fileSize pass.
+
 ### 2026-12-07 — Claude — Split: guided pass and forceps buttons
 
 - New `ui/guidedButtons.ts` (+ dom test): labels and enabled state of Begin pass / Position forceps, from four scattered loop lines. Behaviour unchanged (no build bump); main.ts 652 → 649, limit lowered. tsc (last), fileSize pass. 0.448/0.449 deploys succeeded.
