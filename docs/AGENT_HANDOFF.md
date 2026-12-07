@@ -77,6 +77,10 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-07 — Claude — Split: epidermal guide visibility
+
+- `scene/EpidermalAlignmentGuide.ts` `show(visible, alignment)` (+ test) replaces two loop lines. Behaviour unchanged (no build bump); main.ts 642 → 641, limit lowered. check-sandbox passed on the cut-stitch change. tsc (last), fileSize pass.
+
 ### 2026-12-07 — Claude — Split: cut-out-stitch button
 
 - New `ui/cutStitchButton.ts` `mountCutStitchButton` (+ dom test): the Sandbox "Cut out last stitch" button's setup and visibility from `main.ts`. Same text and placement (no build bump); main.ts 644 → 642, limit lowered. tsc, fileSize pass; check-sandbox run after commit.
