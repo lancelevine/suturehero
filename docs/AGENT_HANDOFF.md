@@ -11,6 +11,8 @@ entry when finishing.
 - **Complex wounds (Lance, 2026-12-06):** stellate, jagged and curved first (flaps later); jagged edges interlock like a real tear, so matching them counts; randomly generated wounds (seeded) are the default, with hand-designed cases also supported; ~6 cm to start, bigger later. Built on the measured skin field; approach: wounds as data (cut polylines), real cuts in the pad, each stitch uses the local frame of its nearest edge pair.
 - **Questions for Lance:**
   1. (2026-12-02) Should bone physically stop the needle? (Lance 2026-12-05: bone/tendon contact is NOT scored; stays a warning.)
+  2. (2026-12-07) Vessel size mismatch, spatulation: how should it be offered and scored? Proposal: a "Spatulate small end" step (cut length ≈ 1–1.5× the small diameter) that widens the small end's opening to match the large end, scored on whether it was done when the ratio is below ~0.75. Also: is 0.7× a sensible default mismatch?
+  3. (2026-12-07) Make the single cut surface (`woundSurface=cut`, 0.425) the default? Needs the parked guided pass on any cut.
 - **Decisions (Lance, 2026-12-01, second set):** study exports keep dates only (done, 0.356); microscope tremor shown at 4× (done, 0.356); the 20-pass endurance run is enough (no longer wound); 3 throws stays the secure-knot rule for every material ("3 is good if done perfectly"); rig-guide gaps deferred; Lance works through the hardware checklist when he can.
 - **Decisions (Lance, 2026-12-01):** (1) five-domain scorecard: yes, to build — Bite placement (biteConsistency, biteDepth, biteShape, deadSpace, siteTargets, planVsActual, stitchOrder, stitchDensity), Knot quality (stitchOutcome, airKnot, unevenPull, knotPlacement, pullDirection, wrapPlacement, tailLength), Tissue handling (crushScore, edgePresentation, rotationScore, sawingPulls, cutThrough, driverGrip, threadCrimp), Closure result (gapScan, stepOff, edgeShear, healingOutlook), Efficiency (motion metrics, firstPassRate, needleHandling, tipCollisions, knotTimer); each shows its worst finding first and a bronze/silver/gold tier from the existing skill tiers, without changing the metrics; (2) vessel layer shares 30/60/10 and messages: approved;
   (3) `happy-dom` dev dependency: yes (added, pinned 20.14.6; DOM tests are `*.dom.test.ts`); (4) `check-guided-calibration` out of
@@ -74,6 +76,11 @@ entry when finishing.
      stereo with them. Needs real-camera testing by Lance.
 
 ## Log
+
+### 2026-12-07 — Claude — daily summary
+- Shipped today (0.414–0.431): stellate mesh fixes and filler; unified wound model default; wound recorded in exports; hand-designed cases; Acland clamp rebuild; View tools menu; vessel ink line (off by default); limb-closure finding and stellate tip-stitch grading; `woundSurface=cut` preview; buried dermal stitch + multi-layer placement (`buriedStitch=1`); vessel size mismatch steps 1–3 (`vesselMismatch=1`); microsurgery notes moved out of main.ts. All deploys green after the check-layout fix.
+- Step back: (1) Slowdowns: quick successive pushes cancel each other's deploys (fine, last one deploys); a failed deploy (0.422) came from a check clicking a button that the new menu hid; the fix was a shared init script, so new UI that hides controls must update checks in the same commit. (2) Simpler: several features are behind switches awaiting Lance's verdict (buried stitch, mismatch, cut surface, dog-ears, suture memory); a single "Preview features" page listing the switches would make them easier to try. (3) Right problem: the hand-scene real-camera test is the highest-value next input from Lance.
+- Lance to try: `?buriedStitch=1`, `?environment=microsurgery&vesselMismatch=1`, `?woundShape=stellate` (tip stitch), `?scene=pad&woundSurface=cut`.
 
 ### 2026-12-07 — Claude — build 0.431: mismatch bite geometry per end
 - `gameplay/vesselBite.ts` `vesselBite(..., wallAt)`: each side in its own wall thickness (default unchanged). `ui/vesselAnastomosis.ts` passes `endProfile` walls when `vesselMismatch=1`. Test added; tsc, vesselBite and ui tests, METRICS regenerated. Left for mismatch: spatulation; closed-join shape and dilation per end.
