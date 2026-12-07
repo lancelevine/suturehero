@@ -77,6 +77,10 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-07 — Claude — Split: right-hand tool name
+
+- New `ui/toolNames.ts` `rightToolName` (+ test), replacing an inline chain in the animation loop. Behaviour unchanged (no build bump). tsc, fileSize pass.
+
 ### 2026-12-07 — Claude — Split: scissors buttons out of the animation loop
 
 - New `ui/scissorsButtons.ts` (+ dom test). Behaviour unchanged (no build bump); main.ts 660 → 658, limit lowered. tsc and fileSize pass.
