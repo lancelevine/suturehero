@@ -1,5 +1,5 @@
 import { endToSideRequested } from '../tissue/endToSide';
-import { describeEndToSide, edgeAngle, gradeEndToSide } from '../gameplay/endToSideStitches';
+import { describeEndToSide, donorAngle, edgeAngle, gradeEndToSide } from '../gameplay/endToSideStitches';
 import { endProfile, vesselMismatchRequested } from '../gameplay/vesselMismatch';
 import type * as THREE from 'three';
 import type { MicroTargetProfile } from '../environments/MicroTargets';
@@ -115,7 +115,9 @@ export function mountVesselAnastomosis(deps: VesselAnastomosisDeps) {
     const endToSide = endToSideRequested();
     if (endToSide) edgeAngles.push(edgeAngle(session.pass.entry.x > session.pass.exit.x ? session.pass.entry : session.pass.exit, profile));
     patency.saveStitch();
-    if (patency.backWalled.at(-1)) backWallMarks.add(frame.angle, profile);
+    // End-to-side: the vessel does not turn, so the mark goes at the stitch's donor-side place.
+    const donorPoint = session.pass.entry.x < session.pass.exit.x ? session.pass.entry : session.pass.exit;
+    if (patency.backWalled.at(-1)) backWallMarks.add(endToSide ? donorAngle(donorPoint, profile.centerY) : frame.angle, profile);
     patencyFlow.clear();
     session.saveVesselStitch();
     deps.resetCourseTools();

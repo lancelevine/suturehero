@@ -77,6 +77,11 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-07 — Claude — Build 0.442: end-to-side back-wall marks
+
+- `gameplay/endToSideStitches.ts` `donorAngle`; `ui/vesselAnastomosis.ts` marks back-walled stitches at the donor-side point's angle in end-to-side. Tests: endToSideStitches, vesselAnastomosis dom, tsc, METRICS regenerated. 0.441 deploy succeeded.
+- Remaining end-to-side: bite grading as end-to-end; no flow drawing; recipient clamps.
+
 ### 2026-12-07 — Claude — Build 0.441: end-to-side patency fix + self-review 0.436–0.440
 
 - Self-review of the end-to-side batch (inline). Found and fixed: the patency test used vessel-turn angles, all 0 in end-to-side, so it reported false leaks; it now uses edge angles (`ui/vesselAnastomosis.ts`), and the dom test covers end-to-side.

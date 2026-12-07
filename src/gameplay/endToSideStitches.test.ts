@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { describeEndToSide, edgeAngle, gradeEndToSide } from './endToSideStitches';
+import { describeEndToSide, donorAngle, edgeAngle, gradeEndToSide } from './endToSideStitches';
 import { heelAndToe } from '../tissue/endToSide';
 
 const donor = { outerRadius: 0.4, innerRadius: 0.32, centerY: 0.01, gap: 0.3 };
@@ -10,6 +10,10 @@ describe('end-to-side stitches', () => {
     expect(edgeAngle(toe, donor)).toBeCloseTo(0);
     expect(Math.abs(edgeAngle(heel, donor))).toBeCloseTo(Math.PI);
     expect(edgeAngle({ y: donor.centerY + donor.outerRadius, z: 0 }, donor)).toBeCloseTo(Math.PI / 2);
+  });
+  it('places donor points in the vessel frame convention', () => {
+    expect(donorAngle({ y: 1.01, z: 0 }, 0.01)).toBeCloseTo(0);
+    expect(donorAngle({ y: 0.01, z: -1 }, 0.01)).toBeCloseTo(Math.PI / 2);
   });
   it('rewards heel and toe first and even sides', () => {
     const grade = gradeEndToSide([Math.PI, 0, Math.PI / 2, -Math.PI / 2])!;

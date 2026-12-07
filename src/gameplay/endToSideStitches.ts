@@ -17,6 +17,11 @@ export function edgeAngle(point: { y: number; z: number }, donor: DonorProfile) 
   return Math.atan2((point.y - donor.centerY) / donor.outerRadius, point.z / (donor.outerRadius * ARTERIOTOMY_LENGTH));
 }
 
+/** Angle of a donor-side point about the donor's axis, in the vessel frame's convention (scene/PatencyFlow.ts surfacePoint). */
+export function donorAngle(point: { y: number; z: number }, centerY: number) {
+  return Math.atan2(-point.z, point.y - centerY);
+}
+
 const nearAngle = (a: number, target: number) => Math.abs(Math.atan2(Math.sin(a - target), Math.cos(a - target))) <= CORNER_REACH;
 
 export interface EndToSideGrade {
