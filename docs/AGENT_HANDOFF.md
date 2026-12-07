@@ -58,7 +58,7 @@ entry when finishing.
   - The Demo fails below about 20 fps (a wrap is lost at 15 fps), on every engine.
 - **Lance's decisions (2026-11-28):** see the log entry of that date (build order, forehand = right-to-left, landmark as a separate centred exercise, body-site sliders with presets that look like the body part, vessel count by circumference + spacing, phone camera below the scene).
 - **Next up (proposed, not started):**
-  0. Complex wounds follow-ups (Lance 2026-12-07): rebuild the skin round the stellate centre as a circular grid (removes the spiky triangles); guided exercise along generated wounds; stellate corner (tip) stitch scoring; complex-wound results in the scorecard; replace the straight wound's two-block pad with the single cut surface (removes the brown seam past its ends); flaps.
+  0. Complex wounds follow-ups (Lance 2026-12-07): rebuild the skin round the stellate centre as a circular grid (probably not needed after build 0.415's push cap; check by eye); guided exercise along generated wounds (parked by Lance 2026-12-07); stellate corner (tip) stitch scoring; complex-wound results in the scorecard; replace the straight wound's two-block pad with the single cut surface (removes the brown seam past its ends); flaps.
   1. Split the 2026-11-28 feature wiring back out of `src/main.ts` (ghost replay, patency test,
      exercises, notes) into mount functions in their modules.
   2. Larger roadmap items left: thread loop topology (locks drawn through loops), buried and
@@ -74,6 +74,11 @@ entry when finishing.
      stereo with them. Needs real-camera testing by Lance.
 
 ## Log
+
+### 2026-12-07 — Claude — build 0.415: no spiky triangles at a stellate centre
+- Lance parked the guided pass on generated wounds (task E) for now. Started task D (stellate-centre remesh). Cause of the spikes: each skin point's push was summed over every limb within reach, so near a centre with 4–8 limbs it reached several gapes (edges up to ~7 mm). `cutSkinMesh.ts` now caps the summed push at the largest single limb's push; longest edge 0.25 → 0.11 units (stellate 4). With this the circular-grid remesh no longer looks needed; left on the list in case Lance still sees artefacts.
+- Test: `cutSkinMesh.test.ts` "keeps skin triangles near a stellate centre short" (stellate 4/9, edges < 0.15). Wireframe render checked.
+- Lance to check: stellate wound by eye.
 
 ### 2026-12-07 — Claude — build 0.414: no folded skin (dark specks) at generated wounds
 - Lance saw dark specks near the stellate wound: back faces of turned-over skin triangles. `cutSkinMesh.ts`: skip triangles flipped at rest, triangles with every corner on the cut (slivers), and triangles straddling a cut; on-cut copies push along the cut normal (radially at a stellate centre); new `unfold()` pulls folded corners back toward rest (cut points only in later rounds; a stop bug where all-cut folds ended the loop early was fixed).

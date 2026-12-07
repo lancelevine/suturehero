@@ -74,4 +74,21 @@ describe('cutSkinMesh', () => {
       }
     }
   });
+  it('keeps skin triangles near a stellate centre short (no spiky fans where the flaps retract)', () => {
+    // Before capping the summed limb pushes, edges reached 0.25 units (~7 mm, 8 grid steps) on stellate 4.
+    for (const seed of [4, 9]) {
+      const { skin } = buildCutSkin({ halfWidth: 1.2, halfLength: 1.6, limbs: layoutLimbs(generateWound('stellate', seed), 27) as [number, number][][], surfaceY: () => 0.4, depth: 0.2, layers, gapeShape: gapeShapeFor('stellate'), closureAt: () => 0 });
+      const p = skin.positions;
+      const ix = skin.indices;
+      let longest = 0;
+      for (let t = 0; t < ix.length; t += 3) {
+        for (let k = 0; k < 3; k++) {
+          const a = ix[t + k];
+          const b = ix[t + ((k + 1) % 3)];
+          longest = Math.max(longest, Math.hypot(p[a * 3] - p[b * 3], p[a * 3 + 2] - p[b * 3 + 2]));
+        }
+      }
+      expect(longest, `stellate ${seed}`).toBeLessThan(0.15);
+    }
+  });
 });

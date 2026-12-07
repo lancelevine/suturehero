@@ -191,6 +191,9 @@ export function buildCutSkin(options: CutSkinOptions): CutSkinGeometry {
     const point = base[gridIndex];
     let x = point.x;
     let z = point.z;
+    let moveX = 0;
+    let moveZ = 0;
+    let largestPush = 0;
     // Every limb within reach pushes the skin away from itself, and the pushes add up: continuous across the skin
     // (no jump where the nearest limb changes), and between two stellate limbs the flap retracts from the centre.
     limbs.forEach((points, limb) => {
@@ -220,9 +223,16 @@ export function buildCutSkin(options: CutSkinOptions): CutSkinGeometry {
       const falloff = 1 - near.distance / GAPE_FALLOFF;
       const closure = options.closureAt ? Math.min(1, Math.max(0, options.closureAt(near.px, near.pz))) : 0;
       const push = (options.gapeShape ? CUT_GAPE_HALF * options.gapeShape(near.along) : gapeAt(near.along)) * (1 - closure) * falloff * falloff;
-      x += (dirX / length) * push;
-      z += (dirZ / length) * push;
+      moveX += (dirX / length) * push;
+      moveZ += (dirZ / length) * push;
+      largestPush = Math.max(largestPush, push);
     });
+    // Near a stellate centre many limbs push at once; their sum is capped at the largest single push so the flaps
+    // retract smoothly instead of piling up into long, spiky triangles.
+    const moved = Math.hypot(moveX, moveZ);
+    const scale = moved > largestPush ? largestPush / moved : 1;
+    x += moveX * scale;
+    z += moveZ * scale;
     const index = positions.length / 3;
     rest.push(point.x, point.z);
     onCutVertex.push(point.onCut);

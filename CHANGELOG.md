@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.415 — Smoother flaps round a stellate centre
+
+- The skin flaps round a stellate centre now pull back as smooth shapes instead of fans of long, spiky triangles. Each limb still pushes the skin away, but where several limbs push at once the combined pull is capped at the strongest single one. The centre still opens wider than the limb tips. Illustrative, not measured.
+
 ## Build 0.414 — No dark specks around generated wounds
 
 - Small dark patches next to generated wounds (most visible around a stellate centre) were skin triangles turned upside down where pushes from two nearby limbs met. Turned-over triangles are now left out or pulled back flat, and points on a cut are pushed straight away from it. Synthetic test: no folded skin bigger than a sliver on stellate, jagged and curved wounds, open or closed.
