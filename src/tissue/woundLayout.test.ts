@@ -47,3 +47,13 @@ describe('woundLayout', () => {
     expect(woundLayoutRequested('?woundShape=random&woundSeed=4')).toEqual(generateWound('jagged', 4));
   });
 });
+
+describe('woundRecord', () => {
+  it('names the wound a session used, for results and exports', async () => {
+    const { woundRecord, woundRecordLabel } = await import('./woundLayout');
+    expect(woundRecord('')).toEqual({ kind: 'straight', seed: null, model: 'simple' });
+    const record = woundRecord('?woundShape=stellate&woundSeed=4&woundModel=chart');
+    expect(record).toEqual({ kind: 'stellate', seed: 4, model: 'chart' });
+    expect(woundRecordLabel(record)).toBe('stellate seed 4 (chart)');
+  });
+});

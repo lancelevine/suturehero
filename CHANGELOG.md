@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.413 — Results record which wound was used
+
+- Saved Sandbox sessions, the sessions CSV (new last column `wound`) and the Sandbox JSON export now say which wound the session used: straight, or the generated kind and seed and whether the unified wound model was on. Scores from different wounds can then be kept apart.
+
 ## Build 0.412 — Scores measured along the generated cut (`woundModel=chart`)
 
 - With the unified wound model on, the Sandbox summary and scorecard, skill report, landmark, unequal-edge, plan and endurance notes measure each pass across and along its own cut (wound coordinates), so squareness, spacing and positions mean the same on a curved or stellate wound as on the straight one. Unchanged without the switch.

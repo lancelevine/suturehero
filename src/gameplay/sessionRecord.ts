@@ -102,10 +102,11 @@ export function stitchesCsv(stitches: readonly ExportStitch[], trainee: string, 
 }
 
 /** A saved session's summary with who practised and for how long. */
-export type SavedSession = SandboxSummary & { trainee?: string; durationSeconds?: number };
+/** `wound`: which wound the session used (tissue/woundLayout.ts `woundRecordLabel`), so results compare like with like. */
+export type SavedSession = SandboxSummary & { trainee?: string; durationSeconds?: number; wound?: string };
 
 /** One row per saved session (progress over time). */
 export function sessionsCsv(history: readonly SavedSession[]): string {
-  const header = ['saved_at', 'trainee', 'duration_seconds', 'passes', 'tears', 'cut_throughs', 'mean_bite_mm', 'worst_entry_exit_difference_mm', 'mean_depth_mm', 'mean_entry_angle_deg', 'crossing_share', 'stitches', 'secure_knots', 'spacing_mm'];
-  return toCsv(header, history.map((s) => [s.at, s.trainee, s.durationSeconds, s.passes, s.tears, s.cutThroughs, s.meanBiteMm, s.worstAsymmetryMm, s.meanDepthMm, s.meanEntryAngleDeg, s.crossingShare, s.stitches, s.secureKnots, s.spacingMm.map((g) => g.toFixed(1)).join(' ')]));
+  const header = ['saved_at', 'trainee', 'duration_seconds', 'passes', 'tears', 'cut_throughs', 'mean_bite_mm', 'worst_entry_exit_difference_mm', 'mean_depth_mm', 'mean_entry_angle_deg', 'crossing_share', 'stitches', 'secure_knots', 'spacing_mm', 'wound'];
+  return toCsv(header, history.map((s) => [s.at, s.trainee, s.durationSeconds, s.passes, s.tears, s.cutThroughs, s.meanBiteMm, s.worstAsymmetryMm, s.meanDepthMm, s.meanEntryAngleDeg, s.crossingShare, s.stitches, s.secureKnots, s.spacingMm.map((g) => g.toFixed(1)).join(' '), s.wound ?? '']));
 }

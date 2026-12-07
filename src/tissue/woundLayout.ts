@@ -167,3 +167,20 @@ export function woundLayoutRequested(search: string, randomSeed: () => number = 
   if (kind !== 'stellate' && kind !== 'jagged' && kind !== 'curved') return null;
   return generateWound(kind, seed);
 }
+
+/**
+ * The wound a session used, for results and exports (Lance 2026-12-07: training and research; scores only compare
+ * like with like). `model` is the wound model switch (`woundModel=chart`: unified model; otherwise the simple one).
+ */
+export interface WoundRecord { kind: WoundKind | 'straight'; seed: number | null; model: 'chart' | 'simple' }
+
+export function woundRecord(search: string, randomSeed: () => number = pageRandomSeed): WoundRecord {
+  const layout = woundLayoutRequested(search, randomSeed);
+  const model = new URLSearchParams(search).get('woundModel') === 'chart' ? 'chart' : 'simple';
+  return layout ? { kind: layout.kind, seed: layout.seed, model } : { kind: 'straight', seed: null, model };
+}
+
+/** Short text for a CSV column, e.g. "stellate seed 4 (chart)" or "straight". */
+export function woundRecordLabel(record: WoundRecord) {
+  return record.kind === 'straight' ? 'straight' : `${record.kind} seed ${record.seed} (${record.model})`;
+}

@@ -75,6 +75,10 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-07 — Claude — build 0.413: wound recorded with results
+- `woundRecord(search)` / `woundRecordLabel` in `woundLayout.ts` (+test); `SavedSession.wound`, sessions CSV column `wound` (last), Sandbox JSON `wound` (`SandboxSummaryPanel.ts`). Other exports (stitches CSV, study export, motion metrics) do not carry it yet.
+- Checks: full vitest (1225).
+
 ### 2026-12-07 — Claude — build 0.412: scoring in wound coordinates (step 2 start)
 - `src/tissue/woundPasses.ts` (+test): `passesInWound(chart, passes)` maps entry/exit to (u, v) on the limb under the pass's middle. `PracticeSession.scoredPasses/scoredTorn`; used by the Sandbox summary panel, skill report, landmark/unequal/plan/endurance notes (main.ts, skillChecks.ts). Drawing still uses world positions.
 - Left on world positions (straight-wound exercises, fine there): dog-ear, purse-string, corner, running-lock, targeting drill; results export keeps world positions.

@@ -32,6 +32,7 @@ import { describeBiteConsistency } from '../gameplay/biteConsistency';
 import { describeStitchOrder } from '../gameplay/stitchOrder';
 import { appendProgress, checkTargets, describeSpacing, describeTrend, loadProgress, loadTargets, saveTargets, summarizeSandbox, type SandboxStitchInfo, type SandboxSummary, type SandboxTargets } from '../gameplay/sandboxSummary';
 import type { FreePassRecord } from '../tissue/FreeNeedlePass';
+import { woundRecord, woundRecordLabel } from '../tissue/woundLayout';
 import { sessionsCsv, stitchesCsv, type ExportStitch, type SavedSession } from '../gameplay/sessionRecord';
 import { bindTraineeInput, downloadText, exportFileName } from './traineeExport';
 
@@ -117,7 +118,7 @@ export function mountSandboxSummaryPanel(host: HTMLElement, source: SandboxSourc
   const fileName = (kind: string, extension: string) => exportFileName(kind, trainee(), extension);
   const download = downloadText;
   const current = (): SandboxSummary => summarizeSandbox(source.passes(), source.torn(), source.stitches());
-  const saved = (): SavedSession => ({ ...current(), trainee: trainee() || undefined, durationSeconds: Math.round(source.sessionSeconds()) });
+  const saved = (): SavedSession => ({ ...current(), trainee: trainee() || undefined, durationSeconds: Math.round(source.sessionSeconds()), wound: woundRecordLabel(woundRecord(location.search)) });
   // 5-minute warm-up drill and daily log (src/gameplay/warmupLog.ts): counts the passes made during it.
   const warmupButton = panel.querySelector<HTMLButtonElement>('[data-action="warmup"]')!;
   const warmupStatus = panel.querySelector<HTMLElement>('.sandbox-warmup-status')!;
@@ -172,7 +173,7 @@ export function mountSandboxSummaryPanel(host: HTMLElement, source: SandboxSourc
         renderGallery();
       });
     } else if (action === 'export') {
-      const data = { build: source.build(), trainee: trainee() || null, sessionSeconds: Math.round(source.sessionSeconds()), summary: current(), targets, targetResults: checkTargets(current(), siteTunedTargets(targets, PRACTICE_SETUP.skin.site?.id)), passes: source.passes(), torn: source.torn(), stitches: source.stitches(), stitchRecords: source.stitchRecords(), progress: loadProgress(storage), skills: source.skillReport?.() ?? null };
+      const data = { build: source.build(), trainee: trainee() || null, wound: woundRecord(location.search), sessionSeconds: Math.round(source.sessionSeconds()), summary: current(), targets, targetResults: checkTargets(current(), siteTunedTargets(targets, PRACTICE_SETUP.skin.site?.id)), passes: source.passes(), torn: source.torn(), stitches: source.stitches(), stitchRecords: source.stitchRecords(), progress: loadProgress(storage), skills: source.skillReport?.() ?? null };
       download(JSON.stringify(data, null, 2), 'application/json', fileName('session', 'json'));
     } else if (action === 'stitches-csv') {
       download(stitchesCsv(source.stitchRecords(), trainee(), source.build()), 'text/csv', fileName('stitches', 'csv'));

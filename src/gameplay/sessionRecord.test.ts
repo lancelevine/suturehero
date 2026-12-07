@@ -48,8 +48,8 @@ it('writes one CSV row per stitch with the knot and timing', () => {
 
 it('writes one CSV row per saved session', () => {
   const summary: SandboxSummary = { at: '2026-11-23T09:05:00.000Z', passes: 3, tears: 1, cutThroughs: 0, meanBiteMm: 5.25, worstAsymmetryMm: 1.5, meanDepthMm: 3, meanEntryAngleDeg: 82, crossingShare: 1, stitches: 2, secureKnots: 2, spacingMm: [6.04] };
-  const rows = sessionsCsv([{ ...summary, trainee: 'R1', durationSeconds: 300 }, summary]).trim().split('\r\n');
+  const rows = sessionsCsv([{ ...summary, trainee: 'R1', durationSeconds: 300, wound: 'stellate seed 4 (chart)' }, summary]).trim().split('\r\n');
   expect(rows).toHaveLength(3);
-  expect(rows[1]).toBe('2026-11-23T09:05:00.000Z,R1,300,3,1,0,5.25,1.5,3,82,1,2,2,6.0');
+  expect(rows[1]).toBe('2026-11-23T09:05:00.000Z,R1,300,3,1,0,5.25,1.5,3,82,1,2,2,6.0,stellate seed 4 (chart)');
   expect(rows[2].split(',').slice(1, 3)).toEqual(['', '']);
 });
