@@ -58,6 +58,7 @@ entry when finishing.
   - The Demo fails below about 20 fps (a wrap is lost at 15 fps), on every engine.
 - **Lance's decisions (2026-11-28):** see the log entry of that date (build order, forehand = right-to-left, landmark as a separate centred exercise, body-site sliders with presets that look like the body part, vessel count by circumference + spacing, phone camera below the scene).
 - **Next up (proposed, not started):**
+  0. Complex wounds follow-ups (Lance 2026-12-07): rebuild the skin round the stellate centre as a circular grid (removes the spiky triangles); guided exercise along generated wounds; stellate corner (tip) stitch scoring; complex-wound results in the scorecard; replace the straight wound's two-block pad with the single cut surface (removes the brown seam past its ends); flaps.
   1. Split the 2026-11-28 feature wiring back out of `src/main.ts` (ghost replay, patency test,
      exercises, notes) into mount functions in their modules.
   2. Larger roadmap items left: thread loop topology (locks drawn through loops), buried and
