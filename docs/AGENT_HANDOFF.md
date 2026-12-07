@@ -77,6 +77,10 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-07 — Claude — Split: cross-section panel
+
+- New `ui/crossSectionPanel.ts` `mountCrossSectionPanel` (+ dom test): setup and per-frame show/draw moved from `main.ts`. Behaviour unchanged (no build bump); main.ts 658 → 653, limit lowered. tsc, fileSize pass.
+
 ### 2026-12-07 — Claude — Split: right-hand tool name
 
 - New `ui/toolNames.ts` `rightToolName` (+ test), replacing an inline chain in the animation loop. Behaviour unchanged (no build bump). tsc, fileSize pass.

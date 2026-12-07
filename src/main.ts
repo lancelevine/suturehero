@@ -27,7 +27,7 @@ import {mountCalibrationPanel} from './ui/InstrumentCalibrationPanel';
 import {instrumentCalibration} from './input/InstrumentCalibration';
 import './ui/workspace.css';
 import {EpidermalAlignmentGuide} from './scene/EpidermalAlignmentGuide';
-import {CrossSectionView} from './scene/CrossSectionView';
+import {mountCrossSectionPanel} from './ui/crossSectionPanel';
 import {CompletedStitchesView} from './scene/CompletedStitchesView';
 import {MICRO_TARGETS,microProfile,resolveMicroTarget,setClampSpread} from './environments/MicroTargets';
 import {AclandClamp} from './scene/AclandClamp';
@@ -163,10 +163,7 @@ try {
   const courseStatus=document.querySelector('#course-status')!,courseReview=document.querySelector('#course-review') as HTMLOListElement;
   // Guided course results export (src/ui/courseExport.ts).
   mountCourseScorecard(courseReview,{finished:()=>session.course.finished,stitches:()=>session.course.completed.map(r=>({review:r.review,mismatch:r.site.mismatch}))});mountCourseExport(courseReview,{active:()=>session.course.active,stitches:()=>session.course.completed.map(r=>({number:r.number,review:r.review,meta:r.meta})),build:()=>document.querySelector('.version')?.textContent??''});
-  const crossSectionPanel=document.querySelector('#cross-section') as HTMLElement;
-  const crossSectionToggle=document.querySelector('#show-cross-section') as HTMLInputElement;
-  const crossSection=new CrossSectionView(document.querySelector('#cross-section-canvas')!,document.querySelector('#cross-section-readout')!);
-  crossSectionToggle.addEventListener('change',()=>crossSectionToggle.blur());
+  const updateCrossSection=mountCrossSectionPanel();
   const showNeedleGuide=document.querySelector('#show-needle-guide') as HTMLInputElement;
   showNeedleGuide.addEventListener('change',()=>showNeedleGuide.blur());
   const resetCourseTools=()=>{input.scissorsActive=false;scissors.reset();cutFeedback='';closeUp=false;closeUpButton.setAttribute('aria-pressed','false');closeUpButton.textContent='Close-up view';view.resetCamera();};
@@ -580,9 +577,7 @@ try {
     if(session.freeKnot.active){const free=session.freeKnot;for(const key of ['long','short'] as const){if(breakMonitors[key].update(free.tension[key].demand,dt,sutureSize)){const strand=free[key];const at=Math.max(free.minimumCut(strand)+1,Math.floor(strand.count*0.6));if(free.cut(strand,at)){cutFeedback=`Suture snapped (${sutureSize.label}) · pulled too hard`;mistakeLog.add(time/1000,'suture snapped');}}}}
     fragmentsView.update(session.freeKnot.active?session.freeKnot.fragments:session.knotSlack.fragments);
     setText(frameQuery('#right-tool-name'),rightToolName(input.scissorsActive,session.environment.id==='microsurgery',leftHanded)); if(session.environment.id==='skin'){tissue.setTargets(session.pass.entry,session.pass.exit);{const tip=session.sandbox&&!session.freePass.inTissue&&grasp.holder?.kind==='needle-driver'?needle.getTipPose().position:null;tissue.setTent(tip?{x:tip.x,y:tip.y,z:tip.z+session.course.siteZ}:null);}tissue.update(session.wound,session.eversion,session.course.tissueSites,session.course.siteZ,session.tissueField);}else artery.update(session.wound,session.eversion);
-    setHidden(crossSectionToggle.parentElement!,session.environment.id!=='skin');
-    setHidden(crossSectionPanel,session.environment.id!=='skin'||!crossSectionToggle.checked);
-    if(!crossSectionPanel.hidden)crossSection.update(session.tissueField,session.course.siteZ,session.pass,session.eversion);
+    updateCrossSection(session.environment.id==='skin',()=>[session.tissueField,session.course.siteZ,session.pass,session.eversion]);
     epidermalGuide.root.visible=session.environment.id==='skin'&&session.pass.phase==='passing'&&session.oppositeEdgeRequired;
     if(epidermalGuide.root.visible){const a=session.epidermalAlignment;epidermalGuide.update(a.left,a.right,session.oppositeEdgeReady);}
     setHidden((frameQuery('#guided-technique-field') as HTMLElement),session.freeKnot.active);
