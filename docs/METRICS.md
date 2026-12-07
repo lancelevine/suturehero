@@ -837,7 +837,7 @@ Tuning values (illustrative):
 
 Source: `src/gameplay/vesselBite.ts`
 
-Microsurgical bite geometry (roadmap, 2026-11-28): each vessel bite should sit about twice the wall thickness from the cut edge, equal on both sides. Distances in scene units from the entry and exit points of each saved vessel stitch. Approximate.
+Microsurgical bite geometry (roadmap, 2026-11-28): each vessel bite should sit about twice the wall thickness from the cut edge, equal on both sides. Distances in scene units from the entry and exit points of each saved vessel stitch. With a size mismatch each side is measured in its own end's wall thickness, so the large end takes the longer bite. Approximate.
 
 Tuning values (illustrative):
 

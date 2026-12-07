@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.431 — Size-mismatch bites measured per end
+
+- `?vesselMismatch=1`: each side of a vessel bite is measured in its own end's wall thickness, so "about 2× the wall, both sides equal" means a longer bite on the large end and a shorter one on the small end.
+
 ## Build 0.430 — Vessel size mismatch (preview switch)
 
 - `?vesselMismatch=1` in microsurgery: the right vessel end is 0.7× the left (same axis), and each bite is checked against the wall of the end it is on (layers and back-wall catch). Illustrative sizes; bite-spacing grading per side comes next.

@@ -1,3 +1,4 @@
+import { endProfile, vesselMismatchRequested } from '../gameplay/vesselMismatch';
 import type * as THREE from 'three';
 import type { MicroTargetProfile } from '../environments/MicroTargets';
 import { flipBlocker, FLIP_WARNING_SECONDS } from '../gameplay/flipCheck';
@@ -92,7 +93,10 @@ export function mountVesselAnastomosis(deps: VesselAnastomosisDeps) {
     stitchesView.root.updateWorldMatrix(true, false);
     stitchesView.root.children.at(-1)?.applyMatrix4(stitchesView.root.matrixWorld.clone().invert());
     const profile = deps.profile();
-    bites.push(vesselBite(session.pass.entry.x, session.pass.exit.x, profile.gap, profile.outerRadius - profile.innerRadius));
+    // Vessel size mismatch (gameplay/vesselMismatch.ts): each side in its own end's wall thickness.
+    const mismatch = vesselMismatchRequested();
+    const wallAt = (x: number) => { const end = endProfile(profile, x, mismatch); return end.outerRadius - end.innerRadius; };
+    bites.push(vesselBite(session.pass.entry.x, session.pass.exit.x, profile.gap, profile.outerRadius - profile.innerRadius, wallAt));
     const free = session.freeKnot.active;
     const point = knotPoint((free ? session.freeKnot.long : session.knotSlack.long).points, (free ? session.freeKnot.short : session.knotSlack.short).points);
     if (point) knotSides.push(vesselKnotSide(point, profile));
