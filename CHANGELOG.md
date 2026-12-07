@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.420 — Realistic double Acland clamp
+
+- The microsurgery clamp now looks like a real double approximator: on each vessel end a green spring clip with a body at the back and two tapered jaws over and under the vessel, both on a steel bar with flattened ends. Placement and spacing are unchanged; proportions are illustrative.
+
 ## Build 0.419 — Hand-designed wound cases
 
 - Four fixed wounds for teaching and research sessions, the same for every trainee: three-limbed stellate (Y), zigzag laceration, C-shaped curve and a short straight cut. Choose one under Case → Fixed wound, or with `woundCase=<id>` in the address (`y-stellate`, `zigzag`, `c-curve`, `short-straight`). Each shows its teaching point before the first stitch, and results record the case (e.g. `case zigzag (chart)`). Shapes are illustrative, not from real patients.

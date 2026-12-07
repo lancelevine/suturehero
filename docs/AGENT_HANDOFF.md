@@ -75,6 +75,10 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-07 — Claude — build 0.420: Acland clamp after Lance's photo
+- `src/scene/AclandClamp.ts` rebuilt (same API, `clamp-head` per side): extruded tapered jaws above/below the vessel, body behind it, steel bar (`clamp-bar`) through the bodies' upper part with flattened ends (`clamp-bar-end`). Checked by screenshot (artery). Also fixed a tsc error in `caseBuilder.dom.test.ts` from 0.419 (separate commit).
+- Next: microsurgery layout overlaps Lance OK'd fixing: button column over the vessel gap, timer over the "Vessel ends" label, challenge box over the forceps tip.
+
 ### 2026-12-07 — Claude — build 0.419: hand-designed wound cases (work order step 3)
 - New `src/tissue/woundCases.ts` (+test): `WOUND_CASES` (id, title, teaching note, gape kind, corner points in mm, filled in at `LIMB_STEP_MM`), `caseLayout`. `woundLayoutRequested` uses `woundCase=<id>` before `woundShape`; `WoundLayout.caseId`, `WoundRecord.caseId`, label `case <id> (model)`. Case builder: new "Fixed wound" select (`#case-fixed-wound`, dom test). Limb note shows the case's teaching point until the first stitch (`woundExercises.ts`).
 - Checks: tissue/ui vitest, tsc; browser: each case loads with its note and no page errors; zigzag mesh checked top-down (opens along its whole length).

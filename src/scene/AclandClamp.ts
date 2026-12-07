@@ -2,17 +2,58 @@ import * as THREE from 'three';
 import type { MicroTargetProfile } from '../environments/MicroTargets';
 import { disposeChildren } from './disposeChildren';
 
-/** Green double Acland clamp on the microsurgery vessel (roadmap, 2026-11-27): one clamp across each end, joined by a bar. */
-const CLAMP_COLOR = 0x2e9d55;
+/**
+ * Green double Acland clamp (approximator) on the microsurgery vessel (roadmap, 2026-11-27; shape after Lance's
+ * photo, 2026-12-07): one spring clip across each vessel end, each a thick body at the back with two long tapered
+ * jaws reaching forward over and under the vessel, both slid onto a steel bar with flattened ends that runs
+ * parallel to the vessel behind it. Proportions are illustrative. The vessel runs along x; the jaws point to +z.
+ */
+const CLAMP_COLOR = 0x2fc25a;
+const BAR_COLOR = 0xb8bcc2;
 /** Distance from each vessel's cut end to its clamp (scene units). */
 const CLAMP_INSET = 0.55;
-const CLAMP_THICKNESS = 0.06;
-const BAR_RADIUS = 0.04;
+/** Jaw width along the vessel at the body and at the tip (scene units). */
+const JAW_WIDTH_BACK = 0.24;
+const JAW_WIDTH_TIP = 0.13;
+/** Jaw thickness (scene units). */
+const JAW_THICKNESS = 0.07;
+/** Jaw reach past the vessel's far side, and body depth behind the vessel, × the vessel's outer radius. */
+const JAW_REACH = 1.25;
+const BODY_DEPTH = 0.9;
+/** Body: wider than the jaws along the vessel, and taller (scene units). */
+const BODY_WIDTH = 0.3;
+const BODY_RISE = 0.12;
+const BAR_RADIUS = 0.028;
+/** Bar beyond each clamp body, and its flattened end (scene units). */
+const BAR_OVERHANG = 0.3;
+const BAR_END = { length: 0.06, width: 0.07, thickness: 0.02 } as const;
+
+/** A jaw's outline seen from above: wide at the body, tapering to a rounded tip. u runs along the jaw, v across. */
+function jawShape(length: number): THREE.Shape {
+  const back = JAW_WIDTH_BACK / 2;
+  const tip = JAW_WIDTH_TIP / 2;
+  const shape = new THREE.Shape();
+  shape.moveTo(0, -back);
+  shape.lineTo(length - tip, -tip);
+  shape.absarc(length - tip, 0, tip, -Math.PI / 2, Math.PI / 2, false);
+  shape.lineTo(0, back);
+  shape.lineTo(0, -back);
+  return shape;
+}
+
+/** Shape (u, v) with extrusion w → scene (z = u, x = v, y = w). */
+const SHAPE_TO_SCENE = new THREE.Matrix4().set(
+  0, 1, 0, 0,
+  0, 0, 1, 0,
+  1, 0, 0, 0,
+  0, 0, 0, 1,
+);
 
 export class AclandClamp {
   readonly root = new THREE.Group();
   private key = '';
-  private readonly material = new THREE.MeshStandardMaterial({ color: CLAMP_COLOR, roughness: 0.35, metalness: 0.2 });
+  private readonly material = new THREE.MeshStandardMaterial({ color: CLAMP_COLOR, roughness: 0.45, metalness: 0.05 });
+  private readonly barMaterial = new THREE.MeshStandardMaterial({ color: BAR_COLOR, roughness: 0.3, metalness: 0.85 });
 
   constructor() {
     this.root.name = 'acland-clamp';
@@ -24,20 +65,48 @@ export class AclandClamp {
     const key = `${profile.id}:${profile.gap}`;
     if (!visible || key === this.key) return;
     this.key = key;
-    disposeChildren(this.root, new Set([this.material]));
-    const size = profile.outerRadius * 2.3;
+    disposeChildren(this.root, new Set([this.material, this.barMaterial]));
+    const radius = profile.outerRadius;
     const x = profile.gap / 2 + CLAMP_INSET;
+    const backZ = -radius * BODY_DEPTH;
+    const jawLength = radius * (BODY_DEPTH + JAW_REACH);
+    const bodyDepth = radius * 0.9;
+    const barZ = backZ - bodyDepth / 2;
     for (const side of [-1, 1]) {
-      const head = new THREE.Mesh(new THREE.BoxGeometry(CLAMP_THICKNESS, size, size), this.material);
-      head.position.set(side * x, profile.centerY, 0);
-      head.castShadow = true;
+      const head = new THREE.Group();
       head.name = 'clamp-head';
+      head.position.set(side * x, profile.centerY, 0);
+      // Jaws resting on the top and bottom of the vessel.
+      for (const [name, y] of [['clamp-jaw-upper', radius], ['clamp-jaw-lower', -radius - JAW_THICKNESS]] as const) {
+        const geometry = new THREE.ExtrudeGeometry(jawShape(jawLength), { depth: JAW_THICKNESS, bevelEnabled: false }).applyMatrix4(SHAPE_TO_SCENE);
+        const jaw = new THREE.Mesh(geometry, this.material);
+        jaw.name = name;
+        jaw.position.set(0, y, backZ);
+        jaw.castShadow = true;
+        head.add(jaw);
+      }
+      // Body behind the vessel joining the jaws (the spring), with the bar through it.
+      const bodyHeight = 2 * (radius + JAW_THICKNESS) + BODY_RISE;
+      const body = new THREE.Mesh(new THREE.BoxGeometry(BODY_WIDTH, bodyHeight, bodyDepth), this.material);
+      body.name = 'clamp-body';
+      body.position.set(0, BODY_RISE / 2, barZ);
+      body.castShadow = true;
+      head.add(body);
       this.root.add(head);
     }
-    const bar = new THREE.Mesh(new THREE.CylinderGeometry(BAR_RADIUS, BAR_RADIUS, 2 * x, 12).rotateZ(Math.PI / 2), this.material);
-    bar.position.set(0, profile.centerY - size / 2, -size / 2);
-    bar.castShadow = true;
+    const barLength = 2 * (x + BODY_WIDTH / 2 + BAR_OVERHANG);
+    const bar = new THREE.Mesh(new THREE.CylinderGeometry(BAR_RADIUS, BAR_RADIUS, barLength, 16).rotateZ(Math.PI / 2), this.barMaterial);
     bar.name = 'clamp-bar';
+    // Through the upper part of the bodies, so it shows above the vessel as in the real clamp.
+    const barY = profile.centerY + radius + JAW_THICKNESS;
+    bar.position.set(0, barY, barZ);
+    bar.castShadow = true;
     this.root.add(bar);
+    for (const side of [-1, 1]) {
+      const end = new THREE.Mesh(new THREE.BoxGeometry(BAR_END.length, BAR_END.thickness, BAR_END.width), this.barMaterial);
+      end.name = 'clamp-bar-end';
+      end.position.set(side * (barLength / 2 + BAR_END.length / 2), barY, barZ);
+      this.root.add(end);
+    }
   }
 }
