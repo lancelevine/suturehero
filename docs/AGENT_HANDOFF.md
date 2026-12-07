@@ -75,6 +75,9 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-07 — Claude — build 0.427: buried stitch knot anchors
+- `gameplay/buriedDermal.ts` `buriedKnotAnchors`: with `buriedStitch=1` and the last two passes complete wall bites, `PracticeSession.tieFreePass` ties between the first bite's entry and the second's exit. Unchanged otherwise. Test added; tsc, buriedDermal and PracticeSession tests. Known gaps (self-review of 0.426–0.427): the thread path still uses only the last bite's tract for dermal bites; puncture marks and tear rents for wall bites are drawn at points inside the wound; multi-layer scoring not done.
+
 ### 2026-12-07 — Claude — build 0.426: buried dermal stitch behind buriedStitch=1
 - Roadmap "buried and multi-layer stitches". `tissue/FreeNeedlePass.ts`: `wallBites` switch; a tip pushed from the open gap into the wall ≥ `WALL_MIN_DEPTH` below the skin starts a pass (`entryWall`), and such a pass may exit back into the gap (`exitWall`, `crossesWound` false). Default off: no change. New `gameplay/buriedDermal.ts` (switch, grader, note) + test; set in `PracticeSession` (skin only); note `buried` in woundExercises/main.ts. Checked: tsc, FreeNeedlePass/buriedDermal/ui/PracticeSession tests, check-sandbox, page load with the switch. Not done: thread and knot handling for wall bites (knot drawn at the skin, knot not buried), multi-layer closure scoring (deep layer taking tension). Lance to try: `?scene=pad&buriedStitch=1`, Sandbox, bite from inside the wound (needs the needle low in the gap; easier with a tracked driver).
 

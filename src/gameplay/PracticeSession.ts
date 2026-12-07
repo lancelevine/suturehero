@@ -1,4 +1,4 @@
-import {buriedStitchRequested} from './buriedDermal';
+import {buriedKnotAnchors,buriedStitchRequested} from './buriedDermal';
 import {cutThroughTension} from './cutThrough';
 import {holeStrength,holesNear} from '../tissue/punctureHoles';
 import {NeedleWear} from './needleWear';
@@ -159,13 +159,16 @@ export class PracticeSession {
     if(!this.canTieFreePass||!this.grasp)return false;
     const pass=this.freePass.passes[this.freePass.passes.length-1];
     if(!pass?.exit)return false;
+    // Buried stitch (gameplay/buriedDermal.ts): the knot is tied between the two deep ends, not at the last pass's skin points.
+    const buried=this.freePass.wallBites?buriedKnotAnchors(this.freePass.passes):null;
+    const knotEntry=buried?.entry??pass.entry,knotExit=buried?.exit??pass.exit;
     this.grasp.release();this.grasp.needle.setThreadVisible(false);this.grasp.needle.root.position.set(3.1,.1,1.2);
     this.eversion.reset();
-    this.freeKnotAnchors={entry:pass.entry.clone(),exit:pass.exit.clone()};
+    this.freeKnotAnchors={entry:knotEntry.clone(),exit:knotExit.clone()};
     // Both ends measured against the limb under the stitch's middle (near a stellate centre they could fall to different limbs).
-    const limb=activeChart().toWound((pass.entry.x+pass.exit.x)/2,(pass.entry.z+pass.exit.z)/2).limb;
-    this.sandboxStitchZ=(this.inWound(pass.entry,limb).z+this.inWound(pass.exit,limb).z)/2;
-    this.freeKnot.entry.copy(this.tissuePoint(pass.entry));this.freeKnot.exit.copy(this.tissuePoint(pass.exit));
+    const limb=activeChart().toWound((knotEntry.x+knotExit.x)/2,(knotEntry.z+knotExit.z)/2).limb;
+    this.sandboxStitchZ=(this.inWound(knotEntry,limb).z+this.inWound(knotExit,limb).z)/2;
+    this.freeKnot.entry.copy(this.tissuePoint(knotEntry));this.freeKnot.exit.copy(this.tissuePoint(knotExit));
     this.wound.setDermalBites(...freePassBites(pass.tract,p=>this.inWound(p,limb)));
     this.freeKnot.configureTissue?.(this.knotTissue);this.freeKnot.begin(this.instruments,'auto');this.freeFromPass=true;this.freeReleaseTime=0;this.freeLockClosure=null;this.freeSeatedThrows=0;
     return true;

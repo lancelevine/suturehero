@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
-import { buriedStitchRequested, describeBuriedStitch, gradeBuriedStitch } from './buriedDermal';
+import { buriedKnotAnchors, buriedStitchRequested, describeBuriedStitch, gradeBuriedStitch } from './buriedDermal';
 
 const v = (x: number, y: number) => new THREE.Vector3(x, y, 0);
 const side = (p: { x: number }) => (p.x < 0 ? 'left' : 'right');
@@ -26,5 +26,12 @@ describe('buried dermal stitch', () => {
     const grade = gradeBuriedStitch([wall(v(0.1, 0.39), v(0.1, 0.1)), wall(v(0.1, 0.1), v(0.1, 0.395))], side, dermis, 0.41, 27)!;
     expect(grade).toMatchObject({ oppositeSides: false, knotBuried: false, shallowInDermis: false });
     expect(describeBuriedStitch(grade)).toMatch(/other side.*knot ends up deep.*dermis/);
+  });
+  it('ties the knot between the two deep ends of a buried stitch', () => {
+    const first = wall(v(0.1, 0.1), v(0.1, 0.3));
+    const second = wall(v(-0.1, 0.3), v(-0.1, 0.12));
+    expect(buriedKnotAnchors([first, second])).toEqual({ entry: first.entry, exit: second.exit });
+    expect(buriedKnotAnchors([first])).toBeNull();
+    expect(buriedKnotAnchors([first, { entry: v(0, 0.41), exit: v(0.2, 0.41) }])).toBeNull();
   });
 });

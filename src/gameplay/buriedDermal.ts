@@ -43,6 +43,17 @@ export function gradeBuriedStitch(passes: readonly Bite[], sideOf: (p: { x: numb
   };
 }
 
+/**
+ * Where the knot is tied for a buried stitch: the thread ends come out of the wound walls at the first bite's
+ * entry and the second bite's exit (deep when done right), so the knot sits there rather than on the skin.
+ * Null unless the last two passes are complete wall bites.
+ */
+export function buriedKnotAnchors<V extends { x: number; y: number; z: number }>(passes: readonly { entry: V; exit: V | null; entryWall?: boolean; exitWall?: boolean }[]) {
+  const last = passes.slice(-2);
+  if (last.length < 2 || !last.every((p) => p.entryWall && p.exitWall && p.exit)) return null;
+  return { entry: last[0].entry, exit: last[1].exit! };
+}
+
 export function describeBuriedStitch(grade: BuriedStitchGrade | null) {
   if (!grade) return 'Buried stitch: from inside the wound, bite one side deep to superficial, then the other side superficial to deep, so the knot sits at the bottom';
   const fixes: string[] = [];

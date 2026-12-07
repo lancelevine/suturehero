@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.427 — Buried stitch knot ties deep
+
+- `?buriedStitch=1`: tying after two wall bites anchors the knot between the two deep ends (first bite's entry, second bite's exit), so it sits at the bottom of the wound instead of at the skin. Approximate.
+
 ## Build 0.426 — Buried dermal stitch (preview switch)
 
 - `?buriedStitch=1`: the needle can bite from inside the open wound into its wall and come back out into the wound, below the skin. Bite one side deep to superficial, then the other superficial to deep; the note grades sides, direction (knot ends up deep) and whether the shallow ends stayed in the dermis. Approximate; the knot itself is not yet drawn buried.
