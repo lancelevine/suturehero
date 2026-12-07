@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { describeEndToSide, donorAngle, edgeAngle, gradeEndToSide } from './endToSideStitches';
-import { heelAndToe } from '../tissue/endToSide';
+import { describeEndToSide, donorAngle, edgeAngle, endToSideBite, gradeEndToSide } from './endToSideStitches';
+import { heelAndToe, recipientOf } from '../tissue/endToSide';
 
 const donor = { outerRadius: 0.4, innerRadius: 0.32, centerY: 0.01, gap: 0.3 };
 
@@ -27,4 +27,16 @@ describe('end-to-side stitches', () => {
     expect(describeEndToSide(grade)).toMatch(/tack the heel and toe .*upper side has a wide gap/);
     expect(describeEndToSide(null)).toBe('');
   });
+});
+
+it('measures end-to-side bites from the donor end and the arteriotomy edge', () => {
+  const { toe } = heelAndToe(donor);
+  const recipient = recipientOf(donor);
+  const donorWall = donor.outerRadius - donor.innerRadius;
+  const recipientWall = recipient.outerRadius - recipient.innerRadius;
+  const donorPoint = { x: -donor.gap / 2 - 2 * donorWall, y: donor.centerY, z: 0 };
+  const good = endToSideBite(donorPoint, { ...toe, z: toe.z + 2 * recipientWall }, donor);
+  expect(good.ratio).toBeCloseTo(2, 1);
+  expect(good.good).toBe(true);
+  expect(endToSideBite(donorPoint, { ...toe, z: toe.z + 6 * recipientWall }, donor).matched).toBe(false);
 });

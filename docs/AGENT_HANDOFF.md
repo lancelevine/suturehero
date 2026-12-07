@@ -77,6 +77,11 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-07 — Claude — Build 0.444: end-to-side bites
+
+- `gameplay/endToSideStitches.ts` `endToSideBite` (donor from cut end, recipient from nearest arteriotomy-edge sample, same `BITE_TO_WALL`/`SIDE_MATCH`); used by `ui/vesselAnastomosis.ts` in end-to-side. Tests + tsc + METRICS. 0.443 deploy succeeded.
+- Remaining end-to-side: no patency flow drawing.
+
 ### 2026-12-07 — Claude — Build 0.443: end-to-side clamps
 
 - `scene/AclandClamp.ts`: clip built by `head()`; with `?endToSide=1` `placeEndToSide` puts a pinching clip on the donor and two resting clips across the recipient beyond heel and toe (`RECIPIENT_CLAMP_MARGIN` 0.45). Test added; tsc; screenshot checked in the sandbox. 0.442 deploy succeeded.

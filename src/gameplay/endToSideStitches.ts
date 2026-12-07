@@ -5,7 +5,8 @@
  * fill the upper and lower sides (largest gap over the even gap). Angles in radians; approximate teaching
  * feedback, not validated.
  */
-import { ARTERIOTOMY_LENGTH, type DonorProfile } from '../tissue/endToSide';
+import { ARTERIOTOMY_LENGTH, arteriotomyEdge, recipientOf, type DonorProfile } from '../tissue/endToSide';
+import { BITE_TO_WALL, SIDE_MATCH } from './vesselBite';
 
 /** A stitch within this angle of the heel or toe counts as tacking it (radians, ≈ 20°). */
 export const CORNER_REACH = 0.35;
@@ -57,4 +58,22 @@ export function describeEndToSide(grade: EndToSideGrade | null) {
     if (value !== null) parts.push(value <= EVEN_GAP_RATIO ? `${name} side even ✓` : `${name} side has a wide gap · fill it`);
   }
   return parts.join(' · ');
+}
+
+type Point = { x: number; y: number; z: number };
+
+/**
+ * End-to-side bite (gameplay/vesselBite.ts measures across the end-to-end gap): the donor side from the donor's
+ * cut end (x = −gap/2), the recipient side from the nearest point of the arteriotomy edge, each over its own wall
+ * thickness. Same targets as end-to-end: about 2× wall, both sides equal. Approximate.
+ */
+export function endToSideBite(donorPoint: Point, recipientPoint: Point, donor: DonorProfile) {
+  const recipient = recipientOf(donor);
+  const donorSide = (Math.abs(donorPoint.x) - donor.gap / 2) / (donor.outerRadius - donor.innerRadius);
+  let nearest = Infinity;
+  for (const edge of arteriotomyEdge(donor)) nearest = Math.min(nearest, Math.hypot(edge.x - recipientPoint.x, edge.y - recipientPoint.y, edge.z - recipientPoint.z));
+  const recipientSide = nearest / (recipient.outerRadius - recipient.innerRadius);
+  const ratio = (donorSide + recipientSide) / 2;
+  const matched = Math.abs(donorSide - recipientSide) <= SIDE_MATCH * Math.max(donorSide, recipientSide);
+  return { ratio, matched, good: ratio >= BITE_TO_WALL.min && ratio <= BITE_TO_WALL.max && matched };
 }

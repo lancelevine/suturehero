@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.444 — End-to-side bite sizes
+
+In end-to-side, the bite feedback now measures the recipient side from the edge of the opening (and the donor side from its cut end), each in its own wall thickness. Approximate.
+
 ## Build 0.443 — End-to-side clamps
 
 End-to-side now has single clamps: one across the donor, and one across the recipient on each side of the opening (no bar). Proportions are illustrative.

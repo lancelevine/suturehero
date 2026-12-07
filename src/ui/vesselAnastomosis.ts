@@ -1,5 +1,5 @@
 import { endToSideRequested } from '../tissue/endToSide';
-import { describeEndToSide, donorAngle, edgeAngle, gradeEndToSide } from '../gameplay/endToSideStitches';
+import { describeEndToSide, donorAngle, edgeAngle, endToSideBite, gradeEndToSide } from '../gameplay/endToSideStitches';
 import { endProfile, vesselMismatchRequested } from '../gameplay/vesselMismatch';
 import type * as THREE from 'three';
 import type { MicroTargetProfile } from '../environments/MicroTargets';
@@ -107,17 +107,19 @@ export function mountVesselAnastomosis(deps: VesselAnastomosisDeps) {
     // Vessel size mismatch (gameplay/vesselMismatch.ts): each side in its own end's wall thickness.
     const mismatch = vesselMismatchRequested();
     const wallAt = (x: number) => { const end = endProfile(profile, x, mismatch); return end.outerRadius - end.innerRadius; };
-    bites.push(vesselBite(session.pass.entry.x, session.pass.exit.x, profile.gap, profile.outerRadius - profile.innerRadius, wallAt));
+    const recipientFirst = session.pass.entry.x > session.pass.exit.x;
+    const [donorSidePoint, recipientSidePoint] = recipientFirst ? [session.pass.exit, session.pass.entry] : [session.pass.entry, session.pass.exit];
+    // End-to-side: the recipient side is measured from the arteriotomy edge, not across the end-to-end gap.
+    bites.push(endToSideRequested() ? endToSideBite(donorSidePoint, recipientSidePoint, profile) : vesselBite(session.pass.entry.x, session.pass.exit.x, profile.gap, profile.outerRadius - profile.innerRadius, wallAt));
     const free = session.freeKnot.active;
     const point = knotPoint((free ? session.freeKnot.long : session.knotSlack.long).points, (free ? session.freeKnot.short : session.knotSlack.short).points);
     if (point) knotSides.push(vesselKnotSide(point, profile));
     angles.push(frame.angle);
     const endToSide = endToSideRequested();
-    if (endToSide) edgeAngles.push(edgeAngle(session.pass.entry.x > session.pass.exit.x ? session.pass.entry : session.pass.exit, profile));
+    if (endToSide) edgeAngles.push(edgeAngle(recipientSidePoint, profile));
     patency.saveStitch();
     // End-to-side: the vessel does not turn, so the mark goes at the stitch's donor-side place.
-    const donorPoint = session.pass.entry.x < session.pass.exit.x ? session.pass.entry : session.pass.exit;
-    if (patency.backWalled.at(-1)) backWallMarks.add(endToSide ? donorAngle(donorPoint, profile.centerY) : frame.angle, profile);
+    if (patency.backWalled.at(-1)) backWallMarks.add(endToSide ? donorAngle(donorSidePoint, profile.centerY) : frame.angle, profile);
     patencyFlow.clear();
     session.saveVesselStitch();
     deps.resetCourseTools();
