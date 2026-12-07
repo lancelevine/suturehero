@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.418 — Every export says which wound was used
+
+- The stitches CSV (Sandbox and guided course) has a new last column `wound`, and the motion-metrics JSON has a `wound` field, like the sessions CSV and Sandbox JSON since 0.413. Results from different wounds can be kept apart in research data.
+
 ## Build 0.417 — Unified wound model on by default
 
 - Generated wounds (stellate, jagged, curved) now close, evert and score along their own cuts by default; before, this needed `woundModel=chart` in the address. Add `woundModel=simple` to get the earlier behaviour. Saved results record which model was used.

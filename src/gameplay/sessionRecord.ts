@@ -92,12 +92,12 @@ export interface ExportStitch {
 const throwsText = (knot: KnotSummary | null | undefined) =>
   knot ? knot.throws.map((t) => `${t.wraps}${t.direction > 0 ? '+' : t.direction < 0 ? '-' : ''}`).join(' ') : '';
 
-/** One row per completed stitch. */
-export function stitchesCsv(stitches: readonly ExportStitch[], trainee: string, build: string): string {
-  const header = ['trainee', 'build', 'stitch', 'completed_at', 'seconds_from_start', 'seconds_for_stitch', 'knot_technique', 'throws (wraps+direction)', 'locked', 'knot_security', 'knot_engine', 'review'];
+/** One row per completed stitch. `wound`: which wound (tissue/woundLayout.ts `woundRecordLabel`), last column. */
+export function stitchesCsv(stitches: readonly ExportStitch[], trainee: string, build: string, wound = ''): string {
+  const header = ['trainee', 'build', 'stitch', 'completed_at', 'seconds_from_start', 'seconds_for_stitch', 'knot_technique', 'throws (wraps+direction)', 'locked', 'knot_security', 'knot_engine', 'review', 'wound'];
   return toCsv(header, stitches.map((s) => {
     const knot = s.meta?.knot;
-    return [trainee, build, s.number, s.meta?.completedAt, s.meta?.secondsFromStart, s.meta?.secondsForStitch, knot?.technique, throwsText(knot), knot ? (knot.locked ? 'yes' : 'no') : '', knot?.security, knot?.engine, s.review.join(' | ')];
+    return [trainee, build, s.number, s.meta?.completedAt, s.meta?.secondsFromStart, s.meta?.secondsForStitch, knot?.technique, throwsText(knot), knot ? (knot.locked ? 'yes' : 'no') : '', knot?.security, knot?.engine, s.review.join(' | '), wound];
   }));
 }
 

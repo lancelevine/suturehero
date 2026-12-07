@@ -39,11 +39,11 @@ it('writes one CSV row per stitch with the knot and timing', () => {
   const csv = stitchesCsv([
     { number: 1, review: ['Bite 5.0 mm', 'Knot: secure'], meta: { completedAt: '2026-11-23T09:01:30.000Z', secondsFromStart: 90, secondsForStitch: 90, knot: { technique: 'surgeon', throws: [{ wraps: 2, direction: 1 }, { wraps: 1, direction: -1 }], locked: true, security: 'secure', engine: 'claude' } } },
     { number: 2, review: ['Guided, no free knot'] },
-  ], 'Resident, A', 'BUILD 0.217');
+  ], 'Resident, A', 'BUILD 0.217', 'stellate seed 4 (chart)');
   const [header, first, second] = csv.trim().split('\r\n');
   expect(header.split(',')[0]).toBe('trainee');
-  expect(first).toBe('"Resident, A",BUILD 0.217,1,2026-11-23T09:01:30.000Z,90,90,surgeon,2+ 1-,yes,secure,claude,Bite 5.0 mm | Knot: secure');
-  expect(second).toBe('"Resident, A",BUILD 0.217,2,,,,,,,,,"Guided, no free knot"');
+  expect(first).toBe('"Resident, A",BUILD 0.217,1,2026-11-23T09:01:30.000Z,90,90,surgeon,2+ 1-,yes,secure,claude,Bite 5.0 mm | Knot: secure,stellate seed 4 (chart)');
+  expect(second).toBe('"Resident, A",BUILD 0.217,2,,,,,,,,,"Guided, no free knot",stellate seed 4 (chart)');
 });
 
 it('writes one CSV row per saved session', () => {

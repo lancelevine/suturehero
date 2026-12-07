@@ -52,5 +52,7 @@ describe('motion metrics', () => {
     const data = recorder.exportData('0.153');
     expect(data.samples).toHaveLength(1);
     expect(data.format).toBe('suturehero-motion-metrics-v1');
+    expect(data.wound).toBeNull();
+    expect(recorder.exportData('0.418', { kind: 'curved', seed: 5, model: 'chart' }).wound).toEqual({ kind: 'curved', seed: 5, model: 'chart' });
   });
 });

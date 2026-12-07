@@ -1,6 +1,7 @@
 import { setHidden } from './setText';
 import { stitchesCsv, type ExportStitch } from '../gameplay/sessionRecord';
 import { bindTraineeInput, downloadText, exportFileName } from './traineeExport';
+import { woundRecord, woundRecordLabel } from '../tissue/woundLayout';
 
 /**
  * Results export for the guided three-stitch course (2026-11-26): the same per-stitch CSV
@@ -36,7 +37,7 @@ export function mountCourseExport(after: Element, source: CourseExportSource) {
   after.after(block);
   const trainee = bindTraineeInput(block.querySelector<HTMLInputElement>('input[name="course-trainee"]')!, browserStorage());
   block.querySelector('button')!.addEventListener('click', () => {
-    downloadText(stitchesCsv(source.stitches(), trainee(), source.build()), 'text/csv', exportFileName('course', trainee(), 'csv'));
+    downloadText(stitchesCsv(source.stitches(), trainee(), source.build(), woundRecordLabel(woundRecord(location.search))), 'text/csv', exportFileName('course', trainee(), 'csv'));
   });
   const refresh = () => {
     setHidden(block, !(source.active() && source.stitches().length > 0));

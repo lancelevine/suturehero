@@ -75,6 +75,11 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-07 — Claude — build 0.418: wound record in all exports
+- `stitchesCsv(..., wound)` adds last column `wound` (Sandbox panel and `courseExport.ts` pass `woundRecordLabel`); `MotionRecorder.exportData(build, wound)` adds `wound` (`MotionMetricsPanel.ts`). Study mode only changes identity on these exports, so it is covered. `check-course-export` updated for the new column.
+- Also: AGENTS.md now says to continue working while a deploy runs (Lance, 2026-12-07).
+- Checks: tsc, gameplay/ui vitest (136), check-sandbox, check-course-export.
+
 ### 2026-12-07 — Claude — build 0.417: `woundModel=chart` is the default
 - Lance OK'd. `woundModelRequested` (woundChart.ts) and `woundRecord` (woundLayout.ts) now treat the unified model as default; `woundModel=simple` selects the old one. Straight wound unaffected (identity chart).
 - Checks: tissue/scene/gameplay vitest (469; woundLayout test updated for the new default), tsc, check-layout, check-sandbox, check-free-tying.

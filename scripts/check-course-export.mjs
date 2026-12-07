@@ -29,7 +29,7 @@ try{
  assert.match(download.suggestedFilename(),/^suturehero-course-Resident_B-.*\.csv$/);
  const rows=(await readFile(await download.path(),'utf8')).trim().split('\r\n');
  assert.equal(rows.length,2);
- assert.match(rows[1],/^"Resident, B",.*,1,2026-11-26T09:00:00\.000Z,95,95,surgeon,2\+ 1-,yes,secure,claude,Bite 5\.0 mm \| Knot: secure$/);
+ assert.match(rows[1],/^"Resident, B",.*,1,2026-11-26T09:00:00\.000Z,95,95,surgeon,2\+ 1-,yes,secure,claude,Bite 5\.0 mm \| Knot: secure,straight$/);
  assert.deepEqual(errors,[]);
  console.log('Course export: shown after a saved course stitch; CSV has the stitch, knot, timing and trainee.');
 }finally{await browser.close();}

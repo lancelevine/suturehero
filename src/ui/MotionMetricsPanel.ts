@@ -1,4 +1,5 @@
 import { setDisabled, setMarkup, setText } from './setText';
+import { woundRecord } from '../tissue/woundLayout';
 import { motionRecorder, type MotionSummary } from '../gameplay/motionMetrics';
 
 /**
@@ -41,7 +42,7 @@ export function mountMotionMetricsPanel(host: HTMLElement, build: () => string) 
     refresh();
   });
   exportButton.addEventListener('click', () => {
-    const blob = new Blob([JSON.stringify(motionRecorder.exportData(build()), null, 1)], { type: 'application/json' });
+    const blob = new Blob([JSON.stringify(motionRecorder.exportData(build(), woundRecord(location.search)), null, 1)], { type: 'application/json' });
     const link = document.createElement('a');
     link.href = URL.createObjectURL(blob);
     link.download = `suturehero-motion-${new Date().toISOString().slice(0, 19).replace(/:/g, '-')}.json`;

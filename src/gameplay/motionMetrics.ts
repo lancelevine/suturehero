@@ -1,3 +1,4 @@
+import type { WoundRecord } from '../tissue/woundLayout';
 import { Vector3 } from 'three';
 
 /**
@@ -153,10 +154,12 @@ export class MotionRecorder {
   }
 
   /** Everything for export: summary, settings and raw samples. */
-  exportData(build: string) {
+  /** `wound`: which wound was practised on (tissue/woundLayout.ts `woundRecord`), so motion compares like with like. */
+  exportData(build: string, wound: WoundRecord | null = null) {
     return {
       format: 'suturehero-motion-metrics-v1',
       build,
+      wound,
       startedAt: this.startedAt,
       note: 'Approximate motion metrics from stereo-tracked tips; not validated for assessment.',
       thresholds: { idleSpeedMmS: IDLE_SPEED_MM_S, movementSpeedMmS: MOVEMENT_SPEED_MM_S, maxSampleGapMs: MAX_SAMPLE_GAP_MS, speedWindowMs: SPEED_WINDOW_MS },
