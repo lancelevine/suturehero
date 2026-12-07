@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.433 — Acland clamp squeezes the vessel
+
+- The clamp jaws now close onto each vessel end and flatten it under them (to about half its height), and both clamps sit further from the anastomosis (0.75 instead of 0.55 scene units from the cut end). Visual only.
+
 ## Build 0.432 — New previews in the feedback panel
 
 - `?feedback=1` now also lists the buried dermal stitch, vessel size mismatch, the single cut surface and the stellate tip stitch, each with a Try it link and a rating.

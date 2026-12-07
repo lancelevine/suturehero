@@ -1,3 +1,4 @@
+import {pinchVessel} from './clampPinch';
 import {endScale,vesselMismatchRequested} from '../gameplay/vesselMismatch';
 import { LAYER_SHARE, type VesselLayer } from '../gameplay/vesselLayers';
 import {stayShape} from './stayTension';
@@ -59,6 +60,8 @@ export class ArteryTissue {
    for(const [radius,material,name] of [[END.outerRadius,outer,'outer-wall'],[END.innerRadius,inner,'lumen']] as const){
     const geometry=new THREE.CylinderGeometry(radius,radius,ARTERY.length,48,20,true);
     geometry.rotateZ(Math.PI/2);geometry.translate(x,ARTERY.centerY,0);
+    // Squeezed flat under the Acland clamp jaws (tissue/clampPinch.ts); the nerve has no clamp.
+    if(this.target!=='nerve'){pinchVessel(geometry.getAttribute('position').array as Float32Array,ARTERY.centerY,ARTERY.gap);geometry.computeVertexNormals();}
     this.add(new THREE.Mesh(geometry,material),`${name}-${side}`);
    }
    if(this.target!=='nerve'){

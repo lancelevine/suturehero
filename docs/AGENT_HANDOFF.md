@@ -77,6 +77,9 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-07 — Claude — build 0.433: clamp squeezes the vessel (Lance)
+- Lance: the Acland clamp did not squeeze the vessels and could sit further from the anastomosis. New `tissue/clampPinch.ts` (`CLAMP_INSET` 0.75, was 0.55; `CLAMP_PINCH` 0.55; `pinchAt`, `pinchVessel`) + test. `ArteryTissue` flattens the outer wall and lumen under the jaws (not the nerve); `AclandClamp` closes the jaws to the squeezed height (per end with `vesselMismatch`). Checked: tsc, clampPinch and AclandClamp tests, check-practice-setup, screenshot.
+
 ### 2026-12-07 — Claude — build 0.432: feedback panel lists today's switches
 - `ui/featureFeedback.ts` `SWITCHED_FEATURES`: added buriedStitch, vesselMismatch, woundSurface=cut, stellate tip stitch (appended; the dom test keys on the first entry). This is the "Preview features" page proposed in the daily summary: it already existed as `?feedback=1`. Checked: tsc, featureFeedback tests.
 

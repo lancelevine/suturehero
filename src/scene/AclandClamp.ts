@@ -1,3 +1,5 @@
+import { CLAMP_INSET, CLAMP_PINCH } from '../tissue/clampPinch';
+import { endScale, vesselMismatchRequested } from '../gameplay/vesselMismatch';
 import * as THREE from 'three';
 import type { MicroTargetProfile } from '../environments/MicroTargets';
 import { disposeChildren } from './disposeChildren';
@@ -10,8 +12,6 @@ import { disposeChildren } from './disposeChildren';
  */
 const CLAMP_COLOR = 0x2fc25a;
 const BAR_COLOR = 0xb8bcc2;
-/** Distance from each vessel's cut end to its clamp (scene units). */
-const CLAMP_INSET = 0.55;
 /** Jaw width along the vessel at the body and at the tip (scene units). */
 const JAW_WIDTH_BACK = 0.32;
 const JAW_WIDTH_TIP = 0.2;
@@ -76,8 +76,9 @@ export class AclandClamp {
       const head = new THREE.Group();
       head.name = 'clamp-head';
       head.position.set(side * x, profile.centerY, 0);
-      // Jaws resting on the top and bottom of the vessel.
-      for (const [name, y] of [['clamp-jaw-upper', radius], ['clamp-jaw-lower', -radius - JAW_THICKNESS]] as const) {
+      // Jaws closed onto the vessel, squeezing it flat (tissue/clampPinch.ts flattens the vessel to match).
+      const squeezed = radius * endScale(side as -1 | 1, vesselMismatchRequested()) * CLAMP_PINCH;
+      for (const [name, y] of [['clamp-jaw-upper', squeezed], ['clamp-jaw-lower', -squeezed - JAW_THICKNESS]] as const) {
         const geometry = new THREE.ExtrudeGeometry(jawShape(jawLength), { depth: JAW_THICKNESS, bevelEnabled: false }).applyMatrix4(SHAPE_TO_SCENE);
         const jaw = new THREE.Mesh(geometry, this.material);
         jaw.name = name;
