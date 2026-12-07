@@ -77,6 +77,11 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-07 — Claude — Build 0.443: end-to-side clamps
+
+- `scene/AclandClamp.ts`: clip built by `head()`; with `?endToSide=1` `placeEndToSide` puts a pinching clip on the donor and two resting clips across the recipient beyond heel and toe (`RECIPIENT_CLAMP_MARGIN` 0.45). Test added; tsc; screenshot checked in the sandbox. 0.442 deploy succeeded.
+- Lance to check by eye that the recipient clamps look right. Remaining end-to-side: bite grading as end-to-end; no flow drawing.
+
 ### 2026-12-07 — Claude — Build 0.442: end-to-side back-wall marks
 
 - `gameplay/endToSideStitches.ts` `donorAngle`; `ui/vesselAnastomosis.ts` marks back-walled stitches at the donor-side point's angle in end-to-side. Tests: endToSideStitches, vesselAnastomosis dom, tsc, METRICS regenerated. 0.441 deploy succeeded.

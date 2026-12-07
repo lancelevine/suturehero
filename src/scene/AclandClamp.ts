@@ -1,4 +1,4 @@
-import { endToSideRequested } from '../tissue/endToSide';
+import { ARTERIOTOMY_LENGTH, endToSideRequested, recipientOf } from '../tissue/endToSide';
 import { CLAMP_INSET, CLAMP_PINCH } from '../tissue/clampPinch';
 import { endScale, vesselMismatchRequested } from '../gameplay/vesselMismatch';
 import * as THREE from 'three';
@@ -24,6 +24,8 @@ const BODY_DEPTH = 0.9;
 /** Body: wider than the jaws along the vessel, and taller (scene units). */
 const BODY_WIDTH = 0.36;
 const BODY_RISE = 0.12;
+/** Recipient clamps sit this far beyond the arteriotomy's heel and toe (scene units). */
+const RECIPIENT_CLAMP_MARGIN = 0.45;
 const BAR_RADIUS = 0.028;
 /** Bar beyond each clamp body, and its flattened end (scene units). */
 const BAR_OVERHANG = 0.3;
@@ -62,40 +64,24 @@ export class AclandClamp {
 
   /** Place the clamp for this vessel profile (its gap follows the clamp setting); hidden when not visible. */
   update(profile: MicroTargetProfile, visible: boolean) {
-    // End-to-side (tissue/endToSide.ts): the double clamp does not fit the recipient; single clamps come later.
-    visible &&= !endToSideRequested();
     this.root.visible = visible;
-    const key = `${profile.id}:${profile.gap}`;
+    const key = `${profile.id}:${profile.gap}:${endToSideRequested()}`;
     if (!visible || key === this.key) return;
     this.key = key;
     disposeChildren(this.root, new Set([this.material, this.barMaterial]));
     const radius = profile.outerRadius;
     const x = profile.gap / 2 + CLAMP_INSET;
     const backZ = -radius * BODY_DEPTH;
-    const jawLength = radius * (BODY_DEPTH + JAW_REACH);
     const bodyDepth = radius * 0.9;
     const barZ = backZ - bodyDepth / 2;
+    if (endToSideRequested()) {
+      this.placeEndToSide(profile);
+      return;
+    }
     for (const side of [-1, 1]) {
-      const head = new THREE.Group();
-      head.name = 'clamp-head';
-      head.position.set(side * x, profile.centerY, 0);
       // Jaws closed onto the vessel, squeezing it flat (tissue/clampPinch.ts flattens the vessel to match).
-      const squeezed = radius * endScale(side as -1 | 1, vesselMismatchRequested()) * CLAMP_PINCH;
-      for (const [name, y] of [['clamp-jaw-upper', squeezed], ['clamp-jaw-lower', -squeezed - JAW_THICKNESS]] as const) {
-        const geometry = new THREE.ExtrudeGeometry(jawShape(jawLength), { depth: JAW_THICKNESS, bevelEnabled: false }).applyMatrix4(SHAPE_TO_SCENE);
-        const jaw = new THREE.Mesh(geometry, this.material);
-        jaw.name = name;
-        jaw.position.set(0, y, backZ);
-        jaw.castShadow = true;
-        head.add(jaw);
-      }
-      // Body behind the vessel joining the jaws (the spring), with the bar through it.
-      const bodyHeight = 2 * (radius + JAW_THICKNESS) + BODY_RISE;
-      const body = new THREE.Mesh(new THREE.BoxGeometry(BODY_WIDTH, bodyHeight, bodyDepth), this.material);
-      body.name = 'clamp-body';
-      body.position.set(0, BODY_RISE / 2, barZ);
-      body.castShadow = true;
-      head.add(body);
+      const head = this.head(radius, radius * endScale(side as -1 | 1, vesselMismatchRequested()) * CLAMP_PINCH);
+      head.position.set(side * x, profile.centerY, 0);
       this.root.add(head);
     }
     const barLength = 2 * (x + BODY_WIDTH / 2 + BAR_OVERHANG);
@@ -111,6 +97,51 @@ export class AclandClamp {
       end.name = 'clamp-bar-end';
       end.position.set(side * (barLength / 2 + BAR_END.length / 2), barY, barZ);
       this.root.add(end);
+    }
+  }
+
+  /** One spring clip: body behind the vessel and two jaws reaching forward (+z) over and under it, at `squeezed` from its axis. */
+  private head(radius: number, squeezed: number) {
+    const head = new THREE.Group();
+    head.name = 'clamp-head';
+    const backZ = -radius * BODY_DEPTH;
+    const jawLength = radius * (BODY_DEPTH + JAW_REACH);
+    const bodyDepth = radius * 0.9;
+    for (const [name, y] of [['clamp-jaw-upper', squeezed], ['clamp-jaw-lower', -squeezed - JAW_THICKNESS]] as const) {
+      const geometry = new THREE.ExtrudeGeometry(jawShape(jawLength), { depth: JAW_THICKNESS, bevelEnabled: false }).applyMatrix4(SHAPE_TO_SCENE);
+      const jaw = new THREE.Mesh(geometry, this.material);
+      jaw.name = name;
+      jaw.position.set(0, y, backZ);
+      jaw.castShadow = true;
+      head.add(jaw);
+    }
+    // Body behind the vessel joining the jaws (the spring).
+    const bodyHeight = 2 * (radius + JAW_THICKNESS) + BODY_RISE;
+    const body = new THREE.Mesh(new THREE.BoxGeometry(BODY_WIDTH, bodyHeight, bodyDepth), this.material);
+    body.name = 'clamp-body';
+    body.position.set(0, BODY_RISE / 2, backZ - bodyDepth / 2);
+    body.castShadow = true;
+    head.add(body);
+    return head;
+  }
+
+  /**
+   * End-to-side (tissue/endToSide.ts): single clamps, no bar: one across the donor, and one across the recipient
+   * on each side of the arteriotomy (the recipient runs along z, so those clips are turned to reach across it in −x).
+   */
+  private placeEndToSide(profile: MicroTargetProfile) {
+    const donor = this.head(profile.outerRadius, profile.outerRadius * CLAMP_PINCH);
+    donor.position.set(-(profile.gap / 2 + CLAMP_INSET), profile.centerY, 0);
+    this.root.add(donor);
+    const recipient = recipientOf(profile);
+    const reach = profile.outerRadius * ARTERIOTOMY_LENGTH + RECIPIENT_CLAMP_MARGIN;
+    for (const side of [-1, 1]) {
+      // Resting on the recipient (its wall is not flattened, tissue/ArteryTissue.ts keeps it still).
+      const clip = this.head(recipient.outerRadius, recipient.outerRadius);
+      clip.name = 'recipient-clamp';
+      clip.rotation.y = -Math.PI / 2;
+      clip.position.set(recipient.x, recipient.centerY, side * reach);
+      this.root.add(clip);
     }
   }
 }
