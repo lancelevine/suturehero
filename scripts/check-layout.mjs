@@ -23,7 +23,7 @@ try {
   browser=await chromium.launch({executablePath,headless:true,args:['--no-sandbox','--enable-unsafe-swiftshader','--disable-dev-shm-usage']});
   for(const scale of [1,1.25,2]) {
     const context=await browser.newContext({viewport:{width:1440,height:1000},deviceScaleFactor:scale});
-    const page=await context.newPage(); const errors=[]; page.on('pageerror',error=>errors.push(error.message));
+    const page=await context.newPage(); await page.addInitScript(()=>{try{localStorage.setItem('suturehero.viewToolsOpen.v1','1');}catch{}}); const errors=[]; page.on('pageerror',error=>errors.push(error.message));
     // Since build 0.160 the practice opens in the Sandbox (button: Start guided exercise); load the standard PS-2 so it does not reload with it (0.163).
     await page.goto('http://127.0.0.1:4178/?needle=ps2',{waitUntil:'domcontentloaded'});
     await page.locator('#viewport > canvas').waitFor();
