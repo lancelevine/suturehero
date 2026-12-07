@@ -112,3 +112,13 @@
 @media(max-width:760px){.workspace-side-panel{width:auto;max-height:60dvh;grid-column:1/-1}.workspace-stage:has(.workspace-side-panel:not([hidden])){grid-template-columns:minmax(0,1fr);height:auto}.workspace-stage:has(.workspace-side-panel:not([hidden])) .workspace-visuals{height:40dvh;min-height:260px}.workspace-menu>summary{font-size:9px;padding:6px}}
 /* Phone width: the build label shortens (ellipsis) instead of crowding the logo (check-practice-setup at 320 px). */
 @media(max-width:360px){.workspace-first #app>header .version{max-width:112px}}
+/* Medium-width scene (e.g. beside the camera dock on a laptop, Lance 2026-12-07): the scene tag repeats the title and
+   sat under the timer; the view buttons formed a tall block over the microsurgery vessel gap; the challenge card
+   covered the forceps tip. Tag hidden, buttons in a low strip along the bottom, challenge card smaller and higher. */
+@container (max-width:760px){
+.workspace-first .workspace-scene-title .scene-tag{display:none}
+.workspace-first #viewport .workspace-view-tools{left:8px;right:8px;bottom:34px;max-width:none;gap:4px;justify-content:center}
+.workspace-first #viewport .workspace-view-tools button{font-size:11px;padding:4px 8px}
+.workspace-first .practice-hud .hud-challenge{top:104px;width:170px;padding:8px 10px}
+.workspace-first .practice-hud .hud-challenge ul{font-size:11px;gap:3px}
+}

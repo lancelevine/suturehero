@@ -75,6 +75,9 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-07 — Claude — build 0.421: medium-width scene layout
+- `src/ui/workspace.css`: new `@container (max-width:760px)` block (scene tag hidden, `.workspace-view-tools` as a bottom strip, smaller challenge card at top 104px). Checked by screenshot (microsurgery artery at a 1400×900 window, scene ~577 px) and `check-layout`.
+
 ### 2026-12-07 — Claude — build 0.420: Acland clamp after Lance's photo
 - `src/scene/AclandClamp.ts` rebuilt (same API, `clamp-head` per side): extruded tapered jaws above/below the vessel, body behind it, steel bar (`clamp-bar`) through the bodies' upper part with flattened ends (`clamp-bar-end`). Checked by screenshot (artery). Also fixed a tsc error in `caseBuilder.dom.test.ts` from 0.419 (separate commit).
 - Next: microsurgery layout overlaps Lance OK'd fixing: button column over the vessel gap, timer over the "Vessel ends" label, challenge box over the forceps tip.

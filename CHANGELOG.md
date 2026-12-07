@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.421 — Scene controls no longer cover the vessel
+
+- When the 3D scene is medium width (520–760 px, e.g. beside the camera panel on a laptop): the view buttons sit in a low strip along the bottom instead of a tall block over the microsurgery vessel gap; the scene tag that sat under the timer is hidden (the title says the same); the challenge card is smaller and sits below the camera badge, clear of the forceps tip.
+
 ## Build 0.420 — Realistic double Acland clamp
 
 - The microsurgery clamp now looks like a real double approximator: on each vessel end a green spring clip with a body at the back and two tapered jaws over and under the vessel, both on a steel bar with flattened ends. Placement and spacing are unchanged; proportions are illustrative.
