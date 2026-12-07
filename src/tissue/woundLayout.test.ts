@@ -51,7 +51,9 @@ describe('woundLayout', () => {
 describe('woundRecord', () => {
   it('names the wound a session used, for results and exports', async () => {
     const { woundRecord, woundRecordLabel } = await import('./woundLayout');
-    expect(woundRecord('')).toEqual({ kind: 'straight', seed: null, model: 'simple' });
+    // The unified model is the default since build 0.417; woundModel=simple selects the earlier one.
+    expect(woundRecord('')).toEqual({ kind: 'straight', seed: null, model: 'chart' });
+    expect(woundRecord('?woundModel=simple').model).toBe('simple');
     const record = woundRecord('?woundShape=stellate&woundSeed=4&woundModel=chart');
     expect(record).toEqual({ kind: 'stellate', seed: 4, model: 'chart' });
     expect(woundRecordLabel(record)).toBe('stellate seed 4 (chart)');

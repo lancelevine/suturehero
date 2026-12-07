@@ -75,6 +75,11 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-07 — Claude — build 0.417: `woundModel=chart` is the default
+- Lance OK'd. `woundModelRequested` (woundChart.ts) and `woundRecord` (woundLayout.ts) now treat the unified model as default; `woundModel=simple` selects the old one. Straight wound unaffected (identity chart).
+- Checks: tissue/scene/gameplay vitest (469; woundLayout test updated for the new default), tsc, check-layout, check-sandbox, check-free-tying.
+- Lance to check: practice on a generated wound without any `woundModel` in the address; closure, scoring and the saved `wound` column should say `(chart)`.
+
 ### 2026-12-07 — Claude — build 0.416: filler skin for closed wounds (fixes the review's holes)
 - Lance chose this over the circular-grid remesh (remesh dropped unless the centre still shows problems). `buildCutSkin` returns `fillerIndices`: triangles left out while open (all corners on a cut, or across a cut), with vertices made after the skin's so shared cut points move as before. `complexWoundView.ts` draws them as `complex-wound-skin-filler` (shares the skin's attributes and material) where closure at the triangle ≥ `FILLER_CLOSURE` 0.95; updated after each blend (unified model) or rebuild.
 - Tests: `cutSkinMesh.test.ts` "covers the whole strip once closed" (missing < 0.001 sq units; was ~0.016 on stellate 4). Browser: open stellate looks unchanged, filler hidden, no page errors. Closed view not rendered here.

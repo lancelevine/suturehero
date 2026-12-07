@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.417 — Unified wound model on by default
+
+- Generated wounds (stellate, jagged, curved) now close, evert and score along their own cuts by default; before, this needed `woundModel=chart` in the address. Add `woundModel=simple` to get the earlier behaviour. Saved results record which model was used.
+
 ## Build 0.416 — No holes in a closed stellate centre
 
 - Small skin triangles that were left out to stop dark specks (0.414) are now drawn again where the wound is nearly closed (closure 95 % or more), so a stitched stellate centre has no holes showing the fat underneath. While open they stay hidden, so the specks and spikes do not come back.

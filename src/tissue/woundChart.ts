@@ -95,9 +95,12 @@ export function chartForLayout(layout: WoundLayout, mmPerUnit: number): WoundCha
   };
 }
 
-/** `woundModel=chart` turns the unified wound model on (off by default until its checks pass; ROADMAP step 1). */
+/**
+ * The unified wound model is the default (Lance 2026-12-07, ahead of real-camera use); `woundModel=simple` keeps the
+ * earlier model (each generated wound drawn and closed on its own, scores on the straight wound) for comparison.
+ */
 export function woundModelRequested(search: string) {
-  return new URLSearchParams(search).get('woundModel') === 'chart';
+  return new URLSearchParams(search).get('woundModel') !== 'simple';
 }
 
 /** The chart in use: set by a generated wound when the unified wound model is on; the straight chart otherwise. */

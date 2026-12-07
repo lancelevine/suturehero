@@ -170,13 +170,13 @@ export function woundLayoutRequested(search: string, randomSeed: () => number = 
 
 /**
  * The wound a session used, for results and exports (Lance 2026-12-07: training and research; scores only compare
- * like with like). `model` is the wound model switch (`woundModel=chart`: unified model; otherwise the simple one).
+ * like with like). `model` is the wound model switch (unified `chart` by default; `woundModel=simple` for the earlier one).
  */
 export interface WoundRecord { kind: WoundKind | 'straight'; seed: number | null; model: 'chart' | 'simple' }
 
 export function woundRecord(search: string, randomSeed: () => number = pageRandomSeed): WoundRecord {
   const layout = woundLayoutRequested(search, randomSeed);
-  const model = new URLSearchParams(search).get('woundModel') === 'chart' ? 'chart' : 'simple';
+  const model = new URLSearchParams(search).get('woundModel') === 'simple' ? 'simple' : 'chart';
   return layout ? { kind: layout.kind, seed: layout.seed, model } : { kind: 'straight', seed: null, model };
 }
 
