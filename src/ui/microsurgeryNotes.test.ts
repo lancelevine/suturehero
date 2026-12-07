@@ -4,7 +4,7 @@ import { microProfile } from '../environments/MicroTargets';
 
 const sources = (over: Partial<MicrosurgeryNoteSources> = {}): MicrosurgeryNoteSources => ({
   microsurgery: () => true, target: () => 'artery', wallHeld: () => false, passCircle: () => null,
-  dilation: () => 'Dilated 120%', twist: () => 0, inkShown: () => true, stayTension: () => 1, backWallCaught: () => {}, ...over,
+  dilation: () => 'Dilated 120%', twist: () => 0, inkShown: () => true, stayTension: () => 1, backWallCaught: () => {}, mismatch: () => false, ...over,
 });
 
 describe('microsurgery notes', () => {
@@ -23,7 +23,7 @@ describe('microsurgery notes', () => {
   it('flags a bite through the back wall', () => {
     let caught = 0;
     const vessel = microProfile('artery');
-    const deep = { centreY: vessel.centerY + vessel.outerRadius * 0.2, radius: vessel.outerRadius * 2.5 };
+    const deep = { centreY: vessel.centerY + vessel.outerRadius * 0.2, radius: vessel.outerRadius * 2.5, x: -0.3 };
     const notes = microsurgeryNotes(sources({ passCircle: () => deep, backWallCaught: () => caught++ }));
     expect(notes.backWall()).not.toBe('');
     expect(caught).toBe(1);

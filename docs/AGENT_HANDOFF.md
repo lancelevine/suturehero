@@ -75,6 +75,9 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-07 — Claude — build 0.430: vessel size mismatch steps 1–2
+- New `gameplay/vesselMismatch.ts` (`vesselMismatchRequested`, `MISMATCH_SCALE` 0.7, `endScale`, `endProfile`) + test. `ui/microsurgeryNotes.ts` checks the bite against `endProfile(..., pass x)` (reads the switch itself; main.ts only passes the pass x). `tissue/ArteryTissue.ts` builds each end with its own radii (`END`), not for the nerve. Checked: tsc, new and microsurgeryNotes tests, fileSize, screenshot with the switch. Not yet: per-side bite spacing grading, spatulation, and the closed vessel join (`setDilation` and closure use the shared profile).
+
 ### 2026-12-07 — Claude — plan: vessel size mismatch (roadmap)
 - Buried/multi-layer batch (0.426–0.429) done and deployed; self-review notes in the 0.427/0.428 entries. Next roadmap item, vessel size mismatch, behind `vesselMismatch=1`: (1) per-end vessel profile (`microProfile` + end scale, small end ≈ 0.7×) used by the bite-layer and back-wall checks (`gameplay/vesselLayers.ts`) by which side the bite is on; (2) scale the small end's meshes in `tissue/ArteryTissue.ts`; (3) grade bite spacing per side (wider steps on the large end so both ends get the same stitch count) and offer spatulation later. Not visual-only: bites would otherwise be checked against the wrong wall.
 

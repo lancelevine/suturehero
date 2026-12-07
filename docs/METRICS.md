@@ -8,7 +8,7 @@ simulator, not a validated benchmark, unless a line says otherwise. Distances ar
 millimetres in the simulator (27 mm per scene unit for skin; ~2.5 mm per unit under the microscope).
 Never treat these numbers as clinical assessments.
 
-91 metrics.
+92 metrics.
 
 ## airKnot
 
@@ -882,6 +882,16 @@ Tuning values (illustrative):
 
 - `LAYER_SHARE` = { adventitia: 0.3, media: 0.6, intima: 0.1 }
 - `LAYER_NOTES` = { 'no purchase': '', 'adventitia only': 'Bite in the adventitia only: it will pull out on tying · go through the full wall', 'missed intima': 'Intima missed: the bite stops in the media and can lift an intimal flap · take the full wall thickness', 'full thickness': '', }
+
+## vesselMismatch
+
+Source: `src/gameplay/vesselMismatch.ts`
+
+Vessel size mismatch (roadmap, first step 2026-12-07, behind `?vesselMismatch=1`): the right end is smaller than the left (MISMATCH_SCALE of its radii, about the same axis), as when joining a larger to a smaller vessel. Each end's wall is checked with its own size, by which side of the gap the bite is on. Illustrative sizes, scene units; approximate.
+
+Tuning values (illustrative):
+
+- `MISMATCH_SCALE` = 0.7
 
 ## vesselStitchCount
 

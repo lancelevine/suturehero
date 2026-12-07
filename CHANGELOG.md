@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.430 — Vessel size mismatch (preview switch)
+
+- `?vesselMismatch=1` in microsurgery: the right vessel end is 0.7× the left (same axis), and each bite is checked against the wall of the end it is on (layers and back-wall catch). Illustrative sizes; bite-spacing grading per side comes next.
+
 ## Build 0.429 — Multi-layer closure feedback
 
 - `?buriedStitch=1`: the note now also counts buried and skin stitches, checks the deep layer went in first, and how many skin stitches sit over a buried stitch (within 8 mm along the wound). Placement only: the tension the deep layer takes off the skin is not simulated.

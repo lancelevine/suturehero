@@ -1,3 +1,4 @@
+import {endScale,vesselMismatchRequested} from '../gameplay/vesselMismatch';
 import { LAYER_SHARE, type VesselLayer } from '../gameplay/vesselLayers';
 import {stayShape} from './stayTension';
 import * as THREE from 'three';
@@ -52,7 +53,10 @@ export class ArteryTissue {
   };
   for(const side of [-1,1]){
    const x=side*(ARTERY.gap/2+ARTERY.length/2);
-   for(const [radius,material,name] of [[ARTERY.outerRadius,outer,'outer-wall'],[ARTERY.innerRadius,inner,'lumen']] as const){
+   // Vessel size mismatch (gameplay/vesselMismatch.ts, ?vesselMismatch=1): the right end is smaller, same axis.
+   const endSize=endScale(side as -1|1,this.target!=='nerve'&&vesselMismatchRequested());
+   const END={...ARTERY,outerRadius:ARTERY.outerRadius*endSize,innerRadius:ARTERY.innerRadius*endSize};
+   for(const [radius,material,name] of [[END.outerRadius,outer,'outer-wall'],[END.innerRadius,inner,'lumen']] as const){
     const geometry=new THREE.CylinderGeometry(radius,radius,ARTERY.length,48,20,true);
     geometry.rotateZ(Math.PI/2);geometry.translate(x,ARTERY.centerY,0);
     this.add(new THREE.Mesh(geometry,material),`${name}-${side}`);
@@ -60,7 +64,7 @@ export class ArteryTissue {
    if(this.target!=='nerve'){
     // Orientation stripe along the top of each end (roadmap: vessel twist check), like a surgical marker's ink line:
     // thin, gentian-violet and lit like the vessel (Lance 2026-12-07); hidden unless the Ink line setting is on.
-    const stripe=new THREE.BoxGeometry(ARTERY.length*.92,INK_LINE.thickness,INK_LINE.width);stripe.translate(x,ARTERY.centerY+ARTERY.outerRadius+INK_LINE.thickness/2,0);
+    const stripe=new THREE.BoxGeometry(ARTERY.length*.92,INK_LINE.thickness,INK_LINE.width);stripe.translate(x,ARTERY.centerY+END.outerRadius+INK_LINE.thickness/2,0);
     const ink=new THREE.Mesh(stripe,new THREE.MeshStandardMaterial({color:INK_LINE.color,roughness:.7}));ink.visible=this.inkLine;
     this.add(ink,`stripe-${side}`);
    }
@@ -68,7 +72,7 @@ export class ArteryTissue {
     // Plaque nodules on the lumen wall (roadmap: diseased artery mode).
     const plaque=new THREE.MeshStandardMaterial({color:0xf0d27a,roughness:.6});
     for(let n=0;n<14;n++){
-     const a=n/14*Math.PI*2+side*.3,along=x+((n*37)%11/11-.5)*ARTERY.length*.8,r=ARTERY.innerRadius-.02;
+     const a=n/14*Math.PI*2+side*.3,along=x+((n*37)%11/11-.5)*ARTERY.length*.8,r=END.innerRadius-.02;
      const nodule=new THREE.SphereGeometry(.05+((n*13)%5)*.008,12,8);nodule.scale(1.6,1,1);nodule.translate(along,ARTERY.centerY+Math.cos(a)*r,Math.sin(a)*r);
      this.add(new THREE.Mesh(nodule,plaque),`plaque-${side}-${n}`);
     }
@@ -89,8 +93,8 @@ export class ArteryTissue {
     // Vessel ends show the wall's layers (gameplay/vesselLayers.ts, same shares as the bite check); nerves keep one face.
     const bands=this.target==='nerve'?[{inner:0,outer:1,material:cut,name:''}]:wallBands(cutLayers);
     for(const band of bands){
-     const wall=ARTERY.outerRadius-ARTERY.innerRadius;
-     const geometry=new THREE.RingGeometry(ARTERY.innerRadius+wall*band.inner,ARTERY.innerRadius+wall*band.outer,48,2);
+     const wall=END.outerRadius-END.innerRadius;
+     const geometry=new THREE.RingGeometry(END.innerRadius+wall*band.inner,END.innerRadius+wall*band.outer,48,2);
      geometry.rotateY(Math.PI/2);geometry.translate(side*end,ARTERY.centerY,0);
      this.add(new THREE.Mesh(geometry,band.material),`cut-face-${side}-${end}${band.name?'-'+band.name:''}`);
     }

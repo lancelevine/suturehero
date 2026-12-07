@@ -7,6 +7,7 @@ import { microProfile, resolveMicroTarget } from '../environments/MicroTargets';
 import { describeNerveAlignment, describeVesselTwist } from '../gameplay/nerveAlignment';
 import { vesselBiteNote } from '../gameplay/vesselLayers';
 import { stayShape } from '../tissue/stayTension';
+import { endProfile, vesselMismatchRequested } from '../gameplay/vesselMismatch';
 
 export interface MicrosurgeryNoteSources {
   microsurgery(): boolean;
@@ -15,7 +16,9 @@ export interface MicrosurgeryNoteSources {
   /** The forceps hold the vein wall open. */
   wallHeld(): boolean;
   /** The needle's circle while a pass is under way, else null. */
-  passCircle(): { centreY: number; radius: number } | null;
+  passCircle(): { centreY: number; radius: number; x: number } | null;
+  /** Vessel size mismatch (gameplay/vesselMismatch.ts): the right end is smaller. Default: `?vesselMismatch=1`. */
+  mismatch?(): boolean;
   dilation(): string;
   twist(): number;
   inkShown(): boolean;
@@ -26,6 +29,7 @@ export interface MicrosurgeryNoteSources {
 
 export function microsurgeryNotes(sources: MicrosurgeryNoteSources) {
   const inScene = () => sources.microsurgery();
+  const mismatch = sources.mismatch?.() ?? vesselMismatchRequested();
   return {
     vesselMode: () => {
       if (!inScene()) return '';
@@ -43,7 +47,8 @@ export function microsurgeryNotes(sources: MicrosurgeryNoteSources) {
     backWall: () => {
       const circle = sources.passCircle();
       if (!inScene() || !circle) return '';
-      const vessel = microProfile(resolveMicroTarget(sources.target()));
+      // With a size mismatch each end's wall has its own size: the bite is checked against the end it is on.
+      const vessel = endProfile(microProfile(resolveMicroTarget(sources.target())), circle.x, mismatch);
       const bite = vesselBiteNote(circle, vessel, stayShape(sources.stayTension()).height);
       if (bite.backWall) sources.backWallCaught();
       return bite.text ? bite.text + ' · ' : '';
