@@ -5,7 +5,7 @@ import {SKIN_SURFACE_Y} from './tissue/FreeNeedlePass';
 import {mountPracticeHud} from './ui/practiceHud';
 import {MICRO_MM_PER_UNIT,SCENE_MM_PER_UNIT} from './setup/sceneScale';
 import {setData,setDisabled,setHidden,setText} from './ui/setText';
-import {updateSandboxViewTools,updateTensionPanel} from './ui/practicePanels';import {createStitchStageDisplay} from './ui/stitchStageDisplay';import {updateScissorsButtons} from './ui/scissorsButtons';import {rightToolName} from './ui/toolNames';import {updateSceneHeading} from './ui/sceneHeading';
+import {updateSandboxViewTools,updateTensionPanel} from './ui/practicePanels';import {createStitchStageDisplay} from './ui/stitchStageDisplay';import {updateScissorsButtons} from './ui/scissorsButtons';import {rightToolName} from './ui/toolNames';import {updateSceneHeading} from './ui/sceneHeading';import {updateGuidedButtons} from './ui/guidedButtons';
 import {cachedQuery} from './ui/cachedQuery';import {mountCoursePanel} from './ui/coursePanel';import {updateSkinHandling} from './ui/skinHandlingPanel';import {RecentEvents} from './ui/recentEvents';
 import {mountIphoneStart} from './ui/iphoneStart';
 import {cameraMode as deviceCameraMode} from './input/cameraDevices';
@@ -605,14 +605,11 @@ try {
     const exercise=session.placement; const pose=needle.getTipPose(); guide.update(pose.position,exercise);
     const title=frameQuery('#exercise-title')!;
     const pass=session.pass; passGuide.update(pass); if(session.canPlanBites)passGuide.root.visible=true; if(session.sandbox)passGuide.root.visible=false; if(!showNeedleGuide.checked || knot.active || session.freeKnot.active) passGuide.root.visible=false;
-    setDisabled((frameQuery('#begin-pass') as HTMLButtonElement),!session.canBeginPass);
     updateSandboxViewTools(frameQuery,{replaying:replay.replaying,replayAvailable:replay.available,replayProgress:replay.progress,sandbox:session.sandbox,
      undoable:session.freePass.inTissue||session.freePass.passes.length>0||session.freePass.torn.length>0});
-    setText(frameQuery('#begin-pass'),session.sandbox?'Start guided exercise':session.preparingEdge?'Begin needle pass':'Start guided pass');
     updateSceneHeading(frameQuery,session.environment.id==='microsurgery'?MICRO_TARGETS[resolveMicroTarget(microSelect.value)].label:null,session.sandbox);
-    setText(frameQuery('#position-forceps'),pass.phase==='passing'&&session.oppositeEdgeRequired?'Position forceps at opposite edge':session.positioningSkin?'Position forceps at skin edge':'Position forceps');
+    updateGuidedButtons(frameQuery,{sandbox:session.sandbox,preparingEdge:session.preparingEdge,positioningSkin:session.positioningSkin,oppositeEdgeNext:pass.phase==='passing'&&session.oppositeEdgeRequired,canBeginPass:session.canBeginPass,canPositionForceps:session.canPositionForceps});
     const pull=session.pull;
-    setDisabled((frameQuery('#position-forceps') as HTMLButtonElement),!session.canPositionForceps);
     const selectedLocal=session.selectedGripPoint;
     graspGuide.update(grasp,selectedLocal,session.canPositionForceps); graspGuide.root.visible=!knot.active && !session.freeKnot.active && !edge.held && !session.positioningSkin && !session.sandbox;
     const selectedWorld=selectedLocal.clone().applyMatrix4(needle.root.matrixWorld);

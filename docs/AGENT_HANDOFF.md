@@ -77,6 +77,10 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-07 — Claude — Split: guided pass and forceps buttons
+
+- New `ui/guidedButtons.ts` (+ dom test): labels and enabled state of Begin pass / Position forceps, from four scattered loop lines. Behaviour unchanged (no build bump); main.ts 652 → 649, limit lowered. tsc (last), fileSize pass. 0.448/0.449 deploys succeeded.
+
 ### 2026-12-07 — Claude — Build 0.449: end-to-side cut wall (Lance: floor still visible through the bottom)
 
 - Cause: outer wall and lumen are separate one-sided shells; at the cut nothing joined them, so a slanted view into the bottom of the hole looked between them to the floor. New `arteriotomyWall` (ribbon outer edge → lumen edge; `arteriotomyEdge` takes 'outer'/'inner') drawn with the media material; recipient lumen material cloned as DoubleSide. Dev hook `__sutureHeroSandbox` now also exposes `camera` and `controls` (used to look into the opening from three angles: closed). Tests + tsc.
