@@ -77,6 +77,13 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-07 — Claude — Build 0.438: end-to-side grading
+
+- New `src/gameplay/endToSideStitches.ts` (+ test): stitch angle around the arteriotomy, heel/toe-first check (`CORNER_REACH` 0.35 rad), side spread (`EVEN_GAP_RATIO` 1.5).
+- `ui/vesselAnastomosis.ts`: end-to-side saves don't turn the frame; records the recipient-side point; `endToSideText()`. Shown via `microsurgeryNotes` `endToSideGrade`.
+- Checks: unit tests, tsc, fileSize, METRICS regenerated. Lance to try: `?endToSide=1`, tack heel and toe, then fill sides.
+- Still open: button still reads "Save stitch & turn"; closure pulls the recipient; single clamps.
+
 ### 2026-12-07 — Claude — build 0.437: end-to-side hides turn/flip
 - `ui/vesselAnastomosis.ts` `reset`: with `endToSide=1`, Turn vessel 45° and Flip clamp are hidden. "Save stitch & turn" still turns the frame (swings the recipient); fix with the grading step (save without turning in end-to-side). Checked: tsc, vesselAnastomosis dom test.
 

@@ -25,6 +25,8 @@ export interface MicrosurgeryNoteSources {
   dilation(): string;
   /** End-to-side anastomosis (tissue/endToSide.ts). Default: `?endToSide=1`. */
   endToSide?(): boolean;
+  /** End-to-side stitch feedback (gameplay/endToSideStitches.ts). */
+  endToSideGrade?(): string;
   /** Each end's dilation (lumen stretch), for the size-mismatch note. */
   endDilations?(): { left: number; right: number };
   twist(): number;
@@ -44,7 +46,7 @@ export function microsurgeryNotes(sources: MicrosurgeryNoteSources) {
       if (target === 'vein') return sources.wallHeld() ? 'Vein held open · take the bite now · ' : 'Vein collapsed · hold the wall open with forceps counterpressure before each bite · ';
       if (target === 'diseased-artery') return 'Diseased artery: take inside-out bites that pin the plaque and intima to the wall · ';
       // End-to-side (tissue/endToSide.ts): the opening's two ends anchor the join.
-      if (sources.endToSide?.() ?? endToSideRequested()) return END_TO_SIDE_NOTE;
+      if (sources.endToSide?.() ?? endToSideRequested()) { const grade = sources.endToSideGrade?.(); return END_TO_SIDE_NOTE + (grade ? grade + ' · ' : ''); }
       return '';
     },
     dilation: () => {

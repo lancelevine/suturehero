@@ -1,0 +1,26 @@
+import { describe, expect, it } from 'vitest';
+import { describeEndToSide, edgeAngle, gradeEndToSide } from './endToSideStitches';
+import { heelAndToe } from '../tissue/endToSide';
+
+const donor = { outerRadius: 0.4, innerRadius: 0.32, centerY: 0.01, gap: 0.3 };
+
+describe('end-to-side stitches', () => {
+  it('finds the toe at 0 and the heel at π', () => {
+    const { heel, toe } = heelAndToe(donor);
+    expect(edgeAngle(toe, donor)).toBeCloseTo(0);
+    expect(Math.abs(edgeAngle(heel, donor))).toBeCloseTo(Math.PI);
+    expect(edgeAngle({ y: donor.centerY + donor.outerRadius, z: 0 }, donor)).toBeCloseTo(Math.PI / 2);
+  });
+  it('rewards heel and toe first and even sides', () => {
+    const grade = gradeEndToSide([Math.PI, 0, Math.PI / 2, -Math.PI / 2])!;
+    expect(grade).toMatchObject({ stitches: 4, heelAndToeFirst: true });
+    expect(grade.upperSpread).toBeCloseTo(1);
+    expect(describeEndToSide(grade)).toBe('End-to-side: 4 stitches · heel and toe first ✓ · upper side even ✓ · lower side even ✓');
+  });
+  it('flags a side stitch first and a crowded side', () => {
+    const grade = gradeEndToSide([Math.PI / 2, 0, 0.5, 0.6])!;
+    expect(grade.heelAndToeFirst).toBe(false);
+    expect(describeEndToSide(grade)).toMatch(/tack the heel and toe .*upper side has a wide gap/);
+    expect(describeEndToSide(null)).toBe('');
+  });
+});

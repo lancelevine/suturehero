@@ -1,4 +1,5 @@
 import { endToSideRequested } from '../tissue/endToSide';
+import { describeEndToSide, edgeAngle, gradeEndToSide } from '../gameplay/endToSideStitches';
 import { endProfile, vesselMismatchRequested } from '../gameplay/vesselMismatch';
 import type * as THREE from 'three';
 import type { MicroTargetProfile } from '../environments/MicroTargets';
@@ -58,6 +59,8 @@ export function mountVesselAnastomosis(deps: VesselAnastomosisDeps) {
   frame.root.add(stitchesView.root);
   // Saved stitch positions (vessel turn angle at each save) and the suggested count by circumference.
   const angles: number[] = [];
+  // End-to-side (gameplay/endToSideStitches.ts): each stitch's place around the arteriotomy, from its recipient-side point.
+  const edgeAngles: number[] = [];
   const knotSides: VesselKnotSide[] = [];
   const bites: ReturnType<typeof vesselBite>[] = [];
   const diameterMm = () => 2 * deps.profile().outerRadius * MICRO_MM_PER_UNIT;
@@ -109,12 +112,15 @@ export function mountVesselAnastomosis(deps: VesselAnastomosisDeps) {
     const point = knotPoint((free ? session.freeKnot.long : session.knotSlack.long).points, (free ? session.freeKnot.short : session.knotSlack.short).points);
     if (point) knotSides.push(vesselKnotSide(point, profile));
     angles.push(frame.angle);
+    const endToSide = endToSideRequested();
+    if (endToSide) edgeAngles.push(edgeAngle(session.pass.entry.x > session.pass.exit.x ? session.pass.entry : session.pass.exit, profile));
     patency.saveStitch();
     if (patency.backWalled.at(-1)) backWallMarks.add(frame.angle, profile);
     patencyFlow.clear();
     session.saveVesselStitch();
     deps.resetCourseTools();
-    frame.turnBy((2 * Math.PI) / goal());
+    // End-to-side stitches go around the opening on the recipient, so the vessel stays put.
+    if (!endToSide) frame.turnBy((2 * Math.PI) / goal());
   });
   host?.prepend(saveButton);
   turnButtons.push(saveButton);
@@ -147,10 +153,13 @@ export function mountVesselAnastomosis(deps: VesselAnastomosisDeps) {
     saveButton,
     flipWarning: () => flipWarning,
     updateStays,
+    /** End-to-side order and spacing feedback; empty before the first stitch. */
+    endToSideText: () => describeEndToSide(gradeEndToSide(edgeAngles)),
     /** New target or environment: clear the saved stitches and show the vessel tools in microsurgery. */
     reset(micro: boolean) {
       frame.setAxisHeight(deps.profile().centerY);
       frame.setAngle(0);
+      edgeAngles.length = 0;
       stitchesView.clear();
       angles.length = 0;
       knotSides.length = 0;

@@ -8,7 +8,7 @@ simulator, not a validated benchmark, unless a line says otherwise. Distances ar
 millimetres in the simulator (27 mm per scene unit for skin; ~2.5 mm per unit under the microscope).
 Never treat these numbers as clinical assessments.
 
-92 metrics.
+93 metrics.
 
 ## airKnot
 
@@ -185,6 +185,17 @@ End-stitch depth (roadmap: "Closing the wound ends", 2026-12-01): the completed 
 Tuning values (illustrative):
 
 - `END_STITCH_REACH` = 0.25
+
+## endToSideStitches
+
+Source: `src/gameplay/endToSideStitches.ts`
+
+End-to-side stitch order and spacing (roadmap, step 2 2026-12-07, with `?endToSide=1`, tissue/endToSide.ts). Each saved stitch is placed on the arteriotomy edge by its angle around the opening (0 at the toe, π at the heel, upper side between). Graded on: the first two stitches tacking the heel and toe, and how evenly the rest fill the upper and lower sides (largest gap over the even gap). Angles in radians; approximate teaching feedback, not validated.
+
+Tuning values (illustrative):
+
+- `CORNER_REACH` = 0.35
+- `EVEN_GAP_RATIO` = 1.5
 
 ## endurance
 

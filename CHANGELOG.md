@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.438 — End-to-side stitch grading
+
+With `?endToSide=1`, Save stitch no longer turns the vessel, and the instruction line grades the stitches around the opening: heel and toe tacked first, and whether each side is evenly filled (approximate teaching feedback, not validated).
+
 ## Build 0.437 — End-to-side: no turn or flip
 
 - `?endToSide=1`: Turn vessel and Flip clamp are hidden, since turning swung the recipient vessel about the donor's axis.
