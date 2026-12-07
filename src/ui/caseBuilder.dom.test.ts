@@ -41,7 +41,7 @@ it('offers the hand-designed wound cases and reloads with the chosen one', () =>
   const section = mountCaseBuilder(document, location, true)!;
   const fixed = section.querySelector('#case-fixed-wound') as HTMLSelectElement;
   expect(fixed.value).toBe('zigzag');
-  expect([...fixed.options].map((o) => o.value)).toContain('y-stellate');
+  expect(Array.from(fixed.options).map((o) => o.value)).toContain('y-stellate');
   fixed.value = '';
   fixed.dispatchEvent(new Event('change'));
   expect(assigned.at(-1)).not.toContain('woundCase');
