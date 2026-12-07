@@ -77,6 +77,10 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-07 — Claude — Build 0.446: end-to-side feedback entry
+
+- `ui/featureFeedback.ts` entry `endToSide`. featureFeedback tests pass.
+
 ### 2026-12-07 — Claude — Self-review 0.441–0.445 (end-to-side)
 
 - Inline review of patency, back-wall marks, clamps, bites, flow. Checked: clamp pinch only touches donor ends (no pinch on the recipient), flow and marks share the vessel-frame convention, per-scene state cleared in `reset`. No real findings.
