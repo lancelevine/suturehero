@@ -49,8 +49,10 @@ camera, which agents cannot test). Add those items to `docs/HARDWARE_TEST_CHECKL
 - Run targeted checks locally; let deployment CI run the full unit suite.
   Do not repeat broad checks without new changes or a concrete unresolved risk.
 - Deploy once the relevant checks pass. Lance has authorized deployment
-  without asking again. Stop processing when deployment starts; do not wait
-  for completion or send a later completion update.
+  without asking again. Do not wait for a deploy to finish or send a later
+  completion update; continue with the next item and check the deploy's
+  result (`gh run list`) at the start of the next session or work item
+  (changed 2026-12-07).
 - Flag investigations likely to exceed 5–10 minutes early, so Lance can
   redirect the work. This is a progress update, not a routine approval gate.
 - Respect the shared agent lock and avoid duplicating Claude's work.
