@@ -77,6 +77,9 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-07 — Claude — build 0.432: feedback panel lists today's switches
+- `ui/featureFeedback.ts` `SWITCHED_FEATURES`: added buriedStitch, vesselMismatch, woundSurface=cut, stellate tip stitch (appended; the dom test keys on the first entry). This is the "Preview features" page proposed in the daily summary: it already existed as `?feedback=1`. Checked: tsc, featureFeedback tests.
+
 ### 2026-12-07 — Claude — daily summary
 - Shipped today (0.414–0.431): stellate mesh fixes and filler; unified wound model default; wound recorded in exports; hand-designed cases; Acland clamp rebuild; View tools menu; vessel ink line (off by default); limb-closure finding and stellate tip-stitch grading; `woundSurface=cut` preview; buried dermal stitch + multi-layer placement (`buriedStitch=1`); vessel size mismatch steps 1–3 (`vesselMismatch=1`); microsurgery notes moved out of main.ts. All deploys green after the check-layout fix.
 - Step back: (1) Slowdowns: quick successive pushes cancel each other's deploys (fine, last one deploys); a failed deploy (0.422) came from a check clicking a button that the new menu hid; the fix was a shared init script, so new UI that hides controls must update checks in the same commit. (2) Simpler: several features are behind switches awaiting Lance's verdict (buried stitch, mismatch, cut surface, dog-ears, suture memory); a single "Preview features" page listing the switches would make them easier to try. (3) Right problem: the hand-scene real-camera test is the highest-value next input from Lance.

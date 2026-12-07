@@ -27,6 +27,10 @@ export const SWITCHED_FEATURES: readonly SwitchedFeature[] = [
   { id: 'needleDrag', label: 'Cutting needles in vessels (microsurgery)', params: { needleDrag: '1', environment: 'microsurgery' }, build: '0.362' },
   { id: 'movingWound', label: 'Moving wound', params: { movingWound: '1' }, build: '0.363' },
   { id: 'threadTangle', label: 'Thread tangling', params: { threadTangle: '1' }, build: '0.360' },
+  { id: 'buriedStitch', label: 'Buried dermal stitch and two-layer closure (bite from inside the wound)', params: { buriedStitch: '1' }, build: '0.426–0.429' },
+  { id: 'vesselMismatch', label: 'Vessel size mismatch (smaller right end, microsurgery)', params: { vesselMismatch: '1', environment: 'microsurgery' }, build: '0.430–0.431' },
+  { id: 'woundSurface', label: 'Straight wound as one cut skin surface (Sandbox only)', params: { woundSurface: 'cut', scene: 'pad' }, build: '0.425' },
+  { id: 'stellateTip', label: 'Stellate wound with tip-stitch grading', params: { woundShape: 'stellate' }, build: '0.424' },
 ];
 
 export interface FeatureRating {

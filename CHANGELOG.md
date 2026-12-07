@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.432 — New previews in the feedback panel
+
+- `?feedback=1` now also lists the buried dermal stitch, vessel size mismatch, the single cut surface and the stellate tip stitch, each with a Try it link and a rating.
+
 ## Build 0.431 — Size-mismatch bites measured per end
 
 - `?vesselMismatch=1`: each side of a vessel bite is measured in its own end's wall thickness, so "about 2× the wall, both sides equal" means a longer bite on the large end and a shorter one on the small end.
