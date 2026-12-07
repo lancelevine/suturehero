@@ -17,5 +17,5 @@ it('keeps the end-to-side recipient still while closure moves the donor', () => 
   const donor = firstX('outer-wall--1');
   artery.update(wound, eversion);
   expect(firstX('recipient-wall')).toBe(recipient);
-  expect(firstX('outer-wall--1')).toBeCloseTo(donor + 0.1);
+  expect(firstX('outer-wall--1')).toBeCloseTo(donor + 0.2); // the donor travels the whole gap (END_TO_SIDE_DONOR_TRAVEL)
 });

@@ -78,6 +78,11 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-07 — Claude — Build 0.451: end-to-side donor travel
+
+- `tissue/ArteryTissue.ts`: with `?endToSide=1` the donor's closure shift is doubled (`END_TO_SIDE_DONOR_TRAVEL` 2), so at full closure it stops the usual minimum gap short of the recipient wall instead of at mid-gap. Test updated (ArteryTissue.endToSide); PracticeEnvironment test, tsc. Not seen closed in the browser (closure is per-stitch and recomputed each frame); Lance to check by eye after tying.
+- Known: knots still sit where end-to-end closure puts them (mid-gap).
+
 ### 2026-12-07 — Claude — Build 0.450: thread through lock loops (switch)
 
 - `suture/FreeThreadGuide.ts`: `lockedExits` + `LOCK_LOOP_LIFT`; for a locked older pass the loose span gets a pin just above its exit (through the drawn loop). `lockThreadRequested` (`?lockThread=1`, off by default). Wired in `ui/runningStitchNotes.ts`; feedback-panel entry. Test in FreeThreadGuide.test; tsc.

@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.451 — End-to-side: donor reaches the opening
+
+In end-to-side, tying stitches now brings the donor end all the way across to the recipient's opening. Before, it moved only to the middle of the gap, as in an end-to-end join where both ends move.
+
 ## Build 0.450 — Locked running stitch: thread through the loop (preview)
 
 With `?lockThread=1`, when a running stitch is locked (needle passed through the loop at the last exit), the thread is pinned through that loop on its way to the next bite, so it is drawn passing through it. Off by default; illustrative.

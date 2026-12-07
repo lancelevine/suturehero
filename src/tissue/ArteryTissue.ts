@@ -28,6 +28,8 @@ export function wallBands<M>(materials:Record<VesselLayer,M>){
   ];
 }
 /** Two hollow arterial ends. Outer wall, lumen and cut faces remain separate. */
+/** End-to-side: the donor's closure shift × this (it closes the whole gap; the recipient does not move). */
+export const END_TO_SIDE_DONOR_TRAVEL=2;
 export class ArteryTissue {
  readonly root=new THREE.Group();
  private surfaces:{mesh:THREE.Mesh;original:Float32Array;side:-1|1|0}[]=[];
@@ -161,7 +163,9 @@ export class ArteryTissue {
   const point=new THREE.Vector3();
   // Vessel size mismatch (gameplay/vesselMismatch.ts): both ends taper to a shared size at the join as it closes.
   const profile=microProfile(this.target),mismatch=this.target!=='nerve'&&vesselMismatchRequested();
+  const donorToRecipient=this.target!=='nerve'&&endToSideRequested();
   for(const {mesh,original,side} of this.surfaces){
+   const donorOnly=donorToRecipient&&side===-1;
    // End-to-side: the recipient is the larger, anchored vessel; closure brings the donor to it, so it stays put.
    if(mesh.name.startsWith('recipient-'))continue;
    const position=mesh.geometry.getAttribute('position');
@@ -169,7 +173,10 @@ export class ArteryTissue {
    for(let i=0;i<position.count;i++){
     point.fromArray(original,i*3);
     const taper=joinTaper(point.x,profile.gap,wound.closure,own,other);
-    wound.deformPoint(point,point);eversion.deformPoint(point,point);
+    const before=point.x;wound.deformPoint(point,point);eversion.deformPoint(point,point);
+    // End-to-side: closure moves each end to the middle of the gap, but the recipient stays put, so the donor
+    // travels the whole gap to reach the opening (twice the end-to-end shift).
+    if(donorOnly)point.x=before+(point.x-before)*END_TO_SIDE_DONOR_TRAVEL;
     if(taper!==1){point.y=profile.centerY+(point.y-profile.centerY)*taper;point.z*=taper;}
     position.setXYZ(i,point.x,point.y,point.z);
    }
