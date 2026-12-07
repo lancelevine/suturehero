@@ -77,6 +77,11 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-07 — Claude — Self-review: loop split batch 2 (scene heading → epidermal guide)
+
+- Reviewed the main.ts diff for sceneHeading, guidedButtons, knotControls, cutStitchButton, epidermal guide `show`: each replacement passes the same conditions and values; `epidermalAlignment` is a plain object, so spreading it is safe. Button update order within a frame changed (no visible effect). No findings.
+- main.ts today: 674 → 641 lines.
+
 ### 2026-12-07 — Claude — Split: epidermal guide visibility
 
 - `scene/EpidermalAlignmentGuide.ts` `show(visible, alignment)` (+ test) replaces two loop lines. Behaviour unchanged (no build bump); main.ts 642 → 641, limit lowered. check-sandbox passed on the cut-stitch change. tsc (last), fileSize pass.
