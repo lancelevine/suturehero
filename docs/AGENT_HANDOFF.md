@@ -44,7 +44,10 @@ entry when finishing.
     only when the peak happens: Node 24 ~470 frames into the second throw (moving to work, 0.012); Node 22
     ~1580 frames in, during the final pull-apart that tightens the second throw, which drags the seated first
     throw 0.048. Fix direction: a seated (not sliding) throw should hold against the next throw's tightening pull
-    (it is meant to be frozen); not a wider limit.
+    (it is meant to be frozen); not a wider limit. Probe: with `frozenThrows.enabled=true` (the `?knotFreeze=1`
+    switch) the Node 22 drift is identical (0.04750331…), so freezing does not touch it: either the first throw is
+    not frozen during the second throw's pull, or freezing does not pin the points the test measures
+    (`long.points[first..last]`). Next: check `FrozenThrows.update` selection (seatedThrowCount) during that pull.
   - Stereo tracking is unreliable in practice; single camera is used.
   - `scripts/check-depth-stability.mjs` fails often (not in CI). 2026-11-30 finding: it is **not** settling
     after unlock. With depth steady (~0.15), alternating ±1 % apparent marker size makes single-camera depth
