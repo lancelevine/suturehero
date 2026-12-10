@@ -78,6 +78,12 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-10 — Claude — Self-review (0.452 + two splits) → build 0.453
+
+- Code review of 2eabdaa..f2991ec: 6 findings, all fixed. `dogEarSites` marks each end `stitched`; unstitched limbs show 0 and block the grade (`dogEarSitesFinding` null, note says how many ends are open); trainer/ellipse excess kept on generated wounds; "All N wound ends flat" text; dogEar.ts header updated (METRICS.md regenerated); `limbVRanges` test in woundChart.test; main.ts exercise toggles one statement per line.
+- Checked: dogEar, woundChart, DogEarCones, src/ui, docs, fileSize tests; tsc.
+
+
 ### 2026-12-10 — Claude — Split: magnification button
 
 - `ui/magnificationButton.ts` (+ DOM test): the loupe/microscope view button moved out of `main.ts` unchanged. main.ts 631 → 629; fileSize limit 632 → 630. No user-visible change.

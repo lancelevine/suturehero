@@ -100,3 +100,49 @@ describe('dogEarSites (any wound)', () => {
     expect(dogEarSitesFinding(sites, 27, 0)).toBeNull();
   });
 });
+
+describe('dogEarSites review fixes', () => {
+  it('does not call an unstitched limb flat, and grades only once every limb has a stitch', async () => {
+    const { chartForLayout } = await import('../tissue/woundChart');
+    const { generateWound } = await import('../tissue/woundLayout');
+    const { dogEarSites, dogEarSitesFinding, describeDogEarSites } = await import('./dogEar');
+    const layout = generateWound('stellate', 5);
+    const chart = chartForLayout(layout, 27);
+    const across = (limb: number, f: number) => {
+      const [start, end] = chart.limbVRanges[limb];
+      const v = start + (end - start) * f;
+      return { entry: chart.toWorld(0.15, v), exit: chart.toWorld(-0.15, v) };
+    };
+    const oneLimb = [0.3, 0.6, 0.9].map((f) => across(0, f));
+    const partial = dogEarSites(chart, oneLimb, null, true);
+    expect(partial.filter((s) => s.stitched)).toHaveLength(1);
+    expect(dogEarSitesFinding(partial, 27, 3)).toBeNull();
+    expect(describeDogEarSites(partial, 27, 3)).toContain('not stitched yet');
+    const all = layout.limbs.flatMap((_, limb) => [0.3, 0.6, 0.9].map((f) => across(limb, f)));
+    const full = dogEarSites(chart, all, null, true);
+    expect(full.every((s) => s.stitched)).toBe(true);
+    expect(dogEarSitesFinding(full, 27, all.length)).not.toBeNull();
+  });
+
+  it('keeps the trainer ellipse excess on a generated wound', async () => {
+    const { chartForLayout } = await import('../tissue/woundChart');
+    const { generateWound } = await import('../tissue/woundLayout');
+    const { dogEarSites } = await import('./dogEar');
+    const chart = chartForLayout(generateWound('curved', 3), 27);
+    const [start, end] = chart.limbVRanges[0];
+    const n = 9;
+    const even = Array.from({ length: n }, (_, i) => {
+      const v = start + ((end - start) * (i + 1)) / (n + 1);
+      return { entry: chart.toWorld(0.15, v), exit: chart.toWorld(-0.15, v) };
+    });
+    const plain = dogEarSites(chart, even, null, false);
+    const trainer = dogEarSites(chart, even, 2, false);
+    expect(trainer[0].excess).toBeGreaterThan(plain[0].excess);
+  });
+
+  it('names the number of ends when all are flat on a many-ended wound', async () => {
+    const { dogEarSitesFinding } = await import('./dogEar');
+    const site = (limb: number) => ({ excess: 0, endStitches: 2, limb, world: { x: 0, z: 0 }, stitched: true });
+    expect(dogEarSitesFinding([site(0), site(1), site(2)], 27, 6)?.text).toBe('All 3 wound ends flat');
+  });
+});

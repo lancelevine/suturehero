@@ -75,3 +75,24 @@ describe('limbs along v', () => {
     expect(chart.vRange[1] - chart.vRange[0]).toBeGreaterThan(LIMB_V_GAP * (layout.limbs.length - 1));
   });
 });
+
+describe('limbVRanges', () => {
+  it('lists each limb in order, its length long, LIMB_V_GAP apart, spanning vRange', async () => {
+    const { chartForLayout, LIMB_V_GAP, STRAIGHT_CHART } = await import('./woundChart');
+    const { generateWound } = await import('./woundLayout');
+    const mmPerUnit = 27;
+    const layout = generateWound('stellate', 5);
+    const chart = chartForLayout(layout, mmPerUnit);
+    const ranges = chart.limbVRanges;
+    expect(ranges).toHaveLength(layout.limbs.length);
+    expect(ranges[0][0]).toBeCloseTo(chart.vRange[0], 9);
+    expect(ranges.at(-1)![1]).toBeCloseTo(chart.vRange[1], 9);
+    layout.limbs.forEach(({ points }, k) => {
+      let length = 0;
+      for (let i = 1; i < points.length; i++) length += Math.hypot(points[i][0] - points[i - 1][0], points[i][1] - points[i - 1][1]);
+      expect(ranges[k][1] - ranges[k][0]).toBeCloseTo(length / mmPerUnit, 9);
+      if (k) expect(ranges[k][0] - ranges[k - 1][1]).toBeCloseTo(LIMB_V_GAP, 9);
+    });
+    expect(STRAIGHT_CHART.limbVRanges).toEqual([]);
+  });
+});

@@ -103,7 +103,7 @@ import {describeVesselBites} from './gameplay/vesselBite';
 const app=document.querySelector<HTMLDivElement>('#app')!;
 /** User-facing build number: bump for each user-visible change (AGENTS.md → Versioning). */
 /** Camera-driven instruments stay inside this box (scene units); allocated once, not per frame. */
-const APP_BUILD='0.452';
+const APP_BUILD='0.453';
 app.innerHTML=practicePageMarkup({build:APP_BUILD,buildInfo:__SUTUREHERO_BUILD__,revision:__SUTUREHERO_REVISION__});
 const workspaceLayout=mountWorkspaceLayout(app);
 mountCalibrationPanel(workspaceLayout.calibrationHost);
@@ -276,8 +276,8 @@ try {
   const unequalButton=document.querySelector<HTMLButtonElement>('#unequal-exercise')!;
   // Endurance run (src/gameplay/endurance.ts): 20 passes, precision drift first → last five.
   const enduranceButton=document.querySelector<HTMLButtonElement>('#endurance-exercise')!;
-  const endurance=mountExerciseToggle(enduranceButton,{value:'endurance',labelOn:'End endurance run',labelOff:'Endurance (20 passes)'});const enduranceExercise=endurance.on;
-  const unequal=mountExerciseToggle(unequalButton,{value:'unequal',labelOn:'End unequal edges',labelOff:'Unequal edges exercise'});const unequalExercise=unequal.on;
+  const enduranceExercise=mountExerciseToggle(enduranceButton,{value:'endurance',labelOn:'End endurance run',labelOff:'Endurance (20 passes)'}).on;
+  const unequalExercise=mountExerciseToggle(unequalButton,{value:'unequal',labelOn:'End unequal edges',labelOff:'Unequal edges exercise'}).on;
   // Loupe and microscope view (ui/magnificationButton.ts).
   mountMagnificationButton(document.querySelector('.workspace-view-tools'),{camera:view.camera,canvas:view.renderer.domElement});
   // Running stitch: locks and tie-off (ui/runningStitchNotes.ts).
@@ -314,7 +314,7 @@ try {
   // Wound shapes and wound exercises (ui/woundExercises.ts).
   const woundExercises=mountWoundExercises({scene:view.scene,tissue,session,onSkin:()=>session.environment.id==='skin'});
   const {thickness:thicknessNote,stellate:stellateNote,ellipse:ellipseNote,base:baseNote,undermined:underminedNote,purse:purseNote,corner:cornerNote}=woundExercises.notes;
-  const landmark=mountExerciseToggle(landmarkButton,{value:'landmark',labelOn:'End landmark exercise',labelOff:'Landmark exercise'});const landmarkExercise=landmark.on;
+  const landmarkExercise=mountExerciseToggle(landmarkButton,{value:'landmark',labelOn:'End landmark exercise',labelOff:'Landmark exercise'}).on;
   // Plan vs actual (src/gameplay/planVsActual.ts): click spots on the skin while planning, compare with the passes.
   const plannedZ:number[]=[];let planning=false;
   const skinOverlays=mountSkinOverlays({scene:view.scene,getSession:()=>session,exam,landmarkExercise:()=>landmarkExercise(),unequalExercise:()=>unequalExercise(),plannedZ});
