@@ -47,7 +47,10 @@ entry when finishing.
     (it is meant to be frozen); not a wider limit. Probe: with `frozenThrows.enabled=true` (the `?knotFreeze=1`
     switch) the Node 22 drift is identical (0.04750331…), so freezing does not touch it: either the first throw is
     not frozen during the second throw's pull, or freezing does not pin the points the test measures
-    (`long.points[first..last]`). Next: check `FrozenThrows.update` selection (seatedThrowCount) during that pull.
+    (`long.points[first..last]`). Answer: by design (`knot/frozenThrows.ts`: "a lower throw must still give while
+    the next one is drawn down onto it") the first throw is not frozen until the second seats, so the drag during
+    the draw-down is allowed motion; Node 22 takes a path where it is larger. Investigation closed: Node 24 (CI,
+    `.nvmrc`) passes with margin (0.012 vs 0.034); limit unchanged. Reopen only if it shows on Node 24.
   - Stereo tracking is unreliable in practice; single camera is used.
   - `scripts/check-depth-stability.mjs` fails often (not in CI). 2026-11-30 finding: it is **not** settling
     after unlock. With depth steady (~0.15), alternating ±1 % apparent marker size makes single-camera depth
