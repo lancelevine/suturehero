@@ -68,6 +68,7 @@ import {mountTyingNotes} from './ui/tyingNotes';
 import {mountRunningStitch} from './ui/runningStitchNotes';
 import {mountWoundExercises} from './ui/woundExercises';
 import {mountExerciseToggle} from './ui/exerciseToggle';
+import {mountReloadToggle} from './ui/reloadToggle';
 import {mountMagnificationButton} from './ui/magnificationButton';
 import {InstructionNotes} from './ui/instructionNotes';import {mountIndicatorToggle} from './scene/indicators';import {mountFeatureFeedback} from './ui/featureFeedback';
 import {groupSetupButtons} from './ui/setupGroups';
@@ -90,7 +91,7 @@ import {BODY_SITES} from './environments/bodySites';
 import {StrandBreaks,resolveSize} from './gameplay/sutureStrength';
 import {startingTwist} from './gameplay/nerveAlignment';
 import {describeUnequalEdges} from './gameplay/unequalEdges';
-import {loadSoundOn,saveSoundOn,SoundCues} from './ui/sound';
+import {loadSoundOn,mountSoundToggle,SoundCues} from './ui/sound';
 import {describeTail,tailLengthMm} from './gameplay/tailLength';
 import {loadBests,recordBest} from './gameplay/personalBest';
 import {describePlan} from './gameplay/planVsActual';
@@ -299,11 +300,8 @@ try {
   const practiceModes=mountPracticeModes(session,()=>exportSkillReport(),view.scene);
   const {exam,examText,caseNote,dailyNote,drillNote}=practiceModes;
   // Left-handed view (roadmap, low priority): mirror the 3D view; the bite-hand wording follows it.
-  const leftHanded=new URLSearchParams(location.search).get('hand')==='left';
+  const leftHanded=mountReloadToggle({id:'left-handed',param:'hand',value:'left',labelOn:'Right-handed view',labelOff:'Left-handed view',title:'Mirror the practice view for a left-handed surgeon (forehand becomes left to right)'});
   view.renderer.domElement.style.transform=leftHanded?'scaleX(-1)':'';
-  {const b=document.createElement('button');b.type='button';b.id='left-handed';b.textContent=leftHanded?'Right-handed view':'Left-handed view';b.title='Mirror the practice view for a left-handed surgeon (forehand becomes left to right)';
-   b.addEventListener('click',()=>{const url=new URL(location.href);if(leftHanded)url.searchParams.delete('hand');else url.searchParams.set('hand','left');location.href=url.toString();});
-   document.querySelector('#exam-mode')?.before(b);}
   if(leftHanded)for(const span of Array.from(document.querySelectorAll('.legend span'))){const text=span.lastChild;if(text?.nodeType===Node.TEXT_NODE)text.textContent=text.textContent!.replace('Left forceps','Right forceps').replace('Right needle driver','Left needle driver');}
   const stayTensionNote=vesselChecks.notes.stayTension;
   /** Site tension at or above which fat bulges into open stretches of the wound. */
@@ -482,10 +480,7 @@ try {
   // Sound cues (src/ui/sound.ts): pop-through, kept stitch, over-pulled thread; toggle in the view tools.
   const soundStorage=(()=>{try{return localStorage;}catch{return null;}})();
   const sound=new SoundCues(loadSoundOn(soundStorage));
-  {const button=document.createElement('button');button.type='button';button.className='sound-toggle';
-   const label=()=>{button.textContent=sound.on?'Sound on':'Sound off';button.setAttribute('aria-pressed',String(sound.on));};label();
-   button.addEventListener('click',()=>{sound.on=!sound.on;saveSoundOn(soundStorage,sound.on);label();button.blur();});
-   document.querySelector('.workspace-view-tools')?.append(button);}
+  mountSoundToggle(document.querySelector('.workspace-view-tools'),sound,soundStorage);
   let heardPasses=0,heardStitches=0,heardOverPull=false;
   const playCues=()=>{
    const passes=session.freePass.passes.length;if(passes>heardPasses)sound.play('pop');heardPasses=passes;

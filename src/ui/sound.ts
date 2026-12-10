@@ -75,3 +75,23 @@ export class SoundCues {
     return true;
   }
 }
+
+/** The Sound on/off button in the view tools: flips the cues and remembers the choice. */
+export function mountSoundToggle(host: Element | null, sound: { on: boolean }, storage: StorageLike | null, doc: Document = document) {
+  const button = doc.createElement('button');
+  button.type = 'button';
+  button.className = 'sound-toggle';
+  const label = () => {
+    button.textContent = sound.on ? 'Sound on' : 'Sound off';
+    button.setAttribute('aria-pressed', String(sound.on));
+  };
+  label();
+  button.addEventListener('click', () => {
+    sound.on = !sound.on;
+    saveSoundOn(storage, sound.on);
+    label();
+    button.blur();
+  });
+  host?.append(button);
+  return button;
+}

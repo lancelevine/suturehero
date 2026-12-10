@@ -78,6 +78,12 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-10 — Claude — Split: left-handed and sound buttons
+
+- Left-handed view button now uses the shared `mountReloadToggle` (same id, labels, title, `hand=left`, reload; also gains `aria-pressed`). Sound toggle moved to `mountSoundToggle` in `ui/sound.ts` (+ DOM test). main.ts 629 → 624 (size test counts 625; limit 630 → 625). No visible change, no build bump.
+- Checked: sound, soundToggle, reloadToggle, fileSize tests; tsc; build; check-layout.
+
+
 ### 2026-12-10 — Claude — Self-review (0.452 + two splits) → build 0.453
 
 - Code review of 2eabdaa..f2991ec: 6 findings, all fixed. `dogEarSites` marks each end `stitched`; unstitched limbs show 0 and block the grade (`dogEarSitesFinding` null, note says how many ends are open); trainer/ellipse excess kept on generated wounds; "All N wound ends flat" text; dogEar.ts header updated (METRICS.md regenerated); `limbVRanges` test in woundChart.test; main.ts exercise toggles one statement per line.
