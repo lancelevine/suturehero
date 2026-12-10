@@ -14,7 +14,10 @@ try{
  await page.evaluate(()=>window.rotation=[0,0,.4]);
  const handleX=()=>page.locator('[data-preview-tool] path').first().getAttribute('d').then(d=>Number(d.match(/^M(-?\d+\.?\d*)/)[1]));
  await page.waitForFunction(()=>Number(document.querySelector('[data-preview-tool] path').getAttribute('d').match(/^M(-?\d+\.?\d*)/)[1])<145);
- const before=await handleX();await leftRight.check();
+ // The preview redraws only while on screen (ui/visibilityFlag.ts). Ticking a box can scroll it out of its panel
+ // (it did in CI: top -93 px), so bring it back into view as a user would before reading it.
+ const showPreview=()=>page.locator('[data-preview-tool]').evaluate(e=>e.closest('svg').scrollIntoView({block:'nearest'}));
+ const before=await handleX();await leftRight.check();await showPreview();
  try{await page.waitForFunction(()=>Number(document.querySelector('[data-preview-tool] path').getAttribute('d').match(/^M(-?\d+\.?\d*)/)[1])>155);}
  catch(error){
   // Diagnostics for CI-only failures (2026-11-30): where the handle is, page errors and open dialogs.
@@ -26,7 +29,7 @@ try{
  const profile=await page.evaluate(async()=>{const {instrumentCalibration:c}=await import('/src/input/InstrumentCalibration.ts');return {forceps:c.profile('forceps'),driver:c.profile('needleDriver')};});
  assert.deepEqual(profile.forceps.rotationInvert,[false,true,true]);assert.deepEqual(profile.driver.rotationInvert,[false,false,false]);
  assert.deepEqual(profile.forceps.translationInvert,[false,false,false]);
- await leftRight.uncheck();await page.waitForFunction(()=>Number(document.querySelector('[data-preview-tool] path').getAttribute('d').match(/^M(-?\d+\.?\d*)/)[1])<145);
+ await leftRight.uncheck();await showPreview();await page.waitForFunction(()=>Number(document.querySelector('[data-preview-tool] path').getAttribute('d').match(/^M(-?\d+\.?\d*)/)[1])<145);
  // Check the other two physical rotation rows independently using the actual mapped output.
  for(const [label,input,axis] of [['Forward/back tilt · about X',[.4,0,0],0],['Axial roll · about Y',[0,.4,0],1]]){
   await page.evaluate(p=>window.rotation=p,input);
