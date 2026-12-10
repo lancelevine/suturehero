@@ -30,10 +30,7 @@ entry when finishing.
   on 2026-11-27 (several concern camera jaw tracking, removed in 0.205).
 - **Known issues:**
   - `check-guided-calibration` fails intermittently in CI (twice on 2026-11-30, timeout at line 19; reruns pass). Reproduced locally with Chrome CPU throttling 6×: it sits at its time limit on any version (original camera on current code: 1 of 3 runs fails); the closer default camera (build 0.309) adds render cost and tips it over more often (fails 2/2 at 6×; 80 % distance still fails). Root issue: the full 3D scene keeps rendering while calibrating. Tried capping scene rendering at 15 fps while calibrating: still times out at 6× throttling, so rendering is not the bottleneck (likely the per-frame simulation/UI work); not committed. FIXED 2026-12-01 by pausing the scene in the check (see log). Earlier: also tried skipping whole scene frames (10 fps) while calibrating: still 2 of 3 fail at 6×, so the practice scene is not the cause. Likely mechanism: the panel rejects poses older than 350 ms (`captureGuide` in `src/ui/InstrumentCalibrationPanel.ts`) and the check's 20 Hz `setInterval` feed is delayed past that on a starved main thread; what else occupies the thread is unknown (embedded tracking page?). Needs a real profile; paused, as it is past the time budget. Failed 3× in CI on 2026-11-30; reruns pass.
-  - `check-calibration-rotation` is out of the CI list (Lance OK'd, 2026-11-30): it fails in CI only since the build
-    0.308 commit. In CI the left/right invert box ticks but the forceps preview does not redraw; locally (Chromium and
-    Google Chrome, alone and in its full shard, cold cache, narrow viewports) it passes. Still to investigate; put it
-    back in `DEFAULT_CHECKS` once it passes in CI.
+  - Calibration panel (found 2026-12-10): ticking an axis invert box can scroll the live preview out of its panel, and the preview stops redrawing while hidden, so the user may not see the effect. Seen in CI's layout; not yet seen by Lance. Possible fix: keep the preview pinned (sticky) in the panel. Lance to say if it happens on his screen.
   - Broken-needle complication switched off (build 0.306): free-pass forcing sits near the tear limit on ordinary threaded passes, so it misfired. Needs a better forcing signal.
   - `FreeKnotTechniques.test.ts` "retains a double surgeon first throw…"
     passes on Node 24 but fails on Node 22 (thread point moves 0.042 vs a
@@ -77,6 +74,12 @@ entry when finishing.
      stereo with them. Needs real-camera testing by Lance.
 
 ## Log
+
+### 2026-12-10 — Claude — check-calibration-rotation back in CI
+
+- Cause of the CI-only failure (since 0.308): the preview redraws only while on screen (`visibilityFlag`); in CI's layout ticking the invert box scrolled the preview out of its panel (top −93 px), so it never redrew. Calibration itself was correct (mapped rotation flipped to −0.4). Found with the new on-demand workflow and failure diagnostics.
+- Check now scrolls the preview back into view after each tick (no threshold change). CI 3/3 pass via browser-check.yml; back in `DEFAULT_CHECKS`. Known-issue entry replaced by the possible user-facing version (preview scrolling out of view).
+
 
 ### 2026-12-10 — Claude — On-demand CI browser checks
 
