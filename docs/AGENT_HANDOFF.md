@@ -82,7 +82,7 @@ entry when finishing.
 
 - Correction: I told Lance dog-ears/suture memory were next; they were done 2026-12-05 (0.373/0.374/0.380). Real gap: dog-ears were straight-wound only (listed as left on world positions).
 - `tissue/woundChart.ts`: `limbVRanges` (each limb's v span). `gameplay/dogEar.ts`: `dogEarSites` (per-limb ends in the chart; stellate keeps only outer ends), `describeDogEarSites`, `dogEarSitesFinding` (worst end). `scene/DogEarCones.ts`: `place()` for any number of ends. `ui/woundExercises.ts` uses them; crossing-stitch count now in wound coordinates. Straight wound unchanged (same two ends, same text).
-- Checked: dogEar, DogEarCones, src/ui, src/tissue, docs, fileSize tests; tsc. Not seen in the browser.
+- Checked: dogEar, DogEarCones, src/ui, src/tissue, docs, fileSize tests; tsc. Browser (curved, seed 3): two cones placed at the curved ends (x 0.28, z ±1.11), hidden with no stitches, no page errors; raised cones not seen (needs real stitches).
 - Lance to check: `?dogEars=1&woundShape=curved` (and stellate): cones at the ends, flatten with stitches near each end.
 
 
