@@ -78,6 +78,12 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-10 — Claude — Split: exercise toggles
+
+- `ui/exerciseToggle.ts` (+ DOM test): `mountExerciseToggle` replaces the three copied endurance / unequal-edges / landmark toggles in `main.ts` (same labels, same `exercise=` address setting, same per-button state). main.ts 639 → 631 lines; fileSize limit lowered 640 → 632. No user-visible change, no build bump.
+- Checked: exerciseToggle + fileSize tests, tsc, build, check-layout.
+
+
 ### 2026-12-10 — Claude — Build 0.452: dog-ears on any wound
 
 - Correction: I told Lance dog-ears/suture memory were next; they were done 2026-12-05 (0.373/0.374/0.380). Real gap: dog-ears were straight-wound only (listed as left on world positions).

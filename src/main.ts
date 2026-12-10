@@ -68,6 +68,7 @@ import {mountClipButton} from './ui/clipRecorder';
 import {mountTyingNotes} from './ui/tyingNotes';
 import {mountRunningStitch} from './ui/runningStitchNotes';
 import {mountWoundExercises} from './ui/woundExercises';
+import {mountExerciseToggle} from './ui/exerciseToggle';
 import {InstructionNotes} from './ui/instructionNotes';import {mountIndicatorToggle} from './scene/indicators';import {mountFeatureFeedback} from './ui/featureFeedback';
 import {groupSetupButtons} from './ui/setupGroups';
 import {describeSetupCheck,setupCheck} from './input/setupCheck';
@@ -275,14 +276,8 @@ try {
   const unequalButton=document.querySelector<HTMLButtonElement>('#unequal-exercise')!;
   // Endurance run (src/gameplay/endurance.ts): 20 passes, precision drift first → last five.
   const enduranceButton=document.querySelector<HTMLButtonElement>('#endurance-exercise')!;
-  let enduranceExercise=new URL(location.href).searchParams.get('exercise')==='endurance';
-  const showEnduranceState=()=>{enduranceButton.setAttribute('aria-pressed',String(enduranceExercise));enduranceButton.textContent=enduranceExercise?'End endurance run':'Endurance (20 passes)';};
-  showEnduranceState();
-  enduranceButton.addEventListener('click',()=>{enduranceExercise=!enduranceExercise;const url=new URL(location.href);if(enduranceExercise)url.searchParams.set('exercise','endurance');else url.searchParams.delete('exercise');history.replaceState(null,'',url);showEnduranceState();enduranceButton.blur();});
-  let unequalExercise=new URL(location.href).searchParams.get('exercise')==='unequal';
-  const showUnequalState=()=>{unequalButton.setAttribute('aria-pressed',String(unequalExercise));unequalButton.textContent=unequalExercise?'End unequal edges':'Unequal edges exercise';};
-  showUnequalState();
-  unequalButton.addEventListener('click',()=>{unequalExercise=!unequalExercise;const url=new URL(location.href);if(unequalExercise)url.searchParams.set('exercise','unequal');else url.searchParams.delete('exercise');history.replaceState(null,'',url);showUnequalState();unequalButton.blur();});
+  const endurance=mountExerciseToggle(enduranceButton,{value:'endurance',labelOn:'End endurance run',labelOff:'Endurance (20 passes)'});const enduranceExercise=endurance.on;
+  const unequal=mountExerciseToggle(unequalButton,{value:'unequal',labelOn:'End unequal edges',labelOff:'Unequal edges exercise'});const unequalExercise=unequal.on;
   // Loupe and microscope view (scene/magnification.ts).
   {const host=document.querySelector('.workspace-view-tools');let step=0;const button=document.createElement('button');button.type='button';button.className='vessel-turn';
    const show=()=>{const s=MAGNIFICATION_STEPS[step];view.camera.zoom=s.zoom;view.camera.updateProjectionMatrix();button.textContent=`View: ${s.label}`;view.renderer.domElement.parentElement?.classList.toggle('eyepiece-view',s.eyepiece);};
@@ -321,13 +316,10 @@ try {
   // Wound shapes and wound exercises (ui/woundExercises.ts).
   const woundExercises=mountWoundExercises({scene:view.scene,tissue,session,onSkin:()=>session.environment.id==='skin'});
   const {thickness:thicknessNote,stellate:stellateNote,ellipse:ellipseNote,base:baseNote,undermined:underminedNote,purse:purseNote,corner:cornerNote}=woundExercises.notes;
-  let landmarkExercise=new URL(location.href).searchParams.get('exercise')==='landmark';
-  const showLandmarkState=()=>{landmarkButton.setAttribute('aria-pressed',String(landmarkExercise));landmarkButton.textContent=landmarkExercise?'End landmark exercise':'Landmark exercise';};
-  showLandmarkState();
-  landmarkButton.addEventListener('click',()=>{landmarkExercise=!landmarkExercise;const url=new URL(location.href);if(landmarkExercise)url.searchParams.set('exercise','landmark');else url.searchParams.delete('exercise');history.replaceState(null,'',url);showLandmarkState();landmarkButton.blur();});
+  const landmark=mountExerciseToggle(landmarkButton,{value:'landmark',labelOn:'End landmark exercise',labelOff:'Landmark exercise'});const landmarkExercise=landmark.on;
   // Plan vs actual (src/gameplay/planVsActual.ts): click spots on the skin while planning, compare with the passes.
   const plannedZ:number[]=[];let planning=false;
-  const skinOverlays=mountSkinOverlays({scene:view.scene,getSession:()=>session,exam,landmarkExercise:()=>landmarkExercise,unequalExercise:()=>unequalExercise,plannedZ});
+  const skinOverlays=mountSkinOverlays({scene:view.scene,getSession:()=>session,exam,landmarkExercise:()=>landmarkExercise(),unequalExercise:()=>unequalExercise(),plannedZ});
   {const toolsBar=document.querySelector('.workspace-view-tools');
    const planButton=document.createElement('button');planButton.type='button';planButton.className='plan-toggle';
    const clearButton=document.createElement('button');clearButton.type='button';clearButton.textContent='Clear plan';clearButton.hidden=true;
@@ -511,12 +503,12 @@ try {
   // Air knot (src/gameplay/airKnot.ts): first throw not seated before the next, from any knot engine.
   const airKnot=new AirKnotWatcher(),cutTails:number[]=[];pageFindings.register(()=>tailLengthFinding(cutTails));pageFindings.register(()=>session.freeKnot.active&&(session.freeKnot.sequence?.throws.length??0)>=2?airKnotFinding(airKnot.flagged):null).register(()=>knotPlacementFinding(knotSides));
   const airKnotNote=()=>{const free=session.freeKnot;if(!free.active){airKnot.reset();return '';}airKnot.update(free.sequence?.throws.length??0,free.seatedThrows,free.sequence?.sliding??false);return airKnot.flagged?AIR_KNOT_WARNING+' · ':'';};
-  const landmarkNote=()=>{if(!landmarkExercise||session.environment.id!=='skin')return '';const first=session.scoredPasses.find(p=>p.exit&&!p.torn);const z=session.course.completed[0]?.site.siteZ??(first?(first.entry.z+first.exit!.z)/2:null);return describeLandmark(z)+' · ';};
+  const landmarkNote=()=>{if(!landmarkExercise()||session.environment.id!=='skin')return '';const first=session.scoredPasses.find(p=>p.exit&&!p.torn);const z=session.course.completed[0]?.site.siteZ??(first?(first.entry.z+first.exit!.z)/2:null);return describeLandmark(z)+' · ';};
   const tensionHoldNote=()=>{if(!session.sandbox||session.freeKnot.active)return '';const text=describeTensionHold(session.freeThread.loopSlackUnits());return text?text+' · ':'';};
   const pullNote=()=>strandBreaks.note(session.freeKnot.active,sutureSize);
-  const unequalNote=()=>unequalExercise&&session.environment.id==='skin'?describeUnequalEdges(session.scoredPasses)+' · ':'';
+  const unequalNote=()=>unequalExercise()&&session.environment.id==='skin'?describeUnequalEdges(session.scoredPasses)+' · ':'';
   const planNote=()=>{if(!plannedZ.length||session.environment.id!=='skin')return '';const actual=session.scoredPasses.filter(p=>p.exit&&!p.torn).map(p=>(p.entry.z+p.exit!.z)/2);const text=describePlan(plannedZ,actual);return text?text+' · ':'';};
-  const enduranceDrift=new EnduranceDrift();mountEnduranceChart(document.querySelector('#exercise-readout')!,()=>enduranceExercise&&session.environment.id==='skin'?{passes:session.scoredPasses,tremorPerPass:enduranceDrift.tremorPerPass,secondsPerPass:enduranceDrift.secondsPerPass}:null);const enduranceNote=()=>{if(!enduranceExercise||session.environment.id!=='skin')return '';const drift=enduranceDrift.update(session.scoredPasses.filter(p=>p.exit).length,skillRecorder.tremorTotals(),session.clock.secondsSoFar);return describeEndurance(session.scoredPasses,drift.tremorPerPass,drift.secondsPerPass)+' · ';};
+  const enduranceDrift=new EnduranceDrift();mountEnduranceChart(document.querySelector('#exercise-readout')!,()=>enduranceExercise()&&session.environment.id==='skin'?{passes:session.scoredPasses,tremorPerPass:enduranceDrift.tremorPerPass,secondsPerPass:enduranceDrift.secondsPerPass}:null);const enduranceNote=()=>{if(!enduranceExercise()||session.environment.id!=='skin')return '';const drift=enduranceDrift.update(session.scoredPasses.filter(p=>p.exit).length,skillRecorder.tremorTotals(),session.clock.secondsSoFar);return describeEndurance(session.scoredPasses,drift.tremorPerPass,drift.secondsPerPass)+' · ';};
   const microNotes=microsurgeryNotes({endToSideGrade:()=>anastomosis.endToSideText(),microsurgery:()=>session.environment.id==='microsurgery',target:()=>microSelect.value,wallHeld:()=>session.eversion.held,passCircle:()=>session.pass.phase==='passing'?{centreY:session.pass.center.y,radius:session.pass.radius,x:session.pass.center.x}:null,dilation:()=>vesselEnds.describe(),endDilations:()=>({left:vesselEnds.ends.left.dilation,right:vesselEnds.ends.right.dilation}),twist:()=>endTools.twist(),inkShown:()=>endTools.inkShown(),stayTension:()=>artery.stayTension,backWallCaught:()=>patency.markCaught()});
   const updateStitchStage=createStitchStageDisplay(Array.from(document.querySelectorAll<HTMLElement>('[data-stitch-step]')));
   // Instruction-line notes (ui/instructionNotes.ts): each feature registers here instead of a chain in the render loop.
