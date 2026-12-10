@@ -40,9 +40,11 @@ entry when finishing.
     near-threshold result but a divergent path. Node 24: peak drift 0.012 at frame 828 of the second throw,
     Node 22: 0.048 at frame 1938. Correction (same day): the logged `retained` phase was the second throw's
     (`model.retainedThrow` is the throw being tied); the first throw stays `seated` through release and regrasp
-    on both versions. What differs: on Node 22 the second throw takes >1000 extra frames to seat, and during that
-    long tie the seated first throw is dragged 0.048. Fix direction: why the second throw stalls on that path, and
-    whether a seated throw should resist that pull (it is meant to be frozen); not a wider limit.
+    on both versions. `throwOne` (test-support/freeTying.ts) is a fixed-length script, so the frame numbers are
+    only when the peak happens: Node 24 ~470 frames into the second throw (moving to work, 0.012); Node 22
+    ~1580 frames in, during the final pull-apart that tightens the second throw, which drags the seated first
+    throw 0.048. Fix direction: a seated (not sliding) throw should hold against the next throw's tightening pull
+    (it is meant to be frozen); not a wider limit.
   - Stereo tracking is unreliable in practice; single camera is used.
   - `scripts/check-depth-stability.mjs` fails often (not in CI). 2026-11-30 finding: it is **not** settling
     after unlock. With depth steady (~0.15), alternating ±1 % apparent marker size makes single-camera depth
