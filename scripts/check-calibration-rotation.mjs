@@ -18,7 +18,7 @@ try{
  try{await page.waitForFunction(()=>Number(document.querySelector('[data-preview-tool] path').getAttribute('d').match(/^M(-?\d+\.?\d*)/)[1])>155);}
  catch(error){
   // Diagnostics for CI-only failures (2026-11-30): where the handle is, page errors and open dialogs.
-  const state=await page.evaluate(()=>({handle:document.querySelector('[data-preview-tool] path')?.getAttribute('d')?.slice(0,40),checked:document.querySelector('[data-calibration-pane]')&&[...document.querySelectorAll('input[type=checkbox][data-index]')].map(c=>c.dataset.index+':'+c.checked).join(','),dialogs:[...document.querySelectorAll('dialog[open]')].map(d=>d.className),url:location.href}));
+  const state=await page.evaluate(async()=>({handle:document.querySelector('[data-preview-tool] path')?.getAttribute('d')?.slice(0,40),checked:document.querySelector('[data-calibration-pane]')&&[...document.querySelectorAll('input[type=checkbox][data-index]')].map(c=>c.dataset.index+':'+c.checked).join(','),dialogs:[...document.querySelectorAll('dialog[open]')].map(d=>d.className),url:location.href,calibration:await (async()=>{try{const {instrumentCalibration:c}=await import('/src/input/InstrumentCalibration.ts');const p=c.profile('forceps'),v=c.preview('forceps');return {rotationAxes:p.rotationAxes,rotationInvert:p.rotationInvert,raw:v?.rawRotation?.toArray().map(n=>+n.toFixed(3)),mapped:v?.mappedRotation?.toArray().map(n=>+n.toFixed(3)),feeding:!!window.feed};}catch(e){return String(e);}})()}));
   console.log('Diagnostics:',JSON.stringify({before,state,errors}));
   throw error;
  }
