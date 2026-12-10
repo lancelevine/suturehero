@@ -78,6 +78,14 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-10 — Claude — Build 0.452: dog-ears on any wound
+
+- Correction: I told Lance dog-ears/suture memory were next; they were done 2026-12-05 (0.373/0.374/0.380). Real gap: dog-ears were straight-wound only (listed as left on world positions).
+- `tissue/woundChart.ts`: `limbVRanges` (each limb's v span). `gameplay/dogEar.ts`: `dogEarSites` (per-limb ends in the chart; stellate keeps only outer ends), `describeDogEarSites`, `dogEarSitesFinding` (worst end). `scene/DogEarCones.ts`: `place()` for any number of ends. `ui/woundExercises.ts` uses them; crossing-stitch count now in wound coordinates. Straight wound unchanged (same two ends, same text).
+- Checked: dogEar, DogEarCones, src/ui, src/tissue, docs, fileSize tests; tsc. Not seen in the browser.
+- Lance to check: `?dogEars=1&woundShape=curved` (and stellate): cones at the ends, flatten with stitches near each end.
+
+
 ### 2026-12-07 — Claude — Build 0.451: end-to-side donor travel
 
 - `tissue/ArteryTissue.ts`: with `?endToSide=1` the donor's closure shift is doubled (`END_TO_SIDE_DONOR_TRAVEL` 2), so at full closure it stops the usual minimum gap short of the recipient wall instead of at mid-gap. Test updated (ArteryTissue.endToSide); PracticeEnvironment test, tsc. Not seen closed in the browser (closure is per-stitch and recomputed each frame); Lance to check by eye after tying.

@@ -11,7 +11,7 @@ import { CornerFlapMarks } from '../scene/CornerFlapMarks';
 import { PurseStringRing } from '../scene/PurseStringRing';
 import { EllipseMarks, ELLIPSE_RATIO } from '../scene/EllipseMarks';
 import { DogEarCones } from '../scene/DogEarCones';
-import { crossingStitchCount, describeDogEars, DOG_EAR_TRAINER_RATIO, dogEarFinding, dogEarRequested, dogEars } from '../gameplay/dogEar';
+import { crossingStitchCount, describeDogEarSites, DOG_EAR_TRAINER_RATIO, dogEarRequested, dogEarSites, dogEarSitesFinding } from '../gameplay/dogEar';
 import { pageFindings } from '../gameplay/findingRegistry';
 import { WOUND_ENDS } from '../gameplay/stitchOrder';
 import { ApexMarks } from '../scene/ApexMarks';
@@ -28,6 +28,7 @@ import { woundCase } from '../tissue/woundCases';
 import { buriedStitchRequested, describeBuriedStitch, gradeBuriedStitch } from '../gameplay/buriedDermal';
 import { activeWound } from '../tissue/woundGeometry';
 import { activeChart } from '../tissue/woundChart';
+import { passesInWound } from '../tissue/woundPasses';
 import { describeMultiLayer, multiLayerSummary } from '../gameplay/multiLayerClosure';
 import { describeTipStitch, gradeTipStitch, type PathPoint } from '../gameplay/stellateTipStitch';
 import { tractPoint } from '../tissue/FreeNeedlePass';
@@ -73,11 +74,11 @@ export function mountWoundExercises({ scene, tissue, session, onSkin }: WoundExe
   if (complexWound) setInterval(() => { complexWound.group.visible = onSkin(); complexWound.update(); }, APEX_VISIBILITY_MS);
   const dogEarCones = new DogEarCones(SKIN_SURFACE_Y, WOUND_ENDS);
   scene.add(dogEarCones.root);
-  const dogEarState = () => dogEars({ passes: session.freePass.passes, ellipseRatio: dogEarTrainer ? DOG_EAR_TRAINER_RATIO : ellipse ? ELLIPSE_RATIO : null });
+  // Every free end of the wound in use: the straight wound's two, or each generated limb's (unified wound model).
+  const dogEarState = () => dogEarSites(activeChart(), session.freePass.passes, dogEarTrainer ? DOG_EAR_TRAINER_RATIO : ellipse ? ELLIPSE_RATIO : null, complexWound?.layout.kind === 'stellate');
   if (dogEarsOn) setInterval(() => {
-    const state = dogEarState();
     dogEarCones.root.visible = onSkin();
-    dogEarCones.update(state.near.excess, state.far.excess);
+    dogEarCones.place(dogEarState());
   }, APEX_VISIBILITY_MS);
   /** Completed stitches across the wound, entry and exit in mm on the skin (for gameplay/limbStitches.ts). */
   const crossingMm = () => {
@@ -102,7 +103,7 @@ export function mountWoundExercises({ scene, tissue, session, onSkin }: WoundExe
     if (!complexWound) return null;
     return limbClosureFinding(limbStitches(complexWound.layout, crossingMm()), complexWound.layout.limbs.length);
   });
-  if (dogEarsOn) pageFindings.register(() => dogEarFinding(dogEarState(), SCENE_MM_PER_UNIT, crossingStitchCount(session.freePass.passes)));
+  if (dogEarsOn) pageFindings.register(() => dogEarSitesFinding(dogEarState(), SCENE_MM_PER_UNIT, crossingStitchCount(passesInWound(activeChart(), session.freePass.passes))));
   const undermined = !!PRACTICE_SETUP.skin.undermined;
   mountReloadToggle({ id: 'undermine', param: 'undermined', value: '1', labelOn: 'Undo undermining', labelOff: 'Undermine edges', title: 'Free the wound edges before closing: they come together under less tension' });
   const purse = mountReloadToggle({ id: 'purse-exercise', param: 'exercise', value: 'purse', labelOn: 'End purse-string', labelOff: 'Purse-string exercise' });
@@ -125,7 +126,7 @@ export function mountWoundExercises({ scene, tissue, session, onSkin }: WoundExe
     },
     ellipse: () => {
       if (!onSkin()) return '';
-      if (dogEarsOn) return describeDogEars(dogEarState(), SCENE_MM_PER_UNIT, crossingStitchCount(session.freePass.passes));
+      if (dogEarsOn) return describeDogEarSites(dogEarState(), SCENE_MM_PER_UNIT, crossingStitchCount(passesInWound(activeChart(), session.freePass.passes)));
       return ellipse ? 'Elliptical excision: first stitch in the middle, then halve the gaps · keep bites even toward the ends (purple rings) so no dog-ear forms' : '';
     },
     // Case builder (environments/siteBase.ts): a bite reaching the base layer (muscle, tendon or bone).

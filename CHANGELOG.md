@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.452 — Dog-ears on any wound
+
+With dog-ears on (`?dogEars=1`), generated and hand-designed wounds (curved, jagged, stellate) now get dog-ears too, not just the straight wound. Each free end is measured along its own cut: both ends of a curved or jagged wound, and the outer tip of each stellate limb (the centre is a tip to close, not a free end). A cone stands at each raised end, the instruction line says how many ends are raised, and the scorecard grades the worst end. Illustrative model, not validated.
+
 ## Build 0.451 — End-to-side: donor reaches the opening
 
 In end-to-side, tying stitches now brings the donor end all the way across to the recipient's opening. Before, it moved only to the middle of the gap, as in an end-to-end join where both ends move.

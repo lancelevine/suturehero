@@ -99,3 +99,67 @@ export function dogEarFinding(result: { near: DogEarEnd; far: DogEarEnd }, mmPer
   const text = worst === 0 ? 'Both wound ends flat' : `Dog-ear: ${(worst * mmPerUnit).toFixed(1)} mm excess at an end`;
   return { metric: 'dogEar', level, text };
 }
+
+/** One free wound end on any wound (unified wound model): where it is and its dog-ear. */
+export interface DogEarSite extends DogEarEnd {
+  /** Limb the end belongs to (0 on the straight wound). */
+  limb: number;
+  /** World position of the end on the skin (scene units). */
+  world: { x: number; z: number };
+}
+
+interface ChartLike {
+  readonly straight: boolean;
+  readonly limbVRanges: readonly (readonly [number, number])[];
+  toWound(x: number, z: number): { u: number; v: number; limb: number };
+  toWoundOnLimb(x: number, z: number, limb: number): { u: number; v: number; limb: number };
+  toWorld(u: number, v: number): { x: number; z: number };
+}
+
+/**
+ * Dog-ears at every free end of the wound. The straight wound has two ends (WOUND_ENDS). A generated wound is
+ * measured per limb in the wound chart: each limb's stitches (by the limb under the stitch's middle) against that
+ * limb's own ends. A stellate limb's first point is the shared centre, which is a tip to close, not a free end,
+ * so only its outer end counts. The short-ellipse excess applies only to the straight wound.
+ */
+export function dogEarSites(chart: ChartLike, passes: readonly Pass[], ellipseRatio: number | null, stellate: boolean): DogEarSite[] {
+  if (chart.straight || !chart.limbVRanges.length) {
+    const r = dogEars({ passes, ellipseRatio });
+    return [
+      { ...r.near, limb: 0, world: chart.toWorld(0, WOUND_ENDS.min) },
+      { ...r.far, limb: 0, world: chart.toWorld(0, WOUND_ENDS.max) },
+    ];
+  }
+  const sites: DogEarSite[] = [];
+  chart.limbVRanges.forEach(([start, end], limb) => {
+    const onLimb = passes.flatMap((p) => {
+      if (!p.exit) return [];
+      const middle = chart.toWound((p.entry.x + p.exit.x) / 2, (p.entry.z + p.exit.z) / 2);
+      if (middle.limb !== limb) return [];
+      const a = chart.toWoundOnLimb(p.entry.x, p.entry.z, limb);
+      const b = chart.toWoundOnLimb(p.exit.x, p.exit.z, limb);
+      return [{ entry: { x: a.u, z: a.v }, exit: { x: b.u, z: b.v } }];
+    });
+    const r = dogEars({ passes: onLimb, ellipseRatio: null, ends: { min: start, max: end } });
+    if (!stellate) sites.push({ ...r.near, limb, world: chart.toWorld(0, start) });
+    sites.push({ ...r.far, limb, world: chart.toWorld(0, end) });
+  });
+  return sites;
+}
+
+/** Instruction text for dog-ears on any wound. */
+export function describeDogEarSites(sites: readonly DogEarSite[], mmPerUnit: number, stitchCount: number) {
+  if (sites.length === 2 && sites.every((s) => s.limb === 0)) return describeDogEars({ near: sites[0], far: sites[1] }, mmPerUnit, stitchCount);
+  if (!stitchCount) return 'Dog-ears: close the wound, then check every end lies flat · add stitches near an end to flatten a cone';
+  const raised = sites.filter((s) => s.excess > 0);
+  if (!raised.length) return `Dog-ears: all ${sites.length} ends flat`;
+  const worst = Math.max(...raised.map((s) => s.excess));
+  return `Dog-ears: ${raised.length} of ${sites.length} ends raised (worst ${(worst * mmPerUnit).toFixed(1)} mm excess) · add a stitch close to each cone`;
+}
+
+/** Scorecard finding for dog-ears on any wound: graded on the worst end, as dogEarFinding. */
+export function dogEarSitesFinding(sites: readonly DogEarSite[], mmPerUnit: number, stitchCount: number): Finding | null {
+  if (!sites.length) return null;
+  const worst = sites.reduce((a, b) => (b.excess > a.excess ? b : a));
+  return dogEarFinding({ near: worst, far: { excess: 0, endStitches: 0 } }, mmPerUnit, stitchCount);
+}

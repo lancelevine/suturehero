@@ -24,6 +24,8 @@ export interface WoundChart {
   readonly vRange: readonly [number, number];
   /** As toWound, but measured against one limb only (so both ends of a stitch share a limb near a stellate centre). */
   toWoundOnLimb(x: number, z: number, limb: number): WoundPoint;
+  /** Each limb's [start, end] in v, in limb order (start = the limb's first point); empty for the straight chart. */
+  readonly limbVRanges: readonly (readonly [number, number])[];
 }
 
 export const STRAIGHT_CHART: WoundChart = {
@@ -33,6 +35,7 @@ export const STRAIGHT_CHART: WoundChart = {
   tangentAt: () => [0, 1],
   vRange: [-Infinity, Infinity],
   toWoundOnLimb: (x, z) => ({ u: x, v: z, limb: 0 }),
+  limbVRanges: [],
 };
 
 /**
@@ -76,6 +79,7 @@ export function chartForLayout(layout: WoundLayout, mmPerUnit: number): WoundCha
   };
   return {
     straight: false,
+    limbVRanges: limbs.map((limb, k) => [offsets[k] / mmPerUnit, (offsets[k] + limb.length) / mmPerUnit] as const),
     vRange: [offsets[0] / mmPerUnit, (offsets[limbs.length - 1] + limbs[limbs.length - 1].length) / mmPerUnit],
     toWoundOnLimb(x, z, limb) {
       return project(nearestCut(single[limb], x * mmPerUnit, z * mmPerUnit), limb, x, z);

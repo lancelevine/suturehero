@@ -55,3 +55,48 @@ describe('dogEarFinding', () => {
     expect(dogEarFinding({ near: end(0.2), far: end(0.2) }, 27, 0)).toBeNull();
   });
 });
+
+describe('dogEarSites (any wound)', () => {
+  it('gives the straight wound its two ends, matching dogEars', async () => {
+    const { STRAIGHT_CHART } = await import('../tissue/woundChart');
+    const { dogEarSites } = await import('./dogEar');
+    const passes = [-0.55, 0, 0.55].map((z) => stitch(z));
+    const sites = dogEarSites(STRAIGHT_CHART, passes, 2, false);
+    const direct = dogEars({ passes, ellipseRatio: 2 });
+    expect(sites).toHaveLength(2);
+    expect(sites[0].excess).toBe(direct.near.excess);
+    expect(sites[1].excess).toBe(direct.far.excess);
+    expect(sites[0].world.x).toBe(0);
+  });
+
+  it('measures each end of a curved wound along its own cut, and flattens with end stitches', async () => {
+    const { chartForLayout } = await import('../tissue/woundChart');
+    const { generateWound } = await import('../tissue/woundLayout');
+    const { dogEarSites } = await import('./dogEar');
+    const mmPerUnit = 27;
+    const chart = chartForLayout(generateWound('curved', 3), mmPerUnit);
+    const [start, end] = chart.limbVRanges[0];
+    const across = (v: number) => ({ entry: chart.toWorld(0.2, v), exit: chart.toWorld(-0.2, v) });
+    const middle = [-0.4, 0, 0.4].map((f) => across((start + end) / 2 + f));
+    const sites = dogEarSites(chart, middle, null, false);
+    expect(sites).toHaveLength(2);
+    expect(sites.every((s) => s.excess > 0)).toBe(true);
+    const endVs = [start + 0.05, start + 0.2, start + 0.35, end - 0.35, end - 0.2, end - 0.05];
+    const closed = dogEarSites(chart, [...middle, ...endVs.map(across)], null, false);
+    expect(closed.every((s) => s.excess === 0)).toBe(true);
+    const tip = chart.toWorld(0, end);
+    expect(closed[1].world.x).toBeCloseTo(tip.x, 6);
+  });
+
+  it('counts only the outer end of each stellate limb', async () => {
+    const { chartForLayout } = await import('../tissue/woundChart');
+    const { generateWound } = await import('../tissue/woundLayout');
+    const { dogEarSites, dogEarSitesFinding } = await import('./dogEar');
+    const layout = generateWound('stellate', 5);
+    const chart = chartForLayout(layout, 27);
+    const sites = dogEarSites(chart, [], null, true);
+    expect(sites).toHaveLength(layout.limbs.length);
+    expect(new Set(sites.map((s) => s.limb)).size).toBe(layout.limbs.length);
+    expect(dogEarSitesFinding(sites, 27, 0)).toBeNull();
+  });
+});
