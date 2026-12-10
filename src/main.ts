@@ -61,7 +61,6 @@ import { updateKnotStateDisplay } from './ui/knotStateDisplay';
 import { environmentTexts, exerciseProgress, exerciseReadout, exerciseTitle, graspStatusText, sandboxTitle } from './ui/practiceMessages';
 import {FpsCounter} from './diagnostics/FrameRates';
 import {describeLastBiteRotation} from './gameplay/rotationScore';
-import {MAGNIFICATION_STEPS,nextMagnification} from './scene/magnification';
 import {mountGhostReplay} from './ui/ghostReplay';
 import {microsurgeryNotes} from './ui/microsurgeryNotes';
 import {mountClipButton} from './ui/clipRecorder';
@@ -69,6 +68,7 @@ import {mountTyingNotes} from './ui/tyingNotes';
 import {mountRunningStitch} from './ui/runningStitchNotes';
 import {mountWoundExercises} from './ui/woundExercises';
 import {mountExerciseToggle} from './ui/exerciseToggle';
+import {mountMagnificationButton} from './ui/magnificationButton';
 import {InstructionNotes} from './ui/instructionNotes';import {mountIndicatorToggle} from './scene/indicators';import {mountFeatureFeedback} from './ui/featureFeedback';
 import {groupSetupButtons} from './ui/setupGroups';
 import {describeSetupCheck,setupCheck} from './input/setupCheck';
@@ -278,10 +278,8 @@ try {
   const enduranceButton=document.querySelector<HTMLButtonElement>('#endurance-exercise')!;
   const endurance=mountExerciseToggle(enduranceButton,{value:'endurance',labelOn:'End endurance run',labelOff:'Endurance (20 passes)'});const enduranceExercise=endurance.on;
   const unequal=mountExerciseToggle(unequalButton,{value:'unequal',labelOn:'End unequal edges',labelOff:'Unequal edges exercise'});const unequalExercise=unequal.on;
-  // Loupe and microscope view (scene/magnification.ts).
-  {const host=document.querySelector('.workspace-view-tools');let step=0;const button=document.createElement('button');button.type='button';button.className='vessel-turn';
-   const show=()=>{const s=MAGNIFICATION_STEPS[step];view.camera.zoom=s.zoom;view.camera.updateProjectionMatrix();button.textContent=`View: ${s.label}`;view.renderer.domElement.parentElement?.classList.toggle('eyepiece-view',s.eyepiece);};
-   button.title='Magnify the view like surgical loupes or an operating microscope (tremor is magnified too)';button.addEventListener('click',()=>{step=nextMagnification(step);show();button.blur();});show();host?.prepend(button);}
+  // Loupe and microscope view (ui/magnificationButton.ts).
+  mountMagnificationButton(document.querySelector('.workspace-view-tools'),{camera:view.camera,canvas:view.renderer.domElement});
   // Running stitch: locks and tie-off (ui/runningStitchNotes.ts).
   const {tieOff:tieOffNote,lock:lockNote}=mountRunningStitch(view.scene,session,needle).notes;
   // Needle handling and tying notes (ui/tyingNotes.ts).

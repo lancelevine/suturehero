@@ -78,6 +78,12 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-10 — Claude — Split: magnification button
+
+- `ui/magnificationButton.ts` (+ DOM test): the loupe/microscope view button moved out of `main.ts` unchanged. main.ts 631 → 629; fileSize limit 632 → 630. No user-visible change.
+- Checked: magnificationButton + fileSize tests, tsc, build, check-layout.
+
+
 ### 2026-12-10 — Claude — Split: exercise toggles
 
 - `ui/exerciseToggle.ts` (+ DOM test): `mountExerciseToggle` replaces the three copied endurance / unequal-edges / landmark toggles in `main.ts` (same labels, same `exercise=` address setting, same per-button state). main.ts 639 → 631 lines; fileSize limit lowered 640 → 632. No user-visible change, no build bump.
