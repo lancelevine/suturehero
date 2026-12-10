@@ -75,6 +75,13 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-10 — Claude — Daily summary
+
+- Idle until ~17:00 UTC waiting on Lance's answers; that was a mistake (Q2/Q3 block nothing else). Lance: "work on all of these, keep going".
+- Shipped: dog-ears on any wound (0.452) and review fixes (0.453); main.ts splits (exercise toggles, magnification, left-handed, sound: 639 → 624 lines); on-demand CI browser-check workflow; check-calibration-rotation fixed and back in CI. All deploys green.
+- Step back: (1) Slowdowns: CI-only failures had no way to be tested without risking a deploy; fixed with `browser-check.yml` (dispatch via REST from sessions: `gh api -X POST repos/lancelevine/suturehero/actions/workflows/browser-check.yml/dispatches -f ref=main -f 'inputs[checks]=…' -f 'inputs[repeat]=3'`). (2) Simpler: the remaining main.ts blocks are 1–3 lines; further splitting has little value, paused. (3) Right problem: the biggest open items need Lance (Q2, Q3, previews, real-camera use of the hand scene); the guided pass on the cut surface is several hours and overlaps work Lance parked, so it waits for Q3.
+
+
 ### 2026-12-10 — Claude — check-calibration-rotation back in CI
 
 - Cause of the CI-only failure (since 0.308): the preview redraws only while on screen (`visibilityFlag`); in CI's layout ticking the invert box scrolled the preview out of its panel (top −93 px), so it never redrew. Calibration itself was correct (mapped rotation flipped to −0.4). Found with the new on-demand workflow and failure diagnostics.
