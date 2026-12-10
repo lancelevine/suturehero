@@ -36,7 +36,11 @@ entry when finishing.
   - `FreeKnotTechniques.test.ts` "retains a double surgeon first throw…"
     passes on Node 24 but fails on Node 22 (thread point moves 0.042 vs a
     0.034 limit). The result sits close to its threshold and is sensitive to
-    floating-point differences. Use Node 24; a more robust fix is open.
+    floating-point differences. Use Node 24; a more robust fix is open. 2026-12-10 finding: not a
+    near-threshold result but a divergent path. Node 24: peak drift 0.012 at frame 828 of the second throw,
+    first throw seated. Node 22: 0.048 at frame 1938, first throw still `retained` (not seated) and the second
+    throw takes >1000 extra frames. So the scripted tie is chaotic in seating; a fix should make seating of the
+    first throw robust (or the test wait for `seated` before the second throw), not widen the limit.
   - Stereo tracking is unreliable in practice; single camera is used.
   - `scripts/check-depth-stability.mjs` fails often (not in CI). 2026-11-30 finding: it is **not** settling
     after unlock. With depth steady (~0.15), alternating ±1 % apparent marker size makes single-camera depth
