@@ -38,9 +38,11 @@ entry when finishing.
     0.034 limit). The result sits close to its threshold and is sensitive to
     floating-point differences. Use Node 24; a more robust fix is open. 2026-12-10 finding: not a
     near-threshold result but a divergent path. Node 24: peak drift 0.012 at frame 828 of the second throw,
-    first throw seated. Node 22: 0.048 at frame 1938, first throw still `retained` (not seated) and the second
-    throw takes >1000 extra frames. So the scripted tie is chaotic in seating; a fix should make seating of the
-    first throw robust (or the test wait for `seated` before the second throw), not widen the limit.
+    Node 22: 0.048 at frame 1938. Correction (same day): the logged `retained` phase was the second throw's
+    (`model.retainedThrow` is the throw being tied); the first throw stays `seated` through release and regrasp
+    on both versions. What differs: on Node 22 the second throw takes >1000 extra frames to seat, and during that
+    long tie the seated first throw is dragged 0.048. Fix direction: why the second throw stalls on that path, and
+    whether a seated throw should resist that pull (it is meant to be frozen); not a wider limit.
   - Stereo tracking is unreliable in practice; single camera is used.
   - `scripts/check-depth-stability.mjs` fails often (not in CI). 2026-11-30 finding: it is **not** settling
     after unlock. With depth steady (~0.15), alternating ±1 % apparent marker size makes single-camera depth
