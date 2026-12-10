@@ -78,6 +78,12 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-10 — Claude — On-demand CI browser checks
+
+- New `.github/workflows/browser-check.yml` (manual only, never deploys): runs named checks N times on a GitHub machine with the same setup as the deploy shards. `gh workflow run browser-check.yml -f checks="check-calibration-rotation" -f repeat=3`. Purpose: test CI-only failures without blocking a deploy.
+- check-calibration-rotation passes locally 2/2 (dev server, /opt/pw-browsers chromium); running it through the new workflow next.
+
+
 ### 2026-12-10 — Claude — Split: left-handed and sound buttons
 
 - Left-handed view button now uses the shared `mountReloadToggle` (same id, labels, title, `hand=left`, reload; also gains `aria-pressed`). Sound toggle moved to `mountSoundToggle` in `ui/sound.ts` (+ DOM test). main.ts 629 → 624 (size test counts 625; limit 630 → 625). No visible change, no build bump.
