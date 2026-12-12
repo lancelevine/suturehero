@@ -2,6 +2,8 @@ import type * as THREE from 'three';
 import type { MarkerObservation } from '../input/arucoTracking';
 import { snapshotTrackingStorage } from './configuration';
 import type { Diagnostics } from './model';
+import { lastDecodeRegionKind } from '../diagnostics/DecodeSearchMetrics';
+import { newestDecode } from './newestDecode';
 
 /** Markers and poses older than this (ms) are left out of a Lab snapshot. */
 const SNAPSHOT_MAX_AGE_MS = 220;
@@ -97,6 +99,7 @@ export function createTrackingLabBridge(deps: TrackingLabBridgeDeps) {
         at,
         ballProcessed: true,
         markerCurrent: markers.some((marker) => marker.current),
+        decode: newestDecode(deps.workers(camera), now, lastDecodeRegionKind(camera === 0 ? 1 : 2)),
         markers: now - at < SNAPSHOT_MAX_AGE_MS ? markers : [],
         width: size.width,
         height: size.height,

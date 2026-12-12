@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.460 — Recordings show each decode
+
+Tracking recordings now store, per camera and frame, which image region the newest marker decode searched (predicted, expanded, discovery or full), how old that decode was (ms) and which marker ids it found. Diagnostic only; tracking is unchanged.
+
 ## Build 0.459 — Faster marker recovery
 
 If a camera's marker decoding has found nothing for 0.2 s, it now decodes at its fast rate over the whole image until it finds a marker again, even while optical flow still reports a (stale) marker. Aimed at markers in plain view going unrecognised for up to ~1.4 s with the OV9281s. `?decodeRecovery=off` restores the old behaviour.

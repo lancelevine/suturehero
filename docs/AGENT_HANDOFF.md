@@ -85,6 +85,12 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-12 — Claude — Decode details in tracking recordings (0.460)
+
+- Recording diagnostics gain optional `decode: {region, ageMs, ids}` per camera (`src/trackingLab/newestDecode.ts` + test, `lastDecodeRegionKind` in `src/diagnostics/DecodeSearchMetrics.ts`, wired in `src/trackingLab/bridge.ts`).
+- Checked: trackingLab/diagnostics unit tests, tsc, check-tracking-lab.
+- Lance: next stereo recording on 0.460 lets us see whether 0.459 recovery kicks in.
+
 ### 2026-12-12 — Claude — Decode recovery when markers go unrecognised (0.459)
 
 - Lance's stereo recording (5:10 PM) replayed through the real `arucoWorker` in a browser (scratch script): markers readable in 58–61% of frames. In the "fallback" stretches they were readable in 51–71% of frames but the app had fresh decodes in only 2–10%; in "waiting" 27–40% readable (mostly motion blur), app 13–16%. Diagnosis: decoding stayed at the normal 110 ms interval and region search while optical flow still reported a stale marker (`recovering` only looked at flow).
