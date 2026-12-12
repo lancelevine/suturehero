@@ -1,3 +1,4 @@
+import { decodeRecoveryEnabled, decodeStale } from './decodeRecovery';
 import { trackingPerformance as perf } from '../diagnostics/TrackingPerformance';
 import { recordDecodeSearch } from '../diagnostics/DecodeSearchMetrics';
 import { cameraImage } from '../trackingLab/runtime';
@@ -81,6 +82,9 @@ export class CameraCapture {
   decodeBusy = false;
   lastCaptureTime = -1;
   lastDecodeTime = -1;
+  /** When a decode last found any marker (performance.now()); see decodeRecovery.ts. */
+  lastDecodeFoundAt = 0;
+  private readonly decodeRecovery = decodeRecoveryEnabled(typeof location === 'undefined' ? '' : location.search);
   /** When the last frame was read (performance.now()), for the cameras' capture skew. */
   capturedAt = 0;
   snapshotBackend = 'unknown';
@@ -115,7 +119,7 @@ export class CameraCapture {
     const label = this.label;
     const video = this.video;
     const clock = frameClock(video);
-    const { doFlow, doDecode, skippedDuplicate } = captureDue({ now, lastFlowAt: this.lastFlowAt, lastDecodeAt: this.lastDecodeAt, flowBusy: this.flowBusy, decodeBusy: this.decodeBusy, clock, flowIntervalMs: this.budget.intervalMs(this.env.flowMinIntervalMs()), fastDecode: recovering || this.env.roiDecode() });
+    const { doFlow, doDecode, skippedDuplicate } = captureDue({ now, lastFlowAt: this.lastFlowAt, lastDecodeAt: this.lastDecodeAt, flowBusy: this.flowBusy, decodeBusy: this.decodeBusy, clock, flowIntervalMs: this.budget.intervalMs(this.env.flowMinIntervalMs()), fastDecode: recovering || decodeStale(now, this.lastDecodeFoundAt, this.decodeRecovery) || this.env.roiDecode() });
     if (skippedDuplicate) perf.count(label + ' duplicate flow requests skipped');
     if (this.decodeBusy) perf.count(label + ' decode busy checks');
     if (!doFlow && !doDecode) return null;
@@ -184,7 +188,8 @@ export class CameraCapture {
     this.lastDecodeAt = now;
     const label = this.label;
     const flowSeedFrame = frame.preparedSeed ?? readFrame(this.flow.context, label + ' flow readback', 0, 0, frame.w, frame.h);
-    const region = this.search.plan(liveNative, now, frame.nativeW, frame.nativeH, this.env.roiDecode(), this.env.decodeSearchGroups());
+    const recoveringDecode = decodeStale(now, this.lastDecodeFoundAt, this.decodeRecovery);
+    const region = this.search.plan(liveNative, now, frame.nativeW, frame.nativeH, this.env.roiDecode() && !recoveringDecode, this.env.decodeSearchGroups());
     const { left, top, width: regionW, height: regionH } = region;
     recordDecodeSearch(perf, this.index, region);
     if (this.decode.canvas.width !== regionW || this.decode.canvas.height !== regionH) {
@@ -201,6 +206,7 @@ export class CameraCapture {
             preview?.render(image);
             return this.decoder.detect(image, { x: left, y: top });
           })();
+    request.then((found) => { if (found.length) this.lastDecodeFoundAt = performance.now(); }, () => {});
     return { request, region, flowSeedFrame };
   }
 }

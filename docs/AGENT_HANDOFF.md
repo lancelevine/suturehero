@@ -85,6 +85,13 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-12 — Claude — Decode recovery when markers go unrecognised (0.459)
+
+- Lance's stereo recording (5:10 PM) replayed through the real `arucoWorker` in a browser (scratch script): markers readable in 58–61% of frames. In the "fallback" stretches they were readable in 51–71% of frames but the app had fresh decodes in only 2–10%; in "waiting" 27–40% readable (mostly motion blur), app 13–16%. Diagnosis: decoding stayed at the normal 110 ms interval and region search while optical flow still reported a stale marker (`recovering` only looked at flow).
+- New `input/decodeRecovery.ts` (+ test): `DECODE_STALE_RECOVERY_MS` 200. `CameraCapture` records when a decode last found a marker; when that is older than 200 ms, decode uses the fast interval and the whole frame (planner disabled). Applies to both cameras. `?decodeRecovery=off` = old behaviour.
+- Checks: unit tests; check-predictive-decode, check-full-scan, check-marker-motion, check-marker-rest, check-tracking-motion, check-ring-handoffs, check-stereo-motion, check-driver-depth, check-marker-recognition, check-profiler pass. Synthetic cameras cannot show the real gain: Lance to record again.
+- Not yet done: record each decode's region kind and result in tracking recordings (so the next recording shows recovery directly); single-camera 35° focal assumption vs OV9281 ~85° (fx 690 px) for mono pose.
+
 ### 2026-12-12 — Claude — Stereo solver drops one outlier pair (0.458)
 
 - Urgent item (1). `input/stereoCalibrationSolver.ts`: `solveStereoCalibration` now retries once without the worst camera-2 view if validation fails (only when more than `MIN_PAIRS` remain); same limits; `validation.droppedPairs` and `summary.droppedPairs`. `stereoAutoCapture.ts` reports the dropped capture number. `scripts/validate_stereo_calibration.py` does the same; on Lance's 12-12 captures it accepts 18 pairs, dropped [13], epipolar P95 1.87 px.

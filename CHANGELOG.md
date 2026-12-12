@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.459 — Faster marker recovery
+
+If a camera's marker decoding has found nothing for 0.2 s, it now decodes at its fast rate over the whole image until it finds a marker again, even while optical flow still reports a (stale) marker. Aimed at markers in plain view going unrecognised for up to ~1.4 s with the OV9281s. `?decodeRecovery=off` restores the old behaviour.
+
 ## Build 0.458 — Stereo solve tolerates one bad pair
 
 If the stereo calibration fails its checks, the solver leaves out the single pair that fits worst and tries once more with the same limits, and says which pair it left out. Your OV9281 set (pair 13, board at camera 2's image edge) now solves in the app.
