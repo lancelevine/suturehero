@@ -18,6 +18,7 @@ first (`BUILD 0.2xx`).
 - [ ] `?woundShape=stellate`: tip stitch; close it and look for holes or flicker at the centre.
 - [ ] `?dogEars=1&woundShape=curved`: cones at the ends flatten with stitches near each end.
 - [ ] Real camera after the 2026-12-12 code splits: one camera, then Start 2 cameras; tracking should behave exactly as before.
+- [ ] Build 0.456: stereo calibration with both OV9281s — does the board outline appear much more often in Preview board check? Note the status line (square px, contrast, sharpness) if not.
 - [ ] Build 0.454: Calibration → Axis mapping, scroll down and tick an invert box; the live preview stays pinned and keeps redrawing.
 
 ## 1. Jaw sensors (Bluetooth Hall boards)

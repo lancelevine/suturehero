@@ -13,12 +13,19 @@ async function initializeCheckerboard(url:string){
   if(typeof cv?.findChessboardCorners!=='function')throw Error('Calibration OpenCV build does not expose checkerboard detection');return cv;
  })();return cvReady;
 }
+/** Live-check fallback flags: normalise and search exhaustively (accuracy refinement left to the solve). */
+const LIVE_SB_FLAGS=(cv:any)=>cv.CALIB_CB_NORMALIZE_IMAGE|cv.CALIB_CB_EXHAUSTIVE;
 function detectCheckerboard(cv:any,image:{width:number;height:number;data:Uint8ClampedArray}){
  let src:any,gray:any,corners:any;
  try{
   src=new cv.Mat(image.height,image.width,cv.CV_8UC4);src.data.set(image.data);gray=new cv.Mat();corners=new cv.Mat();cv.cvtColor(src,gray,cv.COLOR_RGBA2GRAY);
-  const found=cv.findChessboardCorners(gray,new cv.Size(8,6),corners,cv.CALIB_CB_ADAPTIVE_THRESH|cv.CALIB_CB_NORMALIZE_IMAGE);
-  if(found&&corners.rows*corners.cols===48&&typeof cv.cornerSubPix==='function'&&typeof cv.TermCriteria==='function')cv.cornerSubPix(gray,corners,new cv.Size(3,3),new cv.Size(-1,-1),new cv.TermCriteria(3,20,.01));
+  let found=cv.findChessboardCorners(gray,new cv.Size(8,6),corners,cv.CALIB_CB_ADAPTIVE_THRESH|cv.CALIB_CB_NORMALIZE_IMAGE);
+  // OV9281s (2026-12-12, Lance): wide lens, monochrome MJPEG, short exposure at 120 fps; the classic
+  // detector often misses the board on the 640 px check image. Fall back to the sector-based detector
+  // (already used for the final solve); its corners are sub-pixel, so skip cornerSubPix for them.
+  let sectorFound=false;
+  if(!found&&typeof cv.findChessboardCornersSB==='function'){found=sectorFound=cv.findChessboardCornersSB(gray,new cv.Size(8,6),corners,LIVE_SB_FLAGS(cv));}
+  if(found&&!sectorFound&&corners.rows*corners.cols===48&&typeof cv.cornerSubPix==='function'&&typeof cv.TermCriteria==='function')cv.cornerSubPix(gray,corners,new cv.Size(3,3),new cv.Size(-1,-1),new cv.TermCriteria(3,20,.01));
   const points:Array<{x:number;y:number}>=[];
   if(found&&corners.rows*corners.cols===48&&corners.data32F?.length>=96)for(let i=0;i<48;i++)points.push({x:corners.data32F[i*2],y:corners.data32F[i*2+1]});
   let contrast=0,focus=0;

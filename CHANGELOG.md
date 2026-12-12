@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.456 — Stereo calibration finds the board more often
+
+The live board check now falls back to OpenCV's sector-based detector when the classic one misses the board (OV9281s: wide lens, monochrome, short exposure). Approximate improvement; not yet tried on the real cameras.
+
 ## Build 0.455 — Camera start no longer leaves a stream running
 
 Starting a camera while it was still opening (for example Start, then Start both cameras) could leave the first camera stream running unused, keeping the camera busy. The overtaken start now releases its stream, for both cameras. Starting camera 1 when access is denied no longer adds an extra error to the browser console (the status line still shows it). The tracking page code was also split into smaller files; behaviour is unchanged.

@@ -84,6 +84,12 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-12 — Claude — Stereo board detection fallback (0.456)
+
+- Lance: with the OV9281s, stereo calibration detects the checkerboard far less often. The live check (`input/checkerboardWorker.ts` `detectCheckerboard`, 640 px copy) used only the classic `findChessboardCorners`; it now falls back to `findChessboardCornersSB` (normalise + exhaustive), which the final solve already used. SB corners skip `cornerSubPix`.
+- `scripts/check-checkerboard-worker.mjs`: new case where the mock classic detector misses; fails without the fix, passes with it. check-stereo-capture-quality passes. The mock cannot show real detection rates; Lance to try with the cameras.
+- If it is still poor, next suspects: the 640 px check size (could check at full 1280), and short exposure at 120 fps (try 30–60 fps and more light for calibration).
+
 ### 2026-12-12 — Claude — main.ts split (625 → 430 lines)
 
 - Lance asked for (1) the animation loop out of main.ts and (2) scene setup separated from UI wiring. Pure code moves, one area per commit, no behaviour change:
