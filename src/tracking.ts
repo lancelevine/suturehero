@@ -85,6 +85,7 @@ import {RenderedPoseState} from './input/RenderedPoseState';
 import {cachedQuery} from './ui/cachedQuery';
 import {createStereoPoseSources} from './input/stereoPoseSources';
 import {createSecondCameraFrames} from './input/secondCameraFrames';
+import {camera1MarkerState,createCamera1Frames} from './input/camera1Frames';
 import {queryTrackingElements} from './ui/trackingElements';
 
 declare const __SUTUREHERO_BUILD__: string;
@@ -109,10 +110,9 @@ simulation.addEventListener('change',()=>{resetTrackerPose();stereoPositions.cle
 const faceOverlapShown=visibilityFlag(faceOverlapReadout);
 const detector=new WorkerDetector('Camera 1 decode');
 const fastTracker=new WorkerDetector('Camera 1 flow');
-let latestFlowAt=0,latestDecodeAt=0;
-let lastAppliedFrameAt=0;
-let staleDecodeDrops=0;
 const rates1=new FrameRates(performance.now());
+// Camera 1's current markers and frame bookkeeping (src/input/camera1Frames.ts).
+const cam1=camera1MarkerState();
 // Threshold and crop decode previews (src/ui/detectionPreviews.ts).
 const detectionPreviews=mountDetectionPreviews();
 
@@ -171,7 +171,7 @@ const stereoRejections=new Map<InstrumentName,string>();
 let latestPairingFailure:string|null=null;
 const cameraMovedMonitor=new CameraMovedMonitor();
 // Stereo rig fit and per-camera poses, cached per frame (src/input/stereoPoseSources.ts).
-const stereoSources=createStereoPoseSources<InstrumentName>({calibration:()=>stereoSetup.calibration,rigFitAllowed:()=>!devTestFlag('__forceCenter')&&stereoActive()&&!!overlay.width&&!!overlay2.width,calibrationMismatch:cal=>calibrationMatches(cal,select.value,select2.value,video.videoWidth,video.videoHeight,video2.videoWidth,video2.videoHeight),trackerType:()=>trackerType,markerGroups,sizes:()=>[{width:overlay.width,height:overlay.height},{width:overlay2.width,height:overlay2.height}],cameraTimes:()=>[observationsAt,markers2.at],cameraMarkers:()=>[{at:observationsAt,size:{width:overlay.width,height:overlay.height},markers:liveMarkers()},{at:markers2.at,size:{width:overlay2.width,height:overlay2.height},markers:liveSecondMarkers()}],frames:stereoFrames,rejections:stereoRejections,count:label=>perf.count(label)});
+const stereoSources=createStereoPoseSources<InstrumentName>({calibration:()=>stereoSetup.calibration,rigFitAllowed:()=>!devTestFlag('__forceCenter')&&stereoActive()&&!!overlay.width&&!!overlay2.width,calibrationMismatch:cal=>calibrationMatches(cal,select.value,select2.value,video.videoWidth,video.videoHeight,video2.videoWidth,video2.videoHeight),trackerType:()=>trackerType,markerGroups,sizes:()=>[{width:overlay.width,height:overlay.height},{width:overlay2.width,height:overlay2.height}],cameraTimes:()=>[cam1.observationsAt,markers2.at],cameraMarkers:()=>[{at:cam1.observationsAt,size:{width:overlay.width,height:overlay.height},markers:liveMarkers()},{at:markers2.at,size:{width:overlay2.width,height:overlay2.height},markers:liveSecondMarkers()}],frames:stereoFrames,rejections:stereoRejections,count:label=>perf.count(label)});
 const stereoPrismRotation=stereoSources.rigRotation,stereoMonoViews=stereoSources.monoViews;
 
 const stereoActive=()=>stereoSetup.enabled.checked&&!!stereoSetup.calibration&&trackingMode.value==='stereo'&&!simulation.checked;
@@ -199,7 +199,7 @@ const overlayContext2=overlay2.getContext('2d')!;
 const markers2=new CameraMarkerState(performance.now());
 const liveSecondMarkers=()=>markers2.live(performance.now());
 function updateStereoMatches(){
- const offset=stream&&cam2.stream&&observationsAt&&markers2.at?Math.abs(observationsAt-markers2.at):null;
+ const offset=stream&&cam2.stream&&cam1.observationsAt&&markers2.at?Math.abs(cam1.observationsAt-markers2.at):null;
  setText(stereoStatus,stereoMatchText(offset,liveMarkers().map(m=>m.id),liveSecondMarkers().map(m=>m.id)));
 }
 
@@ -241,9 +241,8 @@ void refreshSecondCameraList().catch(()=>{status2.textContent='Connect both USB 
 // Diagnostics lines (#diag-*): used per frame, so looked up through a cache (src/ui/cachedQuery.ts).
 const diagQuery=cachedQuery();
 const diag=(name:string)=>diagQuery<HTMLElement>('#diag-'+name)!;
-let framesAnalyzed=0,detectorFpsWindow=performance.now(),detectorFpsCount=0;
+let detectorFpsWindow=performance.now(),detectorFpsCount=0;
 const overlayContext=overlay.getContext('2d')!;
-let observations:MarkerObservation[]=[];
 const flowMotion=new Map<number,{corners:MarkerObservation['corners'];at:number;speed:number}>();
 arucoCorrection.addEventListener('change',()=>{flowMotion.clear();});
 const rawDecodedCorners=new Map<number,{marker:MarkerObservation;capturedAt:number;receivedAt:number}>();
@@ -254,14 +253,13 @@ const OVERLAP_DECODE_MS=220;
 const verifiedMarkers=()=>selectVerifiedMarkers(liveMarkers(),markerGroups(),trackerType,markerLastDecoded,performance.now(),OVERLAP_DECODE_MS);
 const MARKER_LIVE_MS=140;
 const markerAge=(id:number,now=performance.now())=>now-(markerLastConfirmed.get(id)??-Infinity);
-const liveMarkers=()=>observations.filter(m=>markerAge(m.id)<=MARKER_LIVE_MS);
+const liveMarkers=()=>cam1.observations.filter(m=>markerAge(m.id)<=MARKER_LIVE_MS);
 /** Live markers of these IDs whose identity was decoded within `maxAgeMs` (flow-only outlines excluded). */
 const recentlyDecodedMarkers=(ids:readonly number[],maxAgeMs:number)=>liveMarkers().filter(m=>ids.includes(m.id)&&performance.now()-(markerLastDecoded.get(m.id)??-Infinity)<maxAgeMs);
 /** This instrument's ring pose tracker, created on first use. */
 const ringPoseTracker=(name:InstrumentName)=>{const tracker=getOrCreate(ringPoseTrackers,name,()=>new RingPoseTracker());return tracker;};
-function pruneMarkers(){observations=observations.filter(m=>markerAge(m.id)<=MARKER_LIVE_MS);}
+function pruneMarkers(){cam1.observations=cam1.observations.filter(m=>markerAge(m.id)<=MARKER_LIVE_MS);}
 
-let observationsAt=0;
 const trackingHoldMs=650;
 // Rotation-only rigid-body state. Never used to accept/reject translation.
 const rotationTracker=new RotationTracker<InstrumentName>();
@@ -304,7 +302,7 @@ const stationaryStates=new Map<InstrumentName,MarkerRestLatch>();
 const liveTargets=new Map<'needleDriver'|'forceps'|'scissors',{position:THREE.Vector3;quaternion:THREE.Quaternion;lastSeen:number;id:number;pose:NonNullable<ReturnType<typeof estimateMarkerPose>>}>();
 if((import.meta as ImportMeta&{env?:{DEV?:boolean}}).env?.DEV)(window as unknown as {__sutureHeroTracking?:object}).__sutureHeroTracking={liveTargets,filterMeasurements,stereoPositions,stereoFrames};
 let detectorReady=false,lastDetection=0,cameraSession=0;
-let idleNoMarkers=true,skippedFrames=0;
+let skippedFrames=0;
 const renderFps=new FpsCounter(performance.now());
 const motionCanvas=document.createElement('canvas');motionCanvas.width=64;motionCanvas.height=36;
 const motionCtx=motionCanvas.getContext('2d',{willReadFrequently:true})!;
@@ -315,9 +313,9 @@ let stream:MediaStream|null=null;
 async function refreshCameras(){
  try {const current=select.value||savedCamera(CAMERA_STORAGE_PRIMARY);fillCameraSelect(select,await availableCameras(),current,'Default camera');}catch{ /* permission or unsupported */ }
 }
-async function stopCamera(){resetTrackerPose();stereoPositions.clear();cameraSession++;detector.dispose();fastTracker.dispose();capture1.stopRequests();latestFlowAt=0;latestDecodeAt=0;lastAppliedFrameAt=0;staleDecodeDrops=0;detectorReady=false;stream?.getTracks().forEach(t=>t.stop());stream=null;video.srcObject=null;observations=[];observationsAt=0;clearLivePoses();overlayContext.clearRect(0,0,overlay.width,overlay.height);start.disabled=false;stop.disabled=true;document.querySelector<HTMLElement>('#camera-placeholder')!.style.display='';status.textContent='Camera stopped.';renderCameraSettings();setText(markerReadout,'Camera stopped');diag('note').textContent='Camera stopped';}
+async function stopCamera(){resetTrackerPose();stereoPositions.clear();cameraSession++;detector.dispose();fastTracker.dispose();capture1.stopRequests();cam1.latestFlowAt=0;cam1.latestDecodeAt=0;cam1.lastAppliedFrameAt=0;cam1.staleDecodeDrops=0;detectorReady=false;stream?.getTracks().forEach(t=>t.stop());stream=null;video.srcObject=null;cam1.observations=[];cam1.observationsAt=0;clearLivePoses();overlayContext.clearRect(0,0,overlay.width,overlay.height);start.disabled=false;stop.disabled=true;document.querySelector<HTMLElement>('#camera-placeholder')!.style.display='';status.textContent='Camera stopped.';renderCameraSettings();setText(markerReadout,'Camera stopped');diag('note').textContent='Camera stopped';}
 async function startPrimaryCamera(){
- try {await stopCamera();detectorReady=false;stream=await openCamera(select.value||undefined);video.srcObject=stream;await video.play();renderCameraSettings();depthRangeLabel();document.querySelector<HTMLElement>('#camera-placeholder')!.style.display='none';framesAnalyzed=0;detectorFpsWindow=performance.now();detectorFpsCount=0;diag('frames').textContent='0';diag('detection-fps').textContent='0';const settings=stream.getVideoTracks()[0]?.getSettings();diag('resolution').textContent=`${video.videoWidth} × ${video.videoHeight} camera · tracking ≤960px wide${settings?.frameRate?' · '+Math.round(settings.frameRate)+' fps':''}${cameraMode()==='iphone'?' · '+(stream.getVideoTracks()[0]?.label??'')+(orientationNote(video.videoWidth,video.videoHeight)?' · '+orientationNote(video.videoWidth,video.videoHeight):''):''}`;start.disabled=true;stop.disabled=false;status.textContent='Camera running. Loading marker detector…';const session=cameraSession;await Promise.all([detector.initialize(),fastTracker.initialize(true)]);if(session!==cameraSession)return;detectorReady=true;status.textContent='Live ArUco detection running. Hold a marker in view.';await refreshCameras();await refreshSecondCameraList();renderCameraSettings();status2.textContent='Camera 2 is optional for now.';}
+ try {await stopCamera();detectorReady=false;stream=await openCamera(select.value||undefined);video.srcObject=stream;await video.play();renderCameraSettings();depthRangeLabel();document.querySelector<HTMLElement>('#camera-placeholder')!.style.display='none';cam1.framesAnalyzed=0;detectorFpsWindow=performance.now();detectorFpsCount=0;diag('frames').textContent='0';diag('detection-fps').textContent='0';const settings=stream.getVideoTracks()[0]?.getSettings();diag('resolution').textContent=`${video.videoWidth} × ${video.videoHeight} camera · tracking ≤960px wide${settings?.frameRate?' · '+Math.round(settings.frameRate)+' fps':''}${cameraMode()==='iphone'?' · '+(stream.getVideoTracks()[0]?.label??'')+(orientationNote(video.videoWidth,video.videoHeight)?' · '+orientationNote(video.videoWidth,video.videoHeight):''):''}`;start.disabled=true;stop.disabled=false;status.textContent='Camera running. Loading marker detector…';const session=cameraSession;await Promise.all([detector.initialize(),fastTracker.initialize(true)]);if(session!==cameraSession)return;detectorReady=true;status.textContent='Live ArUco detection running. Hold a marker in view.';await refreshCameras();await refreshSecondCameraList();renderCameraSettings();status2.textContent='Camera 2 is optional for now.';}
  catch(e){status.textContent=`Camera error: ${e instanceof Error?e.message:String(e)}`;throw e;}
 }
 start.addEventListener('click',()=>{void startPrimaryCamera();});
@@ -337,7 +335,7 @@ document.querySelector('#reset-sim')!.addEventListener('click',()=>{resetTracker
 /** Map webcam coordinates to the virtual scene. This is a visual mapping, not calibrated world-space tracking. */
 function updateLiveTargets(){
  if(!overlay.width||!overlay.height)return;
- const now=observationsAt||performance.now();
+ const now=cam1.observationsAt||performance.now();
  for(const name of ['needleDriver','forceps','scissors'] as const){
   const ids:readonly number[]=markerGroups()[name];
   const candidates=faceCandidates(liveMarkers(),ids,marker=>estimateMarkerPose(marker,overlay.width,overlay.height,trackerGeometry(trackerType).markerSizeMm));
@@ -423,7 +421,7 @@ function drawCornerDebugView(){
 /** Black line along each visible ring's shaft axis. */
 const ringAxisPoses=new Map<InstrumentName,PrismPose>();
 function drawRingAxes(){
- drawRingAxesOverlay(overlayContext,markerGroups(),observations,id=>performance.now()-(markerLastDecoded.get(id)??-Infinity),trackerType,overlay.width,overlay.height,ringAxisPoses);
+ drawRingAxesOverlay(overlayContext,markerGroups(),cam1.observations,id=>performance.now()-(markerLastDecoded.get(id)??-Infinity),trackerType,overlay.width,overlay.height,ringAxisPoses);
  drawTipDots(overlayContext,1,overlay.width,overlay.height);
 }
 /** Calibrated stereo tips as dots in a camera view (src/input/stereoProjection.ts). */
@@ -438,12 +436,12 @@ function drawDetections(){
  // A flow-only outline is not proof that the printed face is still visible (src/ui/markerOverlay.ts).
  const verifiedIds=verifiedMarkers().map(m=>m.id);
  const overlapping=(id:number)=>{const group=Object.values(markerGroups()).find(ids=>(ids as readonly number[]).includes(id)) as readonly number[]|undefined;return !!group&&verifiedIds.filter(v=>group.includes(v)).length>1;};
- drawDecodedMarkers(overlayContext,observations,id=>performance.now()-(markerLastDecoded.get(id)??-Infinity),overlay.width,overlay.height,overlapping);
+ drawDecodedMarkers(overlayContext,cam1.observations,id=>performance.now()-(markerLastDecoded.get(id)??-Infinity),overlay.width,overlay.height,overlapping);
  drawRingAxes();
  drawCornerDebugView();
  perf.sample('Marker overlay drawing',performance.now()-overlayStarted);
  perf.measure('Pose estimation + filtering',updateLiveTargets);const uiStarted=performance.now();
- setText(markerReadout,markerReadoutText(observations.map(m=>m.id),markerLastDecoded,performance.now()));
+ setText(markerReadout,markerReadoutText(cam1.observations.map(m=>m.id),markerLastDecoded,performance.now()));
  if(!simulation.checked){
   const readout=(name:'needleDriver'|'forceps'|'scissors')=>poseReadoutText(liveTargets.get(name),performance.now(),trackingHoldMs);
   setText(driverReadout,readout('needleDriver'));setText(forcepsReadout,readout('forceps'));setText(scissorsReadout,readout('scissors'));
@@ -461,6 +459,7 @@ const captureEnvironment:CaptureEnvironment={
  decodeViaBitmap:(...args:Parameters<typeof decodeViaBitmap>)=>decodeViaBitmap(...args),
 };
 const capture1=new CameraCapture(1,video,overlay,fastTracker,detector,captureEnvironment);
+const camera1Frames=createCamera1Frames({cam1,isReady:()=>!!stream&&detectorReady&&!!video.videoWidth,currentSession:()=>cameraSession,capture1,rates1,detector,fastTracker,stereoFrames,flowMotion,markerLastConfirmed,markerLastDecoded,rawDecodedCorners,liveMarkers,drawDetections,diag,detectionPreviews,cornerDebug,arucoCorrection,status});
 const capture2=new CameraCapture(2,video2,overlay2,fastTracker2,detector2,captureEnvironment);
 const secondCameraFrames=createSecondCameraFrames({cam2,video2,markers2,capture1,capture2,detector2,fastTracker2,stereoFrames,overlayContext2,status2,drawTipDots,updateStereoMatches});
 /** Whether camera frames are processed as they arrive (requestVideoFrameCallback) rather than at display refresh. */
@@ -474,115 +473,15 @@ const flowMinIntervalMs=()=>frameDriven()?FLOW_MIN_INTERVAL_MS.frameDriven:FLOW_
 let bitmapFlowAvailable=flowBitmapsSupported();
 const {postFlowBitmap,decodeViaBitmap}=bitmapRequests(()=>{bitmapFlowAvailable=false;});
 const useBitmapFlow=()=>bitmapFlowAvailable&&flowFrameSettings.useBitmaps&&!recordedInput();
-async function detectFrame(now:number){
- if(!stream||!detectorReady||!video.videoWidth)return;
- // Run decode faster when flow has no usable marker; only one decode can be in flight.
- const recovering=idleNoMarkers||now-latestFlowAt>120;
- const frame=capture1.begin(now,recovering);if(!frame)return;
- const session=cameraSession;
- const {doFlow:doFast,doDecode:doSlow,toNative,toFlow,capturedAt:frameCapturedAt,pairAt:framePairAt}=frame;
- try{
- if(doFast){
-  const capturedAt=frameCapturedAt;
-  const flowResult=capture1.requestFlow(frame,now);
-  void flowResult.then(found=>{
-   if(session!==cameraSession)return;
-   perf.sample('Camera 1 flow frame age',performance.now()-capturedAt);rates1.flow();
-   const stamp=performance.now();
-   if(capturedAt<lastAppliedFrameAt)return;
-   lastAppliedFrameAt=capturedAt;
-   // A fresh optical-flow result supersedes the last decoder snapshot.
-   // When flow fails, keep a recently decoded marker briefly, but never indefinitely.
-   if(found.length){
-    recordFlowMotion(flowMotion,found,stamp);
-    confirmMarkers(markerLastConfirmed,found,stamp);
-    observations=found;observationsAt=stamp;latestFlowAt=stamp;stereoFrames.push(0,framePairAt,found);idleNoMarkers=false;detector.seed(toNative(found));drawDetections();}
-   else {
-     // A missing optical-flow frame must not erase a freshly decoded stationary marker.
-     const decodedHold=holdDecodedMarkers(observations,markerLastDecoded,markerLastConfirmed,stamp);
-     observations=decodedHold;stereoFrames.push(0,framePairAt,[]);
-     observationsAt=stamp;idleNoMarkers=decodedHold.length===0;
-     capture1.lastDecodeAt=Math.min(capture1.lastDecodeAt,stamp-65);drawDetections();
-    }
-   const rates=rates1.take(stamp);
-   if(rates)diag('detection-fps').textContent=(rates.flows/rates.seconds).toFixed(1)+' flow / '+(rates.decodes/rates.seconds).toFixed(1)+' decode';
-  }).catch(e=>{if(session===cameraSession)diag('note').textContent='Flow error: '+String(e);}).finally(()=>{capture1.flowBusy=false;});
- }
- if(doSlow){
-  const {request:decodeRequest,region,flowSeedFrame}=capture1.requestDecode(frame,now,toNative(liveMarkers()),detectionPreviews);
-  const {left,top,width:regionW,height:regionH}=region,cropped=region.kind!=='full';
-  const capturedAt=frameCapturedAt;
-  void decodeRequest.then(nativeFound=>{
-   const nativeMarkers=offsetMarkers(nativeFound,left,top);
-   const found=toFlow(nativeMarkers);
-   if(session!==cameraSession)return;capture1.search.result(nativeMarkers);perf.sample('Camera 1 '+region.kind+' decode worker',detector.diagnostics.durationMs);
-   if(cornerDebug.checked)for(const marker of found)rawDecodedCorners.set(marker.id,{marker,capturedAt,receivedAt:performance.now()});
-   perf.sample('Camera 1 decode frame age',performance.now()-capturedAt);rates1.decode();framesAnalyzed++;
-   for(const [name,text] of Object.entries(decodeDiagnosticsText({frames:framesAnalyzed,matched:found.length,outlines:detector.candidateCorners.length,cropped,regionW,regionH,regionKind:region.kind,decoder:detector.diagnostics,flowNote:fastTracker.diagnostics.note})))setText(diag(name),text);
-   if(found.length){
-    const decodeStamp=performance.now();
-    if(decodeStamp-capturedAt<180)stereoFrames.push(0,framePairAt,found);
-    // Decoding runs asynchronously: never inject old image coordinates into
-    // a pose already advanced by optical flow. Stale results may confirm IDs
-    // but must not move either translation or rotation backward in time.
-    const stale=capturedAt<lastAppliedFrameAt;
-    for(const marker of found)markerLastDecoded.set(marker.id,decodeStamp);
-    fastTracker.confirm(found);
-    latestDecodeAt=decodeStamp;
-    // Preserve newer flow coordinates for existing IDs, but let an older
-    // decoder frame restore IDs that flow has completely lost. Limit how old
-    // a recovery frame can be so its seed is still useful for optical flow.
-    const active=liveMarkers();
-    const missing=missingMarkers(found,active);
-    const recoveryFresh=decodeStamp-capturedAt<300;
-    // The flow worker projects decoded geometry from this exact source image
-    // into its next image before correcting a live, moving quadrilateral.
-    if(recoveryFresh)fastTracker.seed(found,flowSeedFrame);
-    // Correct drift only when the marker has been nearly stationary across
-    // flow frames and the decoder image is recent. Never rewind a moving track.
-    const corrected=arucoCorrection.checked?driftCorrections(found,active,flowMotion,decodeStamp,capturedAt):[];
-    const applyCorrections=()=>{
-     if(!corrected.length)return;
-     observations=replaceMarkers(observations,corrected);
-     detector.seed(toNative(corrected));
-     confirmMarkers(markerLastConfirmed,corrected,decodeStamp);
-     observationsAt=decodeStamp;
-     drawDetections();
-    };
-    if(stale){
-     staleDecodeDrops++;perf.count('Camera 1 stale decode results');
-     if(missing.length&&recoveryFresh){
-      confirmMarkers(markerLastConfirmed,missing,decodeStamp);
-      observations=[...active,...missing];
-      observationsAt=decodeStamp;
-      idleNoMarkers=false;
-      drawDetections();
-     }
-     applyCorrections();
-     diag('note').textContent='Stale decode '+(missing.length&&recoveryFresh?'recovered '+missing.length+' ID(s)':'ignored')+' ('+staleDecodeDrops+') · '+detector.diagnostics.note;
-    }else{
-     lastAppliedFrameAt=capturedAt;
-     // Do not reset good flow positions with delayed decoder coordinates.
-     if(missing.length&&!recoveryFresh)fastTracker.seed(missing,flowSeedFrame);
-     confirmMarkers(markerLastConfirmed,missing,decodeStamp);
-     observations=[...active,...missing];
-     observationsAt=decodeStamp;
-     idleNoMarkers=observations.length===0;
-     applyCorrections();
-     drawDetections();
-    }
-   }
-  }).catch(e=>{if(session===cameraSession){status.textContent='Detection error: '+String(e);diag('note').textContent='Decoder error';}}).finally(()=>{capture1.decodeBusy=false;});
- }
- }finally{frame.close();}
-}
+// Camera 1 flow/decode per frame (src/input/camera1Frames.ts); capture1 is created further down.
+const detectFrame=(now:number)=>camera1Frames(now);
 
 // Per-instrument fallback, rest lock and rendered-pose filter (src/input/RenderedPoseState.ts).
 const renderedPoses=new RenderedPoseState<InstrumentName>();
 let last=performance.now();
 let lastPoseMessage=0;
 const embeddedFps=new FpsCounter(performance.now());
-function animate(now:number){const loopStarted=performance.now();perf.tick('Tracking loop');perf.sample('Tracking frame interval',Math.max(0,now-last));if(stream&&lastAppliedFrameAt>0)perf.sample('Camera 1 applied image age',Math.max(0,performance.now()-lastAppliedFrameAt));if(cam2.stream&&observationsAt&&markers2.at)perf.sample('Camera accepted-update skew',Math.abs(observationsAt-markers2.at));const dt=Math.min((now-last)/1000,.05);last=now;
+function animate(now:number){const loopStarted=performance.now();perf.tick('Tracking loop');perf.sample('Tracking frame interval',Math.max(0,now-last));if(stream&&cam1.lastAppliedFrameAt>0)perf.sample('Camera 1 applied image age',Math.max(0,performance.now()-cam1.lastAppliedFrameAt));if(cam2.stream&&cam1.observationsAt&&markers2.at)perf.sample('Camera accepted-update skew',Math.abs(cam1.observationsAt-markers2.at));const dt=Math.min((now-last)/1000,.05);last=now;
  updateRotationStageReadout();
  if(!simulation.checked){
   for(const [name,mesh] of [['needleDriver',driver],['forceps',forceps],['scissors',scissors]] as const){
@@ -627,7 +526,7 @@ function animate(now:number){const loopStarted=performance.now();perf.tick('Trac
   setText(scissorsReadout,simulatedReadout(scissors.position));
   setText(forcepsReadout,simulatedReadout(forceps.position));
  }
- {const fps=renderFps.tick(now);if(fps!==null){diag('note').title='Virtual FPS '+fps+' · detector frames skipped '+skippedFrames+' · mode '+(idleNoMarkers?'idle':'tracking');}}
+ {const fps=renderFps.tick(now);if(fps!==null){diag('note').title='Virtual FPS '+fps+' · detector frames skipped '+skippedFrames+' · mode '+(cam1.idleNoMarkers?'idle':'tracking');}}
  // Frame-driven capture starts from each camera's frame callback instead (see observeCameraFrames below).
  if(!recordedInput()&&!frameDriven()){void detectFrame(now);void detectSecondFrame(now);}
  if(stereoSetup.enabled.checked){
@@ -665,7 +564,7 @@ const {diagnosticsHost}=mountTrackingLayout(root);
 // Frame-driven capture (src/input/captureScheduling.ts): process each camera's frame as it arrives.
 observeCameraFrames(video,count=>{perf.tick('Camera 1 presented frames',count);if(frameDriven())void detectFrame(performance.now());},frameDriven);
 observeCameraFrames(video2,count=>{perf.tick('Camera 2 presented frames',count);if(frameDriven())void detectSecondFrame(performance.now());},frameDriven);
-const performanceContext=()=>({build:'0.454',frameSource:trackFramesActive()?'camera track':frameDriven()?'video frame callback':'display',flowBackoff:{camera1:{costMs:capture1.budget.costMs??null,intervalMs:capture1.budget.intervalMs(flowMinIntervalMs())},camera2:{costMs:capture2.budget.costMs??null,intervalMs:capture2.budget.intervalMs(flowMinIntervalMs())}},revision:__SUTUREHERO_REVISION__,mode:embeddedTracking?'embedded':'standalone',userAgent:navigator.userAgent,logicalCores:navigator.hardwareConcurrency,trackerType,graphics:document.querySelector<HTMLSelectElement>('#graphics-quality')?.value??'standalone',camera1:{width:video.videoWidth,height:video.videoHeight,requestedFps:video.srcObject?(video.srcObject as MediaStream).getVideoTracks()[0]?.getSettings().frameRate:null},camera2:{width:video2.videoWidth,height:video2.videoHeight},decode1:detector.lastFrameSize,flow1:fastTracker.lastFrameSize,decode2:detector2.lastFrameSize,flow2:fastTracker2.lastFrameSize,decodeIntervalMs:roiDecodeToggle.checked?65:110,recoveryIntervalMs:65,globalScanIntervalMs:DISCOVERY_INTERVAL_MS,snapshotBackend1:capture1.snapshotBackend,snapshotBackend2:capture2.snapshotBackend,depth:{nearMm:depthRangeState.nearMm,farMm:depthRangeState.farMm,spanMm:Number(workingDepthInput.value),sensitivity:Number(depthSensitivity.value),instruments:Object.fromEntries([...filterMeasurements].map(([name,m])=>[name,{distanceMm:m.rawZ,sourceZ:m.filteredZ,locked:m.locked,source:m.source,measurementValid:m.valid}]))},roiDecode:roiDecodeToggle.checked,stereoActive:stereoActive(),stereoSources:Object.fromEntries(stereoFallbackStatus),stereoRejections:Object.fromEntries(stereoRejections),staleDecodeDrops});
+const performanceContext=()=>({build:'0.454',frameSource:trackFramesActive()?'camera track':frameDriven()?'video frame callback':'display',flowBackoff:{camera1:{costMs:capture1.budget.costMs??null,intervalMs:capture1.budget.intervalMs(flowMinIntervalMs())},camera2:{costMs:capture2.budget.costMs??null,intervalMs:capture2.budget.intervalMs(flowMinIntervalMs())}},revision:__SUTUREHERO_REVISION__,mode:embeddedTracking?'embedded':'standalone',userAgent:navigator.userAgent,logicalCores:navigator.hardwareConcurrency,trackerType,graphics:document.querySelector<HTMLSelectElement>('#graphics-quality')?.value??'standalone',camera1:{width:video.videoWidth,height:video.videoHeight,requestedFps:video.srcObject?(video.srcObject as MediaStream).getVideoTracks()[0]?.getSettings().frameRate:null},camera2:{width:video2.videoWidth,height:video2.videoHeight},decode1:detector.lastFrameSize,flow1:fastTracker.lastFrameSize,decode2:detector2.lastFrameSize,flow2:fastTracker2.lastFrameSize,decodeIntervalMs:roiDecodeToggle.checked?65:110,recoveryIntervalMs:65,globalScanIntervalMs:DISCOVERY_INTERVAL_MS,snapshotBackend1:capture1.snapshotBackend,snapshotBackend2:capture2.snapshotBackend,depth:{nearMm:depthRangeState.nearMm,farMm:depthRangeState.farMm,spanMm:Number(workingDepthInput.value),sensitivity:Number(depthSensitivity.value),instruments:Object.fromEntries([...filterMeasurements].map(([name,m])=>[name,{distanceMm:m.rawZ,sourceZ:m.filteredZ,locked:m.locked,source:m.source,measurementValid:m.valid}]))},roiDecode:roiDecodeToggle.checked,stereoActive:stereoActive(),stereoSources:Object.fromEntries(stereoFallbackStatus),stereoRejections:Object.fromEntries(stereoRejections),staleDecodeDrops:cam1.staleDecodeDrops});
 mountPerformancePanel(diagnosticsHost,performanceContext);
 // Bluetooth Hall-sensor jaw (src/ui/HallSensorPanel.ts): the only jaw input (camera jaw tracking removed in build 0.205).
 mountHallSensorPanel(document.querySelector<HTMLElement>('#jaw-sensor-controls')!,(name,opening)=>sendJawOpening(name,opening,[]));
@@ -701,7 +600,7 @@ export const trackingLabBridge=createTrackingLabBridge({
  primaryDeviceId:()=>stream?.getVideoTracks()[0]?.getSettings().deviceId??select.value,
  secondarySelect:select2,availableCameras,
  instrumentProfiles:()=>Object.fromEntries((['needleDriver','forceps','scissors'] as const).map(name=>[name,instrumentCalibration.profile(name)])),
- observationsAt:camera=>camera?markers2.at:observationsAt,
+ observationsAt:camera=>camera?markers2.at:cam1.observationsAt,
  workers:camera=>camera?[detector2,fastTracker2]:[detector,fastTracker],
  presentedAt:camera=>frameClock(camera?video2:video)?.presentedAt,
  liveMarkers:camera=>camera?liveSecondMarkers():liveMarkers(),
