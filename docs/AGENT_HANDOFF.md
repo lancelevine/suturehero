@@ -71,6 +71,7 @@ entry when finishing.
   - The Demo fails below about 20 fps (a wrap is lost at 15 fps), on every engine.
 - **Lance's decisions (2026-11-28):** see the log entry of that date (build order, forehand = right-to-left, landmark as a separate centred exercise, body-site sliders with presets that look like the body part, vessel count by circumference + spacing, phone camera below the scene).
 - **Next up (proposed, not started):**
+  URGENT (Lance 2026-12-12): in-app stereo solver fails where the offline one passes; stereo lag when markers are lost. See the 2026-12-12 "solver and lag findings" entry for the plan.
   0. Complex wounds follow-ups (Lance 2026-12-07): circular-grid remesh round the stellate centre dropped (filler skin in 0.416 instead; revisit only for tip-stitch physics); guided exercise along generated wounds (parked by Lance 2026-12-07); tip-stitch scoring and limb closure in the scorecard done (0.424); single cut surface for the straight wound: preview switch `woundSurface=cut` (0.425), default needs the guided pass on it; flaps.
   1. (Done 2026-12-12) main.ts split to 430 lines: frame loop, camera tracking, environment switch moved out; the rest are short listeners.
   2. Larger roadmap items left: thread loop topology (locks drawn through loops), real data for
@@ -83,6 +84,13 @@ entry when finishing.
      stereo with them. Needs real-camera testing by Lance.
 
 ## Log
+
+### 2026-12-12 — Claude — OV9281 stereo: solver and lag findings (urgent)
+
+- Lance: stereo tracking works with the calibration solved offline, but the **in-app solver failed** on the same captures; and tracking is **far too laggy when it loses markers**. Both are now urgent (Next up, top).
+- Offline solve (`scripts/validate_stereo_calibration.py`): the first solve failed only on worst view 4.64 px (limit 4): pair 13, board at camera 2's image edge where the wide lens distorts most. Without it (18 pairs): mono RMS 0.90/0.99 px, epipolar P95 1.87 px (limit 2), baseline 190.9 mm. Fix to make in-app: drop the single worst outlier pair and re-solve (both solvers), and tell the user which pair was dropped.
+- Recording 5:10:03 PM (12.3 s, both OV9281s): fresh marker detections are every 35 ms normally, but p90 gaps are 430–630 ms and the longest 1.7–2.9 s, during motion. In the 1.9 s of "waiting for valid markers" both cameras still list driver markers, but only ~13% are fresh (stale cache). Status flips between stereo, fallback and waiting ~20 times in 12 s. Single-camera marker reprojection error median 12.8 px, p90 44 px (good is 1–2 px): per-camera intrinsics are probably still webcam defaults, not the OV9281 calibration.
+- Planned order: (1) in-app solver outlier drop; (2) use the stereo calibration's per-camera intrinsics for single-camera marker poses; (3) when stereo loses one camera, hand over to the other camera at once instead of holding the old pose; (4) find why decodes drop out during motion (marker size ~25–35 px, blur).
 
 ### 2026-12-12 — Claude — OV9281 calibration recording analysed
 
