@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
-import { createSecondCamera } from './secondCamera';
+import { describe, expect, it, vi } from 'vitest';
+import { createSecondCamera, mountSecondCameraControls } from './secondCamera';
 
 const element = () => ({ textContent: '', disabled: false, style: { display: '' }, value: '' }) as never;
 
@@ -44,5 +44,29 @@ describe('createSecondCamera', () => {
     finish();
     await starting;
     expect(camera.state.ready).toBe(false);
+  });
+});
+
+describe('mountSecondCameraControls', () => {
+  it('fills the device list, remembers a new choice and stops a running camera', async () => {
+    const listeners = new Map<string, () => void>();
+    const element = (name: string) => ({ value: '', textContent: '', addEventListener: (type: string, handler: () => void) => listeners.set(name + ':' + type, handler) });
+    const select = element('select');
+    const stop = vi.fn(async () => {});
+    const camera = { state: { stream: {} as MediaStream, ready: true, session: 0 }, start: vi.fn(async () => {}), stop };
+    const remembered: string[] = [];
+    const fill = vi.fn();
+    const refresh = mountSecondCameraControls(camera, {
+      select: select as unknown as HTMLSelectElement, status: element('status') as unknown as HTMLElement,
+      startButton: element('start') as unknown as HTMLButtonElement, stopButton: element('stop') as unknown as HTMLButtonElement,
+      storageKey: 'suturehero.camera2.v1', availableCameras: async () => [], fillCameraSelect: fill,
+      savedCamera: () => 'saved-id', rememberCamera: (_key, id) => { remembered.push(id); },
+    });
+    await refresh();
+    expect(fill).toHaveBeenCalledWith(select, [], 'saved-id', 'Choose second camera');
+    select.value = 'usb-2';
+    listeners.get('select:change')!();
+    expect(remembered).toEqual(['usb-2']);
+    expect(stop).toHaveBeenCalledTimes(1);
   });
 });

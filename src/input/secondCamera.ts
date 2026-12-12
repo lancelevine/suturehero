@@ -69,3 +69,34 @@ export function createSecondCamera(deps: SecondCameraDeps) {
 
   return { state, start, stop };
 }
+
+export interface SecondCameraControlDeps {
+  select: HTMLSelectElement;
+  status: HTMLElement;
+  startButton: HTMLButtonElement;
+  stopButton: HTMLButtonElement;
+  storageKey: string;
+  availableCameras: () => Promise<MediaDeviceInfo[]>;
+  fillCameraSelect: (select: HTMLSelectElement, cameras: MediaDeviceInfo[], current: string, placeholder: string) => void;
+  savedCamera: (key: string) => string;
+  rememberCamera: (key: string, deviceId: string) => void;
+}
+
+/**
+ * Camera 2's buttons, device list and remembered choice on the tracking page (moved out of
+ * tracking.ts 2026-12-12). Returns the device-list refresh, which also runs once at mount.
+ */
+export function mountSecondCameraControls(camera: ReturnType<typeof createSecondCamera>, deps: SecondCameraControlDeps) {
+  async function refreshList() {
+    const current = deps.select.value || deps.savedCamera(deps.storageKey);
+    deps.fillCameraSelect(deps.select, await deps.availableCameras(), current, 'Choose second camera');
+  }
+  deps.startButton.addEventListener('click', () => { void camera.start().catch(() => {}); });
+  deps.stopButton.addEventListener('click', () => { void camera.stop(); });
+  deps.select.addEventListener('change', () => {
+    deps.rememberCamera(deps.storageKey, deps.select.value);
+    if (camera.state.stream) void camera.stop();
+  });
+  void refreshList().catch(() => { deps.status.textContent = 'Connect both USB cameras and allow camera access.'; });
+  return refreshList;
+}

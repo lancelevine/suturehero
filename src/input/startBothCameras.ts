@@ -42,3 +42,15 @@ export async function startBothCameras(deps: StartBothCamerasDeps) {
     deps.setStatus('Stereo start failed: ' + String(error));
   }
 }
+
+/** Wires the "start both cameras" button: disabled while the start sequence runs (moved out of tracking.ts 2026-12-12). */
+export function mountStartBothCamerasButton(button: HTMLButtonElement, deps: StartBothCamerasDeps) {
+  button.addEventListener('click', async () => {
+    button.disabled = true;
+    try {
+      await startBothCameras(deps);
+    } finally {
+      button.disabled = false;
+    }
+  });
+}

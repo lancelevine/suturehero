@@ -1,9 +1,9 @@
-import {createSecondCamera} from './input/secondCamera';
+import {createSecondCamera,mountSecondCameraControls} from './input/secondCamera';
 import {devTestFlag} from './input/testHooks';
 import {createStereoFrames} from './input/delayCorrectedStereoFrames';
 import {visibilityFlag} from './ui/visibilityFlag';
 import {setText} from './ui/setText';
-import {startBothCameras} from './input/startBothCameras';
+import {mountStartBothCamerasButton} from './input/startBothCameras';
 import {bindDepthLock,bindSliderReadouts,trackingModeDescription} from './ui/trackingControls';
 import {createTrackingLabBridge} from './trackingLab/bridge';
 import {RotationTracker} from './input/RotationTracker';
@@ -155,10 +155,6 @@ function updateStereoMatches(){
 
 
 const renderCameraSettings=createCameraSettingsPanel(document.querySelector<HTMLElement>('#camera-settings-controls')!,()=>[{label:'Camera 1',stream:primary.stream},{label:'Camera 2',stream:cam2.stream}]);
-async function refreshSecondCameraList(){
- const current=select2.value||savedCamera(CAMERA_STORAGE_SECONDARY);
- fillCameraSelect(select2,await availableCameras(),current,'Choose second camera');
-}
 // Second camera start/stop (src/input/secondCamera.ts).
 const secondCamera=createSecondCamera({video:video2,primarySelect:select,select:select2,status:status2,startButton:start2,stopButton:stop2,
  placeholder:document.querySelector<HTMLElement>('#camera-placeholder-2')!,openCamera,
@@ -166,27 +162,20 @@ const secondCamera=createSecondCamera({video:video2,primarySelect:select,select:
  initializePipeline:()=>Promise.all([detector2.initialize(),fastTracker2.initialize(true)]),
  changed:()=>{updateStereoMatches();renderCameraSettings();}});
 const cam2=secondCamera.state,stopSecondCamera=secondCamera.stop,startSecondaryCamera=secondCamera.start;
-start2.addEventListener('click',()=>{void startSecondaryCamera().catch(()=>{});});
-stop2.addEventListener('click',()=>{void stopSecondCamera();});
-stereoQuick.addEventListener('click',async()=>{
- stereoQuick.disabled=true;
- // src/input/startBothCameras.ts
- try{await startBothCameras({trackingMode,simulation,stereoEnabled:stereoSetup.enabled,
-  refreshCameraLists:async()=>{await refreshCameras();await refreshSecondCameraList();},
-  selectedCameras:()=>({first:select.value,second:select2.value}),running:camera=>!!(camera?cam2.stream:primary.stream),
-  startPrimary:startPrimaryCamera,startSecondary:startSecondaryCamera,calibrated:()=>!!stereoSetup.calibration,
-  setStatus:text=>{stereoQuickStatus.textContent=text;}});}
- finally{stereoQuick.disabled=false;}
-});
+// Camera 2 buttons, device list and remembered choice (src/input/secondCamera.ts).
+const refreshSecondCameraList=mountSecondCameraControls(secondCamera,{select:select2,status:status2,startButton:start2,stopButton:stop2,storageKey:CAMERA_STORAGE_SECONDARY,availableCameras,fillCameraSelect,savedCamera,rememberCamera});
+// "Start both cameras" (src/input/startBothCameras.ts).
+mountStartBothCamerasButton(stereoQuick,{trackingMode,simulation,stereoEnabled:stereoSetup.enabled,
+ refreshCameraLists:async()=>{await refreshCameras();await refreshSecondCameraList();},
+ selectedCameras:()=>({first:select.value,second:select2.value}),running:camera=>!!(camera?cam2.stream:primary.stream),
+ startPrimary:()=>startPrimaryCamera(),startSecondary:startSecondaryCamera,calibrated:()=>!!stereoSetup.calibration,
+ setStatus:text=>{stereoQuickStatus.textContent=text;}});
 
-select2.addEventListener('change',()=>{rememberCamera(CAMERA_STORAGE_SECONDARY,select2.value);if(cam2.stream)void stopSecondCamera();});
 // Camera 2 flow/decode per frame (src/input/secondCameraFrames.ts); capture2 is created further down.
 const detectSecondFrame=(now:number)=>secondCameraFrames(now);
 
-void refreshSecondCameraList().catch(()=>{status2.textContent='Connect both USB cameras and allow camera access.';});
 
 
-// Validated stereo capture is owned by stereoAutoCapture.
 
 // Diagnostics lines (#diag-*): used per frame, so looked up through a cache (src/ui/cachedQuery.ts).
 const diagQuery=cachedQuery();
