@@ -5,8 +5,20 @@ camera, the Bluetooth jaw sensors, the iPhone or hands-on knot tying. Agents can
 test these with simulated hardware. Tick each box, and note anything that fails (a
 screen recording or exported profile helps most).
 
-Last updated: 2026-11-26 (builds 0.205–0.221). Check the build number in the header
+Last updated: 2026-12-12 (section 0 is newest; older sections from builds 0.205–0.454). Check the build number in the header
 first (`BUILD 0.2xx`).
+
+## 0. Newest — try these first (added 2026-12-12, builds 0.393–0.455)
+
+- [ ] `?lockThread=1`: Sandbox running stitch; pass the needle through the last loop before each bite. Does the lock draw through the loop?
+- [ ] `?endToSide=1`: tack heel and toe, then fill the sides. Donor reaches the opening; clamps look right; no blue or floor visible in the side hole.
+- [ ] `?buriedStitch=1`: start a bite from inside the wound wall; does it grade sensibly?
+- [ ] `?environment=microsurgery&vesselMismatch=1`: the ends differ in size; does spacing feedback make sense?
+- [ ] `?scene=pad&woundSurface=cut` (Question 3: make this the default?).
+- [ ] `?woundShape=stellate`: tip stitch; close it and look for holes or flicker at the centre.
+- [ ] `?dogEars=1&woundShape=curved`: cones at the ends flatten with stitches near each end.
+- [ ] Real camera after the 2026-12-12 code splits: one camera, then Start 2 cameras; tracking should behave exactly as before.
+- [ ] Build 0.454: Calibration → Axis mapping, scroll down and tick an invert box; the live preview stays pinned and keeps redrawing.
 
 ## 1. Jaw sensors (Bluetooth Hall boards)
 
