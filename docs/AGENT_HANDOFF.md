@@ -84,6 +84,14 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-12 — Claude — OV9281 calibration recording analysed
+
+- Lance's Tracking Lab recording (258 frames, both OV9281s, 1280×800 @ 120 fps, auto exposure). Frames are dark: mean grey ~52, board whites ~85/255.
+- Board found on the 640 px check image: classic 125/258 (48%), sector-based fallback (0.456) 161/258 (62%); at full 1280 px: classic 185, sector-based 197 (76%).
+- Board contrast (80th−20th percentile) median 58, below the 60 gate in `stereoCaptureQuality.describeBoard`, so most found boards are still rejected ("Increase board contrast / adjust exposure"). Sharpness is fine (median 0.62 vs 0.08 gate). Squares ~12 px at 640 wide (gate 8).
+- Not changing the contrast gate: the images really are dim. Asked Lance to brighten (light, exposure/brightness). Possible follow-up: run the live check at full 1280 px for OV9281.
+- The saved stereo calibration is still the old 1920×1080 webcam one, so stereo poses are wrong until a new calibration succeeds (marker reprojection errors ~110 px in the recording).
+
 ### 2026-12-12 — Claude — Tracking setup as a calibration tab (0.457)
 
 - Lance: the Tracking setup overlay (modal dialog, blurred page) was annoying; wanted it as a tab of calibration. `ui/InstrumentCalibrationPanel.ts`: new `setup` pane ("Tracking setup", after Axis mapping), `attachSetupControls`, `showPane`; on that tab the per-instrument blocks and live preview are hidden. `ui/TrackingLayout.ts`: setup body is a plain element attached to the panel; the menu button keeps id `tracking-setup-panel-toggle` (status-strip shortcuts still work), closes the menu, opens the calibration drawer and selects the tab. Diagnostics stays a dialog.
