@@ -93,7 +93,7 @@ entry when finishing.
 ### 2026-12-12 — Claude — Calibration preview pinned (0.454)
 
 - `src/ui/workspace.css`: the live preview in the instrument calibration panel is `position:sticky; top:0` with a solid background, so the axis settings scroll under it instead of pushing it out of view (known issue from 2026-12-10).
-- Checked: `check-calibration-preview`, `check-calibration-rotation`, `check-layout` pass (build first). None of them asserts the preview stays visible while scrolling; not verified by screenshot.
+- Checked: `check-calibration-preview`, `check-calibration-rotation`, `check-layout` pass (build first). None of them asserts the preview stays visible while scrolling. Verified by hand in a 1440×1000 browser: after scrolling the drawer 576 px and ticking the last invert box, the preview sits pinned at the top (screenshot looked clean).
 - Lance: open Calibration → Axis mapping, scroll and tick an invert box; the preview should stay at the top and keep moving. Easy to revert (two CSS lines).
 
 ### 2026-12-10 — Claude — Daily summary
