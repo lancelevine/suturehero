@@ -12,7 +12,7 @@ try{
  await page.addInitScript(()=>localStorage.setItem('suturehero.trackerType','ring6'));
  // Tools come from the development hook in src/main.ts (window.__sutureHeroSandbox), not a source rewrite.
  await page.addInitScript(()=>Object.defineProperty(window,'__depthTools',{get:()=>window.__sutureHeroSandbox?.tools}));
- // Depth fitting lives in src/input/trackerDistance.ts (moved out of tracking.ts); the rest latch is still in tracking.ts.
+ // Depth fitting lives in src/input/trackerDistance.ts (moved out of tracking.ts); the rest latch is in src/input/monoLiveTargets.ts (moved 2026-12-12).
  if(process.env.SUTURE_SIZE_DEPTH||process.env.SUTURE_DEPTH_NOISE)await page.route('**/src/input/trackerDistance.ts*',async r=>{
   const response=await r.fetch(),body=await response.text();let patched;
   if(process.env.SUTURE_DEPTH_NOISE){
@@ -21,7 +21,7 @@ try{
   }else patched=body.replace(/const poseDepthValid = [^\n]+;/,'const poseDepthValid = false;');
   assert.notEqual(patched,body,'Test must exercise unreliable depth fitting');await r.fulfill({response,body:patched});
  });
- if(process.env.SUTURE_DEPTH_NOISE)await page.route('**/src/tracking.ts*',async r=>{
+ if(process.env.SUTURE_DEPTH_NOISE)await page.route('**/src/input/monoLiveTargets.ts*',async r=>{
   const response=await r.fetch(),body=await response.text();
   const patched=body.replace(/const stationary = rest.observe[^\n]+;/,'const stationary = false;');
   assert.notEqual(patched,body,'Test must disable the rest latch');await r.fulfill({response,body:patched});

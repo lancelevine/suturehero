@@ -10,7 +10,8 @@ try{
  const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
  await installSyntheticCamera(page);await page.addInitScript(()=>localStorage.setItem('suturehero.trackerType','ring6'));
  // window.__forceCenter is read through devTestFlag (src/input/testHooks.ts); only the optional delay rehearsal rewrites source.
- if(process.env.SUTURE_STEREO_DELAY)await page.route('**/src/tracking.ts*',async r=>{const response=await r.fetch(),body=await response.text();const patched=body.replace('pending.resolve(data.found ?? []);',"setTimeout(()=>pending.resolve(data.found ?? []),this.label==='Camera 2 flow'?35:0);");await r.fulfill({response,body:patched});});
+ // The worker reply handler is in src/input/WorkerDetector.ts (this used to patch tracking.ts, where it no longer was).
+ if(process.env.SUTURE_STEREO_DELAY)await page.route('**/src/input/WorkerDetector.ts*',async r=>{const response=await r.fetch(),body=await response.text();const patched=body.replace('pending.resolve(data.found ?? []);',"setTimeout(()=>pending.resolve(data.found ?? []),this.label==='Camera 2 flow'?35:0);");assert.notEqual(patched,body,'Test must delay camera 2 flow results');await r.fulfill({response,body:patched});});
  const base=process.env.SUTURE_TEST_URL??'http://127.0.0.1:5173/';
  await page.goto(new URL(process.env.SUTURE_MAIN_STATUS?'?graphics=low':'tracking.html',base).href);
  // Camera 2's view is shifted by the disparity of the synthetic marker's depth:
