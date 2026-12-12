@@ -9,8 +9,7 @@ import {createTrackingLabBridge} from './trackingLab/bridge';
 import {RotationTracker} from './input/RotationTracker';
 import {mountTrackingStatusStrip} from './ui/trackingStatusStrip';
 import {moveSimulatedInstruments,resetSimulatedInstruments,simulatedReadout} from './input/simulatedInstruments';
-import {CameraCapture,type CaptureEnvironment} from './input/CameraCapture';
-import {bitmapRequests} from './input/bitmapRequests';
+import {CameraCapture} from './input/CameraCapture';
 import {RotationStageReadout} from './ui/rotationStageReadout';
 import {stereoMatchText} from './input/stereoIndicator';
 import {CameraMarkerState} from './input/CameraMarkerState';
@@ -28,12 +27,8 @@ import {RingPoseTracker} from './input/RingPoseTracker';
 import {stereoBoard} from './input/stereoBoard';
 import {trackingPageMarkup} from './ui/trackingPageMarkup';
 import {WorkerDetector} from './input/WorkerDetector';
-import {flowBitmapsSupported,flowFrameSettings} from './input/flowFrames';
 import {frameClock,observeCameraFrames} from './input/CameraFrameClock';
-import {captureSettings,FLOW_MIN_INTERVAL_MS,frameDrivenEnabled} from './input/captureScheduling';
-import {trackProcessor} from './input/trackFrames';
 import {mountMotionMetricsPanel} from './ui/MotionMetricsPanel';
-import {cameraMode} from './input/cameraDevices';
 import {DISCOVERY_INTERVAL_MS} from './input/PredictiveDecodeSearch';
 import {LiveProfiler} from './diagnostics/LiveProfiler';
 import {mountProfilerPanel} from './ui/ProfilerPanel';
@@ -69,6 +64,7 @@ import {mountTrackerTypeSetting} from './input/trackerTypeSetting';
 import {createPrimaryCamera,primaryCameraState} from './input/primaryCamera';
 import {createRotationContexts} from './input/rotationContexts';
 import {trackingStatusState} from './ui/trackingStatusState';
+import {createCaptureEnvironment} from './input/captureEnvironment';
 import {queryTrackingElements} from './ui/trackingElements';
 
 declare const __SUTUREHERO_BUILD__: string;
@@ -255,13 +251,9 @@ function sendJawOpening(name:BallInstrumentName,opening:number,cameras:number[])
 }
 // Camera 1 overlay, pose update and readouts (src/ui/camera1Overlay.ts).
 const {drawDetections,drawTipDots}=createCamera1Overlay({overlay,overlayContext,cam1,markerGroups,trackerType,liveMarkers,verifiedMarkers,pruneMarkers,markerLastDecoded,rawDecodedCorners,stereoSetup,updateLiveTargets,liveTargets,filterMeasurements,simulation,cornerDebug,cornerDebugStatus,markerReadout,driverReadout,forcepsReadout,scissorsReadout,filterDiagnostics,faceOverlapReadout,faceOverlapShown});
+// Frame scheduling and bitmap transfer shared by both capture pipelines (src/input/captureEnvironment.ts).
+const {environment:captureEnvironment,frameDriven,trackFramesActive,flowMinIntervalMs}=createCaptureEnvironment({video,roiDecode:()=>roiDecodeToggle.checked,decodeSearchGroups:()=>decodeSearchGroups()});
 // Each camera's capture pipeline: snapshot, flow and decode requests (src/input/CameraCapture.ts).
-const captureEnvironment:CaptureEnvironment={
- useBitmapFlow:()=>useBitmapFlow(),trackFramesActive:()=>trackFramesActive(),flowMinIntervalMs:()=>flowMinIntervalMs(),
- roiDecode:()=>roiDecodeToggle.checked,decodeSearchGroups:()=>decodeSearchGroups(),
- postFlowBitmap:(...args:Parameters<typeof postFlowBitmap>)=>postFlowBitmap(...args),
- decodeViaBitmap:(...args:Parameters<typeof decodeViaBitmap>)=>decodeViaBitmap(...args),
-};
 const capture1=new CameraCapture(1,video,overlay,fastTracker,detector,captureEnvironment);
 // Camera 1 start/stop and device list (src/input/primaryCamera.ts).
 const {start:startPrimaryCamera,stop:stopCamera,refreshCameras}=createPrimaryCamera({state:primary,video,overlay,overlayContext,select,startButton:start,stopButton:stop,status,status2,placeholder:document.querySelector<HTMLElement>('#camera-placeholder')!,markerReadout,cam1,detector,fastTracker,capture1,diag,resetTracking:()=>{resetTrackerPose();stereoPositions.clear();},clearLivePoses,renderCameraSettings,depthRangeLabel,refreshSecondCameraList});
@@ -269,17 +261,6 @@ void refreshCameras();
 const camera1Frames=createCamera1Frames({cam1,isReady:()=>!!primary.stream&&primary.ready&&!!video.videoWidth,currentSession:()=>primary.session,capture1,rates1,detector,fastTracker,stereoFrames,flowMotion,markerLastConfirmed,markerLastDecoded,rawDecodedCorners,liveMarkers,drawDetections,diag,detectionPreviews,cornerDebug,arucoCorrection,status});
 const capture2=new CameraCapture(2,video2,overlay2,fastTracker2,detector2,captureEnvironment);
 const secondCameraFrames=createSecondCameraFrames({cam2,video2,markers2,capture1,capture2,detector2,fastTracker2,stereoFrames,overlayContext2,status2,drawTipDots,updateStereoMatches});
-/** Whether camera frames are processed as they arrive (requestVideoFrameCallback) rather than at display refresh. */
-const frameDriven=()=>!recordedInput()&&typeof video.requestVideoFrameCallback==='function'&&frameDrivenEnabled(captureSettings.frameDriven,cameraMode(),true);
-/** Whether camera frames come from the camera track rather than the <video> element (frame-driven and supported). */
-const trackFramesActive=()=>frameDriven()&&trackProcessor()!==null;
-const flowMinIntervalMs=()=>frameDriven()?FLOW_MIN_INTERVAL_MS.frameDriven:FLOW_MIN_INTERVAL_MS.display;
-// Optical-flow frames as transferred bitmaps (src/input/flowFrames.ts): the flow worker reads the
-// pixels, so the main thread skips its canvas draw and getImageData. Off during Lab replay and after
-// any bitmap error, when the previous ImageData path is used.
-let bitmapFlowAvailable=flowBitmapsSupported();
-const {postFlowBitmap,decodeViaBitmap}=bitmapRequests(()=>{bitmapFlowAvailable=false;});
-const useBitmapFlow=()=>bitmapFlowAvailable&&flowFrameSettings.useBitmaps&&!recordedInput();
 // Camera 1 flow/decode per frame (src/input/camera1Frames.ts); capture1 is created further down.
 const detectFrame=(now:number)=>camera1Frames(now);
 
