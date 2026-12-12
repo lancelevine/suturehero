@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.457 — Tracking setup is a calibration tab
+
+Tracking ▾ → Tracking setup now opens a Tracking setup tab in the calibration panel (next to Pose, Jaws, Axis mapping) instead of a pop-up that blurred the page. Diagnostics is still a pop-up.
+
 ## Build 0.456 — Stereo calibration finds the board more often
 
 The live board check now falls back to OpenCV's sector-based detector when the classic one misses the board (OV9281s: wide lens, monochrome, short exposure). Approximate improvement; not yet tried on the real cameras.

@@ -68,7 +68,12 @@ export function mountTrackingLayout(root:HTMLElement){
   button.onclick=()=>{dialog.showModal();button.setAttribute('aria-expanded','true');};dialog.querySelector('button')!.onclick=()=>dialog.close();dialog.addEventListener('close',()=>button.setAttribute('aria-expanded','false'));
   navigation.append(button);root.append(dialog);return dialog.querySelector<HTMLElement>('.tracking-tools-body')!;
  };
- const setup=panel('tracking-setup-panel','Tracking setup','Choose your marker geometry and tracking mode. Instrument pose, depth lock and jaw calibration are in Calibrate.');
+ // Tracking setup is a tab of the calibration panel, not a modal (Lance, 2026-12-12: the blurred overlay got in the way).
+ // The menu button keeps its id so the status strip's shortcuts still open it.
+ const setup=document.createElement('div');setup.id='tracking-setup-panel';setup.className='tracking-tools-body tracking-setup-tab';
+ setup.innerHTML='<p class="tracking-message">Choose your marker geometry and tracking mode. Instrument pose, depth lock and jaw calibration are in the other tabs.</p>';
+ const setupButton=document.createElement('button');setupButton.type='button';setupButton.id='tracking-setup-panel-toggle';setupButton.textContent='Tracking setup';
+ navigation.append(setupButton);
  const diagnostics=panel('tracking-diagnostics-panel','Diagnostics','Inspect recognition, motion and performance without changing camera setup.');diagnostics.classList.add('tracking-diagnostics-body');
  const performance=document.querySelector('#camera-performance');if(embedded&&performance)diagnostics.prepend(performance);
  const section=(host:HTMLElement,title:string)=>{const details=document.createElement('details');details.className='tracking-details';details.innerHTML='<summary></summary><div class="tracking-details-body"></div>';details.querySelector('summary')!.textContent=title;host.append(details);return details.lastElementChild as HTMLElement;};
@@ -114,7 +119,13 @@ export function mountTrackingLayout(root:HTMLElement){
  const jaws=root.querySelector<HTMLElement>('#jaw-sensor-controls')!;
  let host=document.querySelector<HTMLElement>('#instrument-calibration');
  if(!host){host=document.createElement('aside');host.className='tracking-calibration-card';layout.append(host);}
- mountCalibrationPanel(host).attachJawControls(jaws);
+ const calibrationPanel=mountCalibrationPanel(host);calibrationPanel.attachJawControls(jaws);calibrationPanel.attachSetupControls(setup);
+ setupButton.addEventListener('click',()=>{
+  const drawer=document.querySelector<HTMLElement>('#workspace-calibration-drawer');
+  if(drawer?.hidden)document.querySelector<HTMLButtonElement>('#workspace-calibrate-toggle')?.click();
+  setupButton.closest('details')?.removeAttribute('open');
+  calibrationPanel.showPane('setup');host!.scrollIntoView({block:'nearest'});
+ });
  primary.replaceChildren(stage);
  if(embedded){root.querySelector('header')!.classList.add('tracking-embedded-hidden');virtual.classList.add('tracking-embedded-hidden');}
  else{document.body.classList.add('tracking-setup-page');virtual.querySelector('h2')!.textContent='Instrument preview';}

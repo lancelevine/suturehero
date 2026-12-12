@@ -18,7 +18,15 @@ try{
  assert.equal(await page.locator('#lock-depth').isVisible(),false,'Depth lock has one visible home in calibration');
  for(const width of [1440,900,390]){
   await page.setViewportSize({width,height:1000});
-  for(const title of ['Tracking setup','Diagnostics']){
+  // Tracking setup is a tab of the calibration panel since 2026-12-12 (no modal, no blurred page).
+  await page.evaluate(()=>{const menu=document.querySelector('#workspace-tracking-menu');if(menu)menu.open=true;});
+  await page.locator('#tracking-setup-panel-toggle').click();
+  assert(await page.locator('#tracking-setup-panel #tracker-type').isVisible(),'Setup tab shows the marker tracker');
+  assert(await page.locator('#workspace-calibration-drawer').isVisible(),'Setup tab opens in the calibration drawer');
+  assert.equal(await page.locator('dialog[open]').count(),0,'Setup must not open a modal');
+  assert(await page.locator('#tracking-setup-panel').evaluate(d=>{const r=d.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth+1;}),'Setup tab must fit the viewport width');
+  await page.locator('[data-calibration-pane="pose"]').click();
+  for(const title of ['Diagnostics']){
    await page.evaluate(()=>{const menu=document.querySelector('#workspace-tracking-menu');if(menu)menu.open=true;});
    await page.getByRole('button',{name:title,exact:true}).click();
    const dialog=page.getByRole('dialog',{name:title,exact:true});assert(await dialog.isVisible());
@@ -41,7 +49,7 @@ try{
  assert(await page.evaluate(()=>document.querySelector('#camera-video').srcObject===window.__panelStream&&window.__panelStream.active),'Panel navigation must preserve the camera stream');
  await page.locator('#stop-camera').click();await page.waitForFunction(()=>!document.querySelector('#camera-video').srcObject);
  await page.goto(new URL('tracking.html',base).href);
- await (await page.evaluate(()=>{const menu=document.querySelector('#workspace-tracking-menu');if(menu)menu.open=true;}),page.getByRole('button',{name:'Tracking setup',exact:true})).click();
+ await (await page.evaluate(()=>{const menu=document.querySelector('#workspace-tracking-menu');if(menu)menu.open=true;}),page.locator('#tracking-setup-panel-toggle')).click();
  await page.locator('#tracker-type').selectOption('ring6');assert.match(await page.locator('#tracker-type-status').innerText(),/6-face/);
  await page.keyboard.press('Escape');await (await page.evaluate(()=>{const menu=document.querySelector('#workspace-tracking-menu');if(menu)menu.open=true;}),page.getByRole('button',{name:'Diagnostics',exact:true})).click();assert(await page.locator('#tracking-performance').isVisible());
  assert.deepEqual(errors,[]);console.log('Passed: separate camera/setup/diagnostics panels, report copying, responsive bounds, focus return, stream-preserving hide/show, stop, and standalone marker setup.');

@@ -84,6 +84,12 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-12 — Claude — Tracking setup as a calibration tab (0.457)
+
+- Lance: the Tracking setup overlay (modal dialog, blurred page) was annoying; wanted it as a tab of calibration. `ui/InstrumentCalibrationPanel.ts`: new `setup` pane ("Tracking setup", after Axis mapping), `attachSetupControls`, `showPane`; on that tab the per-instrument blocks and live preview are hidden. `ui/TrackingLayout.ts`: setup body is a plain element attached to the panel; the menu button keeps id `tracking-setup-panel-toggle` (status-strip shortcuts still work), closes the menu, opens the calibration drawer and selects the tab. Diagnostics stays a dialog.
+- Checks: new `InstrumentCalibrationPanel.dom.test.ts`; check-tracking-panels and check-ring-configuration updated to the tab (click by id; setup assertions now check the tab, no modal); 16 panel/calibration/tracking browser checks pass.
+- Lance to try: Tracking ▾ → Tracking setup, change tracker type, switch back to Pose.
+
 ### 2026-12-12 — Claude — Stereo board detection fallback (0.456)
 
 - Lance: with the OV9281s, stereo calibration detects the checkerboard far less often. The live check (`input/checkerboardWorker.ts` `detectCheckerboard`, 640 px copy) used only the classic `findChessboardCorners`; it now falls back to `findChessboardCornersSB` (normalise + exhaustive), which the final solve already used. SB corners skip `cornerSubPix`.
