@@ -26,8 +26,7 @@ import {FpsCounter,FrameRates} from './diagnostics/FrameRates';
 import {changeThrottle} from './util/changeThrottle';
 import {cameraStatusText,drawCornerDebug,drawDecodedMarkers} from './ui/markerOverlay';
 import {offsetMarkers} from './input/flowScale';
-import {DistanceTracks,measureTrackerDistance} from './input/trackerDistance';
-import {chooseFace,faceCandidates} from './input/rotationTracking';
+import {DistanceTracks} from './input/trackerDistance';
 import {createTrackingPreviewScene} from './scene/trackingPreviewScene';
 import {mountDetectionPreviews} from './ui/detectionPreviews';
 import {mountDepthRangeControls} from './input/depthRangeControls';
@@ -44,7 +43,6 @@ import {trackingPageMarkup} from './ui/trackingPageMarkup';
 import {WorkerDetector} from './input/WorkerDetector';
 import {stereoPracticePosition} from './input/stereoTrackingPose';
 import {practiceUnitsPerMm,workspacePracticePosition} from './input/stereoWorkspace';
-import {cameraPlaneXY,desiredDepthZ,filteredDepthZ,LOCKED_DEPTH_Z} from './input/monocularDepthMapping';
 import {flowBitmapsSupported,flowFrameSettings} from './input/flowFrames';
 import {frameClock,observeCameraFrames} from './input/CameraFrameClock';
 import {captureSettings,FLOW_MIN_INTERVAL_MS,frameDrivenEnabled} from './input/captureScheduling';
@@ -67,14 +65,12 @@ import {MonocularDepthFilter} from './input/MonocularDepthFilter';
 import {instrumentCalibration} from './input/InstrumentCalibration';
 import {mountTrackingLayout} from './ui/TrackingLayout';
 import './ui/workspace.css';
-import * as THREE from 'three';
 import {calibrationMatches} from './input/stereoGeometry';
 import {type MarkerObservation} from './input/arucoTracking';
 import {availableCameras,openCamera,fillCameraSelect,savedCamera,rememberCamera,CAMERA_STORAGE_PRIMARY,CAMERA_STORAGE_SECONDARY} from './input/cameraDevices';
 import {createCameraSettingsPanel} from './ui/CameraSettingsPanel';
 import {publishTrackingMessage,TRACKING_MESSAGE,type TrackingStatusMessage} from './input/trackingMessages';
 import {readStored,writeStored,parseTrackerType,trackerTypeStorageKey} from './input/trackingStorage';
-import {estimateMarkerPose} from './input/markerPose';
 import {RING_LAYOUT_REVISION,trackerGeometry,type PrismPose,type TrackerType} from './input/prismPose';
 import type {BallInstrumentName} from './input/ballTrackingSlots';
 import './style.css';
@@ -86,6 +82,7 @@ import {cachedQuery} from './ui/cachedQuery';
 import {createStereoPoseSources} from './input/stereoPoseSources';
 import {createSecondCameraFrames} from './input/secondCameraFrames';
 import {camera1MarkerState,createCamera1Frames} from './input/camera1Frames';
+import {createMonoLiveTargets,type FilterMeasurement,type LiveTarget} from './input/monoLiveTargets';
 import {queryTrackingElements} from './ui/trackingElements';
 
 declare const __SUTUREHERO_BUILD__: string;
@@ -275,7 +272,7 @@ const rotationContextFor=(name:InstrumentName,ids:readonly number[]):RotationCon
  setSolverStatus:text=>setText(rotationSolverStatus,text),
  setAngleDegrees:degrees=>{const m=filterMeasurements.get(name);if(m)m.angle=degrees;},
 });
-const depthStates=new Map<'needleDriver'|'forceps'|'scissors',number>();
+const depthStates=new Map<InstrumentName,number>();
 const monoDepthFilters=new Map<InstrumentName,MonocularDepthFilter>();
 stableDepth.addEventListener('change',()=>{monoDepthFilters.clear();depthStates.clear();});
 const depthBinding=()=>`${stream?.getVideoTracks()[0]?.getSettings().deviceId??select.value}|${trackerType}${trackerType==='prism'?'':':marker'+trackerGeometry(trackerType).markerSizeMm+'mm:layout'+RING_LAYOUT_REVISION}|${video.videoWidth&&video.videoHeight?(video.videoWidth/video.videoHeight).toFixed(3):'off'}`;
@@ -297,9 +294,9 @@ const {range:depthRangeState,label:depthRangeLabel}=mountDepthRangeControls({
 trackerTypeSelect.addEventListener('change',depthRangeLabel);
 /** Side (px) of each instrument's chosen marker, for the "move closer" hint (ui/trackingHealth.ts). */
 const markerSides=new Map<string,number>();
-const filterMeasurements=new Map<'needleDriver'|'forceps'|'scissors',{rawZ:number;filteredZ:number;angle:number;locked:boolean;source:string;valid:boolean}>();
+const filterMeasurements=new Map<InstrumentName,FilterMeasurement>();
 const stationaryStates=new Map<InstrumentName,MarkerRestLatch>();
-const liveTargets=new Map<'needleDriver'|'forceps'|'scissors',{position:THREE.Vector3;quaternion:THREE.Quaternion;lastSeen:number;id:number;pose:NonNullable<ReturnType<typeof estimateMarkerPose>>}>();
+const liveTargets=new Map<InstrumentName,LiveTarget>();
 if((import.meta as ImportMeta&{env?:{DEV?:boolean}}).env?.DEV)(window as unknown as {__sutureHeroTracking?:object}).__sutureHeroTracking={liveTargets,filterMeasurements,stereoPositions,stereoFrames};
 let detectorReady=false,lastDetection=0,cameraSession=0;
 let skippedFrames=0;
@@ -333,72 +330,13 @@ const keys=new Set<string>();window.addEventListener('keydown',e=>{if(['ArrowUp'
 window.addEventListener('blur',()=>keys.clear());
 document.querySelector('#reset-sim')!.addEventListener('click',()=>{resetTrackerPose();driver.position.set(0,.25,-.65);forceps.position.set(0,.25,.15);scissors.position.set(0,.25,1.05);});
 /** Map webcam coordinates to the virtual scene. This is a visual mapping, not calibrated world-space tracking. */
-function updateLiveTargets(){
- if(!overlay.width||!overlay.height)return;
- const now=cam1.observationsAt||performance.now();
- for(const name of ['needleDriver','forceps','scissors'] as const){
-  const ids:readonly number[]=markerGroups()[name];
-  const candidates=faceCandidates(liveMarkers(),ids,marker=>estimateMarkerPose(marker,overlay.width,overlay.height,trackerGeometry(trackerType).markerSizeMm));
-  const previous=liveTargets.get(name);
-  // PR #67 face selection: prefer a stable, well-fitting face instead of
-  // switching IDs based on marker area on every frame.
-  const chosen=chooseFace(candidates,previous?.id);
-  if(!chosen)continue;
-  const rest=getOrCreate(stationaryStates,name,()=>new MarkerRestLatch());
-  const stationary=rest.observe(candidates.map(c=>c.marker),now);
-
-  // Pose reprojection error gates rotation confidence, not marker-center translation.
-  // Optical flow can track a valid 2D square even when the planar 3D fit is poor.
-  const {pose}=chosen;
-  // Translation comes directly from the displayed marker quadrilateral, not PnP pose.
-  // The size-derived distance is approximate until camera intrinsics are calibrated.
-  const markerCenter={x:chosen.marker.corners.reduce((sum,p)=>sum+p.x,0)/4,y:chosen.marker.corners.reduce((sum,p)=>sum+p.y,0)/4};
-  const focalPx=overlay.width/(2*Math.tan(70*Math.PI/360/2));
-  const binding=depthBinding();
-  // Tracker-centre distance (3D pose or marker size) and, with one camera, tilt-corrected size depth.
-  const distance=measureTrackerDistance(distanceTracks.get(name),{chosen,candidates,faceIndex:id=>ids.indexOf(id),trackerType,width:overlay.width,height:overlay.height,focalPx,now,stationary,singleCamera:trackingMode.value==='mono',binding,instrument:name});
-  if(!distance)continue;
-  const {measuredDistance,depthDistance,source:depthSource,valid:depthInputValid}=distance;
-  markerSides.set(name,markerSidePx(chosen.marker.corners));
-  const {near,span:range}=depthRangeState.range(binding,Number(workingDepthInput.value));
-
-  const previousZ=depthStates.get(name);
-  const lockedDepth=trackingMode.value==='mono'&&instrumentCalibration.profile(name).depthLock;
-  const baseline=LOCKED_DEPTH_Z[name];
-  const fraction=depthRangeState.size.fraction(depthDistance/(focalPx/overlay.width),binding);
-  const desiredZ=desiredDepthZ(depthDistance,near,range,Number(depthSensitivity.value),fraction);
-  const filter=getOrCreate(monoDepthFilters,name,()=>new MonocularDepthFilter());
-  const z=filteredDepthZ(filter,trackingMode.value==='mono'&&(stableDepth.checked||lockedDepth),previousZ,desiredZ,now,lockedDepth,baseline,depthInputValid);
-  depthStates.set(name,z);filterMeasurements.set(name,{rawZ:depthDistance,filteredZ:z,angle:filterMeasurements.get(name)?.angle??0,locked:lockedDepth,source:depthSource,valid:depthInputValid});
-  // Perspective-correct camera-space X/Y, scaled against the same depth reference.
-  const {x,y}=cameraPlaneXY(markerCenter,overlay.width,overlay.height,measuredDistance,focalPx,near,range);
-  // Match simulator world axes: camera horizontal -> scene X, camera vertical
-  // -> scene Y, and camera depth -> scene Z. Do not swap horizontal and depth:
-  // doing so makes a left/right physical movement appear forward/back.
-  const position=new THREE.Vector3(x,y,z);
-  const rotationContext=rotationContextFor(name,ids);
-  if(stationary&&previous&&now-previous.lastSeen<700&&rotationTracker.has(name)){
-   // Holding still is exactly when overlap alignment should accumulate.
-   // The rest latch must not skip those calibration observations.
-   const alignedStatus=rotationTracker.holdStill(name,now,rotationContext);
-   // Let a real depth move finish filtering after the instrument stops. The
-   // held raw distance above prevents face-count changes from creating new depth.
-   position.x=previous.position.x;position.y=previous.position.y;
-   liveTargets.set(name,{...previous,position,lastSeen:now,id:chosen.pose.id,pose:chosen.pose});
-   rotationStageStatus.set(name,'stationary image geometry · pose held');
-   setText(rotationSolverStatus,name+' · stationary image geometry · pose held'+alignedStatus);
-   continue;
-  }
-  // Independent rigid-body rotation: never gate or alter the working translation (src/input/RotationTracker.ts).
-  const quaternion=rotationTracker.update(name,now,previous?.quaternion,rotationContext);
-  liveTargets.set(name,{position,quaternion,lastSeen:now,id:pose.id,pose});
- }
-}
 
 // Diagnostic rotation stages: raw solver, accepted target, rendered mesh (src/ui/rotationStageReadout.ts).
 /** Rotation solver status line: looked up once, written only when its text changes (it updates every frame). */
 const rotationStages=new RotationStageReadout<InstrumentName>();
 const rotationStageRaw=rotationStages.raw,rotationStageStatus=rotationStages.status;
+// Single-camera poses from camera 1's markers (src/input/monoLiveTargets.ts).
+const updateLiveTargets=createMonoLiveTargets({overlay,cam1,markerGroups,liveMarkers,trackerType:()=>trackerType,liveTargets,stationaryStates,depthBinding,distanceTracks,trackingMode,markerSides,depthRangeState,workingDepthInput,depthStates,depthSensitivity,monoDepthFilters,stableDepth,filterMeasurements,rotationContextFor,rotationTracker,rotationStageStatus,rotationSolverStatus});
 const rotationStageElement=document.querySelector<HTMLElement>('#rotation-stage-readout');
 const rotationStageShown=visibilityFlag(rotationStageElement);
 function updateRotationStageReadout(){
