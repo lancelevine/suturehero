@@ -46,7 +46,14 @@ export function createSecondCamera(deps: SecondCameraDeps) {
       if (!deps.select.value) { deps.status.textContent = 'Select the second USB camera first.'; return; }
       if (deps.select.value === deps.primarySelect.value) { deps.status.textContent = 'Select a different camera from the primary camera.'; return; }
       await stop();
-      state.stream = await deps.openCamera(deps.select.value);
+      const openingSession = state.session;
+      const stream = await deps.openCamera(deps.select.value);
+      // A stop or another start ran while the camera was opening: release this stream, keep theirs.
+      if (openingSession !== state.session || state.stream) {
+        stream.getTracks().forEach(track => track.stop());
+        return;
+      }
+      state.stream = stream;
       deps.video.srcObject = state.stream;
       await deps.video.play();
       deps.changed();

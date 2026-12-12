@@ -93,7 +93,13 @@ export function createPrimaryCamera(deps:PrimaryCameraDeps){
   try{
    await stop();
    state.ready=false;
+   const openingSession=state.session;
    const stream=await openCamera(select.value||undefined);
+   // A stop or another start ran while the camera was opening: release this stream, keep theirs.
+   if(openingSession!==state.session||state.stream){
+    stream.getTracks().forEach(track=>track.stop());
+    return;
+   }
    state.stream=stream;
    video.srcObject=stream;
    await video.play();
@@ -122,7 +128,8 @@ export function createPrimaryCamera(deps:PrimaryCameraDeps){
   }
  }
 
- startButton.addEventListener('click',()=>{void start();});
+ // start() already shows the error in the status line.
+ startButton.addEventListener('click',()=>{void start().catch(()=>{});});
  stopButton.addEventListener('click',stop);
  select.addEventListener('change',()=>{
   rememberCamera(CAMERA_STORAGE_PRIMARY,select.value);

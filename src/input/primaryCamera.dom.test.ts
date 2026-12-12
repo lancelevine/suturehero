@@ -40,3 +40,26 @@ it('stop releases the stream, clears camera 1 markers and starts a new session',
  expect(document.querySelector('#status')!.textContent).toBe('Camera stopped.');
  expect(document.querySelector<HTMLButtonElement>('#start')!.disabled).toBe(false);
 });
+
+it('releases the stream of a start that was overtaken by another start',async()=>{
+ const {camera,state}=setup();
+ await camera.stop();
+ const tracks=[{stop:vi.fn()},{stop:vi.fn()}];
+ const streams=tracks.map(track=>({getTracks:()=>[track],getVideoTracks:()=>[]}) as unknown as MediaStream);
+ let release:Array<(stream:MediaStream)=>void>=[];
+ const cameraDevices=await import('./cameraDevices');
+ vi.spyOn(cameraDevices,'openCamera').mockImplementation(()=>new Promise(resolve=>{release.push(resolve);}));
+ const video=document.querySelector('video')!;
+ video.play=vi.fn(async()=>{});
+ const first=camera.start().catch(()=>{});
+ await Promise.resolve();await Promise.resolve();
+ const second=camera.start().catch(()=>{});
+ await Promise.resolve();await Promise.resolve();
+ release[1](streams[1]);
+ await second;
+ release[0](streams[0]);
+ await first;
+ expect(state.stream).toBe(streams[1]);
+ expect(tracks[0].stop).toHaveBeenCalled();
+ expect(tracks[1].stop).not.toHaveBeenCalled();
+});

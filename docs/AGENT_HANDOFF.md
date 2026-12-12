@@ -90,6 +90,12 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-12 — Claude — Camera start race fixed (0.455)
+
+- Follow-ups (1) and (2) from the split entry below: `start()` in `input/primaryCamera.ts` and `createSecondCamera.start` now note the session after stopping and, if a stop or another start ran while `openCamera` was pending, stop the new stream's tracks and return. Camera 1's Start button catches the rethrown error (status line already shows it).
+- Checked: new unit test (fails without the fix), `secondCamera.test.ts`, tracking browser checks + iPhone start + stereo rig faces (20/20).
+- Lance: nothing new to test; if a camera light stays on after stopping, say so.
+
 ### 2026-12-12 — Claude — tracking.ts split (830 → 336 lines)
 
 - Lance: "work on splitting up tracking.ts til it is as small as possible". 18 code commits on main, each a move with no intended behaviour change, each followed by the tracking browser check set (18–21 checks incl. stereo-motion, dual-camera-fit, tracking-lab, iphone-start) passing, and the size limit in `src/fileSize.test.ts` lowered to match (now 336).
