@@ -6,7 +6,7 @@ entry when finishing.
 
 ## Status
 
-- **In progress:** Claude — splitting `src/main.ts` (animation loop, scene vs UI wiring; Lance 2026-12-12); pure code moves, one area per commit.
+- **In progress:** (none)
 - **Plan:** *Work order* at the top of `ROADMAP.md` (revised with Lance 2026-12-07: wound model, scoring on any wound, hand-designed cases, dog-ears/suture memory, tracking). App serves both training and research. When working on its own, Claude posts a short daily summary in its session.
 - **Complex wounds (Lance, 2026-12-06):** stellate, jagged and curved first (flaps later); jagged edges interlock like a real tear, so matching them counts; randomly generated wounds (seeded) are the default, with hand-designed cases also supported; ~6 cm to start, bigger later. Built on the measured skin field; approach: wounds as data (cut polylines), real cuts in the pad, each stitch uses the local frame of its nearest edge pair.
 - **Questions for Lance:**
@@ -62,8 +62,7 @@ entry when finishing.
     distances in mono mode are scaled by this guess. Don't change it without
     re-checking depth calibration; new code must use the same model
     (`defaultIntrinsics` in `src/input/bodyGeometry.ts`).
-  - `src/tracking.ts` (336 lines after the 2026-12-12 split, was ~840) and `src/main.ts` (~1000 lines after the 2026-11-28 roadmap
-    features, wired in as small closures) are the largest files and the most likely place for merge
+  - `src/tracking.ts` (336 lines after the 2026-12-12 split, was ~840) and `src/main.ts` (430 lines after the 2026-12-12 split) are the largest files and the most likely place for merge
     conflicts. `main.ts` should be split again: move each feature's wiring into its module's own
     mount function.
   - Stereo rest locks are not cleared by `resetTrackerPose` (kept as before in
@@ -89,6 +88,17 @@ entry when finishing.
      stereo with them. Needs real-camera testing by Lance.
 
 ## Log
+
+### 2026-12-12 — Claude — main.ts split (625 → 430 lines)
+
+- Lance asked for (1) the animation loop out of main.ts and (2) scene setup separated from UI wiring. Pure code moves, one area per commit, no behaviour change:
+  - `scene/practiceFrameLoop.ts` (`createPracticeFrame`): the whole per-frame update. Typed deps object; values main.ts reassigns (`cameraEnabled`, `demo`, `trackingLoopFps`, `clipAfterRender`) are read through getters; `cutFeedback` and the frame dt now live in a shared `frameState`.
+  - `ui/cameraTracking.ts` (`mountCameraTracking`): Camera button/panel, lazy tracking import, pose/fps/status events, status badge, setup-check note.
+  - `ui/environmentSwitch.ts` (`createEnvironmentSwitch`): skin ↔ microsurgery switch.
+- fileSize limit for main.ts lowered 625 → 430. Unused imports removed.
+- Checks: tsc, fileSize, build; browser checks after each move all passed (check-sandbox, check-layout, check-free-tying, check-practice-setup, check-production-mode, check-course-export, check-iphone-start, check-hall-sensor, check-guided-thread, check-render-recovery, check-mode-picker and the camera/tracking set). check-demo not rerun (slow; the demo's per-frame stepping moved verbatim).
+- Nothing for Lance to test by hand beyond normal use; no user-visible change, so no build bump.
+- Step back: the remaining main.ts is mostly 1–7 line button listeners; further splitting has diminishing returns. A typed per-frame deps object with ~60 fields is the cost of moving the loop; a later cleanup could group them (guides, panels, instruments).
 
 ### 2026-12-12 — Claude — Tests for stereoLoop and captureEnvironment
 
