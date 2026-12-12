@@ -14,7 +14,6 @@ import {CameraCapture,type CaptureEnvironment} from './input/CameraCapture';
 import {bitmapRequests} from './input/bitmapRequests';
 import {RotationStageReadout} from './ui/rotationStageReadout';
 import {stereoMatchText} from './input/stereoIndicator';
-import {orientationNote} from './input/iphoneCamera';
 import {CameraMarkerState} from './input/CameraMarkerState';
 import {FpsCounter,FrameRates} from './diagnostics/FrameRates';
 import {DistanceTracks} from './input/trackerDistance';
@@ -51,7 +50,7 @@ import {mountTrackingLayout} from './ui/TrackingLayout';
 import './ui/workspace.css';
 import {calibrationMatches,type StereoCalibration} from './input/stereoGeometry';
 import {type MarkerObservation} from './input/arucoTracking';
-import {availableCameras,openCamera,fillCameraSelect,savedCamera,rememberCamera,CAMERA_STORAGE_PRIMARY,CAMERA_STORAGE_SECONDARY} from './input/cameraDevices';
+import {availableCameras,openCamera,fillCameraSelect,savedCamera,rememberCamera,CAMERA_STORAGE_SECONDARY} from './input/cameraDevices';
 import {createCameraSettingsPanel} from './ui/CameraSettingsPanel';
 import {publishTrackingMessage,TRACKING_MESSAGE} from './input/trackingMessages';
 import {RING_LAYOUT_REVISION,trackerGeometry} from './input/prismPose';
@@ -70,6 +69,7 @@ import {createCamera1Overlay} from './ui/camera1Overlay';
 import {createStereoLoop} from './input/stereoLoop';
 import {createCamera1MarkerViews} from './input/camera1MarkerViews';
 import {mountTrackerTypeSetting} from './input/trackerTypeSetting';
+import {createPrimaryCamera,primaryCameraState} from './input/primaryCamera';
 import {queryTrackingElements} from './ui/trackingElements';
 
 declare const __SUTUREHERO_BUILD__: string;
@@ -97,6 +97,8 @@ const fastTracker=new WorkerDetector('Camera 1 flow');
 const rates1=new FrameRates(performance.now());
 // Camera 1's current markers and frame bookkeeping (src/input/camera1Frames.ts).
 const cam1=camera1MarkerState();
+// Camera 1 stream and session (src/input/primaryCamera.ts).
+const primary=primaryCameraState();
 // Threshold and crop decode previews (src/ui/detectionPreviews.ts).
 const detectionPreviews=mountDetectionPreviews();
 
@@ -148,12 +150,12 @@ const overlayContext2=overlay2.getContext('2d')!;
 const markers2=new CameraMarkerState(performance.now());
 const liveSecondMarkers=()=>markers2.live(performance.now());
 function updateStereoMatches(){
- const offset=stream&&cam2.stream&&cam1.observationsAt&&markers2.at?Math.abs(cam1.observationsAt-markers2.at):null;
+ const offset=primary.stream&&cam2.stream&&cam1.observationsAt&&markers2.at?Math.abs(cam1.observationsAt-markers2.at):null;
  setText(stereoStatus,stereoMatchText(offset,liveMarkers().map(m=>m.id),liveSecondMarkers().map(m=>m.id)));
 }
 
 
-const renderCameraSettings=createCameraSettingsPanel(document.querySelector<HTMLElement>('#camera-settings-controls')!,()=>[{label:'Camera 1',stream},{label:'Camera 2',stream:cam2.stream}]);
+const renderCameraSettings=createCameraSettingsPanel(document.querySelector<HTMLElement>('#camera-settings-controls')!,()=>[{label:'Camera 1',stream:primary.stream},{label:'Camera 2',stream:cam2.stream}]);
 async function refreshSecondCameraList(){
  const current=select2.value||savedCamera(CAMERA_STORAGE_SECONDARY);
  fillCameraSelect(select2,await availableCameras(),current,'Choose second camera');
@@ -172,7 +174,7 @@ stereoQuick.addEventListener('click',async()=>{
  // src/input/startBothCameras.ts
  try{await startBothCameras({trackingMode,simulation,stereoEnabled:stereoSetup.enabled,
   refreshCameraLists:async()=>{await refreshCameras();await refreshSecondCameraList();},
-  selectedCameras:()=>({first:select.value,second:select2.value}),running:camera=>!!(camera?cam2.stream:stream),
+  selectedCameras:()=>({first:select.value,second:select2.value}),running:camera=>!!(camera?cam2.stream:primary.stream),
   startPrimary:startPrimaryCamera,startSecondary:startSecondaryCamera,calibrated:()=>!!stereoSetup.calibration,
   setStatus:text=>{stereoQuickStatus.textContent=text;}});}
  finally{stereoQuick.disabled=false;}
@@ -217,7 +219,7 @@ const rotationContextFor=(name:InstrumentName,ids:readonly number[]):RotationCon
 const depthStates=new Map<InstrumentName,number>();
 const monoDepthFilters=new Map<InstrumentName,MonocularDepthFilter>();
 stableDepth.addEventListener('change',()=>{monoDepthFilters.clear();depthStates.clear();});
-const depthBinding=()=>`${stream?.getVideoTracks()[0]?.getSettings().deviceId??select.value}|${trackerType()}${trackerType()==='prism'?'':':marker'+trackerGeometry(trackerType()).markerSizeMm+'mm:layout'+RING_LAYOUT_REVISION}|${video.videoWidth&&video.videoHeight?(video.videoWidth/video.videoHeight).toFixed(3):'off'}`;
+const depthBinding=()=>`${primary.stream?.getVideoTracks()[0]?.getSettings().deviceId??select.value}|${trackerType()}${trackerType()==='prism'?'':':marker'+trackerGeometry(trackerType()).markerSizeMm+'mm:layout'+RING_LAYOUT_REVISION}|${video.videoWidth&&video.videoHeight?(video.videoWidth/video.videoHeight).toFixed(3):'off'}`;
 /** Distance state per instrument: recent distances, size-depth frames, last depth (src/input/trackerDistance.ts). */
 const distanceTracks=new DistanceTracks<InstrumentName>();
 function resetDepthFilters(){depthStates.clear();monoDepthFilters.clear();stationaryStates.clear();distanceTracks.resetHistories();}
@@ -240,23 +242,9 @@ const filterMeasurements=new Map<InstrumentName,FilterMeasurement>();
 const stationaryStates=new Map<InstrumentName,MarkerRestLatch>();
 const liveTargets=new Map<InstrumentName,LiveTarget>();
 if((import.meta as ImportMeta&{env?:{DEV?:boolean}}).env?.DEV)(window as unknown as {__sutureHeroTracking?:object}).__sutureHeroTracking={liveTargets,filterMeasurements,stereoPositions,stereoFrames};
-let detectorReady=false,cameraSession=0;
 let skippedFrames=0;
 const renderFps=new FpsCounter(performance.now());
 
-let stream:MediaStream|null=null;
-async function refreshCameras(){
- try {const current=select.value||savedCamera(CAMERA_STORAGE_PRIMARY);fillCameraSelect(select,await availableCameras(),current,'Default camera');}catch{ /* permission or unsupported */ }
-}
-async function stopCamera(){resetTrackerPose();stereoPositions.clear();cameraSession++;detector.dispose();fastTracker.dispose();capture1.stopRequests();cam1.latestFlowAt=0;cam1.latestDecodeAt=0;cam1.lastAppliedFrameAt=0;cam1.staleDecodeDrops=0;detectorReady=false;stream?.getTracks().forEach(t=>t.stop());stream=null;video.srcObject=null;cam1.observations=[];cam1.observationsAt=0;clearLivePoses();overlayContext.clearRect(0,0,overlay.width,overlay.height);start.disabled=false;stop.disabled=true;document.querySelector<HTMLElement>('#camera-placeholder')!.style.display='';status.textContent='Camera stopped.';renderCameraSettings();setText(markerReadout,'Camera stopped');diag('note').textContent='Camera stopped';}
-async function startPrimaryCamera(){
- try {await stopCamera();detectorReady=false;stream=await openCamera(select.value||undefined);video.srcObject=stream;await video.play();renderCameraSettings();depthRangeLabel();document.querySelector<HTMLElement>('#camera-placeholder')!.style.display='none';cam1.framesAnalyzed=0;diag('frames').textContent='0';diag('detection-fps').textContent='0';const settings=stream.getVideoTracks()[0]?.getSettings();diag('resolution').textContent=`${video.videoWidth} × ${video.videoHeight} camera · tracking ≤960px wide${settings?.frameRate?' · '+Math.round(settings.frameRate)+' fps':''}${cameraMode()==='iphone'?' · '+(stream.getVideoTracks()[0]?.label??'')+(orientationNote(video.videoWidth,video.videoHeight)?' · '+orientationNote(video.videoWidth,video.videoHeight):''):''}`;start.disabled=true;stop.disabled=false;status.textContent='Camera running. Loading marker detector…';const session=cameraSession;await Promise.all([detector.initialize(),fastTracker.initialize(true)]);if(session!==cameraSession)return;detectorReady=true;status.textContent='Live ArUco detection running. Hold a marker in view.';await refreshCameras();await refreshSecondCameraList();renderCameraSettings();status2.textContent='Camera 2 is optional for now.';}
- catch(e){status.textContent=`Camera error: ${e instanceof Error?e.message:String(e)}`;throw e;}
-}
-start.addEventListener('click',()=>{void startPrimaryCamera();});
-stop.addEventListener('click',stopCamera);
-select.addEventListener('change',()=>{rememberCamera(CAMERA_STORAGE_PRIMARY,select.value);if(stream)void stopCamera();});
-void refreshCameras();
 const embeddedTracking=window.parent!==window||root.dataset.embedded==='true';
 // 3D instrument preview (src/scene/trackingPreviewScene.ts).
 const preview=createTrackingPreviewScene(document.querySelector<HTMLElement>('#tracking-scene')!,embeddedTracking);
@@ -299,7 +287,10 @@ const captureEnvironment:CaptureEnvironment={
  decodeViaBitmap:(...args:Parameters<typeof decodeViaBitmap>)=>decodeViaBitmap(...args),
 };
 const capture1=new CameraCapture(1,video,overlay,fastTracker,detector,captureEnvironment);
-const camera1Frames=createCamera1Frames({cam1,isReady:()=>!!stream&&detectorReady&&!!video.videoWidth,currentSession:()=>cameraSession,capture1,rates1,detector,fastTracker,stereoFrames,flowMotion,markerLastConfirmed,markerLastDecoded,rawDecodedCorners,liveMarkers,drawDetections,diag,detectionPreviews,cornerDebug,arucoCorrection,status});
+// Camera 1 start/stop and device list (src/input/primaryCamera.ts).
+const {start:startPrimaryCamera,stop:stopCamera,refreshCameras}=createPrimaryCamera({state:primary,video,overlay,overlayContext,select,startButton:start,stopButton:stop,status,status2,placeholder:document.querySelector<HTMLElement>('#camera-placeholder')!,markerReadout,cam1,detector,fastTracker,capture1,diag,resetTracking:()=>{resetTrackerPose();stereoPositions.clear();},clearLivePoses,renderCameraSettings,depthRangeLabel,refreshSecondCameraList});
+void refreshCameras();
+const camera1Frames=createCamera1Frames({cam1,isReady:()=>!!primary.stream&&primary.ready&&!!video.videoWidth,currentSession:()=>primary.session,capture1,rates1,detector,fastTracker,stereoFrames,flowMotion,markerLastConfirmed,markerLastDecoded,rawDecodedCorners,liveMarkers,drawDetections,diag,detectionPreviews,cornerDebug,arucoCorrection,status});
 const capture2=new CameraCapture(2,video2,overlay2,fastTracker2,detector2,captureEnvironment);
 const secondCameraFrames=createSecondCameraFrames({cam2,video2,markers2,capture1,capture2,detector2,fastTracker2,stereoFrames,overlayContext2,status2,drawTipDots,updateStereoMatches});
 /** Whether camera frames are processed as they arrive (requestVideoFrameCallback) rather than at display refresh. */
@@ -319,12 +310,12 @@ const detectFrame=(now:number)=>camera1Frames(now);
 // Per-instrument fallback, rest lock and rendered-pose filter (src/input/RenderedPoseState.ts).
 const renderedPoses=new RenderedPoseState<InstrumentName>();
 // Stereo pairing, triangulation status and stereo indicator per frame (src/input/stereoLoop.ts).
-const stereoLoop=createStereoLoop({stereoSetup,stereoActive,trackingMode,simulation,calibrationMismatch:cameraCalibrationMismatch,stereoFrames,stereoPrismRotation,markerGroups,stereoRejections,cameraMovedMonitor,stereoPositions,stereoFallbackStatus,stereoViewDot,stereoViewLabel,monoStreaming:()=>!!stream&&!simulation.checked,embeddedTracking,sameWindowEmbed:()=>root.dataset.embedded==='true'});
+const stereoLoop=createStereoLoop({stereoSetup,stereoActive,trackingMode,simulation,calibrationMismatch:cameraCalibrationMismatch,stereoFrames,stereoPrismRotation,markerGroups,stereoRejections,cameraMovedMonitor,stereoPositions,stereoFallbackStatus,stereoViewDot,stereoViewLabel,monoStreaming:()=>!!primary.stream&&!simulation.checked,embeddedTracking,sameWindowEmbed:()=>root.dataset.embedded==='true'});
 // Per-frame instrument placement and pose messages (src/input/instrumentPoses.ts).
 const placeInstruments=createInstrumentPoses({meshes:{driver,forceps,scissors},liveTargets,stereoActive,stereoPositions,renderedPoses,stereoMonoViews,stereoFallbackStatus,stereoSetup,trackerType,embeddedTracking,sameWindowEmbed:()=>root.dataset.embedded==='true'});
 let last=performance.now();
 const embeddedFps=new FpsCounter(performance.now());
-function animate(now:number){const loopStarted=performance.now();perf.tick('Tracking loop');perf.sample('Tracking frame interval',Math.max(0,now-last));if(stream&&cam1.lastAppliedFrameAt>0)perf.sample('Camera 1 applied image age',Math.max(0,performance.now()-cam1.lastAppliedFrameAt));if(cam2.stream&&cam1.observationsAt&&markers2.at)perf.sample('Camera accepted-update skew',Math.abs(cam1.observationsAt-markers2.at));const dt=Math.min((now-last)/1000,.05);last=now;
+function animate(now:number){const loopStarted=performance.now();perf.tick('Tracking loop');perf.sample('Tracking frame interval',Math.max(0,now-last));if(primary.stream&&cam1.lastAppliedFrameAt>0)perf.sample('Camera 1 applied image age',Math.max(0,performance.now()-cam1.lastAppliedFrameAt));if(cam2.stream&&cam1.observationsAt&&markers2.at)perf.sample('Camera accepted-update skew',Math.abs(cam1.observationsAt-markers2.at));const dt=Math.min((now-last)/1000,.05);last=now;
  updateRotationStageReadout();
  if(!simulation.checked)placeInstruments(now);
  if(simulation.checked){
@@ -372,7 +363,7 @@ mountTrackingStatusStrip(()=>{
   tipCalibrated:!!stereoTipCalibration.saved(name,trackerType()),
  });
  return {
-  stereoMode,camera1Running:!!stream&&video.videoWidth>0,camera2Running:!!cam2.stream&&video2.videoWidth>0,
+  stereoMode,camera1Running:!!primary.stream&&video.videoWidth>0,camera2Running:!!cam2.stream&&video2.videoWidth>0,
   stereoCalibrated:!!stereoSetup.calibration,
   calibrationMismatch:stereoSetup.calibration?cameraCalibrationMismatch(stereoSetup.calibration)||null:null,
   pairingFailure:stereoLoop.pairingFailure(),workspaceSet:!!stereoSetup.workspace,tableSet:tableHeight.points().length>=TABLE_POINTS,
@@ -383,10 +374,10 @@ mountTrackingStatusStrip(()=>{
 // Tracking Lab access to the live page (src/trackingLab/bridge.ts).
 export const trackingLabBridge=createTrackingLabBridge({
  videos:()=>[video,video2],
- running:camera=>!!(camera?cam2.stream:stream),
+ running:camera=>!!(camera?cam2.stream:primary.stream),
  startPrimary:startPrimaryCamera,startSecondary:startSecondaryCamera,
  stereoMode:()=>trackingMode.value==='stereo',
- primaryDeviceId:()=>stream?.getVideoTracks()[0]?.getSettings().deviceId??select.value,
+ primaryDeviceId:()=>primary.stream?.getVideoTracks()[0]?.getSettings().deviceId??select.value,
  secondarySelect:select2,availableCameras,
  instrumentProfiles:()=>Object.fromEntries((['needleDriver','forceps','scissors'] as const).map(name=>[name,instrumentCalibration.profile(name)])),
  observationsAt:camera=>camera?markers2.at:cam1.observationsAt,
