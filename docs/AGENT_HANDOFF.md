@@ -90,6 +90,11 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-12 — Claude — Named tracking timing constants
+
+- Follow-up (3) from the split: the inline 120/65/180/300 ms limits in `input/camera1Frames.ts` and `input/secondCameraFrames.ts` are now named constants in `input/frameTiming.ts`; `monoLiveTargets.ts` names the 700 ms rest-hold gap and the 70 field-of-view setting (comment notes it is effectively 35°, see Known issues). Values unchanged; no build bump (not user-visible).
+- Checked: tsc, tracking browser checks 18/18, plus check-driver-depth, check-marker-rest, check-tracking-motion.
+
 ### 2026-12-12 — Claude — Camera start race fixed (0.455)
 
 - Follow-ups (1) and (2) from the split entry below: `start()` in `input/primaryCamera.ts` and `createSecondCamera.start` now note the session after stopping and, if a stop or another start ran while `openCamera` was pending, stop the new stream's tracks and return. Camera 1's Start button catches the rethrown error (status line already shows it).

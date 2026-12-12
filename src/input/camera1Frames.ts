@@ -1,6 +1,7 @@
 // Camera 1's per-frame work: optical-flow and marker-decode requests and how their results
 // update the current markers (stale decodes, recovery of lost IDs, drift correction).
 // Moved out of src/tracking.ts (2026-12-12) unchanged; the state lives in Camera1MarkerState.
+import {DECODE_RECOVERY_INTERVAL_MS,DECODE_RECOVERY_MAX_AGE_MS,FLOW_STALE_RECOVERY_MS,STEREO_PUSH_MAX_AGE_MS} from './frameTiming';
 import type {MarkerObservation} from './arucoTracking';
 import type {CameraCapture} from './CameraCapture';
 import type {createStereoFrames} from './delayCorrectedStereoFrames';
@@ -62,7 +63,7 @@ async function detectFrame(now:number){
  const {cam1,isReady,currentSession,capture1,rates1,detector,fastTracker,stereoFrames,flowMotion,markerLastConfirmed,markerLastDecoded,rawDecodedCorners,liveMarkers,drawDetections,diag,detectionPreviews,cornerDebug,arucoCorrection,status}=deps;
  if(!isReady())return;
  // Run decode faster when flow has no usable marker; only one decode can be in flight.
- const recovering=cam1.idleNoMarkers||now-cam1.latestFlowAt>120;
+ const recovering=cam1.idleNoMarkers||now-cam1.latestFlowAt>FLOW_STALE_RECOVERY_MS;
  const frame=capture1.begin(now,recovering);if(!frame)return;
  const session=currentSession();
  const {doFlow:doFast,doDecode:doSlow,toNative,toFlow,capturedAt:frameCapturedAt,pairAt:framePairAt}=frame;
@@ -87,7 +88,7 @@ async function detectFrame(now:number){
      const decodedHold=holdDecodedMarkers(cam1.observations,markerLastDecoded,markerLastConfirmed,stamp);
      cam1.observations=decodedHold;stereoFrames.push(0,framePairAt,[]);
      cam1.observationsAt=stamp;cam1.idleNoMarkers=decodedHold.length===0;
-     capture1.lastDecodeAt=Math.min(capture1.lastDecodeAt,stamp-65);drawDetections();
+     capture1.lastDecodeAt=Math.min(capture1.lastDecodeAt,stamp-DECODE_RECOVERY_INTERVAL_MS);drawDetections();
     }
    const rates=rates1.take(stamp);
    if(rates)diag('detection-fps').textContent=(rates.flows/rates.seconds).toFixed(1)+' flow / '+(rates.decodes/rates.seconds).toFixed(1)+' decode';
@@ -106,7 +107,7 @@ async function detectFrame(now:number){
    for(const [name,text] of Object.entries(decodeDiagnosticsText({frames:cam1.framesAnalyzed,matched:found.length,outlines:detector.candidateCorners.length,cropped,regionW,regionH,regionKind:region.kind,decoder:detector.diagnostics,flowNote:fastTracker.diagnostics.note})))setText(diag(name),text);
    if(found.length){
     const decodeStamp=performance.now();
-    if(decodeStamp-capturedAt<180)stereoFrames.push(0,framePairAt,found);
+    if(decodeStamp-capturedAt<STEREO_PUSH_MAX_AGE_MS)stereoFrames.push(0,framePairAt,found);
     // Decoding runs asynchronously: never inject old image coordinates into
     // a pose already advanced by optical flow. Stale results may confirm IDs
     // but must not move either translation or rotation backward in time.
@@ -119,7 +120,7 @@ async function detectFrame(now:number){
     // a recovery frame can be so its seed is still useful for optical flow.
     const active=liveMarkers();
     const missing=missingMarkers(found,active);
-    const recoveryFresh=decodeStamp-capturedAt<300;
+    const recoveryFresh=decodeStamp-capturedAt<DECODE_RECOVERY_MAX_AGE_MS;
     // The flow worker projects decoded geometry from this exact source image
     // into its next image before correcting a live, moving quadrilateral.
     if(recoveryFresh)fastTracker.seed(found,flowSeedFrame);

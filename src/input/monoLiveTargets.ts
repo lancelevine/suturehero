@@ -18,6 +18,15 @@ import type {Camera1MarkerState} from './camera1Frames';
 import {getOrCreate} from '../util/getOrCreate';
 import {setText} from '../ui/setText';
 
+/** A still instrument keeps its held pose only if it was seen within this long (ms). */
+const REST_HOLD_MAX_GAP_MS=700;
+/**
+ * Field-of-view setting for the single-camera focal length. Note the formula halves it twice, so the
+ * effective horizontal field of view is 35°, not 70° (known issue in the handoff log; must match
+ * `defaultIntrinsics` in bodyGeometry.ts, do not change without re-checking depth calibration).
+ */
+const ASSUMED_FOV_SETTING_DEG=70;
+
 export type InstrumentName='needleDriver'|'forceps'|'scissors';
 export type LiveTarget={position:THREE.Vector3;quaternion:THREE.Quaternion;lastSeen:number;id:number;pose:NonNullable<ReturnType<typeof estimateMarkerPose>>};
 export type FilterMeasurement={rawZ:number;filteredZ:number;angle:number;locked:boolean;source:string;valid:boolean};
@@ -70,7 +79,7 @@ function updateLiveTargets(){
   // Translation comes directly from the displayed marker quadrilateral, not PnP pose.
   // The size-derived distance is approximate until camera intrinsics are calibrated.
   const markerCenter={x:chosen.marker.corners.reduce((sum,p)=>sum+p.x,0)/4,y:chosen.marker.corners.reduce((sum,p)=>sum+p.y,0)/4};
-  const focalPx=overlay.width/(2*Math.tan(70*Math.PI/360/2));
+  const focalPx=overlay.width/(2*Math.tan(ASSUMED_FOV_SETTING_DEG*Math.PI/360/2));
   const binding=depthBinding();
   // Tracker-centre distance (3D pose or marker size) and, with one camera, tilt-corrected size depth.
   const distance=measureTrackerDistance(distanceTracks.get(name),{chosen,candidates,faceIndex:id=>ids.indexOf(id),trackerType,width:overlay.width,height:overlay.height,focalPx,now,stationary,singleCamera:trackingMode.value==='mono',binding,instrument:name});
@@ -94,7 +103,7 @@ function updateLiveTargets(){
   // doing so makes a left/right physical movement appear forward/back.
   const position=new THREE.Vector3(x,y,z);
   const rotationContext=rotationContextFor(name,ids);
-  if(stationary&&previous&&now-previous.lastSeen<700&&rotationTracker.has(name)){
+  if(stationary&&previous&&now-previous.lastSeen<REST_HOLD_MAX_GAP_MS&&rotationTracker.has(name)){
    // Holding still is exactly when overlap alignment should accumulate.
    // The rest latch must not skip those calibration observations.
    const alignedStatus=rotationTracker.holdStill(name,now,rotationContext);
