@@ -72,16 +72,11 @@ entry when finishing.
 - **Lance's decisions (2026-11-28):** see the log entry of that date (build order, forehand = right-to-left, landmark as a separate centred exercise, body-site sliders with presets that look like the body part, vessel count by circumference + spacing, phone camera below the scene).
 - **Next up (proposed, not started):**
   0. Complex wounds follow-ups (Lance 2026-12-07): circular-grid remesh round the stellate centre dropped (filler skin in 0.416 instead; revisit only for tip-stitch physics); guided exercise along generated wounds (parked by Lance 2026-12-07); tip-stitch scoring and limb closure in the scorecard done (0.424); single cut surface for the straight wound: preview switch `woundSurface=cut` (0.425), default needs the guided pass on it; flaps.
-  1. Split the 2026-11-28 feature wiring back out of `src/main.ts` (ghost replay, patency test,
-     exercises, notes) into mount functions in their modules. (Animation loop: 15 pieces moved
-     2026-12-07, main.ts 640 lines; the rest are one-liners, paused.)
+  1. (Done 2026-12-12) main.ts split to 430 lines: frame loop, camera tracking, environment switch moved out; the rest are short listeners.
   2. Larger roadmap items left: thread loop topology (locks drawn through loops), real data for
      benchmarks, phone cameras. (Done 2026-12-07, awaiting Lance's look: buried/multi-layer stitches
      0.426–0.429, vessel size mismatch 0.430–0.435, end-to-side 0.436–0.449.)
-  3. Continue splitting `src/tracking.ts`: capture pipeline, rotation, camera 2 marker state,
-     stereo pairing step, render-loop pose state and the 3D preview are done (2026-11-27); left
-     are camera 1's frame handler (`detectFrame`), the depth step in `updateLiveTargets` and the
-     rest of the render loop, which hold most of the live state (needs real-camera testing after).
+  3. (Done 2026-12-12) tracking.ts split to 336 lines; Lance should do a real-camera run (single and two cameras) to confirm.
   4. Add a code formatter in one dedicated commit (agree with Lance first).
   5. When the OV9281 cameras arrive: the OV9281 camera type (1280×800 @ 120
      fps) is chosen automatically by name (build 0.216); recalibrate and retest
