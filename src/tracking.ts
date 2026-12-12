@@ -13,7 +13,6 @@ import {moveSimulatedInstruments,resetSimulatedInstruments,simulatedReadout} fro
 import {CameraCapture,type CaptureEnvironment} from './input/CameraCapture';
 import {bitmapRequests} from './input/bitmapRequests';
 import {RotationStageReadout} from './ui/rotationStageReadout';
-import {markerGroupsFor,trackerDescriptionText} from './input/markerGroups';
 import {stereoMatchText} from './input/stereoIndicator';
 import {orientationNote} from './input/iphoneCamera';
 import {CameraMarkerState} from './input/CameraMarkerState';
@@ -55,8 +54,7 @@ import {type MarkerObservation} from './input/arucoTracking';
 import {availableCameras,openCamera,fillCameraSelect,savedCamera,rememberCamera,CAMERA_STORAGE_PRIMARY,CAMERA_STORAGE_SECONDARY} from './input/cameraDevices';
 import {createCameraSettingsPanel} from './ui/CameraSettingsPanel';
 import {publishTrackingMessage,TRACKING_MESSAGE} from './input/trackingMessages';
-import {readStored,writeStored,parseTrackerType,trackerTypeStorageKey} from './input/trackingStorage';
-import {RING_LAYOUT_REVISION,trackerGeometry,type TrackerType} from './input/prismPose';
+import {RING_LAYOUT_REVISION,trackerGeometry} from './input/prismPose';
 import type {BallInstrumentName} from './input/ballTrackingSlots';
 import './style.css';
 import './tracking.css';
@@ -71,6 +69,7 @@ import {createInstrumentPoses} from './input/instrumentPoses';
 import {createCamera1Overlay} from './ui/camera1Overlay';
 import {createStereoLoop} from './input/stereoLoop';
 import {createCamera1MarkerViews} from './input/camera1MarkerViews';
+import {mountTrackerTypeSetting} from './input/trackerTypeSetting';
 import {queryTrackingElements} from './ui/trackingElements';
 
 declare const __SUTUREHERO_BUILD__: string;
@@ -111,15 +110,12 @@ const stereoSetup=mountStereoCalibrationPanel(document.querySelector('#stereo-ca
  reset:restore=>{if(restore)stereoPositions.clear();else resetTrackerPose();},
 });
 type InstrumentName='needleDriver'|'forceps'|'scissors';
-let trackerType:TrackerType='prism';
 /** Marker groups for the decode region search: each instrument's ring plus its handle prism, so a hidden handle face is not treated as a lost object (which forces whole-frame scans). */
 const decodeSearchGroups=()=>Object.values(markerGroups()).map(ids=>[...ids]);
-const markerGroups=():Record<InstrumentName,readonly number[]>=>markerGroupsFor(trackerType);
-function updateTrackerDescription(){
- const text=trackerDescriptionText(trackerType,trackerGeometry(trackerType),markerGroups());
- trackerTypeStatus.textContent=text.status;
- document.querySelector('#tracker-geometry-description')!.textContent=text.description;
-}
+// Tracker type select, its saved value per camera mode and marker groups (src/input/trackerTypeSetting.ts).
+const trackerSetting=mountTrackerTypeSetting({select:trackerTypeSelect,status:trackerTypeStatus,description:document.querySelector<HTMLElement>('#tracker-geometry-description')!,changed:()=>resetTrackerPose()});
+const trackerType=trackerSetting.type;
+const markerGroups=trackerSetting.markerGroups as ()=>Record<InstrumentName,readonly number[]>;
 
 function resetTrackerPose(){
  instrumentCalibration.clearSessions();renderedPoses.reset();ringPoseTrackers.clear();stereoFallbackStatus.clear();stereoFrames.clear();monoDepthFilters.clear();distanceTracks.resetSizeEstimators();capture1.search.reset();capture2.search.reset();
@@ -128,21 +124,6 @@ function resetTrackerPose(){
  
  distanceTracks.resetHistories();
 }
-trackerTypeSelect.addEventListener('change',()=>{
- trackerType=parseTrackerType(trackerTypeSelect.value);
- resetTrackerPose();
- updateTrackerDescription();
- writeStored(trackerTypeStorageKey(cameraMode()),trackerType);
-});
-trackerTypeSelect.value=parseTrackerType(readStored(trackerTypeStorageKey(cameraMode())));
-trackerType=parseTrackerType(trackerTypeSelect.value);
-updateTrackerDescription();
-window.addEventListener('suturehero:camera-mode-changed',()=>{
- const saved=parseTrackerType(readStored(trackerTypeStorageKey(cameraMode())));
- if(saved===trackerType)return;
- trackerTypeSelect.value=saved;
- trackerTypeSelect.dispatchEvent(new Event('change'));
-});
 
 const stereoPositions=new StereoPositions<InstrumentName>();
 
@@ -155,7 +136,7 @@ const cameraMovedMonitor=new CameraMovedMonitor();
 /** Non-null when the stereo calibration does not match the running cameras. */
 const cameraCalibrationMismatch=(calibration:StereoCalibration)=>calibrationMatches(calibration,select.value,select2.value,video.videoWidth,video.videoHeight,video2.videoWidth,video2.videoHeight);
 // Stereo rig fit and per-camera poses, cached per frame (src/input/stereoPoseSources.ts).
-const stereoSources=createStereoPoseSources<InstrumentName>({calibration:()=>stereoSetup.calibration,rigFitAllowed:()=>!devTestFlag('__forceCenter')&&stereoActive()&&!!overlay.width&&!!overlay2.width,calibrationMismatch:cameraCalibrationMismatch,trackerType:()=>trackerType,markerGroups,sizes:()=>[{width:overlay.width,height:overlay.height},{width:overlay2.width,height:overlay2.height}],cameraTimes:()=>[cam1.observationsAt,markers2.at],cameraMarkers:()=>[{at:cam1.observationsAt,size:{width:overlay.width,height:overlay.height},markers:liveMarkers()},{at:markers2.at,size:{width:overlay2.width,height:overlay2.height},markers:liveSecondMarkers()}],frames:stereoFrames,rejections:stereoRejections,count:label=>perf.count(label)});
+const stereoSources=createStereoPoseSources<InstrumentName>({calibration:()=>stereoSetup.calibration,rigFitAllowed:()=>!devTestFlag('__forceCenter')&&stereoActive()&&!!overlay.width&&!!overlay2.width,calibrationMismatch:cameraCalibrationMismatch,trackerType,markerGroups,sizes:()=>[{width:overlay.width,height:overlay.height},{width:overlay2.width,height:overlay2.height}],cameraTimes:()=>[cam1.observationsAt,markers2.at],cameraMarkers:()=>[{at:cam1.observationsAt,size:{width:overlay.width,height:overlay.height},markers:liveMarkers()},{at:markers2.at,size:{width:overlay2.width,height:overlay2.height},markers:liveSecondMarkers()}],frames:stereoFrames,rejections:stereoRejections,count:label=>perf.count(label)});
 const stereoPrismRotation=stereoSources.rigRotation,stereoMonoViews=stereoSources.monoViews;
 
 const stereoActive=()=>stereoSetup.enabled.checked&&!!stereoSetup.calibration&&trackingMode.value==='stereo'&&!simulation.checked;
@@ -215,7 +196,7 @@ arucoCorrection.addEventListener('change',()=>{flowMotion.clear();});
 const rawDecodedCorners=new Map<number,{marker:MarkerObservation;capturedAt:number;receivedAt:number}>();
 
 // Camera 1 marker ages, live and verified markers (src/input/camera1MarkerViews.ts).
-const {markerLastConfirmed,markerLastDecoded,markerAge,liveMarkers,recentlyDecodedMarkers,pruneMarkers,verifiedMarkers}=createCamera1MarkerViews({cam1,markerGroups:()=>markerGroups(),trackerType:()=>trackerType});
+const {markerLastConfirmed,markerLastDecoded,markerAge,liveMarkers,recentlyDecodedMarkers,pruneMarkers,verifiedMarkers}=createCamera1MarkerViews({cam1,markerGroups,trackerType});
 /** This instrument's ring pose tracker, created on first use. */
 const ringPoseTracker=(name:InstrumentName)=>{const tracker=getOrCreate(ringPoseTrackers,name,()=>new RingPoseTracker());return tracker;};
 
@@ -223,7 +204,7 @@ const ringPoseTracker=(name:InstrumentName)=>{const tracker=getOrCreate(ringPose
 const rotationTracker=new RotationTracker<InstrumentName>();
 /** What the rotation step reads from this page for one instrument (src/input/RotationTracker.ts). */
 const rotationContextFor=(name:InstrumentName,ids:readonly number[]):RotationContext=>({
- ids,trackerType,mono:trackingMode.value==='mono',width:overlay.width,height:overlay.height,
+ ids,trackerType:trackerType(),mono:trackingMode.value==='mono',width:overlay.width,height:overlay.height,
  flowRotation:document.querySelector<HTMLInputElement>('#flow-rotation')!.checked,
  faceTransition:document.querySelector<HTMLInputElement>('#face-transition')!.checked,
  recentlyDecoded:recentlyDecodedMarkers,lastDecodedAt:id=>markerLastDecoded.get(id),markerAge:id=>markerAge(id),
@@ -236,7 +217,7 @@ const rotationContextFor=(name:InstrumentName,ids:readonly number[]):RotationCon
 const depthStates=new Map<InstrumentName,number>();
 const monoDepthFilters=new Map<InstrumentName,MonocularDepthFilter>();
 stableDepth.addEventListener('change',()=>{monoDepthFilters.clear();depthStates.clear();});
-const depthBinding=()=>`${stream?.getVideoTracks()[0]?.getSettings().deviceId??select.value}|${trackerType}${trackerType==='prism'?'':':marker'+trackerGeometry(trackerType).markerSizeMm+'mm:layout'+RING_LAYOUT_REVISION}|${video.videoWidth&&video.videoHeight?(video.videoWidth/video.videoHeight).toFixed(3):'off'}`;
+const depthBinding=()=>`${stream?.getVideoTracks()[0]?.getSettings().deviceId??select.value}|${trackerType()}${trackerType()==='prism'?'':':marker'+trackerGeometry(trackerType()).markerSizeMm+'mm:layout'+RING_LAYOUT_REVISION}|${video.videoWidth&&video.videoHeight?(video.videoWidth/video.videoHeight).toFixed(3):'off'}`;
 /** Distance state per instrument: recent distances, size-depth frames, last depth (src/input/trackerDistance.ts). */
 const distanceTracks=new DistanceTracks<InstrumentName>();
 function resetDepthFilters(){depthStates.clear();monoDepthFilters.clear();stationaryStates.clear();distanceTracks.resetHistories();}
@@ -293,7 +274,7 @@ document.querySelector('#reset-sim')!.addEventListener('click',()=>{resetTracker
 const rotationStages=new RotationStageReadout<InstrumentName>();
 const rotationStageRaw=rotationStages.raw,rotationStageStatus=rotationStages.status;
 // Single-camera poses from camera 1's markers (src/input/monoLiveTargets.ts).
-const updateLiveTargets=createMonoLiveTargets({overlay,cam1,markerGroups,liveMarkers,trackerType:()=>trackerType,liveTargets,stationaryStates,depthBinding,distanceTracks,trackingMode,markerSides,depthRangeState,workingDepthInput,depthStates,depthSensitivity,monoDepthFilters,stableDepth,filterMeasurements,rotationContextFor,rotationTracker,rotationStageStatus,rotationSolverStatus});
+const updateLiveTargets=createMonoLiveTargets({overlay,cam1,markerGroups,liveMarkers,trackerType,liveTargets,stationaryStates,depthBinding,distanceTracks,trackingMode,markerSides,depthRangeState,workingDepthInput,depthStates,depthSensitivity,monoDepthFilters,stableDepth,filterMeasurements,rotationContextFor,rotationTracker,rotationStageStatus,rotationSolverStatus});
 const rotationStageElement=document.querySelector<HTMLElement>('#rotation-stage-readout');
 const rotationStageShown=visibilityFlag(rotationStageElement);
 function updateRotationStageReadout(){
@@ -309,7 +290,7 @@ function sendJawOpening(name:BallInstrumentName,opening:number,cameras:number[])
  publishTrackingMessage({type:TRACKING_MESSAGE.jawOpening,instrument:name,opening,cameras:cameras.map(c=>c+1),seenAt:Date.now()},embeddedTracking);
 }
 // Camera 1 overlay, pose update and readouts (src/ui/camera1Overlay.ts).
-const {drawDetections,drawTipDots}=createCamera1Overlay({overlay,overlayContext,cam1,markerGroups,trackerType:()=>trackerType,liveMarkers,verifiedMarkers,pruneMarkers,markerLastDecoded,rawDecodedCorners,stereoSetup,updateLiveTargets,liveTargets,filterMeasurements,simulation,cornerDebug,cornerDebugStatus,markerReadout,driverReadout,forcepsReadout,scissorsReadout,filterDiagnostics,faceOverlapReadout,faceOverlapShown});
+const {drawDetections,drawTipDots}=createCamera1Overlay({overlay,overlayContext,cam1,markerGroups,trackerType,liveMarkers,verifiedMarkers,pruneMarkers,markerLastDecoded,rawDecodedCorners,stereoSetup,updateLiveTargets,liveTargets,filterMeasurements,simulation,cornerDebug,cornerDebugStatus,markerReadout,driverReadout,forcepsReadout,scissorsReadout,filterDiagnostics,faceOverlapReadout,faceOverlapShown});
 // Each camera's capture pipeline: snapshot, flow and decode requests (src/input/CameraCapture.ts).
 const captureEnvironment:CaptureEnvironment={
  useBitmapFlow:()=>useBitmapFlow(),trackFramesActive:()=>trackFramesActive(),flowMinIntervalMs:()=>flowMinIntervalMs(),
@@ -340,7 +321,7 @@ const renderedPoses=new RenderedPoseState<InstrumentName>();
 // Stereo pairing, triangulation status and stereo indicator per frame (src/input/stereoLoop.ts).
 const stereoLoop=createStereoLoop({stereoSetup,stereoActive,trackingMode,simulation,calibrationMismatch:cameraCalibrationMismatch,stereoFrames,stereoPrismRotation,markerGroups,stereoRejections,cameraMovedMonitor,stereoPositions,stereoFallbackStatus,stereoViewDot,stereoViewLabel,monoStreaming:()=>!!stream&&!simulation.checked,embeddedTracking,sameWindowEmbed:()=>root.dataset.embedded==='true'});
 // Per-frame instrument placement and pose messages (src/input/instrumentPoses.ts).
-const placeInstruments=createInstrumentPoses({meshes:{driver,forceps,scissors},liveTargets,stereoActive,stereoPositions,renderedPoses,stereoMonoViews,stereoFallbackStatus,stereoSetup,trackerType:()=>trackerType,embeddedTracking,sameWindowEmbed:()=>root.dataset.embedded==='true'});
+const placeInstruments=createInstrumentPoses({meshes:{driver,forceps,scissors},liveTargets,stereoActive,stereoPositions,renderedPoses,stereoMonoViews,stereoFallbackStatus,stereoSetup,trackerType,embeddedTracking,sameWindowEmbed:()=>root.dataset.embedded==='true'});
 let last=performance.now();
 const embeddedFps=new FpsCounter(performance.now());
 function animate(now:number){const loopStarted=performance.now();perf.tick('Tracking loop');perf.sample('Tracking frame interval',Math.max(0,now-last));if(stream&&cam1.lastAppliedFrameAt>0)perf.sample('Camera 1 applied image age',Math.max(0,performance.now()-cam1.lastAppliedFrameAt));if(cam2.stream&&cam1.observationsAt&&markers2.at)perf.sample('Camera accepted-update skew',Math.abs(cam1.observationsAt-markers2.at));const dt=Math.min((now-last)/1000,.05);last=now;
@@ -372,7 +353,7 @@ const {diagnosticsHost}=mountTrackingLayout(root);
 // Frame-driven capture (src/input/captureScheduling.ts): process each camera's frame as it arrives.
 observeCameraFrames(video,count=>{perf.tick('Camera 1 presented frames',count);if(frameDriven())void detectFrame(performance.now());},frameDriven);
 observeCameraFrames(video2,count=>{perf.tick('Camera 2 presented frames',count);if(frameDriven())void detectSecondFrame(performance.now());},frameDriven);
-const performanceContext=()=>({build:'0.454',frameSource:trackFramesActive()?'camera track':frameDriven()?'video frame callback':'display',flowBackoff:{camera1:{costMs:capture1.budget.costMs??null,intervalMs:capture1.budget.intervalMs(flowMinIntervalMs())},camera2:{costMs:capture2.budget.costMs??null,intervalMs:capture2.budget.intervalMs(flowMinIntervalMs())}},revision:__SUTUREHERO_REVISION__,mode:embeddedTracking?'embedded':'standalone',userAgent:navigator.userAgent,logicalCores:navigator.hardwareConcurrency,trackerType,graphics:document.querySelector<HTMLSelectElement>('#graphics-quality')?.value??'standalone',camera1:{width:video.videoWidth,height:video.videoHeight,requestedFps:video.srcObject?(video.srcObject as MediaStream).getVideoTracks()[0]?.getSettings().frameRate:null},camera2:{width:video2.videoWidth,height:video2.videoHeight},decode1:detector.lastFrameSize,flow1:fastTracker.lastFrameSize,decode2:detector2.lastFrameSize,flow2:fastTracker2.lastFrameSize,decodeIntervalMs:roiDecodeToggle.checked?65:110,recoveryIntervalMs:65,globalScanIntervalMs:DISCOVERY_INTERVAL_MS,snapshotBackend1:capture1.snapshotBackend,snapshotBackend2:capture2.snapshotBackend,depth:{nearMm:depthRangeState.nearMm,farMm:depthRangeState.farMm,spanMm:Number(workingDepthInput.value),sensitivity:Number(depthSensitivity.value),instruments:Object.fromEntries([...filterMeasurements].map(([name,m])=>[name,{distanceMm:m.rawZ,sourceZ:m.filteredZ,locked:m.locked,source:m.source,measurementValid:m.valid}]))},roiDecode:roiDecodeToggle.checked,stereoActive:stereoActive(),stereoSources:Object.fromEntries(stereoFallbackStatus),stereoRejections:Object.fromEntries(stereoRejections),staleDecodeDrops:cam1.staleDecodeDrops});
+const performanceContext=()=>({build:'0.454',frameSource:trackFramesActive()?'camera track':frameDriven()?'video frame callback':'display',flowBackoff:{camera1:{costMs:capture1.budget.costMs??null,intervalMs:capture1.budget.intervalMs(flowMinIntervalMs())},camera2:{costMs:capture2.budget.costMs??null,intervalMs:capture2.budget.intervalMs(flowMinIntervalMs())}},revision:__SUTUREHERO_REVISION__,mode:embeddedTracking?'embedded':'standalone',userAgent:navigator.userAgent,logicalCores:navigator.hardwareConcurrency,trackerType:trackerType(),graphics:document.querySelector<HTMLSelectElement>('#graphics-quality')?.value??'standalone',camera1:{width:video.videoWidth,height:video.videoHeight,requestedFps:video.srcObject?(video.srcObject as MediaStream).getVideoTracks()[0]?.getSettings().frameRate:null},camera2:{width:video2.videoWidth,height:video2.videoHeight},decode1:detector.lastFrameSize,flow1:fastTracker.lastFrameSize,decode2:detector2.lastFrameSize,flow2:fastTracker2.lastFrameSize,decodeIntervalMs:roiDecodeToggle.checked?65:110,recoveryIntervalMs:65,globalScanIntervalMs:DISCOVERY_INTERVAL_MS,snapshotBackend1:capture1.snapshotBackend,snapshotBackend2:capture2.snapshotBackend,depth:{nearMm:depthRangeState.nearMm,farMm:depthRangeState.farMm,spanMm:Number(workingDepthInput.value),sensitivity:Number(depthSensitivity.value),instruments:Object.fromEntries([...filterMeasurements].map(([name,m])=>[name,{distanceMm:m.rawZ,sourceZ:m.filteredZ,locked:m.locked,source:m.source,measurementValid:m.valid}]))},roiDecode:roiDecodeToggle.checked,stereoActive:stereoActive(),stereoSources:Object.fromEntries(stereoFallbackStatus),stereoRejections:Object.fromEntries(stereoRejections),staleDecodeDrops:cam1.staleDecodeDrops});
 mountPerformancePanel(diagnosticsHost,performanceContext);
 // Bluetooth Hall-sensor jaw (src/ui/HallSensorPanel.ts): the only jaw input (camera jaw tracking removed in build 0.205).
 mountHallSensorPanel(document.querySelector<HTMLElement>('#jaw-sensor-controls')!,(name,opening)=>sendJawOpening(name,opening,[]));
@@ -388,7 +369,7 @@ mountTrackingStatusStrip(()=>{
   depthSource:filterMeasurements.get(name)?.source,
   markerSidePx:markerSides.get(name),
   stereoRejection:stereoRejections.get(name),
-  tipCalibrated:!!stereoTipCalibration.saved(name,trackerType),
+  tipCalibrated:!!stereoTipCalibration.saved(name,trackerType()),
  });
  return {
   stereoMode,camera1Running:!!stream&&video.videoWidth>0,camera2Running:!!cam2.stream&&video2.videoWidth>0,
