@@ -32,8 +32,6 @@ import {flowBitmapsSupported,flowFrameSettings} from './input/flowFrames';
 import {frameClock,observeCameraFrames} from './input/CameraFrameClock';
 import {captureSettings,FLOW_MIN_INTERVAL_MS,frameDrivenEnabled} from './input/captureScheduling';
 import {trackProcessor} from './input/trackFrames';
-import {stereoTipCalibration} from './input/stereoTipCalibration';
-import {TABLE_POINTS,tableHeight} from './input/tableHeight';
 import {mountMotionMetricsPanel} from './ui/MotionMetricsPanel';
 import {cameraMode} from './input/cameraDevices';
 import {DISCOVERY_INTERVAL_MS} from './input/PredictiveDecodeSearch';
@@ -70,6 +68,7 @@ import {createCamera1MarkerViews} from './input/camera1MarkerViews';
 import {mountTrackerTypeSetting} from './input/trackerTypeSetting';
 import {createPrimaryCamera,primaryCameraState} from './input/primaryCamera';
 import {createRotationContexts} from './input/rotationContexts';
+import {trackingStatusState} from './ui/trackingStatusState';
 import {queryTrackingElements} from './ui/trackingElements';
 
 declare const __SUTUREHERO_BUILD__: string;
@@ -340,24 +339,7 @@ mountMotionMetricsPanel(diagnosticsHost,()=>performanceContext().build);
 // Live profiler (Diagnostics → Performance): off by default, measurement only.
 mountProfilerPanel(diagnosticsHost,new LiveProfiler(perf,[{index:1,video},{index:2,video:video2}]),performanceContext);
 // Main-screen status strip: setup checklist, camera-moved warning, holding reasons (src/ui/trackingStatusStrip.ts).
-mountTrackingStatusStrip(()=>{
- const stereoMode=trackingMode.value==='stereo',metric=stereoMode&&!!stereoSetup.calibration;
- const instrument=(name:InstrumentName)=>({
-  lastSeen:liveTargets.get(name)?.lastSeen,
-  neutralSaved:!!instrumentCalibration.savedNeutral(name,metric),
-  depthSource:filterMeasurements.get(name)?.source,
-  markerSidePx:markerSides.get(name),
-  stereoRejection:stereoRejections.get(name),
-  tipCalibrated:!!stereoTipCalibration.saved(name,trackerType()),
- });
- return {
-  stereoMode,camera1Running:!!primary.stream&&video.videoWidth>0,camera2Running:!!cam2.stream&&video2.videoWidth>0,
-  stereoCalibrated:!!stereoSetup.calibration,
-  calibrationMismatch:stereoSetup.calibration?cameraCalibrationMismatch(stereoSetup.calibration)||null:null,
-  pairingFailure:stereoLoop.pairingFailure(),workspaceSet:!!stereoSetup.workspace,tableSet:tableHeight.points().length>=TABLE_POINTS,
-  instruments:{needleDriver:instrument('needleDriver'),forceps:instrument('forceps'),scissors:instrument('scissors')},
- };
-},now=>cameraMovedMonitor.check(now));
+mountTrackingStatusStrip(trackingStatusState({trackingMode,stereoSetup,liveTargets,filterMeasurements,markerSides,stereoRejections,trackerType,camera1Running:()=>!!primary.stream&&video.videoWidth>0,camera2Running:()=>!!cam2.stream&&video2.videoWidth>0,calibrationMismatch:cameraCalibrationMismatch,pairingFailure:()=>stereoLoop.pairingFailure()}),now=>cameraMovedMonitor.check(now));
 
 // Tracking Lab access to the live page (src/trackingLab/bridge.ts).
 export const trackingLabBridge=createTrackingLabBridge({
