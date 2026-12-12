@@ -6,7 +6,7 @@ entry when finishing.
 
 ## Status
 
-- **In progress:** Claude — splitting `src/tracking.ts` into modules (Lance 2026-12-12: "as small as possible"); pure code moves, one area per commit.
+- **In progress:** none.
 - **Plan:** *Work order* at the top of `ROADMAP.md` (revised with Lance 2026-12-07: wound model, scoring on any wound, hand-designed cases, dog-ears/suture memory, tracking). App serves both training and research. When working on its own, Claude posts a short daily summary in its session.
 - **Complex wounds (Lance, 2026-12-06):** stellate, jagged and curved first (flaps later); jagged edges interlock like a real tear, so matching them counts; randomly generated wounds (seeded) are the default, with hand-designed cases also supported; ~6 cm to start, bigger later. Built on the measured skin field; approach: wounds as data (cut polylines), real cuts in the pad, each stitch uses the local frame of its nearest edge pair.
 - **Questions for Lance:**
@@ -62,7 +62,7 @@ entry when finishing.
     distances in mono mode are scaled by this guess. Don't change it without
     re-checking depth calibration; new code must use the same model
     (`defaultIntrinsics` in `src/input/bodyGeometry.ts`).
-  - `src/tracking.ts` (~840 lines) and `src/main.ts` (~1000 lines after the 2026-11-28 roadmap
+  - `src/tracking.ts` (336 lines after the 2026-12-12 split, was ~840) and `src/main.ts` (~1000 lines after the 2026-11-28 roadmap
     features, wired in as small closures) are the largest files and the most likely place for merge
     conflicts. `main.ts` should be split again: move each feature's wiring into its module's own
     mount function.
@@ -89,6 +89,18 @@ entry when finishing.
      stereo with them. Needs real-camera testing by Lance.
 
 ## Log
+
+### 2026-12-12 — Claude — tracking.ts split (830 → 336 lines)
+
+- Lance: "work on splitting up tracking.ts til it is as small as possible". 18 code commits on main, each a move with no intended behaviour change, each followed by the tracking browser check set (18–21 checks incl. stereo-motion, dual-camera-fit, tracking-lab, iphone-start) passing, and the size limit in `src/fileSize.test.ts` lowered to match (now 336).
+- New modules (each moved verbatim unless noted): `ui/trackingElements.ts` (43 page lookups), `input/stereoPoseSources.ts`, `input/secondCameraFrames.ts`, `input/camera1Frames.ts` (camera 1 flow/decode; its eight shared variables are now one `Camera1MarkerState`, `cam1`), `input/monoLiveTargets.ts` (single-camera poses), `input/instrumentPoses.ts` (per-frame placement + pose messages), `ui/camera1Overlay.ts`, `input/stereoLoop.ts` (pairing step + stereo indicator), `input/camera1MarkerViews.ts`, `input/trackerTypeSetting.ts`, `input/primaryCamera.ts` (camera 1 start/stop, rewritten one statement per line in the same order; `primary.stream/ready/session`), `input/rotationContexts.ts`, `ui/trackingStatusState.ts`, `input/captureEnvironment.ts`; `mountSecondCameraControls` in `input/secondCamera.ts`, `mountStartBothCamerasButton` in `input/startBothCameras.ts`. Unit tests added for stereoPoseSources, camera1MarkerViews, trackerTypeSetting, rotationContexts, primaryCamera (stop), trackingStatusState, mountSecondCameraControls.
+- Also: dead code removed (unused `changedFrame` motion detector, `lastDetection`, unused FPS counters); one `cameraCalibrationMismatch` helper replaces four copies; the two experimental rotation checkboxes are looked up once (layout moves, not copies, them).
+- Source-patching check variants: `SUTURE_DEPTH_NOISE` (check-driver-depth) now patches `monoLiveTargets.ts`; `SUTURE_STEREO_DELAY` (check-stereo-motion) had been patching tracking.ts for code in `WorkerDetector.ts` and applied no delay since before this work; now patches the right file and asserts. Both pass, as does `SUTURE_SIZE_DEPTH`.
+- Two automated code reviews (887d2ac..b88ddd1, b88ddd1..01f600b): fixed the depth-noise variant, dead imports, a wrong comment (only iPhone has its own saved tracker type; webcam and OV9281 share one). Kept the moved code's unnamed tuning numbers (verbatim moves, reviewable diffs).
+- Follow-ups found (pre-existing, not fixed): (1) overlapping camera 1 starts (Start + Start both) can orphan the first MediaStream: `start()` checks the session only after `openCamera`; same in `createSecondCamera.start`. (2) Camera 1 Start with camera access denied logs an unhandled promise rejection (`void start()` without catch). (3) Name the tuning constants in `camera1Frames.ts`/`secondCameraFrames.ts`/`monoLiveTargets.ts`. (4) No unit tests yet for `stereoLoop.ts` and `captureEnvironment.ts` (browser checks cover them).
+- What remains in tracking.ts is wiring: ~65 import lines, creating the modules with their dependencies, the animation loop (~25 lines), the Tracking Lab bridge config and panel mounts. Splitting further would mostly move dependency lists around.
+- Step back: (1) slowdowns: none new; the 18-check tracking set runs in ~4 min locally, fast enough to run after every move. (2) Simpler: yes, moving whole functions with their shared state object (cam1, primary) was simpler than threading getters. (3) Right problem: this was Lance's explicit request; it should make tracking work (OV9281, single-camera track) easier to change without merge conflicts.
+- Lance: nothing to test by hand beyond normal use; behaviour should be identical. If anything about camera start/stop, stereo or the tracking page looks different, say which build.
 
 ### 2026-12-12 — Claude — Calibration preview pinned (0.454)
 

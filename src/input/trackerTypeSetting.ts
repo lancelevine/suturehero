@@ -31,7 +31,7 @@ export function mountTrackerTypeSetting({select,status,description,changed}:Trac
  select.value=parseTrackerType(readStored(trackerTypeStorageKey(cameraMode())));
  trackerType=parseTrackerType(select.value);
  updateDescription();
- // Each camera mode (webcam, iPhone, OV9281) remembers its own tracker type.
+ // iPhone mode keeps its own saved tracker type; webcam and OV9281 share one (trackerTypeStorageKey).
  window.addEventListener('suturehero:camera-mode-changed',()=>{
   const saved=parseTrackerType(readStored(trackerTypeStorageKey(cameraMode())));
   if(saved===trackerType)return;
