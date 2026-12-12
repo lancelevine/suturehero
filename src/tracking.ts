@@ -10,7 +10,6 @@ import {createTrackingLabBridge} from './trackingLab/bridge';
 import {getOrCreate} from './util/getOrCreate';
 import {RotationTracker,type RotationContext} from './input/RotationTracker';
 import {mountTrackingStatusStrip} from './ui/trackingStatusStrip';
-import {stereoTipPose} from './input/stereoTipPose';
 import {confirmMarkers,driftCorrections,holdDecodedMarkers,missingMarkers,recordFlowMotion,replaceMarkers} from './input/driftCorrection';
 import {moveSimulatedInstruments,resetSimulatedInstruments,simulatedReadout} from './input/simulatedInstruments';
 import {CameraCapture,type CaptureEnvironment} from './input/CameraCapture';
@@ -37,12 +36,10 @@ import {markerReadoutText} from './input/markerReadout';
 import {cameraImage,recordedInput} from './trackingLab/runtime';
 import {StereoPositions} from './input/stereoPositions';
 import {RingPoseTracker} from './input/RingPoseTracker';
-import type {StereoFallback} from './input/StereoFallback';
 import {stereoBoard} from './input/stereoBoard';
 import {trackingPageMarkup} from './ui/trackingPageMarkup';
 import {WorkerDetector} from './input/WorkerDetector';
 import {stereoPracticePosition} from './input/stereoTrackingPose';
-import {practiceUnitsPerMm,workspacePracticePosition} from './input/stereoWorkspace';
 import {flowBitmapsSupported,flowFrameSettings} from './input/flowFrames';
 import {frameClock,observeCameraFrames} from './input/CameraFrameClock';
 import {captureSettings,FLOW_MIN_INTERVAL_MS,frameDrivenEnabled} from './input/captureScheduling';
@@ -50,7 +47,6 @@ import {trackProcessor} from './input/trackFrames';
 import {latestStereoTips,stereoTipCalibration,TIP_READOUT_MAX_AGE_MS} from './input/stereoTipCalibration';
 import {projectToCamera} from './input/stereoProjection';
 import {TABLE_POINTS,tableHeight} from './input/tableHeight';
-import {motionRecorder} from './gameplay/motionMetrics';
 import {mountMotionMetricsPanel} from './ui/MotionMetricsPanel';
 import {cameraMode} from './input/cameraDevices';
 import {DISCOVERY_INTERVAL_MS} from './input/PredictiveDecodeSearch';
@@ -83,6 +79,7 @@ import {createStereoPoseSources} from './input/stereoPoseSources';
 import {createSecondCameraFrames} from './input/secondCameraFrames';
 import {camera1MarkerState,createCamera1Frames} from './input/camera1Frames';
 import {createMonoLiveTargets,type FilterMeasurement,type LiveTarget} from './input/monoLiveTargets';
+import {createInstrumentPoses,TRACKING_HOLD_MS} from './input/instrumentPoses';
 import {queryTrackingElements} from './ui/trackingElements';
 
 declare const __SUTUREHERO_BUILD__: string;
@@ -257,7 +254,6 @@ const recentlyDecodedMarkers=(ids:readonly number[],maxAgeMs:number)=>liveMarker
 const ringPoseTracker=(name:InstrumentName)=>{const tracker=getOrCreate(ringPoseTrackers,name,()=>new RingPoseTracker());return tracker;};
 function pruneMarkers(){cam1.observations=cam1.observations.filter(m=>markerAge(m.id)<=MARKER_LIVE_MS);}
 
-const trackingHoldMs=650;
 // Rotation-only rigid-body state. Never used to accept/reject translation.
 const rotationTracker=new RotationTracker<InstrumentName>();
 /** What the rotation step reads from this page for one instrument (src/input/RotationTracker.ts). */
@@ -381,7 +377,7 @@ function drawDetections(){
  perf.measure('Pose estimation + filtering',updateLiveTargets);const uiStarted=performance.now();
  setText(markerReadout,markerReadoutText(cam1.observations.map(m=>m.id),markerLastDecoded,performance.now()));
  if(!simulation.checked){
-  const readout=(name:'needleDriver'|'forceps'|'scissors')=>poseReadoutText(liveTargets.get(name),performance.now(),trackingHoldMs);
+  const readout=(name:'needleDriver'|'forceps'|'scissors')=>poseReadoutText(liveTargets.get(name),performance.now(),TRACKING_HOLD_MS);
   setText(driverReadout,readout('needleDriver'));setText(forcepsReadout,readout('forceps'));setText(scissorsReadout,readout('scissors'));
   // Face-overlap diagnostics re-rank markers: skipped while the panel is closed (src/ui/visibilityFlag.ts).
   setText(filterDiagnostics,filterDiagnosticsText(filterMeasurements));
@@ -416,48 +412,13 @@ const detectFrame=(now:number)=>camera1Frames(now);
 
 // Per-instrument fallback, rest lock and rendered-pose filter (src/input/RenderedPoseState.ts).
 const renderedPoses=new RenderedPoseState<InstrumentName>();
+// Per-frame instrument placement and pose messages (src/input/instrumentPoses.ts).
+const placeInstruments=createInstrumentPoses({meshes:{driver,forceps,scissors},liveTargets,stereoActive,stereoPositions,renderedPoses,stereoMonoViews,stereoFallbackStatus,stereoSetup,trackerType:()=>trackerType,embeddedTracking,sameWindowEmbed:()=>root.dataset.embedded==='true'});
 let last=performance.now();
-let lastPoseMessage=0;
 const embeddedFps=new FpsCounter(performance.now());
 function animate(now:number){const loopStarted=performance.now();perf.tick('Tracking loop');perf.sample('Tracking frame interval',Math.max(0,now-last));if(stream&&cam1.lastAppliedFrameAt>0)perf.sample('Camera 1 applied image age',Math.max(0,performance.now()-cam1.lastAppliedFrameAt));if(cam2.stream&&cam1.observationsAt&&markers2.at)perf.sample('Camera accepted-update skew',Math.abs(cam1.observationsAt-markers2.at));const dt=Math.min((now-last)/1000,.05);last=now;
  updateRotationStageReadout();
- if(!simulation.checked){
-  for(const [name,mesh] of [['needleDriver',driver],['forceps',forceps],['scissors',scissors]] as const){
-   const target=liveTargets.get(name);
-   const metric=stereoActive(),stereo=metric?stereoPositions.get(name):undefined;
-   let fallback:ReturnType<StereoFallback['update']>=null;
-   if(metric){
-    fallback=perf.measure('Stereo fusion (render loop)',()=>renderedPoses.fuse(name,now,stereo,stereoMonoViews(name,now)));
-    stereoFallbackStatus.set(name,fallback?.source??'lost');
-   }
-   if(metric?!!fallback:target&&now-target.lastSeen<trackingHoldMs){
-    if(fallback?.source==='stereo'&&name==='needleDriver')stereoSetup.feedWorkspace(fallback.position,now);
-    // Stereo: hold a still instrument steady against small-marker pose wobble.
-    const stereoPose=fallback?renderedPoses.steady(name,fallback.position,fallback.quaternion):undefined;
-    const raw=renderedPoses.filter(name,stereoPose?workspacePracticePosition(stereoPose.position,stereoSetup.workspace):target!.position,stereoPose?.quaternion??target!.quaternion,now);
-    const calibrated=instrumentCalibration.transform(name,raw.position,raw.quaternion,fallback?.at??target!.lastSeen,metric);
-    // Stereo tip calibration (src/input/stereoTipCalibration.ts): feed rocking poses; with a calibrated
-    // tip, place the instrument at its real tip in the shared workspace (src/input/sharedTipFrame.ts).
-    if(fallback?.source==='stereo')stereoTipCalibration.feed(name,{position:fallback.position,quaternion:fallback.quaternion},now);
-    // Shared practice frame at the calibrated tip (src/input/stereoTipPose.ts).
-    const shared=stereoPose?stereoTipPose(name,stereoPose,trackerType,stereoTipCalibration,stereoSetup.workspace,tableHeight.points(),calibrated.quaternion):null;
-    const sharedFrame=!!shared;
-    if(shared){
-     calibrated.position.copy(shared.position);calibrated.quaternion.copy(shared.quaternion);
-     latestStereoTips.set(name,{mm:shared.tipMm.clone(),at:now});
-     motionRecorder.add(name,shared.tipMm,now);
-    }else latestStereoTips.delete(name);
-    mesh.position.copy(calibrated.position);mesh.quaternion.copy(calibrated.quaternion);
-    // The standalone lab remains the camera/diagnostic owner. When embedded,
-    // publish the exact rendered pose to the simulator on the same origin.
-    if(embeddedTracking&&(root.dataset.embedded==='true'||now-lastPoseMessage>=32)){
-     publishTrackingMessage({type:TRACKING_MESSAGE.pose,instrument:name,
-      position:mesh.position.toArray(),quaternion:mesh.quaternion.toArray(),seenAt:Date.now(),shared:sharedFrame,...(sharedFrame?{unitsPerMm:practiceUnitsPerMm(stereoSetup.workspace)}:{})},root.dataset.embedded==='true');
-    }
-   }
-  }
-  if(embeddedTracking)lastPoseMessage=now;
- }
+ if(!simulation.checked)placeInstruments(now);
  if(simulation.checked){
   moveSimulatedInstruments(keys,dt,{driver,forceps,scissors});
   setText(driverReadout,simulatedReadout(driver.position));
