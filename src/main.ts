@@ -7,8 +7,7 @@ import {MICRO_MM_PER_UNIT,SCENE_MM_PER_UNIT} from './setup/sceneScale';
 import {setText} from './ui/setText';
 import {createStitchStageDisplay} from './ui/stitchStageDisplay';import {mountCutStitchButton} from './ui/cutStitchButton';import {guideVisibility} from './scene/guideVisibility';
 import {cachedQuery} from './ui/cachedQuery';import {mountCoursePanel} from './ui/coursePanel';import {RecentEvents} from './ui/recentEvents';
-import {mountIphoneStart} from './ui/iphoneStart';
-import {cameraMode as deviceCameraMode} from './input/cameraDevices';
+import {mountCameraTracking} from './ui/cameraTracking';
 import {mountDemoControl,type DemoControl} from './ui/demoControl';
 import {ReplayController} from './scene/ReplayController';
 import {mountSandboxSummaryPanel} from './ui/SandboxSummaryPanel';
@@ -16,12 +15,9 @@ import {mountProductionMode} from './ui/productionMode';
 import {TipMarkers} from './scene/tipMarkers';import {JawSensorReadings} from './input/jawSensorReadings';
 import {FreePassMarks} from './scene/freePassMarks';
 import {HeldInstrumentDisplay} from './scene/heldInstrumentDisplay';
-import {mountTrackingStatusBadge} from './ui/TrackingStatusBadge';
-import {CameraPoseStore} from './input/cameraPoseStore';
-import {TRACKING_MESSAGE,isTrackingStatus,parseTrackingFps,parseTrackingPose,type TrackedInstrument} from './input/trackingMessages';
+import {type TrackedInstrument} from './input/trackingMessages';
 import {mountWorkspaceLayout} from './ui/WorkspaceLayout';
 import {mountCalibrationPanel} from './ui/InstrumentCalibrationPanel';
-import {instrumentCalibration} from './input/InstrumentCalibration';
 import './ui/workspace.css';
 import {EpidermalAlignmentGuide} from './scene/EpidermalAlignmentGuide';
 import {mountCrossSectionPanel} from './ui/crossSectionPanel';
@@ -55,7 +51,6 @@ import {PracticeSession} from './gameplay/PracticeSession';
 import {practicePageMarkup} from './ui/practicePageMarkup';
 import {mountCourseExport} from './ui/courseExport';
 import {environmentTexts} from './ui/practiceMessages';
-import {FpsCounter} from './diagnostics/FrameRates';
 import {describeLastBiteRotation} from './gameplay/rotationScore';
 import {mountGhostReplay} from './ui/ghostReplay';
 import {microsurgeryNotes} from './ui/microsurgeryNotes';
@@ -68,7 +63,6 @@ import {mountReloadToggle} from './ui/reloadToggle';
 import {mountMagnificationButton} from './ui/magnificationButton';
 import {InstructionNotes} from './ui/instructionNotes';import {mountIndicatorToggle} from './scene/indicators';import {mountFeatureFeedback} from './ui/featureFeedback';
 import {groupSetupButtons} from './ui/setupGroups';
-import {describeSetupCheck,setupCheck} from './input/setupCheck';
 import {mountComplications} from './ui/complications';
 import {mountCurriculumPanel} from './ui/CurriculumPanel';
 import {langerAngle} from './environments/langerLines';
@@ -371,64 +365,9 @@ try {
     scissors.positionAt(strand.points[index]);input.scissorsActive=true;
     (document.activeElement as HTMLElement|null)?.blur();
   });
-  // Camera mode embeds the existing diagnostic lab; both pages share its
-  // proven solver and camera controls rather than creating a second tracker.
+  const cameraTracking=mountCameraTracking({workspaceLayout,productionMode});
+  const {cameraPoses,cameraPerformance,simulatorFps,setupCheckNote}=cameraTracking;
   type CameraInstrument=TrackedInstrument;
-  const cameraPoses=new CameraPoseStore();
-  const cameraToggle=document.querySelector<HTMLButtonElement>('#camera-tracking-toggle')!;
-  const cameraPanel=document.querySelector<HTMLElement>('#camera-tracking-panel')!;
-  let trackingModuleLoaded=false;
-  const cameraStatus=document.querySelector<HTMLElement>('#camera-tracking-status')!;
-  const cameraPerformance=document.querySelector<HTMLElement>('#camera-performance')!;
-  const trackingBadge=mountTrackingStatusBadge(document.querySelector<HTMLElement>('#viewport')!);
-  let lastTrackingStatusAt=performance.now();
-  let trackingLoopFps=0;
-  const simulatorFps=new FpsCounter(performance.now());
-  let cameraEnabled=false;
-  // Setup check (input/setupCheck.ts): which markers are not seen, or seen by one camera only.
-  // Only once tracking has produced data: an open camera panel with no camera started is not a setup problem yet.
-  const setupCheckNote=()=>{if(!cameraEnabled||!cameraPoses.poses.size)return '';const now=performance.now();const state=(name:CameraInstrument)=>{const p=cameraPoses.get(name);return {seenAgoMs:p?now-p.seenAt:null,stereo:!!p?.shared};};
-   const expectStereo=[...cameraPoses.poses.values()].some(p=>p.shared&&now-p.seenAt<5000);
-   const text=describeSetupCheck(setupCheck({forceps:state('forceps'),needleDriver:state('needleDriver')},expectStereo,{forceps:'forceps',needleDriver:'needle driver'}));return text?text+' · ':'';};
-  const setCameraMode=async(enabled:boolean)=>{
-   cameraEnabled=enabled;cameraToggle.setAttribute('aria-pressed',String(enabled));cameraToggle.setAttribute('aria-expanded',String(enabled));
-   cameraToggle.textContent='Camera';
-   cameraPanel.style.display=enabled?'flex':'none';cameraPanel.hidden=!enabled;
-   if(enabled)workspaceLayout.openSetup();else document.body.classList.remove('camera-setup-active');
-   cameraPoses.clear();
-   if(enabled&&!trackingModuleLoaded){
-    trackingModuleLoaded=true;
-    try{
-     await import('./tracking');
-     await import('./stereoAutoCapture');
-    }catch(error){cameraStatus.textContent='Tracking initialization failed';console.error(error);}
-   }
-   if(!enabled){trackingBadge.off();document.querySelector<HTMLButtonElement>('#stop-camera')?.click();document.querySelector<HTMLButtonElement>('#stop-camera-2')?.click();}
-   cameraStatus.textContent=enabled?'Start a camera below':'Camera tracking off';
-  };
-  cameraToggle.addEventListener('click',()=>{if(cameraEnabled){const show=cameraPanel.hidden;cameraPanel.hidden=!show;cameraPanel.style.display=show?'flex':'none';cameraToggle.setAttribute('aria-expanded',String(show));if(show)workspaceLayout.openSetup();else document.body.classList.remove('camera-setup-active');}else void setCameraMode(true);});
-  window.addEventListener('suturehero:open-camera-setup',()=>{if(cameraEnabled){cameraPanel.hidden=false;cameraPanel.style.display='flex';workspaceLayout.openSetup();}else void setCameraMode(true);});
-  void setCameraMode(true); // Open setup without starting a camera stream.
-  // iPhone camera type (the default on an iPhone): open Production with a one-tap back camera start (ui/iphoneStart.ts).
-  {const stage=document.querySelector<HTMLElement>('#production-mode .production-stage');if(stage&&deviceCameraMode()==='iphone')mountIphoneStart(stage,productionMode.open);}
-  document.querySelector('#disable-camera-tracking')!.addEventListener('click',()=>{void setCameraMode(false);});
-  instrumentCalibration.subscribe((name,reason)=>{if(reason==='reset')cameraPoses.reset(name);if(reason==='neutral')cameraPoses.alignOnNeutral(name);});
-  const onTrackingData=(data:unknown)=>{
-   if(!cameraEnabled)return;
-   if(isTrackingStatus(data)){if(trackingBadge.update(data))lastTrackingStatusAt=performance.now();return;}
-   const fps=parseTrackingFps(data);
-   if(fps!==null){trackingLoopFps=fps;return;}
-   const pose=parseTrackingPose(data);if(!pose)return;
-   setText(cameraStatus,'Tracking '+pose.instrument);
-   cameraPoses.set(pose.instrument,{shared:pose.shared===true,unitsPerMm:pose.unitsPerMm,
-    position:new THREE.Vector3().fromArray(pose.position),
-    quaternion:new THREE.Quaternion().fromArray(pose.quaternion).normalize(),seenAt:performance.now()
-   });
-  };
-  window.addEventListener(TRACKING_MESSAGE.pose,(event)=>onTrackingData((event as CustomEvent).detail));
-  window.addEventListener(TRACKING_MESSAGE.fps,(event)=>onTrackingData((event as CustomEvent).detail));
-  window.addEventListener(TRACKING_MESSAGE.status,(event)=>onTrackingData((event as CustomEvent).detail));
-  window.setInterval(()=>{if(cameraEnabled&&performance.now()-lastTrackingStatusAt>2000)trackingBadge.waiting();},500);
   const jawReadings=new JawSensorReadings().listen();
   const movingWound=new MovingWound();
   const applyCameraPose=(name:CameraInstrument,object:THREE.Object3D)=>cameraPoses.apply(name,object,frameState.dt,movingWound.enabled?movingWound.offset:null);
@@ -520,6 +459,6 @@ try {
   const showMoreFeedback=(items:readonly string[])=>{const key=items.join('\n');if(key===moreFeedbackKey)return;moreFeedbackKey=key;moreFeedback.replaceChildren(...items.map(text=>{const li=document.createElement('li');li.textContent=text;return li;}));};
   // Group the setup buttons under headings once they all exist (ui/setupGroups.ts).
   {const setupBox=document.querySelector('.practice-setup');if(setupBox)groupSetupButtons(setupBox);}
-  view.renderer.setAnimationLoop(createPracticeFrame({applyCameraPose,artery,cameraPerformance,cameraPoses,canUseScissors,coursePanel,cutStitch,cutTails,edgeMarker,epidermalGuide,exam,examText,fragmentsView,frameQuery,freeView,freshNeedleButton,ghostReplay,grasp,graspGuide,guide,handoffGuide,heldDisplay,input,instructionNotes,jawReadings,knotView,leftHanded,microSelect,mistakeLog,movingWound,needle,noteMistakes,passGuide,passMarks,playCues,recentEvents,replay,replayTimeline,sampleSkill,saveVesselButton,scissors,session,showMoreFeedback,showNeedleGuide,simulatorFps,skinOverlays,strandBreaks,sutureSize,takeSnapshot,tipMarkers,tissue,tools,updateCrossSection,updateStitchStage,vesselChecks,view,get cameraEnabled(){return cameraEnabled;},get demo(){return demo;},get trackingLoopFps(){return trackingLoopFps;},get clipAfterRender(){return clipAfterRender;},frameState}));
+  view.renderer.setAnimationLoop(createPracticeFrame({applyCameraPose,artery,cameraPerformance,cameraPoses,canUseScissors,coursePanel,cutStitch,cutTails,edgeMarker,epidermalGuide,exam,examText,fragmentsView,frameQuery,freeView,freshNeedleButton,ghostReplay,grasp,graspGuide,guide,handoffGuide,heldDisplay,input,instructionNotes,jawReadings,knotView,leftHanded,microSelect,mistakeLog,movingWound,needle,noteMistakes,passGuide,passMarks,playCues,recentEvents,replay,replayTimeline,sampleSkill,saveVesselButton,scissors,session,showMoreFeedback,showNeedleGuide,simulatorFps,skinOverlays,strandBreaks,sutureSize,takeSnapshot,tipMarkers,tissue,tools,updateCrossSection,updateStitchStage,vesselChecks,view,get cameraEnabled(){return cameraTracking.enabled;},get demo(){return demo;},get trackingLoopFps(){return cameraTracking.trackingLoopFps;},get clipAfterRender(){return clipAfterRender;},frameState}));
   window.addEventListener('pagehide',()=>{input.dispose(); view.renderer.setAnimationLoop(null);});
 } catch(error) { document.querySelector('#error')!.textContent='The 3D workspace could not start. Please use a browser with WebGL enabled.'; console.error(error); }
