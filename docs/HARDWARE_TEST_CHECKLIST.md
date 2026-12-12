@@ -264,3 +264,5 @@ Moved here from the handoff Status block on 2026-11-27; details are in
 - [ ] Build 0.377: `?caseBuilder=1`, each site: does the wound look like an incision in that body part?
 - [ ] Build 0.387: Case builder with the real body model — try Hand, Scalp, Face, Back; check the strip sits flush and note any dark seams beside it.
 - [ ] Build 0.392: add `&instruments=realistic`: do the needle driver and forceps look like a Mayo-Hegar and an Adson? Do grasping and jaw opening still line up with what you see?
+
+- **0.454** Calibration → Axis mapping: scroll down and tick an invert box; the live preview stays pinned at the top of the panel and keeps redrawing.

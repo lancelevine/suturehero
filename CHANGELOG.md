@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.454 — Calibration preview stays in view
+
+The live instrument preview in the calibration panel now stays pinned at the top of the panel while you scroll the settings below it, so ticking an axis invert box no longer scrolls the preview out of sight.
+
 ## Build 0.453 — Dog-ears: every limb must be stitched first
 
 On wounds with several limbs, a limb with no stitches no longer counts as flat: the instruction line says how many ends are on limbs not stitched yet, and the scorecard grades dog-ears only once every limb has a stitch. The dog-ear trainer's short ellipse now adds its extra skin on generated wounds too. On a many-ended wound the scorecard says "All N wound ends flat" instead of "Both".

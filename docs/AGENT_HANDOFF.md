@@ -31,7 +31,7 @@ entry when finishing.
   on 2026-11-27 (several concern camera jaw tracking, removed in 0.205).
 - **Known issues:**
   - `check-guided-calibration` fails intermittently in CI (twice on 2026-11-30, timeout at line 19; reruns pass). Reproduced locally with Chrome CPU throttling 6×: it sits at its time limit on any version (original camera on current code: 1 of 3 runs fails); the closer default camera (build 0.309) adds render cost and tips it over more often (fails 2/2 at 6×; 80 % distance still fails). Root issue: the full 3D scene keeps rendering while calibrating. Tried capping scene rendering at 15 fps while calibrating: still times out at 6× throttling, so rendering is not the bottleneck (likely the per-frame simulation/UI work); not committed. FIXED 2026-12-01 by pausing the scene in the check (see log). Earlier: also tried skipping whole scene frames (10 fps) while calibrating: still 2 of 3 fail at 6×, so the practice scene is not the cause. Likely mechanism: the panel rejects poses older than 350 ms (`captureGuide` in `src/ui/InstrumentCalibrationPanel.ts`) and the check's 20 Hz `setInterval` feed is delayed past that on a starved main thread; what else occupies the thread is unknown (embedded tracking page?). Needs a real profile; paused, as it is past the time budget. Failed 3× in CI on 2026-11-30; reruns pass.
-  - Calibration panel (found 2026-12-10): ticking an axis invert box can scroll the live preview out of its panel, and the preview stops redrawing while hidden, so the user may not see the effect. Seen in CI's layout; not yet seen by Lance. Possible fix: keep the preview pinned (sticky) in the panel. Lance to say if it happens on his screen.
+  - Calibration panel (found 2026-12-10; preview pinned in 0.454, Lance to confirm): ticking an axis invert box can scroll the live preview out of its panel, and the preview stops redrawing while hidden, so the user may not see the effect. Seen in CI's layout; not yet seen by Lance. Possible fix: keep the preview pinned (sticky) in the panel. Lance to say if it happens on his screen.
   - Broken-needle complication switched off (build 0.306): free-pass forcing sits near the tear limit on ordinary threaded passes, so it misfired. Needs a better forcing signal.
   - `FreeKnotTechniques.test.ts` "retains a double surgeon first throw…"
     passes on Node 24 but fails on Node 22 (thread point moves 0.042 vs a
@@ -89,6 +89,12 @@ entry when finishing.
      stereo with them. Needs real-camera testing by Lance.
 
 ## Log
+
+### 2026-12-12 — Claude — Calibration preview pinned (0.454)
+
+- `src/ui/workspace.css`: the live preview in the instrument calibration panel is `position:sticky; top:0` with a solid background, so the axis settings scroll under it instead of pushing it out of view (known issue from 2026-12-10).
+- Checked: `check-calibration-preview`, `check-calibration-rotation`, `check-layout` pass (build first). None of them asserts the preview stays visible while scrolling; not verified by screenshot.
+- Lance: open Calibration → Axis mapping, scroll and tick an invert box; the preview should stay at the top and keep moving. Easy to revert (two CSS lines).
 
 ### 2026-12-10 — Claude — Daily summary
 

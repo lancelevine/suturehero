@@ -42,6 +42,9 @@
 .instrument-calibration-panel{display:block;overflow:visible}
 .instrument-calibration-panel>.calibration-body,.instrument-calibration-panel>.calibration-live-preview{overflow:visible;max-height:none}
 .calibration-live-preview>svg{height:125px}
+/* Keep the live preview in view while the axis settings below it scroll (2026-12-12). */
+.instrument-calibration-panel>.calibration-live-preview{position:sticky;top:0;z-index:2}
+:is(#app,#tracking-app) .instrument-calibration-panel>.calibration-live-preview{background:#0c1628}
 .calibration-guide-shortcut{width:100%;margin-top:6px}
 .workspace-first.camera-setup-active .workspace-visuals{overflow:hidden;isolation:isolate}
 [data-guide-measure]{min-height:3.2em}
