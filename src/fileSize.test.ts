@@ -9,7 +9,7 @@ import trackingSource from './tracking.ts?raw';
  */
 const FILES: Array<{ file: string; source: string; limit: number }> = [
   { file: 'src/main.ts', source: mainSource, limit: 625 },
-  { file: 'src/tracking.ts', source: trackingSource, limit: 432 },
+  { file: 'src/tracking.ts', source: trackingSource, limit: 424 },
 ];
 
 describe('large file size guard', () => {

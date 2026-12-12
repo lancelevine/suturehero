@@ -13,7 +13,6 @@ import {moveSimulatedInstruments,resetSimulatedInstruments,simulatedReadout} fro
 import {CameraCapture,type CaptureEnvironment} from './input/CameraCapture';
 import {bitmapRequests} from './input/bitmapRequests';
 import {RotationStageReadout} from './ui/rotationStageReadout';
-import {selectVerifiedMarkers} from './input/verifiedMarkers';
 import {markerGroupsFor,trackerDescriptionText} from './input/markerGroups';
 import {stereoMatchText} from './input/stereoIndicator';
 import {orientationNote} from './input/iphoneCamera';
@@ -71,6 +70,7 @@ import {createMonoLiveTargets,type FilterMeasurement,type LiveTarget} from './in
 import {createInstrumentPoses} from './input/instrumentPoses';
 import {createCamera1Overlay} from './ui/camera1Overlay';
 import {createStereoLoop} from './input/stereoLoop';
+import {createCamera1MarkerViews} from './input/camera1MarkerViews';
 import {queryTrackingElements} from './ui/trackingElements';
 
 declare const __SUTUREHERO_BUILD__: string;
@@ -214,18 +214,10 @@ const flowMotion=new Map<number,{corners:MarkerObservation['corners'];at:number;
 arucoCorrection.addEventListener('change',()=>{flowMotion.clear();});
 const rawDecodedCorners=new Map<number,{marker:MarkerObservation;capturedAt:number;receivedAt:number}>();
 
-const markerLastConfirmed=new Map<number,number>();
-const markerLastDecoded=new Map<number,number>();
-const OVERLAP_DECODE_MS=220;
-const verifiedMarkers=()=>selectVerifiedMarkers(liveMarkers(),markerGroups(),trackerType,markerLastDecoded,performance.now(),OVERLAP_DECODE_MS);
-const MARKER_LIVE_MS=140;
-const markerAge=(id:number,now=performance.now())=>now-(markerLastConfirmed.get(id)??-Infinity);
-const liveMarkers=()=>cam1.observations.filter(m=>markerAge(m.id)<=MARKER_LIVE_MS);
-/** Live markers of these IDs whose identity was decoded within `maxAgeMs` (flow-only outlines excluded). */
-const recentlyDecodedMarkers=(ids:readonly number[],maxAgeMs:number)=>liveMarkers().filter(m=>ids.includes(m.id)&&performance.now()-(markerLastDecoded.get(m.id)??-Infinity)<maxAgeMs);
+// Camera 1 marker ages, live and verified markers (src/input/camera1MarkerViews.ts).
+const {markerLastConfirmed,markerLastDecoded,markerAge,liveMarkers,recentlyDecodedMarkers,pruneMarkers,verifiedMarkers}=createCamera1MarkerViews({cam1,markerGroups:()=>markerGroups(),trackerType:()=>trackerType});
 /** This instrument's ring pose tracker, created on first use. */
 const ringPoseTracker=(name:InstrumentName)=>{const tracker=getOrCreate(ringPoseTrackers,name,()=>new RingPoseTracker());return tracker;};
-function pruneMarkers(){cam1.observations=cam1.observations.filter(m=>markerAge(m.id)<=MARKER_LIVE_MS);}
 
 // Rotation-only rigid-body state. Never used to accept/reject translation.
 const rotationTracker=new RotationTracker<InstrumentName>();
