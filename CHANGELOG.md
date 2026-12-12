@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.458 — Stereo solve tolerates one bad pair
+
+If the stereo calibration fails its checks, the solver leaves out the single pair that fits worst and tries once more with the same limits, and says which pair it left out. Your OV9281 set (pair 13, board at camera 2's image edge) now solves in the app.
+
 ## Build 0.457 — Tracking setup is a calibration tab
 
 Tracking ▾ → Tracking setup now opens a Tracking setup tab in the calibration panel (next to Pose, Jaws, Axis mapping) instead of a pop-up that blurred the page. Diagnostics is still a pop-up.

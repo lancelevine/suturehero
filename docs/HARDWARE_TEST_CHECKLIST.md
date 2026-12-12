@@ -18,6 +18,7 @@ first (`BUILD 0.2xx`).
 - [ ] `?woundShape=stellate`: tip stitch; close it and look for holes or flicker at the centre.
 - [ ] `?dogEars=1&woundShape=curved`: cones at the ends flatten with stitches near each end.
 - [ ] Real camera after the 2026-12-12 code splits: one camera, then Start 2 cameras; tracking should behave exactly as before.
+- [ ] Build 0.458: re-run Solve in the app on your OV9281 captures; it should accept and say which pair it left out.
 - [ ] Build 0.457: Tracking ▾ → Tracking setup opens a tab in the calibration panel (no blurred overlay); does it fit how you work?
 - [ ] Build 0.456: stereo calibration with both OV9281s — does the board outline appear much more often in Preview board check? Note the status line (square px, contrast, sharpness) if not.
 - [ ] Build 0.454: Calibration → Axis mapping, scroll down and tick an invert box; the live preview stays pinned and keeps redrawing.

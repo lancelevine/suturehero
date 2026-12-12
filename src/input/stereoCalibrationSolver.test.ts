@@ -63,4 +63,21 @@ describe('in-app stereo calibration', () => {
     expect(solveStereoCalibration(board, scene(0.1).slice(0, 5), [size, size])).toHaveProperty('error');
     expect(solveStereoCalibration(board, scene(4), [size, size])).toHaveProperty('error');
   });
+
+  it('drops one outlier pair and reports it, but not two', () => {
+    // Camera 2 corners of one pair bent outward, like a board at a wide lens's image edge.
+    const bend = (points: Pixel[]) => points.map((p, k) => ({ x: p.x + ((k % 8) - 3.5) ** 2 * 1.0, y: p.y + (Math.floor(k / 8) - 2.5) ** 2 * 1.3 }));
+    const onePair = scene(0.15);
+    onePair[6] = { ...onePair[6], second: bend(onePair[6].second) };
+    const result = solveStereoCalibration(board, onePair, [size, size]);
+    if ('error' in result) throw new Error(result.error);
+    expect(result.summary.droppedPairs).toEqual([7]);
+    expect(result.summary.pairsUsed).toBe(19);
+    expect((result.calibration.validation as { droppedPairs: number[] }).droppedPairs).toEqual([7]);
+
+    const twoPairs = scene(0.15);
+    twoPairs[6] = { ...twoPairs[6], second: bend(twoPairs[6].second) };
+    twoPairs[12] = { ...twoPairs[12], second: bend(twoPairs[12].second) };
+    expect(solveStereoCalibration(board, twoPairs, [size, size])).toHaveProperty('error');
+  });
 });

@@ -135,11 +135,11 @@ solveButton.addEventListener('click',async()=>{
  solving=true;update('Solving: refining corners at full resolution…');
  try{
   await initialize();
-  const refined:Array<{first:Array<{x:number;y:number}>;second:Array<{x:number;y:number}>}>=[];let sizes:[{width:number;height:number},{width:number;height:number}]|undefined;let missed=0;
+  const refined:Array<{first:Array<{x:number;y:number}>;second:Array<{x:number;y:number}>}>=[];let sizes:[{width:number;height:number},{width:number;height:number}]|undefined;let missed=0;const capturedNumber:number[]=[];
   for(const [i,pair] of pairs.entries()){
    const [a,b]=await Promise.all([request({type:'refine',image:pair.first.image}),request({type:'refine',image:pair.second.image})]);
    sizes??=[{width:a.result.width,height:a.result.height},{width:b.result.width,height:b.result.height}];
-   if(a.result.corners&&b.result.corners)refined.push({first:a.result.corners,second:b.result.corners});else missed++;
+   if(a.result.corners&&b.result.corners){refined.push({first:a.result.corners,second:b.result.corners});capturedNumber.push(i+1);}else missed++;
    update('Solving: refined '+(i+1)+' of '+pairs.length+' pairs'+(missed?' ('+missed+' without a full-resolution board)':'')+'…');
   }
   update('Solving: calibrating both cameras…');
@@ -149,7 +149,7 @@ solveButton.addEventListener('click',async()=>{
   if('error' in result){update('Calibration not accepted: '+result.error);return;}
   const s=result.summary;
   window.dispatchEvent(new CustomEvent('suturehero:stereo-calibration-solved',{detail:result.calibration}));
-  update('Calibration solved and applied: '+s.pairsUsed+' pairs · baseline '+s.baselineMm.toFixed(1)+' mm · stereo RMS '+s.stereoRmsPx.toFixed(2)+' px · epipolar P95 '+s.epipolarP95Px.toFixed(2)+' px · camera RMS '+s.monoRmsPx.map(v=>v.toFixed(2)).join(' / ')+' px.');
+  update('Calibration solved and applied: '+s.pairsUsed+' pairs · baseline '+s.baselineMm.toFixed(1)+' mm · stereo RMS '+s.stereoRmsPx.toFixed(2)+' px · epipolar P95 '+s.epipolarP95Px.toFixed(2)+' px · camera RMS '+s.monoRmsPx.map(v=>v.toFixed(2)).join(' / ')+' px'+(s.droppedPairs?.length?' · left out pair '+s.droppedPairs.map(n=>capturedNumber[n-1]).join(', ')+' (it did not fit the others)':'')+'.');
  }catch(error){update('Solve failed: '+String(error));}
  finally{solving=false;update();}
 });

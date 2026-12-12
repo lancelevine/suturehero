@@ -85,6 +85,12 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-12 — Claude — Stereo solver drops one outlier pair (0.458)
+
+- Urgent item (1). `input/stereoCalibrationSolver.ts`: `solveStereoCalibration` now retries once without the worst camera-2 view if validation fails (only when more than `MIN_PAIRS` remain); same limits; `validation.droppedPairs` and `summary.droppedPairs`. `stereoAutoCapture.ts` reports the dropped capture number. `scripts/validate_stereo_calibration.py` does the same; on Lance's 12-12 captures it accepts 18 pairs, dropped [13], epipolar P95 1.87 px.
+- Tests: new solver test (one bent pair dropped and reported; two bent pairs still refused). check-stereo-capture-quality passes.
+- Pre-existing: `scripts/test_stereo_calibration.py::test_detect_actual_checkerboard_image` fails with the installed OpenCV (corner array shape (48,2) vs (48,1,2)); fails without this change too. Follow-up.
+
 ### 2026-12-12 — Claude — OV9281 stereo: solver and lag findings (urgent)
 
 - Lance: stereo tracking works with the calibration solved offline, but the **in-app solver failed** on the same captures; and tracking is **far too laggy when it loses markers**. Both are now urgent (Next up, top).

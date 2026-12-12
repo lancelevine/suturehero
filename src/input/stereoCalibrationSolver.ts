@@ -39,7 +39,7 @@ export interface CornerPair {
 
 export interface StereoSolveResult {
   calibration: Record<string, unknown>;
-  summary: { pairsUsed: number; monoRmsPx: [number, number]; stereoRmsPx: number; epipolarP95Px: number; worstViewPx: number; baselineMm: number };
+  summary: { pairsUsed: number; monoRmsPx: [number, number]; stereoRmsPx: number; epipolarP95Px: number; worstViewPx: number; baselineMm: number; droppedPairs?: number[] };
 }
 
 /** Validation gates (same as the Python solver). */
@@ -412,13 +412,39 @@ const relative = (pose1: Pose, pose2: Pose) => {
 };
 const rotationAngle = (a: Mat3, b: Mat3) => Math.acos(Math.max(-1, Math.min(1, (mul3(a, transpose3(b)).reduce((s, v, i) => s + (i % 4 === 0 ? v : 0), 0) - 1) / 2)));
 
-/** Full stereo calibration from corner pairs, or an error explaining which gate failed. */
+type SolveAttempt = StereoSolveResult | { error: string; worstPair?: CornerPair };
+
+/**
+ * Full stereo calibration from corner pairs, or an error explaining which gate failed.
+ * If validation fails, the single worst pair (largest camera 2 view error) is dropped and the
+ * solve repeated once, with the same limits (Lance's OV9281 set, 2026-12-12: one pair with the
+ * board at camera 2's image edge failed the 4 px view limit; without it all checks passed).
+ */
 export function solveStereoCalibration(
   board: BoardSpec,
   pairs: CornerPair[],
   sizes: [{ width: number; height: number }, { width: number; height: number }],
   cameraIds?: { first: string; second: string },
 ): StereoSolveResult | { error: string } {
+  const firstAttempt = solveOnce(board, pairs, sizes, cameraIds);
+  if (!('error' in firstAttempt) || !firstAttempt.worstPair) return stripWorst(firstAttempt);
+  const droppedIndex = pairs.indexOf(firstAttempt.worstPair);
+  const retry = solveOnce(board, pairs.filter((pair) => pair !== firstAttempt.worstPair), sizes, cameraIds);
+  if ('error' in retry) return { error: firstAttempt.error };
+  const pairNumber = droppedIndex + 1;
+  (retry.calibration.validation as Record<string, unknown>).droppedPairs = [pairNumber];
+  return { ...retry, summary: { ...retry.summary, droppedPairs: [pairNumber] } };
+}
+
+const stripWorst = (attempt: SolveAttempt): StereoSolveResult | { error: string } =>
+  'error' in attempt ? { error: attempt.error } : attempt;
+
+function solveOnce(
+  board: BoardSpec,
+  pairs: CornerPair[],
+  sizes: [{ width: number; height: number }, { width: number; height: number }],
+  cameraIds?: { first: string; second: string },
+): SolveAttempt {
   const count = board.innerCornersX * board.innerCornersY;
   const usable = pairs.filter((p) => p.first.length === count && p.second.length === count);
   if (usable.length < MIN_PAIRS) return { error: `At least ${MIN_PAIRS} board pairs are needed (have ${usable.length}); capture about 20 varied poses.` };
@@ -471,11 +497,10 @@ export function solveStereoCalibration(
   const R = rodrigues(extrinsics), T: Vec3 = [extrinsics[3], extrinsics[4], extrinsics[5]];
   const perView = refined.views.map((pose, i) => stereoResidual(extrinsics, pose, i));
   const stereoRms = viewRms(perView.flat());
-  const worstView = Math.max(...perView.map((r) => {
-    // Camera 2 part of the residual, as the Python per-view check.
-    const second2 = r.filter((_, k) => k % 4 >= 2);
-    return viewRms(second2);
-  }));
+  // Camera 2 part of each view's residual, as the Python per-view check.
+  const viewErrors = perView.map((r) => viewRms(r.filter((_, k) => k % 4 >= 2)));
+  const worstView = Math.max(...viewErrors);
+  const worstPair = usable[viewErrors.indexOf(worstView)];
   // Epipolar distances of undistorted points (pixels in camera 2).
   const tx = [0, -T[2], T[1], T[2], 0, -T[0], -T[1], T[0], 0];
   const E = mul3(tx, R);
@@ -491,7 +516,7 @@ export function solveStereoCalibration(
   const epipolarP95 = epipolar[Math.min(epipolar.length - 1, Math.ceil(0.95 * epipolar.length) - 1)];
   const baseline = norm(T);
   if (!(stereoRms < MAX_RMS_PX && baseline > 10 && baseline < 2000 && epipolarP95 < MAX_EPIPOLAR_P95_PX && worstView < MAX_VIEW_RMS_PX)) {
-    return { error: `Stereo validation failed: RMS ${stereoRms.toFixed(2)} px, epipolar P95 ${epipolarP95.toFixed(2)} px, baseline ${baseline.toFixed(1)} mm, worst view ${worstView.toFixed(2)} px. Keep both cameras fixed and recapture.` };
+    return { error: `Stereo validation failed: RMS ${stereoRms.toFixed(2)} px, epipolar P95 ${epipolarP95.toFixed(2)} px, baseline ${baseline.toFixed(1)} mm, worst view ${worstView.toFixed(2)} px. Keep both cameras fixed and recapture.`, worstPair: usable.length > MIN_PAIRS ? worstPair : undefined };
   }
   const camera = (k: Intrinsics, size: { width: number; height: number }) => ({
     cameraMatrix: [[k[0], 0, k[2]], [0, k[1], k[3]], [0, 0, 1]],

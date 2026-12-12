@@ -84,7 +84,9 @@ def solve_stereo(board, first, second, sizes, camera_ids=None):
         view_errors.append(float(np.sqrt(np.mean(np.sum((projected.reshape(-1, 2)-b.reshape(-1, 2))**2, axis=1)))))
     epi95 = float(np.percentile(errors, 95))
     if not (np.isfinite(rms) and rms < 2 and 10 < baseline < 2000 and epi95 < 2 and max(view_errors) < 4):
-        raise ValueError(f'Stereo validation failed: RMS {rms:.2f}px, epipolar P95 {epi95:.2f}px, baseline {baseline:.1f}mm, worst view {max(view_errors):.2f}px')
+        error = ValueError(f'Stereo validation failed: RMS {rms:.2f}px, epipolar P95 {epi95:.2f}px, baseline {baseline:.1f}mm, worst view {max(view_errors):.2f}px')
+        error.worst_view = int(np.argmax(view_errors))
+        raise error
     camera = lambda k, d, size: {'cameraMatrix': k.tolist(), 'distortionCoefficients': d.reshape(-1).tolist(), 'imageSize': {'width': size[0], 'height': size[1]}}
     result = {'format': 'suturehero-stereo-calibration-v1', 'imageSize': {'width': sizes[0][0], 'height': sizes[0][1]}, 'camera1': camera(k1, d1, sizes[0]), 'camera2': camera(k2, d2, sizes[1]), 'stereo': {'rotation': rotation.tolist(), 'translationMm': translation.reshape(-1).tolist(), 'baselineMm': baseline, 'rmsPx': float(rms)}, 'board': board, 'validation': {'accepted': True, 'pairsUsed': len(first), 'monocularRmsPx': mono_rms, 'epipolarP95Px': epi95, 'perViewStereoRmsPx': view_errors}}
     if camera_ids: result['cameraIds'] = camera_ids
@@ -106,7 +108,22 @@ def main():
             a, b = [corners(pair[key], (board['innerCornersX'], board['innerCornersY'])) for key in ['first', 'second']]
             if a is None or b is None: rejected.append(i); continue
             first.append(a); second.append(b)
-        result = solve_stereo(board, first, second, sizes, {'first': data.get('camera1', ''), 'second': data.get('camera2', '')})
+        ids = {'first': data.get('camera1', ''), 'second': data.get('camera2', '')}
+        numbers = [i for i in range(1, len(data['pairs']) + 1) if i not in rejected]
+        dropped = []
+        try:
+            result = solve_stereo(board, first, second, sizes, ids)
+        except ValueError as error:
+            # Same as the in-app solver: drop the single worst pair and solve once more, same limits.
+            worst = getattr(error, 'worst_view', None)
+            if worst is None or len(first) <= 12:
+                raise
+            dropped = [numbers[worst]]
+            try:
+                result = solve_stereo(board, first[:worst] + first[worst+1:], second[:worst] + second[worst+1:], sizes, ids)
+            except ValueError:
+                raise error
+        result['validation']['droppedPairs'] = dropped
         result['validation']['undetectedPairs'] = rejected
         Path(args.output).write_text(json.dumps(result, indent=2)+'\n')
         print(json.dumps({'accepted': True, 'output': args.output, 'baselineMm': result['stereo']['baselineMm'], **result['validation']}, indent=2)); return 0
