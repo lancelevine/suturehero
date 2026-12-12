@@ -6,7 +6,8 @@ export type Diagnostics = {
     at: number;
     markerCurrent?: boolean;
     ballProcessed?: boolean;
-    /** Newest decode for this camera: region searched, its age (ms) and the marker ids found (build 0.460). */
+    /** Newest decode for this camera: region searched, its age (ms) and the marker ids found (build 0.460).
+     *  `region` is the newest decode *requested*; while one is in flight it can be newer than the result `ids` come from. */
     decode?: { region?: string; ageMs: number | null; ids: number[] };
     ballSupported?:boolean;
     jawEngine?:string;

@@ -85,6 +85,12 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-12 — Claude — Self-review of 0.456–0.461
+
+- Reviewed the code diff 623c7d6..cb73bfd (board fallback, setup tab, solver outlier drop, decode recovery, recording decode field, Hide UI). No bugs found.
+- Notes: (a) decode recovery also runs while no marker is in view at all (instruments put down), so idle decoding is full-frame every 65 ms instead of 110 ms, ~1.7× idle decode CPU; acceptable, revisit if Lance sees heat/fps drops. (b) recording `decode.region` is the newest *requested* region and can be one decode ahead of `ids`; documented in `src/trackingLab/model.ts`.
+- Deferred, not started: mono pose with calibrated intrinsics. It changes what single-camera depth calibration means (see Known issues, 35° FOV) and Lance now uses stereo, whose mono fallback already uses calibrated intrinsics. Will do only if single-camera use returns.
+
 ### 2026-12-12 — Claude — Panel padding + live view Hide UI (0.461)
 
 - `src/ui/workspace.css`: nested `.tracking-tools-body .tracking-panel` padding 0 → 12px 14px (theme gave them a border, so text touched it).
