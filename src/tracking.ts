@@ -84,6 +84,7 @@ import {stereoPairingStep} from './input/stereoPairingStep';
 import {RenderedPoseState} from './input/RenderedPoseState';
 import {cachedQuery} from './ui/cachedQuery';
 import {createStereoPoseSources} from './input/stereoPoseSources';
+import {createSecondCameraFrames} from './input/secondCameraFrames';
 import {queryTrackingElements} from './ui/trackingElements';
 
 declare const __SUTUREHERO_BUILD__: string;
@@ -229,52 +230,8 @@ stereoQuick.addEventListener('click',async()=>{
 });
 
 select2.addEventListener('change',()=>{rememberCamera(CAMERA_STORAGE_SECONDARY,select2.value);if(cam2.stream)void stopSecondCamera();});
-async function detectSecondFrame(now:number){
- if(!cam2.stream||!cam2.ready||!video2.videoWidth)return;
- const recovering=!liveSecondMarkers().length||now-markers2.latestFlowAt>120;
- const frame=capture2.begin(now,recovering);if(!frame)return;
- const currentSession=cam2.session;
- const {doFlow:doFast,doDecode:doSlow,w,h,toNative,toFlow,capturedAt:secondaryCaptureAt,pairAt:secondaryPairAt}=frame;
- if(capture1.capturedAt)perf.sample('Camera capture skew',Math.abs(secondaryCaptureAt-capture1.capturedAt));
- try{
- const render=()=>{
-  const fresh=liveSecondMarkers();
-  drawDecodedMarkers(overlayContext2,fresh,id=>markers2.decodedAge(id,performance.now()),w,h);
-  drawTipDots(overlayContext2,2,w,h);
-  const rates=markers2.takeRates(performance.now());
-  if(rates)status2.textContent=cameraStatusText('Camera 2',w,h,fresh.map(m=>m.id),rates.decodes,rates.flows,rates.seconds);
-  updateStereoMatches();
- };
- if(doFast){
-  const flowResult=capture2.requestFlow(frame,now);
-  void flowResult.then(found=>{
-   if(currentSession!==cam2.session)return;
-   perf.sample('Camera 2 flow frame age',performance.now()-secondaryCaptureAt);const stamp=performance.now();
-   markers2.applyFlow(found,stamp);
-   stereoFrames.push(1,secondaryPairAt,found);
-   if(found.length)detector2.seed(toNative(found));
-   else capture2.lastDecodeAt=Math.min(capture2.lastDecodeAt,stamp-65);
-   render();
-  }).catch(error=>{if(currentSession===cam2.session)status2.textContent='Camera 2 flow error: '+String(error);})
-   .finally(()=>{if(currentSession===cam2.session)capture2.flowBusy=false;});
- }
- if(doSlow){
-  const {request:decodeRequest2,region,flowSeedFrame}=capture2.requestDecode(frame,now,toNative(liveSecondMarkers()));
-  const {left,top}=region;
-  void decodeRequest2.then(nativeFound=>{
-   if(currentSession!==cam2.session)return;
-   perf.sample('Camera 2 decode frame age',performance.now()-secondaryCaptureAt);markers2.countDecode();
-   const nativeMarkers=offsetMarkers(nativeFound,left,top);capture2.search.result(nativeMarkers);perf.sample('Camera 2 '+region.kind+' decode worker',detector2.diagnostics.durationMs);
-   const found=toFlow(nativeMarkers),stamp=performance.now();
-   if(found.length&&stamp-secondaryCaptureAt<180)stereoFrames.push(1,secondaryPairAt,found);
-   if(found.length)fastTracker2.seed(found,flowSeedFrame);
-   markers2.applyDecode(found,stamp);
-   render();
-  }).catch(error=>{if(currentSession===cam2.session)status2.textContent='Camera 2 decode error: '+String(error);})
-   .finally(()=>{if(currentSession===cam2.session)capture2.decodeBusy=false;});
- }
- }finally{frame.close();}
-}
+// Camera 2 flow/decode per frame (src/input/secondCameraFrames.ts); capture2 is created further down.
+const detectSecondFrame=(now:number)=>secondCameraFrames(now);
 
 void refreshSecondCameraList().catch(()=>{status2.textContent='Connect both USB cameras and allow camera access.';});
 
@@ -505,6 +462,7 @@ const captureEnvironment:CaptureEnvironment={
 };
 const capture1=new CameraCapture(1,video,overlay,fastTracker,detector,captureEnvironment);
 const capture2=new CameraCapture(2,video2,overlay2,fastTracker2,detector2,captureEnvironment);
+const secondCameraFrames=createSecondCameraFrames({cam2,video2,markers2,capture1,capture2,detector2,fastTracker2,stereoFrames,overlayContext2,status2,drawTipDots,updateStereoMatches});
 /** Whether camera frames are processed as they arrive (requestVideoFrameCallback) rather than at display refresh. */
 const frameDriven=()=>!recordedInput()&&typeof video.requestVideoFrameCallback==='function'&&frameDrivenEnabled(captureSettings.frameDriven,cameraMode(),true);
 /** Whether camera frames come from the camera track rather than the <video> element (frame-driven and supported). */
