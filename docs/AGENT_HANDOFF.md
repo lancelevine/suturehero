@@ -6,7 +6,7 @@ entry when finishing.
 
 ## Status
 
-- **In progress:** none.
+- **In progress:** Claude — splitting `src/main.ts` (animation loop, scene vs UI wiring; Lance 2026-12-12); pure code moves, one area per commit.
 - **Plan:** *Work order* at the top of `ROADMAP.md` (revised with Lance 2026-12-07: wound model, scoring on any wound, hand-designed cases, dog-ears/suture memory, tracking). App serves both training and research. When working on its own, Claude posts a short daily summary in its session.
 - **Complex wounds (Lance, 2026-12-06):** stellate, jagged and curved first (flaps later); jagged edges interlock like a real tear, so matching them counts; randomly generated wounds (seeded) are the default, with hand-designed cases also supported; ~6 cm to start, bigger later. Built on the measured skin field; approach: wounds as data (cut polylines), real cuts in the pad, each stitch uses the local frame of its nearest edge pair.
 - **Questions for Lance:**
