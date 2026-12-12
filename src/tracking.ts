@@ -18,12 +18,10 @@ import {RotationStageReadout} from './ui/rotationStageReadout';
 import {selectVerifiedMarkers} from './input/verifiedMarkers';
 import {markerGroupsFor,trackerDescriptionText} from './input/markerGroups';
 import {stereoBlockedReason,stereoIndicator,stereoInstrumentReport,stereoMatchText} from './input/stereoIndicator';
-import {decodeDiagnosticsText,faceOverlapText,filterDiagnosticsText,poseReadoutText} from './ui/trackingReadouts';
 import {orientationNote} from './input/iphoneCamera';
 import {CameraMarkerState} from './input/CameraMarkerState';
 import {FpsCounter,FrameRates} from './diagnostics/FrameRates';
 import {changeThrottle} from './util/changeThrottle';
-import {cameraStatusText,drawCornerDebug,drawDecodedMarkers} from './ui/markerOverlay';
 import {offsetMarkers} from './input/flowScale';
 import {DistanceTracks} from './input/trackerDistance';
 import {createTrackingPreviewScene} from './scene/trackingPreviewScene';
@@ -32,7 +30,6 @@ import {mountDepthRangeControls} from './input/depthRangeControls';
 import {mountStereoCalibrationPanel} from './input/stereoCalibrationPanel';
 import {steadyCaptureFrame} from './input/sizeDepthEstimator';
 import {CameraMovedMonitor} from './ui/trackingHealth';
-import {markerReadoutText} from './input/markerReadout';
 import {cameraImage,recordedInput} from './trackingLab/runtime';
 import {StereoPositions} from './input/stereoPositions';
 import {RingPoseTracker} from './input/RingPoseTracker';
@@ -44,13 +41,11 @@ import {flowBitmapsSupported,flowFrameSettings} from './input/flowFrames';
 import {frameClock,observeCameraFrames} from './input/CameraFrameClock';
 import {captureSettings,FLOW_MIN_INTERVAL_MS,frameDrivenEnabled} from './input/captureScheduling';
 import {trackProcessor} from './input/trackFrames';
-import {latestStereoTips,stereoTipCalibration,TIP_READOUT_MAX_AGE_MS} from './input/stereoTipCalibration';
-import {projectToCamera} from './input/stereoProjection';
+import {stereoTipCalibration} from './input/stereoTipCalibration';
 import {TABLE_POINTS,tableHeight} from './input/tableHeight';
 import {mountMotionMetricsPanel} from './ui/MotionMetricsPanel';
 import {cameraMode} from './input/cameraDevices';
 import {DISCOVERY_INTERVAL_MS} from './input/PredictiveDecodeSearch';
-import {drawRingAxes as drawRingAxesOverlay,drawStereoTipDots} from './ui/ringAxisOverlay';
 import {LiveProfiler} from './diagnostics/LiveProfiler';
 import {mountProfilerPanel} from './ui/ProfilerPanel';
 import {trackingPerformance as perf} from './diagnostics/TrackingPerformance';
@@ -67,7 +62,7 @@ import {availableCameras,openCamera,fillCameraSelect,savedCamera,rememberCamera,
 import {createCameraSettingsPanel} from './ui/CameraSettingsPanel';
 import {publishTrackingMessage,TRACKING_MESSAGE,type TrackingStatusMessage} from './input/trackingMessages';
 import {readStored,writeStored,parseTrackerType,trackerTypeStorageKey} from './input/trackingStorage';
-import {RING_LAYOUT_REVISION,trackerGeometry,type PrismPose,type TrackerType} from './input/prismPose';
+import {RING_LAYOUT_REVISION,trackerGeometry,type TrackerType} from './input/prismPose';
 import type {BallInstrumentName} from './input/ballTrackingSlots';
 import './style.css';
 import './tracking.css';
@@ -79,7 +74,8 @@ import {createStereoPoseSources} from './input/stereoPoseSources';
 import {createSecondCameraFrames} from './input/secondCameraFrames';
 import {camera1MarkerState,createCamera1Frames} from './input/camera1Frames';
 import {createMonoLiveTargets,type FilterMeasurement,type LiveTarget} from './input/monoLiveTargets';
-import {createInstrumentPoses,TRACKING_HOLD_MS} from './input/instrumentPoses';
+import {createInstrumentPoses} from './input/instrumentPoses';
+import {createCamera1Overlay} from './ui/camera1Overlay';
 import {queryTrackingElements} from './ui/trackingElements';
 
 declare const __SUTUREHERO_BUILD__: string;
@@ -347,44 +343,8 @@ function sendJawOpening(name:BallInstrumentName,opening:number,cameras:number[])
  if(name==='scissors')previewScissorOpening(opening);
  publishTrackingMessage({type:TRACKING_MESSAGE.jawOpening,instrument:name,opening,cameras:cameras.map(c=>c+1),seenAt:Date.now()},embeddedTracking);
 }
-function drawCornerDebugView(){
- if(!cornerDebug.checked)return;
- const instrumentIds=[...markerGroups().needleDriver,...markerGroups().forceps,...markerGroups().scissors] as number[];
- cornerDebugStatus.textContent=drawCornerDebug(overlayContext,rawDecodedCorners,liveMarkers().filter(m=>instrumentIds.includes(m.id)),performance.now());
-}
-/** Black line along each visible ring's shaft axis. */
-const ringAxisPoses=new Map<InstrumentName,PrismPose>();
-function drawRingAxes(){
- drawRingAxesOverlay(overlayContext,markerGroups(),cam1.observations,id=>performance.now()-(markerLastDecoded.get(id)??-Infinity),trackerType,overlay.width,overlay.height,ringAxisPoses);
- drawTipDots(overlayContext,1,overlay.width,overlay.height);
-}
-/** Calibrated stereo tips as dots in a camera view (src/input/stereoProjection.ts). */
-function drawTipDots(context:CanvasRenderingContext2D,camera:1|2,width:number,height:number){
- const calibration=stereoSetup.calibration;
- if(!calibration||!width||!height)return;
- drawStereoTipDots(context,latestStereoTips,performance.now(),TIP_READOUT_MAX_AGE_MS,mm=>projectToCamera(calibration,mm,camera,{width,height}));
-}
-function drawDetections(){
- const overlayStarted=performance.now();
- pruneMarkers();
- // A flow-only outline is not proof that the printed face is still visible (src/ui/markerOverlay.ts).
- const verifiedIds=verifiedMarkers().map(m=>m.id);
- const overlapping=(id:number)=>{const group=Object.values(markerGroups()).find(ids=>(ids as readonly number[]).includes(id)) as readonly number[]|undefined;return !!group&&verifiedIds.filter(v=>group.includes(v)).length>1;};
- drawDecodedMarkers(overlayContext,cam1.observations,id=>performance.now()-(markerLastDecoded.get(id)??-Infinity),overlay.width,overlay.height,overlapping);
- drawRingAxes();
- drawCornerDebugView();
- perf.sample('Marker overlay drawing',performance.now()-overlayStarted);
- perf.measure('Pose estimation + filtering',updateLiveTargets);const uiStarted=performance.now();
- setText(markerReadout,markerReadoutText(cam1.observations.map(m=>m.id),markerLastDecoded,performance.now()));
- if(!simulation.checked){
-  const readout=(name:'needleDriver'|'forceps'|'scissors')=>poseReadoutText(liveTargets.get(name),performance.now(),TRACKING_HOLD_MS);
-  setText(driverReadout,readout('needleDriver'));setText(forcepsReadout,readout('forceps'));setText(scissorsReadout,readout('scissors'));
-  // Face-overlap diagnostics re-rank markers: skipped while the panel is closed (src/ui/visibilityFlag.ts).
-  setText(filterDiagnostics,filterDiagnosticsText(filterMeasurements));
-  if(faceOverlapShown())setText(faceOverlapReadout,faceOverlapText(markerGroups(),verifiedMarkers().map(m=>m.id),trackerGeometry(trackerType)));
- }
- perf.sample('Tracking status UI',performance.now()-uiStarted);
-}
+// Camera 1 overlay, pose update and readouts (src/ui/camera1Overlay.ts).
+const {drawDetections,drawTipDots}=createCamera1Overlay({overlay,overlayContext,cam1,markerGroups,trackerType:()=>trackerType,liveMarkers,verifiedMarkers,pruneMarkers,markerLastDecoded,rawDecodedCorners,stereoSetup,updateLiveTargets,liveTargets,filterMeasurements,simulation,cornerDebug,cornerDebugStatus,markerReadout,driverReadout,forcepsReadout,scissorsReadout,filterDiagnostics,faceOverlapReadout,faceOverlapShown});
 // Each camera's capture pipeline: snapshot, flow and decode requests (src/input/CameraCapture.ts).
 const captureEnvironment:CaptureEnvironment={
  useBitmapFlow:()=>useBitmapFlow(),trackFramesActive:()=>trackFramesActive(),flowMinIntervalMs:()=>flowMinIntervalMs(),
