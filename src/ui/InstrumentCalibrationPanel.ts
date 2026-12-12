@@ -57,7 +57,14 @@ export class InstrumentCalibrationPanel {
  /** Switch to one tab, e.g. from the Tracking menu's "Tracking setup" button. */
  showPane(pane:CalibrationPane){this.guide=undefined;this.pane=pane;this.render();}
  /** The setup tab is not per instrument: show only the tab row and the setup controls. */
- private showOnlySetup(){if(this.pane!=='setup')return;for(const child of Array.from(this.host.children) as HTMLElement[])if(!child.matches('.calibration-heading,[data-calibration-section="setup"]')&&!child.querySelector('[data-calibration-pane]'))child.hidden=true;}
+ private showOnlySetup(){
+  // Some children (the live preview) persist across renders: un-hide only what this tab hid.
+  for(const child of Array.from(this.host.children) as HTMLElement[]){
+   if(this.pane!=='setup'){if(child.hasAttribute('data-hidden-by-setup')){child.hidden=false;child.removeAttribute('data-hidden-by-setup');}continue;}
+   if(child.hidden||child.matches('.calibration-heading,[data-calibration-section="setup"]')||child.querySelector('[data-calibration-pane]'))continue;
+   child.hidden=true;child.setAttribute('data-hidden-by-setup','');
+  }
+ }
  private placeSetup(){const target=this.host.querySelector('[data-setup-host]');if(target&&this.setup)target.append(this.setup);}
  private placeJaws(){const target=this.host.querySelector('[data-jaw-host]');if(target&&this.jaws)target.append(this.jaws);}
  private render(){

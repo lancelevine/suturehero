@@ -74,6 +74,8 @@ export function mountTrackingLayout(root:HTMLElement){
  setup.innerHTML='<p class="tracking-message">Choose your marker geometry and tracking mode. Instrument pose, depth lock and jaw calibration are in the other tabs.</p>';
  const setupButton=document.createElement('button');setupButton.type='button';setupButton.id='tracking-setup-panel-toggle';setupButton.textContent='Tracking setup';
  navigation.append(setupButton);
+ // Keep it inside root until the calibration panel takes it, so root lookups of the controls moved into it still work.
+ root.append(setup);
  const diagnostics=panel('tracking-diagnostics-panel','Diagnostics','Inspect recognition, motion and performance without changing camera setup.');diagnostics.classList.add('tracking-diagnostics-body');
  const performance=document.querySelector('#camera-performance');if(embedded&&performance)diagnostics.prepend(performance);
  const section=(host:HTMLElement,title:string)=>{const details=document.createElement('details');details.className='tracking-details';details.innerHTML='<summary></summary><div class="tracking-details-body"></div>';details.querySelector('summary')!.textContent=title;host.append(details);return details.lastElementChild as HTMLElement;};
