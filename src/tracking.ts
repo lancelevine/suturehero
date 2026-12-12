@@ -26,7 +26,7 @@ import {mountDepthRangeControls} from './input/depthRangeControls';
 import {mountStereoCalibrationPanel} from './input/stereoCalibrationPanel';
 import {steadyCaptureFrame} from './input/sizeDepthEstimator';
 import {CameraMovedMonitor} from './ui/trackingHealth';
-import {cameraImage,recordedInput} from './trackingLab/runtime';
+import {recordedInput} from './trackingLab/runtime';
 import {StereoPositions} from './input/stereoPositions';
 import {RingPoseTracker} from './input/RingPoseTracker';
 import {stereoBoard} from './input/stereoBoard';
@@ -149,10 +149,8 @@ const stereoPositions=new StereoPositions<InstrumentName>();
 const ringPoseTrackers=new Map<InstrumentName,RingPoseTracker>();
 const stereoFrames=createStereoFrames();
 const stereoFallbackStatus=new Map<InstrumentName,string>();
-// Fit all known face corners jointly in the calibrated camera frames.
 /** Why stereo was not used for each instrument on the latest frame (diagnostics only). */
 const stereoRejections=new Map<InstrumentName,string>();
-/** Why the latest stereo frame pairing failed (null when paired), for the status strip. */
 const cameraMovedMonitor=new CameraMovedMonitor();
 /** Non-null when the stereo calibration does not match the running cameras. */
 const cameraCalibrationMismatch=(calibration:StereoCalibration)=>calibrationMatches(calibration,select.value,select2.value,video.videoWidth,video.videoHeight,video2.videoWidth,video2.videoHeight);
@@ -211,7 +209,6 @@ void refreshSecondCameraList().catch(()=>{status2.textContent='Connect both USB 
 // Diagnostics lines (#diag-*): used per frame, so looked up through a cache (src/ui/cachedQuery.ts).
 const diagQuery=cachedQuery();
 const diag=(name:string)=>diagQuery<HTMLElement>('#diag-'+name)!;
-let detectorFpsWindow=performance.now(),detectorFpsCount=0;
 const overlayContext=overlay.getContext('2d')!;
 const flowMotion=new Map<number,{corners:MarkerObservation['corners'];at:number;speed:number}>();
 arucoCorrection.addEventListener('change',()=>{flowMotion.clear();});
@@ -270,13 +267,9 @@ const filterMeasurements=new Map<InstrumentName,FilterMeasurement>();
 const stationaryStates=new Map<InstrumentName,MarkerRestLatch>();
 const liveTargets=new Map<InstrumentName,LiveTarget>();
 if((import.meta as ImportMeta&{env?:{DEV?:boolean}}).env?.DEV)(window as unknown as {__sutureHeroTracking?:object}).__sutureHeroTracking={liveTargets,filterMeasurements,stereoPositions,stereoFrames};
-let detectorReady=false,lastDetection=0,cameraSession=0;
+let detectorReady=false,cameraSession=0;
 let skippedFrames=0;
 const renderFps=new FpsCounter(performance.now());
-const motionCanvas=document.createElement('canvas');motionCanvas.width=64;motionCanvas.height=36;
-const motionCtx=motionCanvas.getContext('2d',{willReadFrequently:true})!;
-let motionPrevious:Uint8Array|null=null;
-function changedFrame(source:HTMLVideoElement){motionCtx.drawImage(cameraImage(source),0,0,64,36);const data=motionCtx.getImageData(0,0,64,36).data;const next=new Uint8Array(64*36);let changed=0;for(let i=0;i<next.length;i++){const p=i*4;next[i]=(data[p]*3+data[p+1]*6+data[p+2])/10;if(motionPrevious&&Math.abs(next[i]-motionPrevious[i])>24)changed++;}motionPrevious=next;return changed>32;}
 
 let stream:MediaStream|null=null;
 async function refreshCameras(){
@@ -284,7 +277,7 @@ async function refreshCameras(){
 }
 async function stopCamera(){resetTrackerPose();stereoPositions.clear();cameraSession++;detector.dispose();fastTracker.dispose();capture1.stopRequests();cam1.latestFlowAt=0;cam1.latestDecodeAt=0;cam1.lastAppliedFrameAt=0;cam1.staleDecodeDrops=0;detectorReady=false;stream?.getTracks().forEach(t=>t.stop());stream=null;video.srcObject=null;cam1.observations=[];cam1.observationsAt=0;clearLivePoses();overlayContext.clearRect(0,0,overlay.width,overlay.height);start.disabled=false;stop.disabled=true;document.querySelector<HTMLElement>('#camera-placeholder')!.style.display='';status.textContent='Camera stopped.';renderCameraSettings();setText(markerReadout,'Camera stopped');diag('note').textContent='Camera stopped';}
 async function startPrimaryCamera(){
- try {await stopCamera();detectorReady=false;stream=await openCamera(select.value||undefined);video.srcObject=stream;await video.play();renderCameraSettings();depthRangeLabel();document.querySelector<HTMLElement>('#camera-placeholder')!.style.display='none';cam1.framesAnalyzed=0;detectorFpsWindow=performance.now();detectorFpsCount=0;diag('frames').textContent='0';diag('detection-fps').textContent='0';const settings=stream.getVideoTracks()[0]?.getSettings();diag('resolution').textContent=`${video.videoWidth} × ${video.videoHeight} camera · tracking ≤960px wide${settings?.frameRate?' · '+Math.round(settings.frameRate)+' fps':''}${cameraMode()==='iphone'?' · '+(stream.getVideoTracks()[0]?.label??'')+(orientationNote(video.videoWidth,video.videoHeight)?' · '+orientationNote(video.videoWidth,video.videoHeight):''):''}`;start.disabled=true;stop.disabled=false;status.textContent='Camera running. Loading marker detector…';const session=cameraSession;await Promise.all([detector.initialize(),fastTracker.initialize(true)]);if(session!==cameraSession)return;detectorReady=true;status.textContent='Live ArUco detection running. Hold a marker in view.';await refreshCameras();await refreshSecondCameraList();renderCameraSettings();status2.textContent='Camera 2 is optional for now.';}
+ try {await stopCamera();detectorReady=false;stream=await openCamera(select.value||undefined);video.srcObject=stream;await video.play();renderCameraSettings();depthRangeLabel();document.querySelector<HTMLElement>('#camera-placeholder')!.style.display='none';cam1.framesAnalyzed=0;diag('frames').textContent='0';diag('detection-fps').textContent='0';const settings=stream.getVideoTracks()[0]?.getSettings();diag('resolution').textContent=`${video.videoWidth} × ${video.videoHeight} camera · tracking ≤960px wide${settings?.frameRate?' · '+Math.round(settings.frameRate)+' fps':''}${cameraMode()==='iphone'?' · '+(stream.getVideoTracks()[0]?.label??'')+(orientationNote(video.videoWidth,video.videoHeight)?' · '+orientationNote(video.videoWidth,video.videoHeight):''):''}`;start.disabled=true;stop.disabled=false;status.textContent='Camera running. Loading marker detector…';const session=cameraSession;await Promise.all([detector.initialize(),fastTracker.initialize(true)]);if(session!==cameraSession)return;detectorReady=true;status.textContent='Live ArUco detection running. Hold a marker in view.';await refreshCameras();await refreshSecondCameraList();renderCameraSettings();status2.textContent='Camera 2 is optional for now.';}
  catch(e){status.textContent=`Camera error: ${e instanceof Error?e.message:String(e)}`;throw e;}
 }
 start.addEventListener('click',()=>{void startPrimaryCamera();});
@@ -408,7 +401,7 @@ mountTrackingStatusStrip(()=>{
  return {
   stereoMode,camera1Running:!!stream&&video.videoWidth>0,camera2Running:!!cam2.stream&&video2.videoWidth>0,
   stereoCalibrated:!!stereoSetup.calibration,
-  calibrationMismatch:stereoSetup.calibration?calibrationMatches(stereoSetup.calibration,select.value,select2.value,video.videoWidth,video.videoHeight,video2.videoWidth,video2.videoHeight)||null:null,
+  calibrationMismatch:stereoSetup.calibration?cameraCalibrationMismatch(stereoSetup.calibration)||null:null,
   pairingFailure:stereoLoop.pairingFailure(),workspaceSet:!!stereoSetup.workspace,tableSet:tableHeight.points().length>=TABLE_POINTS,
   instruments:{needleDriver:instrument('needleDriver'),forceps:instrument('forceps'),scissors:instrument('scissors')},
  };
