@@ -85,6 +85,12 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-12 — Claude — Panel padding + live view Hide UI (0.461)
+
+- `src/ui/workspace.css`: nested `.tracking-tools-body .tracking-panel` padding 0 → 12px 14px (theme gave them a border, so text touched it).
+- New `src/ui/liveViewUiToggle.ts` (+ test), mounted in `TrackingLayout.ts`; CSS in `cameraFullView.css`; storage `suturehero.liveViewUi.v1`.
+- Checked: unit tests, tsc, build, check-layout, check-tracking-panels, check-camera-controls, check-stereo-shortcut; screenshot of hidden state.
+
 ### 2026-12-12 — Claude — Decode details in tracking recordings (0.460)
 
 - Recording diagnostics gain optional `decode: {region, ageMs, ids}` per camera (`src/trackingLab/newestDecode.ts` + test, `lastDecodeRegionKind` in `src/diagnostics/DecodeSearchMetrics.ts`, wired in `src/trackingLab/bridge.ts`).

@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.461 — Tidier calibration text, Hide UI in live view
+
+Boxed sections inside the tracking/calibration panels (stereo calibration capture, working depth and others) get inner padding, so their text no longer runs into the border. The live view has a **Show UI / Hide UI** dropdown: Hide UI folds away the buttons, camera pickers, status lines and camera labels, leaving only the video with its marker overlay. The choice is remembered.
+
 ## Build 0.460 — Recordings show each decode
 
 Tracking recordings now store, per camera and frame, which image region the newest marker decode searched (predicted, expanded, discovery or full), how old that decode was (ms) and which marker ids it found. Diagnostic only; tracking is unchanged.

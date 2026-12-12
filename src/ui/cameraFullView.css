@@ -12,3 +12,8 @@
 /* In the camera panel too, side by side when the panel is wide (see dualFeedLayout). */
 .tracking-panels .tracking-camera-feeds.two-cameras.side-by-side{grid-template-columns:auto auto;justify-content:center}
 @media (max-width:650px){.camera-fullview header span{display:none}.camera-fullview-body{margin:8px}}
+/* "Hide UI" in the live view (src/ui/liveViewUiToggle.ts): only the video, its marker overlay and the dropdown stay. */
+.tracking-camera-stage.live-ui-hidden>:not(.tracking-camera-title):not(.tracking-camera-feeds){display:none!important}
+.tracking-camera-stage.live-ui-hidden .tracking-camera-title>:not(.live-ui-toggle){display:none!important}
+.tracking-camera-stage.live-ui-hidden .tracking-camera-feeds .tracking-video:after,.tracking-camera-stage.live-ui-hidden #camera-placeholder,.tracking-camera-stage.live-ui-hidden #camera-placeholder-2{display:none}
+.tracking-camera-title .live-ui-toggle{margin-left:auto;font-size:12px;padding:4px 6px}

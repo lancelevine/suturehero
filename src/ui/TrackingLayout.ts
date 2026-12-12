@@ -2,6 +2,7 @@ import {mountCalibrationPanel} from './InstrumentCalibrationPanel';
 import {mountCameraPicker} from './CameraPicker';
 import {dualFeedLayout} from './dualFeedLayout';
 import {movableView} from '../trackingLab/liveView';
+import {mountLiveViewUiToggle} from './liveViewUiToggle';
 import './cameraFullView.css';
 /** Move existing controls so camera streams and their handlers stay attached. */
 export function mountTrackingLayout(root:HTMLElement){
@@ -118,6 +119,7 @@ export function mountTrackingLayout(root:HTMLElement){
  const simulation=section(diagnostics,'Simulated input');simulation.append(group('simulation','.tracking-actions'));
  const expand=root.querySelector('#camera-expand');if(expand)head.append(expand);
  head.append(fullViewButton);
+ mountLiveViewUiToggle(stage,head);
  const jaws=root.querySelector<HTMLElement>('#jaw-sensor-controls')!;
  let host=document.querySelector<HTMLElement>('#instrument-calibration');
  if(!host){host=document.createElement('aside');host.className='tracking-calibration-card';layout.append(host);}
