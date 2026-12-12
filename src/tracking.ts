@@ -6,8 +6,7 @@ import {setText} from './ui/setText';
 import {startBothCameras} from './input/startBothCameras';
 import {bindDepthLock,bindSliderReadouts,trackingModeDescription} from './ui/trackingControls';
 import {createTrackingLabBridge} from './trackingLab/bridge';
-import {getOrCreate} from './util/getOrCreate';
-import {RotationTracker,type RotationContext} from './input/RotationTracker';
+import {RotationTracker} from './input/RotationTracker';
 import {mountTrackingStatusStrip} from './ui/trackingStatusStrip';
 import {moveSimulatedInstruments,resetSimulatedInstruments,simulatedReadout} from './input/simulatedInstruments';
 import {CameraCapture,type CaptureEnvironment} from './input/CameraCapture';
@@ -70,6 +69,7 @@ import {createStereoLoop} from './input/stereoLoop';
 import {createCamera1MarkerViews} from './input/camera1MarkerViews';
 import {mountTrackerTypeSetting} from './input/trackerTypeSetting';
 import {createPrimaryCamera,primaryCameraState} from './input/primaryCamera';
+import {createRotationContexts} from './input/rotationContexts';
 import {queryTrackingElements} from './ui/trackingElements';
 
 declare const __SUTUREHERO_BUILD__: string;
@@ -199,23 +199,9 @@ const rawDecodedCorners=new Map<number,{marker:MarkerObservation;capturedAt:numb
 
 // Camera 1 marker ages, live and verified markers (src/input/camera1MarkerViews.ts).
 const {markerLastConfirmed,markerLastDecoded,markerAge,liveMarkers,recentlyDecodedMarkers,pruneMarkers,verifiedMarkers}=createCamera1MarkerViews({cam1,markerGroups,trackerType});
-/** This instrument's ring pose tracker, created on first use. */
-const ringPoseTracker=(name:InstrumentName)=>{const tracker=getOrCreate(ringPoseTrackers,name,()=>new RingPoseTracker());return tracker;};
 
 // Rotation-only rigid-body state. Never used to accept/reject translation.
 const rotationTracker=new RotationTracker<InstrumentName>();
-/** What the rotation step reads from this page for one instrument (src/input/RotationTracker.ts). */
-const rotationContextFor=(name:InstrumentName,ids:readonly number[]):RotationContext=>({
- ids,trackerType:trackerType(),mono:trackingMode.value==='mono',width:overlay.width,height:overlay.height,
- flowRotation:document.querySelector<HTMLInputElement>('#flow-rotation')!.checked,
- faceTransition:document.querySelector<HTMLInputElement>('#face-transition')!.checked,
- recentlyDecoded:recentlyDecodedMarkers,lastDecodedAt:id=>markerLastDecoded.get(id),markerAge:id=>markerAge(id),
- ringTracker:create=>create?ringPoseTracker(name):ringPoseTrackers.get(name),
- stereoRotation:()=>stereoPrismRotation(name,performance.now()),
- stageRaw:rotationStageRaw,stageStatus:rotationStageStatus,
- setSolverStatus:text=>setText(rotationSolverStatus,text),
- setAngleDegrees:degrees=>{const m=filterMeasurements.get(name);if(m)m.angle=degrees;},
-});
 const depthStates=new Map<InstrumentName,number>();
 const monoDepthFilters=new Map<InstrumentName,MonocularDepthFilter>();
 stableDepth.addEventListener('change',()=>{monoDepthFilters.clear();depthStates.clear();});
@@ -261,6 +247,8 @@ document.querySelector('#reset-sim')!.addEventListener('click',()=>{resetTracker
 /** Rotation solver status line: looked up once, written only when its text changes (it updates every frame). */
 const rotationStages=new RotationStageReadout<InstrumentName>();
 const rotationStageRaw=rotationStages.raw,rotationStageStatus=rotationStages.status;
+// What the rotation step reads for one instrument (src/input/rotationContexts.ts).
+const rotationContextFor=createRotationContexts({trackerType,trackingMode,overlay,flowRotation:document.querySelector<HTMLInputElement>('#flow-rotation')!,faceTransition:document.querySelector<HTMLInputElement>('#face-transition')!,recentlyDecodedMarkers,markerLastDecoded,markerAge,ringPoseTrackers,stereoRotation:stereoPrismRotation,stageRaw:rotationStageRaw,stageStatus:rotationStageStatus,rotationSolverStatus,filterMeasurements});
 // Single-camera poses from camera 1's markers (src/input/monoLiveTargets.ts).
 const updateLiveTargets=createMonoLiveTargets({overlay,cam1,markerGroups,liveMarkers,trackerType,liveTargets,stationaryStates,depthBinding,distanceTracks,trackingMode,markerSides,depthRangeState,workingDepthInput,depthStates,depthSensitivity,monoDepthFilters,stableDepth,filterMeasurements,rotationContextFor,rotationTracker,rotationStageStatus,rotationSolverStatus});
 const rotationStageElement=document.querySelector<HTMLElement>('#rotation-stage-readout');
