@@ -90,6 +90,10 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-12 — Claude — Tests for stereoLoop and captureEnvironment
+
+- Follow-up (4) from the split: `input/stereoLoop.dom.test.ts` (blocked reason without calibration, pairing failure with no frames, stereo off) and `input/captureEnvironment.test.ts` (display-paced fallback, environment passthrough). All four split follow-ups are now done.
+
 ### 2026-12-12 — Claude — Named tracking timing constants
 
 - Follow-up (3) from the split: the inline 120/65/180/300 ms limits in `input/camera1Frames.ts` and `input/secondCameraFrames.ts` are now named constants in `input/frameTiming.ts`; `monoLiveTargets.ts` names the 700 ms rest-hold gap and the 70 field-of-view setting (comment notes it is effectively 35°, see Known issues). Values unchanged; no build bump (not user-visible).
