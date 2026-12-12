@@ -98,6 +98,7 @@ entry when finishing.
 - fileSize limit for main.ts lowered 625 → 430. Unused imports removed.
 - Checks: tsc, fileSize, build; browser checks after each move all passed (check-sandbox, check-layout, check-free-tying, check-practice-setup, check-production-mode, check-course-export, check-iphone-start, check-hall-sensor, check-guided-thread, check-render-recovery, check-mode-picker and the camera/tracking set). check-demo not rerun (slow; the demo's per-frame stepping moved verbatim).
 - Nothing for Lance to test by hand beyond normal use; no user-visible change, so no build bump.
+- Code review (a50d04d..6984a5c, medium): no correctness findings; fixed three nits (a comment mangled by the `demo` rename, reformatted import spacing restored, this review note).
 - Step back: the remaining main.ts is mostly 1–7 line button listeners; further splitting has diminishing returns. A typed per-frame deps object with ~60 fields is the cost of moving the loop; a later cleanup could group them (guides, panels, instruments).
 
 ### 2026-12-12 — Claude — Tests for stereoLoop and captureEnvironment
