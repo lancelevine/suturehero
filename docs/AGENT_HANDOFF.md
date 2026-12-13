@@ -85,6 +85,10 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-13 — Claude — Self-review of 0.464–0.470
+
+- Reviewed StereoFallback (anchor rebase, 100 ms window, still-hold latch), leave-one-out stereo fit, localContrast worker copy, sceneReadiness, joint mono fit. Fixed: joint mono fit checked camera 2's plausible distance in camera 1's frame (`stereoMonoViews.ts`; limits 30–3000 mm, so low impact). Noted, not changed: leave-one-out refits up to one fit per marker on frames where the joint fit fails (CPU, only on failures); the still-hold latch is kept across camera↔camera switches by design.
+
 ### 2026-12-13 — Claude — Joint single-camera fit for stereo fallback (0.470)
 
 - 6:30 PM recording (build 0.465): fallback alternated with "waiting for valid markers" because each camera's view came from its single best marker, and 12 mm single-marker fits were 4–23 px (limit 4) and switched faces frame to frame.

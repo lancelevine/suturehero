@@ -49,7 +49,9 @@ export function stereoMonoViews(calibration: StereoCalibration, ids: readonly nu
     const intrinsics = camera ? calibration.camera2 : calibration.camera1;
     if (jointMonoFit) {
       const rig = fitSingleCameraRigPose(calibration, camera, markers.map((m) => ({ id: m.id, corners: m.corners.map((p) => ({ x: p.x, y: p.y })) })), size, ids[0], trackerType);
-      if (rig && rig.translation.z >= MONO_VIEW_MIN_DEPTH_MM && rig.translation.z <= MONO_VIEW_MAX_DEPTH_MM) {
+      // Distance from this camera: camera 2 views are fitted in camera 1's frame, so bring them back first.
+      const ownDepth = rig ? (camera ? rig.translation.clone().applyMatrix4(matrix).add(translation).z : rig.translation.z) : NaN;
+      if (rig && ownDepth >= MONO_VIEW_MIN_DEPTH_MM && ownDepth <= MONO_VIEW_MAX_DEPTH_MM) {
         const axis = new THREE.Vector3(0, 0, 1);
         if (camera) axis.applyQuaternion(inverse);
         return [{ position: rig.translation.clone(), quaternion: rig.quaternion.clone(), axis, at, camera, error: rig.errorPx }];
