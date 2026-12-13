@@ -10,6 +10,8 @@ first (`BUILD 0.2xx`).
 
 ## 0. Newest — try these first (added 2026-12-12, builds 0.393–0.455)
 
+- [ ] (0.465) Stereo: move an instrument normally with both cameras uncovered. The status should rarely say "Stereo fallback" now; if it does, record it.
+
 - [ ] (0.464) Stereo: cover camera 1, then uncover it while covering camera 2. The instrument should not jump back to an older position.
 
 - [ ] (0.462) Stereo: cover one camera briefly while moving an instrument. It should keep following your hand without falling behind or jumping. Compare with `?stereoFallback=classic` if unsure.

@@ -110,3 +110,10 @@ it('keeps a slightly noisier fit while tracking, but only near the previous pose
  expect(tracked!.translation.distanceTo(t)).toBeLessThan(15);
  expect(far).toBeNull();
 });
+it.each([[20,1],[35,1],[50,1],[35,2],[50,2],[80,2]])('drops one drifted marker that drags the whole joint fit off (%i px, %i faces)',(shift,extra)=>{
+ const q=new Quaternion().setFromAxisAngle(new Vector3(0,1,0),Math.PI),t=new Vector3(0,0,600);
+ const bad=observation(1,0,5,q,t);bad.corners.forEach(p=>{p.x+=shift;p.y+=shift*.6;});
+ const firstFaces=[0,1].slice(0,extra).map(face=>observation(0,0,face,q,t,'ring6',.4));
+ const pose=solveStereoRigPose(cal,firstFaces,[observation(1,0,4,q,t,'ring6',.4),bad],...sizes,0,'ring6');
+ expect(pose).not.toBeNull();expect(pose!.secondIds).toEqual([4]);
+});

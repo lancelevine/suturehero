@@ -19,6 +19,8 @@ const RMS_LIMIT_PX=3,CORNER_LIMIT_PX=6;
 const TRACKING_RMS_LIMIT_PX=5,TRACKING_CORNER_LIMIT_PX=10;
 /** A face is dropped as an outlier when its own fit error exceeds the RMS limit by this much (3.5 px when starting). */
 const FACE_OUTLIER_MARGIN_PX=.5;
+/** A marker is left out of the joint fit only if it misses the fit made without it by at least this much (RMS px). */
+const OUTLIER_MARKER_MIN_PX=12;
 const TRACKING_MAX_TURN_RADIANS=10*Math.PI/180,TRACKING_MAX_MOVE_MM=15;
 type Limits={rms:number;corner:number};
 const STRICT:Limits={rms:RMS_LIMIT_PX,corner:CORNER_LIMIT_PX};
@@ -149,6 +151,18 @@ export function solveStereoRigPose(cal:StereoCalibration,first:MarkerObservation
  }
  const valid=(marker:MarkerObservation)=>marker.id>=firstId&&marker.id<firstId+trackerGeometry(type).faceCount;
  const a=first.filter(valid),b=second.filter(valid);
+ const withoutOne=leaveOneMarkerOut(a,b,marker=>{
+  const keptFirst=a.filter(m=>m!==marker),keptSecond=b.filter(m=>m!==marker);
+  const fit=fitStereoRigPose(cal,keptFirst,keptSecond,size1,size2,firstId,type,previous);
+  if(!fit)return null;
+  const camera=first.includes(marker)?0:1;
+  const leftOutError=markerReprojectionPx(cal,marker,camera,camera?size2:size1,firstId,type,fit);
+  return leftOutError>=OUTLIER_MARKER_MIN_PX?fit:null;
+ });
+ if(withoutOne){
+  if(diagnostics)delete diagnostics.reason;
+  return withoutOne;
+ }
  if(a.length<=1&&b.length<=1)return null;
  const candidates:StereoRigPose[]=[];
  const seen=new Set<number>();
@@ -176,4 +190,37 @@ export function chooseFallbackPose<T extends {quaternion:Quaternion;errorPx:numb
  if(!previous)return [...candidates].sort((x,y)=>x.errorPx-y.errorPx)[0]??null;
  const turn=(pose:T)=>pose.quaternion.angleTo(previous.quaternion);
  return candidates.filter(pose=>turn(pose)<=FALLBACK_MAX_TURN_RADIANS).sort((x,y)=>turn(x)-turn(y))[0]??null;
+}
+
+/**
+ * One badly decoded marker (e.g. a steeply viewed face, 28–55 px off in the 12/13 recording)
+ * can pull the joint fit so far that every face looks wrong, so the per-face outlier filter
+ * keeps nothing and stereo drops to one camera. Refit leaving out each marker in turn (each
+ * camera keeps at least one) and return the lowest-error fit that passes the normal limits.
+ */
+export function leaveOneMarkerOut<T extends {errorPx:number}>(first:MarkerObservation[],second:MarkerObservation[],fit:(left:MarkerObservation)=>T|null):T|null{
+ if(first.length+second.length<3)return null;
+ let best:T|null=null;
+ for(const marker of [...first,...second]){
+  const leavesFirstEmpty=first.length===1&&first[0]===marker,leavesSecondEmpty=second.length===1&&second[0]===marker;
+  if(leavesFirstEmpty||leavesSecondEmpty)continue;
+  const candidate=fit(marker);
+  if(candidate&&(!best||candidate.errorPx<best.errorPx))best=candidate;
+ }
+ return best;
+}
+
+/** RMS reprojection error (px) of one marker's corners at a body pose (camera 1 frame, mm). */
+export function markerReprojectionPx(cal:StereoCalibration,marker:MarkerObservation,camera:0|1,size:Size,firstId:number,type:TrackerType,pose:Pose):number{
+ const intrinsic=camera?cal.camera2:cal.camera1,k=intrinsic.cameraMatrix,source=intrinsic.imageSize??cal.imageSize;
+ const fx=k[0][0]*size.width/source.width,fy=k[1][1]*size.height/source.height;
+ const R=cal.stereo.rotation,T=cal.stereo.translationMm,local=localCorners(marker.id-firstId,type);
+ let sum=0;
+ marker.corners.forEach((corner,i)=>{
+  const [nx,ny]=undistort(corner,k,intrinsic.distortionCoefficients,source,size);
+  const w=local[i].clone().applyQuaternion(pose.quaternion).add(pose.translation);
+  const p=camera?new Vector3(R[0][0]*w.x+R[0][1]*w.y+R[0][2]*w.z+T[0],R[1][0]*w.x+R[1][1]*w.y+R[1][2]*w.z+T[1],R[2][0]*w.x+R[2][1]*w.y+R[2][2]*w.z+T[2]):w;
+  sum+=(fx*(p.x/p.z-nx))**2+(fy*(p.y/p.z-ny))**2;
+ });
+ return Math.sqrt(sum/marker.corners.length);
 }

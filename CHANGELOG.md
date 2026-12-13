@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.465 — Stereo no longer drops out because of one bad marker
+
+When one camera's view of one marker was off (badly tracked corners), stereo gave up and fell back to a single camera even though both cameras could see the instrument. Stereo now tries again without the one marker that disagrees, and keeps going if the rest fit within the normal limits.
+
 ## Build 0.464 — No snap back when stereo hands from one camera to the other
 
 When stereo had dropped to one camera and the other camera then took over, a still instrument could jump back to where stereo last saw it (seconds earlier) and freeze there. The second camera now carries on from the pose on screen.

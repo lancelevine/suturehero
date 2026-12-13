@@ -85,6 +85,14 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-13 — Claude — Leave one bad marker out of the stereo fit (0.465)
+
+- Lance: "appears to lose [tracking] for no reason". In the 5:56 PM recording, 17 % of frames were single-camera fallback while both cameras still saw markers: stereo was rejected for fit error 9–55 px, with one marker (usually ID 7 in one camera) 28–55 px off and the joint optimum dragged so far that every face exceeded the per-face outlier filter, so nothing was dropped.
+- `src/input/stereoRigPose.ts`: after the strict and tracking-tolerance fits fail, `leaveOneMarkerOut` refits without each marker in turn (each camera keeps one) and takes the lowest-error fit that passes the unchanged strict limits, only if the left-out marker misses that fit by ≥ 12 px (`OUTLIER_MARKER_MIN_PX`; stops cherry-picking among uniformly noisy faces, the existing "noisier fit" test still holds). New `markerReprojectionPx`. Tests: 6 cases; the 3 single-face-camera cases fail on the old code.
+- Offline replay of the recording with the 12-12 calibration file (not Lance's current in-app solve, naive frame pairing): stereo frames 110 → 119 of 321. Indicative only.
+- Likely source of the bad marker: stereo is fed optical-flow-tracked corners between decodes (`camera1Frames.ts`, `secondCameraFrames.ts`), which can drift. Follow-up: check flow drift against the next decode. Also still open: stereo output freezes ~100–140 ms before fallback starts (180 ms freshness window in `StereoFallback`).
+- Checks: all `src/input/stereo*` + StereoFallback unit tests (94), tsc, check-stereo-motion, check-stereo-shortcut, check-stereo-rig-faces.
+
 ### 2026-12-13 — Claude — Camera-to-camera fallback snap-back fix (0.464)
 
 - Lance's 5:56 PM stereo recording (0.463, `rendered` field): at 774.81 s a camera 2 → camera 1 handoff snapped the driver to the stereo pose from 772.11 s (2.7 s old) and held it there. Cause: `StereoFallback` kept that camera's stereo-time anchor and the still-hold deadband returned `anchor.pose`. Fix (`src/input/StereoFallback.ts`): on a camera→camera switch, restart that camera's position anchor at the on-screen pose (rotation anchor unchanged). New test fails before / passes after.
