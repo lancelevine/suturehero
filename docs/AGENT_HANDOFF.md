@@ -85,6 +85,12 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-13 — Claude — Angled face (ID 7) detection: cause is low contrast
+
+- Drawn on the 5:56 PM frames (side-face stereo pose → predicted face 7 corners vs detected): the detected quad extends 10–18 px past the black square on the edge next to the shadowed crease. Frames are very dark (mean grey 36/255, whites ≈ 89; cam1 auto exposure 2.5 ms, cam2 0.16 ms at 120 fps) and the angled pad gets least light.
+- Offline bench (plain js-aruco2 on the recorded frames at 960×600; not the app's worker pipeline, which adds ROI search, flow and its own threshold): raw frames 0 markers found; after CLAHE (clip 3, 8×8 tiles) 27 markers, face 7 found 3× with median 3.2 px vs the app's 8.8 px. Global contrast stretch: no help. Indicates local contrast enhancement before thresholding helps; small sample.
+- Proposed next: optional local contrast normalisation in the decode worker (`?markerContrast=local`), benchmarked on this recording through the real worker; plus more light / longer exposure on Lance's side.
+
 ### 2026-12-13 — Claude — Latch the single-camera still-hold (0.467)
 
 - Recording at 765.98–766.04 s: camera-1 fallback x went −0.06 → 0.20 → −0.11 → 0.25 (scene units), toggling each frame between the still-hold (anchor pose) and the moved pose at the 6 mm deadband edge. `StereoFallback` now latches `leftStillHold` once motion exceeds the deadband, reset when stereo returns; classic mode unchanged. New test fails before / passes after.
