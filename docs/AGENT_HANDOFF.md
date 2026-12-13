@@ -85,6 +85,10 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-13 — Claude — Python corner shape fix
+
+- `scripts/validate_stereo_calibration.py` `corners()` reshapes detected corners to (N,1,2); newer OpenCV returns (N,2) from findChessboardCornersSB, which failed `test_detect_actual_checkerboard_image`. `scripts/test_stereo_calibration.py`: 3/3 pass. Offline-solver only; no app change, no build bump.
+
 ### 2026-12-12 — Claude — Self-review of 0.456–0.461
 
 - Reviewed the code diff 623c7d6..cb73bfd (board fallback, setup tab, solver outlier drop, decode recovery, recording decode field, Hide UI). No bugs found.

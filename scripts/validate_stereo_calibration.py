@@ -32,7 +32,8 @@ def corners(item, pattern):
     ok, pts = cv2.findChessboardCornersSB(small, pattern, flags=cv2.CALIB_CB_EXHAUSTIVE | cv2.CALIB_CB_ACCURACY)
     if not ok:
         return None
-    pts = (pts / scale).astype(np.float32)
+    # Some OpenCV builds return (N, 2) here, others (N, 1, 2): use the (N, 1, 2) shape the solver expects.
+    pts = (pts / scale).astype(np.float32).reshape(-1, 1, 2)
     return cv2.cornerSubPix(image, pts, (4, 4), (-1, -1), (cv2.TERM_CRITERIA_EPS | cv2.TERM_CRITERIA_COUNT, 40, .001))
 
 
