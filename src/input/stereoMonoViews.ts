@@ -3,6 +3,7 @@ import { estimateMarkerPose } from './markerPose';
 import { bodyPoseFromMarker, trackerGeometry, type TrackerType } from './prismPose';
 import type { MonoView } from './StereoFallback';
 import { undistort, type StereoCalibration } from './stereoGeometry';
+import { fitSingleCameraRigPose } from './stereoRigPose';
 
 /**
  * Each camera's own estimate of an instrument's pose, for stereo fallback when the cameras
@@ -31,7 +32,13 @@ export interface CameraMarkers {
   markers: ReadonlyArray<{ id: number; corners: ReadonlyArray<{ x: number; y: number }> }>;
 }
 
-export function stereoMonoViews(calibration: StereoCalibration, ids: readonly number[], trackerType: TrackerType, cameras: readonly [CameraMarkers, CameraMarkers], now: number): MonoView[] {
+/** `?monoFit=single` restores one-marker-per-camera views; the default fits all of a camera's markers jointly. */
+export function jointMonoFitRequested(search: string): boolean {
+  return new URLSearchParams(search).get('monoFit') !== 'single';
+}
+const DEFAULT_JOINT_MONO_FIT = jointMonoFitRequested(typeof location === 'undefined' ? '' : location.search);
+
+export function stereoMonoViews(calibration: StereoCalibration, ids: readonly number[], trackerType: TrackerType, cameras: readonly [CameraMarkers, CameraMarkers], now: number, jointMonoFit = DEFAULT_JOINT_MONO_FIT): MonoView[] {
   const R = calibration.stereo.rotation;
   const matrix = new THREE.Matrix4().set(R[0][0], R[0][1], R[0][2], 0, R[1][0], R[1][1], R[1][2], 0, R[2][0], R[2][1], R[2][2], 0, 0, 0, 0, 1);
   const inverse = new THREE.Quaternion().setFromRotationMatrix(matrix).invert();
@@ -40,6 +47,14 @@ export function stereoMonoViews(calibration: StereoCalibration, ids: readonly nu
     const { at, size, markers } = cameras[camera];
     if (now - at > MONO_VIEW_MAX_AGE_MS) return [];
     const intrinsics = camera ? calibration.camera2 : calibration.camera1;
+    if (jointMonoFit) {
+      const rig = fitSingleCameraRigPose(calibration, camera, markers.map((m) => ({ id: m.id, corners: m.corners.map((p) => ({ x: p.x, y: p.y })) })), size, ids[0], trackerType);
+      if (rig && rig.translation.z >= MONO_VIEW_MIN_DEPTH_MM && rig.translation.z <= MONO_VIEW_MAX_DEPTH_MM) {
+        const axis = new THREE.Vector3(0, 0, 1);
+        if (camera) axis.applyQuaternion(inverse);
+        return [{ position: rig.translation.clone(), quaternion: rig.quaternion.clone(), axis, at, camera, error: rig.errorPx }];
+      }
+    }
     const candidates = markers
       .filter((m) => ids.includes(m.id))
       .map((marker) => {

@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import { parseCalibration } from './stereoGeometry';
-import { stereoMonoViews } from './stereoMonoViews';
+import { jointMonoFitRequested, stereoMonoViews } from './stereoMonoViews';
 import { trackerGeometry } from './prismPose';
 
 const calibration = parseCalibration({
@@ -32,4 +32,9 @@ it('gives each fresh camera its best single-marker pose at a plausible depth', (
 it('rejects implausible poses', () => {
   const tooFar = stereoMonoViews(calibration, [0], 'ring8', [{ at: 1000, size, markers: [facingMarker(0, 5000)] }, { at: 0, size, markers: [] }], 1000);
   expect(tooFar).toEqual([]);
+});
+
+it('reads the single-marker switch from the URL', () => {
+  expect(jointMonoFitRequested('')).toBe(true);
+  expect(jointMonoFitRequested('?monoFit=single')).toBe(false);
 });

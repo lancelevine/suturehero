@@ -1,7 +1,7 @@
 import {measuredRing12} from './fixtures/measuredRing12';
 import {expect,it} from 'vitest';
 import {Euler,Matrix3,Quaternion,Vector3} from 'three';
-import {chooseFallbackPose,solveStereoRigPose} from './stereoRigPose';
+import {chooseFallbackPose,fitSingleCameraRigPose,solveStereoRigPose} from './stereoRigPose';
 import {localCorners,type TrackerType} from './prismPose';
 import type {StereoCalibration} from './stereoGeometry';
 const cal:StereoCalibration={format:'suturehero-stereo-calibration-v1',imageSize:{width:1920,height:1080},
@@ -116,4 +116,19 @@ it.each([[20,1],[35,1],[50,1],[35,2],[50,2],[80,2]])('drops one drifted marker t
  const firstFaces=[0,1].slice(0,extra).map(face=>observation(0,0,face,q,t,'ring6',.4));
  const pose=solveStereoRigPose(cal,firstFaces,[observation(1,0,4,q,t,'ring6',.4),bad],...sizes,0,'ring6');
  expect(pose).not.toBeNull();expect(pose!.secondIds).toEqual([4]);
+});
+it('fits one camera\'s view of two faces jointly, in camera 1 coordinates',()=>{
+ const q=new Quaternion().setFromEuler(new Euler(.15,Math.PI+.1,.08,'YXZ')),t=new Vector3(10,-15,620);
+ for(const camera of [0,1] as const){
+  const faces=camera?[4,5]:[0,1];
+  const pose=fitSingleCameraRigPose(cal,camera,faces.map(face=>observation(camera,0,face,q,t,'ring6',.3)),sizes[camera],0,'ring6')!;
+  expect(pose).not.toBeNull();
+  // One camera constrains depth (along its viewing axis) far less than sideways position.
+  const axis=new Vector3(0,0,1);if(camera)axis.applyMatrix3(rotation.clone().transpose());
+  const offset=pose.translation.clone().sub(t),depth=Math.abs(offset.dot(axis));
+  expect(offset.addScaledVector(axis,-offset.dot(axis)).length()).toBeLessThan(1);
+  expect(depth).toBeLessThan(10);
+  expect(pose.quaternion.angleTo(q)).toBeLessThan(.035);
+ }
+ expect(fitSingleCameraRigPose(cal,0,[observation(0,0,0,q,t)],sizes[0],0,'ring6')).toBeNull();
 });

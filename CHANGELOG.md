@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.470 — Steadier tracking when stereo drops to one camera
+
+With only one camera, the instrument position now comes from all the markers that camera sees together, instead of the single best marker. It stays tracked far more often (fewer "waiting for valid markers" gaps) and jumps less. `?monoFit=single` restores the old behaviour.
+
 ## Build 0.469 — No flash of the bare pad on launch
 
 The 3D view now stays hidden until the body part (e.g. the hand) has loaded, instead of briefly showing the suture pad and the inside of the body part first.

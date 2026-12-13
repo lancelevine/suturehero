@@ -85,6 +85,13 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-13 — Claude — Joint single-camera fit for stereo fallback (0.470)
+
+- 6:30 PM recording (build 0.465): fallback alternated with "waiting for valid markers" because each camera's view came from its single best marker, and 12 mm single-marker fits were 4–23 px (limit 4) and switched faces frame to frame.
+- `stereoRigPose.ts`: `fitStereoRigPose` takes optional `singleCamera`; new `fitSingleCameraRigPose` (≥ 2 markers, strict 3 px / 6 px limits). `stereoMonoViews` uses it per camera, else falls back to the single-marker view; `?monoFit=single` restores the old path.
+- Replay of the recording (each frame on its own): views available cam1 78 → 194 / 387, cam2 170 → 342 / 388; frame-to-frame position step p90 15.9 → 13.0 mm (cam1), 24.9 → 11.0 mm (cam2); rotation step p90 cam1 6.7° → 14.4° (more frames included), cam2 16.5° → 8.2°. Fallback rotation stays deadbanded in `StereoFallback`.
+- Tests: new single-camera fit test (sideways < 1 mm, depth < 10 mm, rotation < 2° at 0.3 px noise), URL switch test. Checks: stereo*/StereoFallback/instrumentPoses unit tests (98), tsc, check-stereo-motion, check-stereo-shortcut, check-stereo-rig-faces.
+
 ### 2026-12-13 — Claude — Hide the scene until the body mesh has loaded (0.469)
 
 - Lance: on launch the pad and the inside of the hand flash before the final hand appears. New `src/scene/sceneReadiness.ts` (+ test): loads register with `beginSceneLoad()`; `revealWhenSceneReady` keeps the canvas at opacity 0 until none are pending plus 2 frames (or 8 s). `mountMeshBody` registers its fetch; `createScene` gates the canvas. Could not reproduce Lance's hand case here (default sandbox and `?bodyModel=mesh` with the default forearm site show only the pad); the gate covers the only asynchronous scene load (the body mesh). Lance to confirm.

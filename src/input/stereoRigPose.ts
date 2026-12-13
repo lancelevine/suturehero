@@ -28,7 +28,7 @@ const STRICT:Limits={rms:RMS_LIMIT_PX,corner:CORNER_LIMIT_PX};
 const FALLBACK_MAX_TURN_RADIANS=25*Math.PI/180;
 /** Joint calibrated reprojection fit. Different cameras need not see the same
  * face: localCorners supplies the known rigid relationship between every ID. */
-export function fitStereoRigPose(cal:StereoCalibration,first:MarkerObservation[],second:MarkerObservation[],size1:Size,size2:Size,firstId:number,type:TrackerType,previous?:Pose,diagnostics?:StereoRigDiagnostics,limits:Limits=STRICT):StereoRigPose|null{
+export function fitStereoRigPose(cal:StereoCalibration,first:MarkerObservation[],second:MarkerObservation[],size1:Size,size2:Size,firstId:number,type:TrackerType,previous?:Pose,diagnostics?:StereoRigDiagnostics,limits:Limits=STRICT,singleCamera?:0|1):StereoRigPose|null{
  const reject=(reason:string)=>{if(diagnostics)diagnostics.reason=reason;return null;};
  if(diagnostics)delete diagnostics.reason;
  if(![size1.width,size1.height,size2.width,size2.height].every(v=>Number.isFinite(v)&&v>0))return reject('camera image size unknown');
@@ -55,7 +55,8 @@ export function fitStereoRigPose(cal:StereoCalibration,first:MarkerObservation[]
    if(!seeds.some(s=>s.quaternion.angleTo(pose.quaternion)<.08&&s.translation.distanceTo(pose.translation)<8))seeds.push(pose);
   }
  }
- for(const camera of [0,1] as const){
+ const usedCameras=singleCamera===undefined?[0,1] as const:[singleCamera];
+ for(const camera of usedCameras){
   if(points.some(p=>p.camera===camera))continue;
   const ids=(camera?second:first).map(m=>m.id).filter(id=>id-firstId>=0&&id-firstId<trackerGeometry(type).faceCount);
   return reject(ids.length?`camera ${camera+1} markers ${ids.join(',')} too small or malformed`:`camera ${camera+1} sees no marker of this instrument`);
@@ -113,7 +114,7 @@ export function fitStereoRigPose(cal:StereoCalibration,first:MarkerObservation[]
  let selected=points;
  const good=new Set([...groups].filter(([,g])=>Math.sqrt(g.sum/g.count)<limits.rms+FACE_OUTLIER_MARGIN_PX).map(([key])=>key));
  const filtered=points.filter(p=>good.has(`${p.camera}:${p.id}`));
- if(filtered.length<points.length&&filtered.some(p=>p.camera===0)&&filtered.some(p=>p.camera===1)){
+ if(filtered.length<points.length&&usedCameras.every(camera=>filtered.some(p=>p.camera===camera))){
   const fit=optimize(best.pose,filtered);if(fit){best=fit;selected=filtered;}
  }
  const rms=Math.sqrt(best.errors.reduce((s,e)=>s+e*e,0)/selected.length);
@@ -125,7 +126,7 @@ export function fitStereoRigPose(cal:StereoCalibration,first:MarkerObservation[]
  }).join(' · ');
  const worst=Math.max(...best.errors);
  if(rms>limits.rms||worst>limits.corner)return reject(`fit error ${rms.toFixed(1)} px (limit ${limits.rms}), worst corner ${worst.toFixed(1)} px (limit ${limits.corner}) · per marker px: ${faceErrors()}`);
- for(const camera of [0,1]){
+ for(const camera of usedCameras){
   const values=selected.flatMap((p,i)=>p.camera===camera?[best!.errors[i]]:[]);
   if(values.length<4)return reject(`camera ${camera+1} has fewer than 4 consistent corners`);
   const cameraRms=Math.sqrt(values.reduce((s,e)=>s+e*e,0)/values.length);
@@ -223,4 +224,17 @@ export function markerReprojectionPx(cal:StereoCalibration,marker:MarkerObservat
   sum+=(fx*(p.x/p.z-nx))**2+(fy*(p.y/p.z-ny))**2;
  });
  return Math.sqrt(sum/marker.corners.length);
+}
+
+/**
+ * One camera's pose of the whole tracker from every marker it sees, fitted jointly with the ring's
+ * known geometry (camera 1 frame). Single-marker fits on 12 mm markers are 4–23 px off and flip
+ * between faces (12/13 6:30 PM recording); a joint fit over two or more faces is steadier. Needs at
+ * least two markers; returns null otherwise or when the fit exceeds the normal stereo limits.
+ */
+export function fitSingleCameraRigPose(cal:StereoCalibration,camera:0|1,markers:MarkerObservation[],size:Size,firstId:number,type:TrackerType):StereoRigPose|null{
+ const own=markers.filter(marker=>marker.id>=firstId&&marker.id<firstId+trackerGeometry(type).faceCount);
+ if(new Set(own.map(marker=>marker.id)).size<2)return null;
+ const first=camera===0?own:[],second=camera===1?own:[];
+ return fitStereoRigPose(cal,first,second,size,size,firstId,type,undefined,undefined,STRICT,camera);
 }
