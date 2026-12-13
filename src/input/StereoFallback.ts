@@ -81,6 +81,10 @@ export class StereoFallback {
     }
    }
    if(!anchor)this.anchors.set(view.camera,{view:this.cloneView(view),pose:this.clone(this.output)});
+   // Camera-to-camera: this camera's anchor dates from the last stereo sample, possibly seconds
+   // ago, so holding still would snap back there (12/13 recording, 0.463). Restart its position at
+   // the pose on screen; rotation keeps the stereo-time anchor.
+   else if(this.source!=='stereo'){anchor.view.position.copy(view.position);anchor.pose.position.copy(this.output.position);this.handoffLateral.set(0,0,0);}
    this.source=view.camera;this.switchedAt=now;this.depth=0;this.recovery=undefined;this.recoveryRotation=undefined;justSwitched=true;
   }
   if(this.catchUp&&!justSwitched)this.handoffLateral.multiplyScalar(Math.exp(-dt/HANDOFF_CATCH_UP_S));

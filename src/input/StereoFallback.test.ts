@@ -99,3 +99,11 @@ it('reads the classic switch from the URL',()=>{
  expect(stereoHandoffKeepsMotion('')).toBe(true);
  expect(stereoHandoffKeepsMotion('?stereoFallback=classic')).toBe(false);
 });
+it('keeps the pose on screen when the other camera takes over after moving away from stereo',()=>{
+ const f=new StereoFallback();f.update(pose(800,0),[view(0,700,0),view(1,1100,0)],0);
+ let a=f.update(undefined,[view(0,700,40,60)],40)!;
+ for(let t=80;t<=600;t+=40)a=f.update(undefined,[view(0,700,t,60)],t)!;
+ expect(a.position.x).toBeGreaterThan(55);
+ const b=f.update(undefined,[view(1,1100,640,5)],640)!;
+ expect(b.source).toBe('camera2');expect(b.position.distanceTo(a.position)).toBeLessThan(1e-6);
+});

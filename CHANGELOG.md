@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.464 — No snap back when stereo hands from one camera to the other
+
+When stereo had dropped to one camera and the other camera then took over, a still instrument could jump back to where stereo last saw it (seconds earlier) and freeze there. The second camera now carries on from the pose on screen.
+
 ## Build 0.463 — Recordings show the on-screen pose
 
 Tracking recordings now also store, each frame, where each instrument was drawn and where that pose came from (stereo, camera 1 or camera 2 alone, lost, or single-camera mode). This lets a recording show how the instrument behaved while stereo dropped to one camera. Diagnostic only.

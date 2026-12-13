@@ -85,6 +85,12 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-13 — Claude — Camera-to-camera fallback snap-back fix (0.464)
+
+- Lance's 5:56 PM stereo recording (0.463, `rendered` field): at 774.81 s a camera 2 → camera 1 handoff snapped the driver to the stereo pose from 772.11 s (2.7 s old) and held it there. Cause: `StereoFallback` kept that camera's stereo-time anchor and the still-hold deadband returned `anchor.pose`. Fix (`src/input/StereoFallback.ts`): on a camera→camera switch, restart that camera's position anchor at the on-screen pose (rotation anchor unchanged). New test fails before / passes after.
+- Other findings, not yet changed: (a) stereo output freezes ~100–140 ms before each fallback starts (stereo sample stays <180 ms "fresh", so the held pose is shown); (b) single-camera fallback is noisy (jumps up to ~27 scene units/s, x flickering ±0.3 at 765.98–766.04); (c) camera 1 fell ~1 unit behind before camera 2/stereo returned at 766.31. Next: consider shortening the 180 ms stereo freshness window.
+- Checks: StereoFallback + instrumentPoses unit tests, tsc, check-stereo-motion, check-stereo-shortcut.
+
 ### 2026-12-13 — Claude — Self-review of 0.462–0.463
 
 - Reviewed `StereoFallback` catch-up and `renderedPoseLog`. No bugs found: catch-up applies only to stereo→camera handoffs (camera↔camera recomputes the offset with catch-up off; returning to stereo resets it); the first fallback frame still starts at the on-screen pose. `clearRenderedPoseLog` is unused outside tests (snapshot drops stale entries by age, so no reset is needed).
