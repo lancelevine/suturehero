@@ -85,6 +85,10 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-13 — Claude — Self-review of 0.462–0.463
+
+- Reviewed `StereoFallback` catch-up and `renderedPoseLog`. No bugs found: catch-up applies only to stereo→camera handoffs (camera↔camera recomputes the offset with catch-up off; returning to stereo resets it); the first fallback frame still starts at the on-screen pose. `clearRenderedPoseLog` is unused outside tests (snapshot drops stale entries by age, so no reset is needed).
+
 ### 2026-12-13 — Claude — Rendered pose in recordings (0.463)
 
 - New `src/input/renderedPoseLog.ts` (+ test): `instrumentPoses.ts` records each drawn mesh pose with its source; `trackingLab/bridge.ts` adds `rendered` to recording diagnostics (`model.ts`). Positions are scene units (what is drawn), not mm.
