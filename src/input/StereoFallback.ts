@@ -43,6 +43,7 @@ export class StereoFallback {
  private switchedAt=0;private lastAt=0;private lastStereo=-Infinity;
  private lastStereoSample=-Infinity;
  private handoffLateral=new Vector3();private catchUp=false;
+ private leftStillHold=false;
  private depth=0;private recovery:Vector3|undefined;private recoveryRotation:Quaternion|undefined;
  update(stereo:FallbackPose|undefined,views:MonoView[],now:number){
   const fresh=views.filter(v=>now-v.at<180);
@@ -58,7 +59,7 @@ export class StereoFallback {
     this.recovery=this.output.position.clone().sub(stereo.position);
     this.recoveryRotation=this.output.quaternion.clone().multiply(stereo.quaternion.clone().invert());
    }
-   this.source='stereo';this.lastStereo=stereo.at;this.handoffLateral.set(0,0,0);
+   this.source='stereo';this.lastStereo=stereo.at;this.handoffLateral.set(0,0,0);this.leftStillHold=false;
    this.recovery?.multiplyScalar(Math.exp(-dt/.18));
    this.recoveryRotation?.slerp(new Quaternion(),1-Math.exp(-dt/.18));
    this.output={position:stereo.position.clone().add(this.recovery??new Vector3()),quaternion:(this.recoveryRotation?.clone()??new Quaternion()).multiply(stereo.quaternion),at:stereo.at};
@@ -99,7 +100,11 @@ export class StereoFallback {
   // Within single-marker noise of the last stereo pose: hold it exactly
   // position (no sideways jitter, no drift toward marker-size depth).
   const sideways=delta.clone().addScaledVector(view.axis,-along).length();
-  if(sideways<=MONO_STILL_MM&&Math.abs(along)<MONO_STILL_DEPTH_MM){
+  // Once the instrument has clearly moved, stop holding until stereo returns: toggling between
+  // the held pose and the moved one flickered ±0.3 units per frame (12/13 recording, 0.465).
+  const withinStill=sideways<=MONO_STILL_MM&&Math.abs(along)<MONO_STILL_DEPTH_MM;
+  if(!withinStill&&this.keepStereoHandoffMotion)this.leftStillHold=true;
+  if(withinStill&&!this.leftStillHold){
    this.output={position:anchor.pose.position.clone(),quaternion:justSwitched?anchor.pose.quaternion.clone():monoRotation(view,anchor),at:view.at};
    return {...this.clone(this.output),source:view.camera===0?'camera1' as const:'camera2' as const};
   }

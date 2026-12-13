@@ -10,6 +10,8 @@ first (`BUILD 0.2xx`).
 
 ## 0. Newest — try these first (added 2026-12-12, builds 0.393–0.455)
 
+- [ ] (0.467) Stereo: cover one camera and move slowly. The instrument should move smoothly, without flicking back and forth.
+
 - [ ] (0.466) Stereo: cover one camera while moving. The instrument should keep moving with almost no pause at the moment of covering. If it now flickers between stereo and one camera while both are uncovered, say so (`?stereoFallback=classic` restores the old timing).
 
 - [ ] (0.465) Stereo: move an instrument normally with both cameras uncovered. The status should rarely say "Stereo fallback" now; if it does, record it.

@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.467 — No flicker during single-camera tracking
+
+While stereo had dropped to one camera, the instrument could flick back and forth each frame between its last stereo position and where the camera saw it. Once it has clearly moved, it now follows the camera until stereo returns.
+
 ## Build 0.466 — Shorter freeze when stereo drops
 
 When stereo stopped updating, the instrument stayed frozen at the last stereo position for up to 0.18 s before single-camera tracking took over. That limit is now 0.1 s (normal stereo poses are about 0.03 s old). `?stereoFallback=classic` keeps the old behaviour.

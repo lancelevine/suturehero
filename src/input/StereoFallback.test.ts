@@ -115,3 +115,12 @@ it('hands over to a single camera once the stereo pose is 100 ms old (classic: 1
  expect(current.update(stereo,[view(0,700,at,40)],at)!.source).toBe('camera1');
  expect(classic.update(stereo,[view(0,700,at,40)],at)!.source).toBe('stereo');
 });
+it('does not flicker back to the held pose once single-camera motion has started',()=>{
+ const f=new StereoFallback(true);f.update(pose(800,0),[view(0,700,0)],0);
+ f.update(undefined,[view(0,700,120)],120);
+ let moved=f.update(undefined,[view(0,700,160,20)],160)!;
+ for(let t=200;t<=600;t+=40)moved=f.update(undefined,[view(0,700,t,20)],t)!;
+ expect(moved.position.x).toBeGreaterThan(15);
+ const back=f.update(undefined,[view(0,700,640,4)],640)!;
+ expect(back.position.x).toBeCloseTo(4,0);
+});
