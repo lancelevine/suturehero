@@ -85,6 +85,12 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-13 — Claude — Reload once on a half-deployed page (0.472)
+
+- Lance had an unstyled 0.468 page and then no marker detection on 0.468/0.469 (camera frames at 119 fps, no decode/flow work; profile showed decode sizes 0), fixed by reloading later. Likely a page loaded during back-to-back Pages deploys referencing replaced assets. (The ArUco libraries are bundled, `src/input/arucoLibraries/`; the CDN is only the worker's fallback.) Could not reproduce: production preview of HEAD tracks with the synthetic camera, also with the OV9281 preset and `markerContrast=local`.
+- New `src/ui/staleDeployReload.ts` (+ test), installed from `defaultScene.ts` (production only): reload once (60 s cooldown, `suturehero.staleReload.v1` in sessionStorage) when `--sh-bg` from theme.css is missing after load or on `vite:preloadError`. Browser check on the production preview: normal load no reload; CSS blocked once → one reload, styled.
+- Process note: today's many quick deploys made Lance's page break twice; batch deploys while he is testing.
+
 ### 2026-12-13 — Claude — Tracking-only URL settings keep the default hand scene (0.471)
 
 - Lance saw the primitive ("sausage") hand. `defaultScene.ts` applied the realistic-hand defaults only to an empty address, so the tracking switches suggested today (`markerContrast`, `monoFit`, `stereoFallback`, also `cornerRefine`, `stereoDelay`) dropped them. Now those keys are merged with the defaults (`TRACKING_ONLY_PARAMS`); any other key still means explicit scene settings. If he still sees the primitive hand with defaults, the mesh fetch may have failed (falls back via `onMissing`), e.g. during a deploy.

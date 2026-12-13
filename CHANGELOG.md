@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.472 — Recover from a half-updated page
+
+If the page is opened while a new version is being published and some of its files are missing (no styling, or part of the app fails to load), it now reloads itself once.
+
 ## Build 0.471 — Tracking settings keep the realistic hand
 
 Adding a camera-tracking setting to the address (such as `?markerContrast=local`) no longer switches the scene away from the realistic hand model.

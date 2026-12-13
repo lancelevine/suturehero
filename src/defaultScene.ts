@@ -7,6 +7,7 @@
  * what they were written for; `scene=pad` also opens the flat pad.
  * The default wound is randomly generated (stellate, jagged or curved; tissue/woundLayout.ts), new each load.
  */
+import { installStaleDeployReload } from './ui/staleDeployReload';
 export const DEFAULT_SCENE_PARAMS = { caseBuilder: '1', bodyModel: 'mesh', site: 'hand', skinShape: 'field', woundShape: 'random' } as const;
 
 /**
@@ -27,3 +28,5 @@ export function defaultSceneSearch(search: string, automated: boolean) {
 
 const nextSearch = typeof location === 'undefined' ? null : defaultSceneSearch(location.search, Boolean(navigator.webdriver));
 if (nextSearch) history.replaceState(history.state, '', `${location.pathname}${nextSearch}${location.hash}`);
+
+if (typeof window !== 'undefined') installStaleDeployReload();
