@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.469 — No flash of the bare pad on launch
+
+The 3D view now stays hidden until the body part (e.g. the hand) has loaded, instead of briefly showing the suture pad and the inside of the body part first.
+
 ## Build 0.468 — Optional contrast boost for dark camera images
 
 New opt-in setting `?markerContrast=local` evens out lighting before markers are detected. It is meant for dark images where the angled ring faces are in shadow and their markers read too large. Off by default until tried on real cameras.

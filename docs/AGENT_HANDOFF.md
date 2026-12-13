@@ -85,6 +85,12 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-13 — Claude — Hide the scene until the body mesh has loaded (0.469)
+
+- Lance: on launch the pad and the inside of the hand flash before the final hand appears. New `src/scene/sceneReadiness.ts` (+ test): loads register with `beginSceneLoad()`; `revealWhenSceneReady` keeps the canvas at opacity 0 until none are pending plus 2 frames (or 8 s). `mountMeshBody` registers its fetch; `createScene` gates the canvas. Could not reproduce Lance's hand case here (default sandbox and `?bodyModel=mesh` with the default forearm site show only the pad); the gate covers the only asynchronous scene load (the body mesh). Lance to confirm.
+- Checks: sceneReadiness/MeshBodyPart/TissuePatch unit tests, tsc, build, check-layout, check-sandbox; browser timing: canvas hidden at 1.9 s, shown at 3.2 s.
+- Parked (in progress before this request): single-camera fallback should fit all markers a camera sees jointly (6:30 PM recording on 0.465: mono single-marker fits 4–23 px, flipping between faces and "waiting"; 34/75 fallback frames jumped > 0.25 units).
+
 ### 2026-12-13 — Claude — Opt-in local contrast before marker decoding (0.468)
 
 - New `src/input/localContrast.ts` (+ test): `normaliseLocalContrast` rescales each grey pixel by the mean and standard deviation of its 17×17 neighbourhood (radius 8, gain 48, min std 4; integral images). Classic-worker copy in `src/input/arucoWorker.ts`, applied after `cv.grayscale` when `?markerContrast=local` (passed via `WorkerDetector` init like `cornerRefine`). Default off.

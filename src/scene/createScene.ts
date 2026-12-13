@@ -4,6 +4,7 @@ import {MICRO_TRAY_Y,MICRO_FLOOR_Y} from '../environments/MicroTargets';
 import { clothTexture } from '../visuals/surfaceTextures';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import {revealWhenSceneReady} from './sceneReadiness';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 /**
@@ -44,6 +45,7 @@ export function createScene(container: HTMLElement) {
   renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
   renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.3;
   container.appendChild(renderer.domElement);
+  revealWhenSceneReady(renderer.domElement);
   const controls=new OrbitControls(camera,renderer.domElement); controls.target.set(0,0.5,0); controls.enableDamping=true; controls.minDistance=2; controls.maxDistance=20; controls.maxPolarAngle=Math.PI*0.48; controls.update();
   scene.add(new THREE.HemisphereLight(0xd7efff,0x34434b,2.5));
   const light=new THREE.DirectionalLight(0xffeee4,4); light.position.set(2,8,4); light.castShadow=true; light.shadow.mapSize.set(1024,1024);

@@ -16,6 +16,7 @@ import { buildSkinField, skinShapeFieldRequested, type SkinField } from '../tiss
 import * as THREE from 'three';
 import { SCENE_MM_PER_UNIT } from '../setup/sceneScale';
 import { woundSpec } from '../gameplay/woundLength';
+import { beginSceneLoad } from './sceneReadiness';
 import { PAD_HALF_BOX_WIDTH, PAD_HALF_LENGTH, PAD_LENGTH } from '../tissue/padGeometry';
 
 /** Half-width of the visible pad strip either side of the wound (case setting `stripMm`, standard 20 mm). */
@@ -414,6 +415,7 @@ export async function loadMeshBodyPart(siteId: string, placement: SitePlacement,
  * placement (or loading fails), so the caller can show its fallback body part.
  */
 export function mountMeshBody(root: THREE.Object3D, siteId: string, padTop: number, skin: THREE.Material, setCurvature: (k: number, kAlong: number, field?: SkinField) => void, onMissing: () => void) {
+  const loaded = beginSceneLoad();
   loadSitePlacements().then(async (placements) => {
     const placement = placementOverride() ?? placements[siteId];
     if (!placement) { onMissing(); return; }
@@ -443,5 +445,5 @@ export function mountMeshBody(root: THREE.Object3D, siteId: string, padTop: numb
       for (const material of [object.material].flat() as THREE.Material[]) { material.clippingPlanes = planes; material.clipShadows = true; }
     });
     setCurvature(ridge.k, ridge.kAlong, field);
-  }).catch(error => { console.warn('[bodyModel=mesh]', error); onMissing(); });
+  }).catch(error => { console.warn('[bodyModel=mesh]', error); onMissing(); }).finally(loaded);
 }

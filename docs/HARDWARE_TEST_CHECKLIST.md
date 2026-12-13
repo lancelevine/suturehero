@@ -10,6 +10,8 @@ first (`BUILD 0.2xx`).
 
 ## 0. Newest — try these first (added 2026-12-12, builds 0.393–0.455)
 
+- [ ] (0.469) Launch the app with your hand case: nothing should flash; the scene appears once the hand is ready.
+
 - [ ] (0.468) Add `?markerContrast=local` to the address. Stereo should drop to one camera less often, especially when an angled face points at a camera. Record 10 s with and without it if unsure.
 
 - [ ] (0.467) Stereo: cover one camera and move slowly. The instrument should move smoothly, without flicking back and forth.
