@@ -93,6 +93,7 @@ async function initialize(libraries?:{cv:string;aruco:string}){
   // A local crop replaces d.grey, so only the most recent source can be reused.
   if(frame===grayscaleFrame&&image===detector!.grey)return;
   grayscale(frame,image);grayscaleFrame=image===detector!.grey?frame:null;
+  if(markerContrastMode==='local'){const data=image.data,normalised=normaliseLocalContrast(Uint8ClampedArray.from(data),image.width,image.height);for(let i=0;i<normalised.length;i++)data[i]=normalised[i];}
  };
  timedMethod(detector,'findCandidates','quadrilateral candidates');timedMethod(detector,'findMarkers','dictionary decoding');
  if(workerScope.CV){timedMethod(workerScope.CV,'grayscale','grayscale');timedMethod(workerScope.CV,'adaptiveThreshold','thresholding');timedMethod(workerScope.CV,'findContours','contour detection');}
@@ -170,6 +171,19 @@ function quadraticPeakOffset(left:number,centre:number,right:number){
 // Edge-line corner refinement (?cornerRefine=edges). Classic worker copy of src/input/edgeLineCorners.ts (tested
 // there; keep in sync): fit each marker side from the grey gradient and intersect neighbouring lines.
 let cornerRefineMode:'harris'|'edges'='harris';
+// Local contrast normalisation (?markerContrast=local). Classic worker copy of src/input/localContrast.ts
+// (tested there); keep the two in sync.
+let markerContrastMode:'off'|'local'='off';
+function normaliseLocalContrast(grey:Uint8Array|Uint8ClampedArray,width:number,height:number,radius=8):Uint8ClampedArray{
+ const gain=48,minStd=4,stride=width+1,sum=new Float64Array(stride*(height+1)),squares=new Float64Array(stride*(height+1));
+ for(let y=0;y<height;y++){let rowSum=0,rowSquares=0;for(let x=0;x<width;x++){const v=grey[y*width+x];rowSum+=v;rowSquares+=v*v;sum[(y+1)*stride+x+1]=sum[y*stride+x+1]+rowSum;squares[(y+1)*stride+x+1]=squares[y*stride+x+1]+rowSquares;}}
+ const out=new Uint8ClampedArray(width*height);
+ for(let y=0;y<height;y++){const top=Math.max(0,y-radius),bottom=Math.min(height,y+radius+1);
+  for(let x=0;x<width;x++){const left=Math.max(0,x-radius),right=Math.min(width,x+radius+1),count=(bottom-top)*(right-left);
+   const s1=sum[bottom*stride+right]-sum[top*stride+right]-sum[bottom*stride+left]+sum[top*stride+left],s2=squares[bottom*stride+right]-squares[top*stride+right]-squares[bottom*stride+left]+squares[top*stride+left];
+   const mean=s1/count,std=Math.sqrt(Math.max(0,s2/count-mean*mean));out[y*width+x]=128+(grey[y*width+x]-mean)*gain/Math.max(minStd,std);}}
+ return out;
+}
 type GreySampler=(x:number,y:number)=>number;
 function edgeBilinear(grey:GreySampler,x:number,y:number){
  const x0=Math.floor(x),y0=Math.floor(y),fx=x-x0,fy=y-y0;
@@ -379,10 +393,10 @@ function readCropBitmap(bitmap:ImageBitmap):ImageData{
  cropContext!.drawImage(bitmap,0,0);bitmap.close();
  return cropContext!.getImageData(0,0,cropCanvas.width,cropCanvas.height);
 }
-self.onmessage=async(e:MessageEvent<{type:string;at?:number;frame?:ImageData;bitmap?:ImageBitmap;id?:number;flowOnly?:boolean;libraries?:{cv:string;aruco:string};cornerRefine?:string;markers?:MarkerObservation[];origin?:{x:number;y:number}}>)=>{
+self.onmessage=async(e:MessageEvent<{type:string;at?:number;frame?:ImageData;bitmap?:ImageBitmap;id?:number;flowOnly?:boolean;libraries?:{cv:string;aruco:string};cornerRefine?:string;markerContrast?:string;markers?:MarkerObservation[];origin?:{x:number;y:number}}>)=>{
  try{
   sourceTimestamp=e.data.at;
-  if(e.data.type==='init'){cornerRefineMode=e.data.cornerRefine==='edges'?'edges':'harris';await initialize(e.data.libraries);self.postMessage({type:'ready'});}
+  if(e.data.type==='init'){cornerRefineMode=e.data.cornerRefine==='edges'?'edges':'harris';markerContrastMode=e.data.markerContrast==='local'?'local':'off';await initialize(e.data.libraries);self.postMessage({type:'ready'});}
   else if(e.data.type==='seed'){
    const markers=(e.data.markers??[]).map(m=>({...m,corners:m.corners.map(p=>({x:p.x-frameOrigin.x,y:p.y-frameOrigin.y}))}));
    const merged=new Map(roiHints.map(m=>[m.id,m]));

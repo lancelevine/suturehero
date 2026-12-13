@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.468 — Optional contrast boost for dark camera images
+
+New opt-in setting `?markerContrast=local` evens out lighting before markers are detected. It is meant for dark images where the angled ring faces are in shadow and their markers read too large. Off by default until tried on real cameras.
+
 ## Build 0.467 — No flicker during single-camera tracking
 
 While stereo had dropped to one camera, the instrument could flick back and forth each frame between its last stereo position and where the camera saw it. Once it has clearly moved, it now follows the camera until stereo returns.

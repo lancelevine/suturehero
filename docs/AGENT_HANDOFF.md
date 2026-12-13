@@ -85,6 +85,13 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-13 — Claude — Opt-in local contrast before marker decoding (0.468)
+
+- New `src/input/localContrast.ts` (+ test): `normaliseLocalContrast` rescales each grey pixel by the mean and standard deviation of its 17×17 neighbourhood (radius 8, gain 48, min std 4; integral images). Classic-worker copy in `src/input/arucoWorker.ts`, applied after `cv.grayscale` when `?markerContrast=local` (passed via `WorkerDetector` init like `cornerRefine`). Default off.
+- Offline bench (plain js-aruco2 on the 118 face-7 views of the 5:56 PM recording, 960×600): raw 0 markers found; radius 8 → face 7 found 44/118, median corner error 3.3 px (p75 4.3) vs the app's 8.8 px; radius 12: 26/118, 3.0 px; radius 20: 14/118, 2.4 px; CLAHE: 3/118. Not the full worker pipeline (ROI search, flow, retries).
+- Checks: localContrast unit tests, tsc, check-tracking-motion, check-camera-controls, and check-tracking-motion with `?markerContrast=local` (passed, 60/60 tracked).
+- Next: Lance compares with/without on the real cameras (or a recording made with it on); make default if better.
+
 ### 2026-12-13 — Claude — Angled face (ID 7) detection: cause is low contrast
 
 - Drawn on the 5:56 PM frames (side-face stereo pose → predicted face 7 corners vs detected): the detected quad extends 10–18 px past the black square on the edge next to the shadowed crease. Frames are very dark (mean grey 36/255, whites ≈ 89; cam1 auto exposure 2.5 ms, cam2 0.16 ms at 120 fps) and the angled pad gets least light.
