@@ -10,6 +10,8 @@ first (`BUILD 0.2xx`).
 
 ## 0. Newest — try these first (added 2026-12-12, builds 0.393–0.455)
 
+- [ ] (0.462) Stereo: cover one camera briefly while moving an instrument. It should keep following your hand without falling behind or jumping. Compare with `?stereoFallback=classic` if unsure.
+
 - [ ] (0.461) Stereo calibration and other boxed sections: text no longer touches the box edge. Live view → Hide UI leaves only video + marker overlay; Show UI brings everything back, and the choice survives a reload.
 
 - [ ] (0.460) Record a short stereo session with markers going in and out of view and send it: the recording now shows each decode's search region, age and ids found.

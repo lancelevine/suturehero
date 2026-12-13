@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.462 — No lag when stereo briefly drops to one camera
+
+When stereo drops to one camera, the movement that camera saw since the last stereo frame is no longer thrown away. Before, the instrument stayed behind its real position until stereo came back. It still starts from the pose on screen (no jump), then catches up within about 0.1 s. Switching between the two single cameras is unchanged. `?stereoFallback=classic` restores the old behaviour.
+
 ## Build 0.461 — Tidier calibration text, Hide UI in live view
 
 Boxed sections inside the tracking/calibration panels (stereo calibration capture, working depth and others) get inner padding, so their text no longer runs into the border. The live view has a **Show UI / Hide UI** dropdown: Hide UI folds away the buttons, camera pickers, status lines and camera labels, leaving only the video with its marker overlay. The choice is remembered.

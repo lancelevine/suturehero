@@ -1,10 +1,10 @@
 import {expect,it} from 'vitest';
 import {Quaternion,Vector3} from 'three';
-import {StereoFallback,type MonoView} from './StereoFallback';
+import {HANDOFF_CATCH_UP_S,StereoFallback,stereoHandoffKeepsMotion,type MonoView} from './StereoFallback';
 const pose=(z:number,at:number,x=0)=>({position:new Vector3(x,0,z),quaternion:new Quaternion(),at});
 const view=(camera:0|1,z:number,at:number,x=0):MonoView=>({...pose(z,at,x),camera,axis:new Vector3(0,0,1)});
 it('continues lateral movement while holding depth, then introduces approximate depth',()=>{
- const f=new StereoFallback();f.update(pose(800,0),[view(0,700,0)],0);
+ const f=new StereoFallback(false);f.update(pose(800,0),[view(0,700,0)],0);
  const a=f.update(undefined,[view(0,750,120,30)],120)!;
  expect(a.position.toArray()).toEqual([0,0,800]);expect(a.source).toBe('camera1');
  let b=a;for(let t=220;t<1600;t+=100)b=f.update(undefined,[view(0,750,t,50)],t)!;
@@ -28,7 +28,7 @@ it('blends stereo recovery and never publishes when both cameras are lost',()=>{
  expect(f.update(undefined,[],2000)).toBeNull();
 });
 it('holds depth along the remaining camera axis and maintains rotation continuity',()=>{
- const f=new StereoFallback(),v=view(1,1000,0);v.axis.set(1,0,0);v.quaternion.setFromAxisAngle(new Vector3(0,1,0),1);
+ const f=new StereoFallback(false),v=view(1,1000,0);v.axis.set(1,0,0);v.quaternion.setFromAxisAngle(new Vector3(0,1,0),1);
  f.update(pose(800,0),[v],0);
  const changed={...v,position:new Vector3(30,20,1000),at:120,quaternion:v.quaternion.clone().multiply(new Quaternion().setFromAxisAngle(new Vector3(0,0,1),.2))};
  const a=f.update(undefined,[changed],120)!;expect(a.position.toArray()).toEqual([0,0,800]);expect(a.quaternion.angleTo(new Quaternion())).toBe(0);
@@ -67,10 +67,35 @@ it('holds the stereo pose between stereo samples',()=>{
 });
 
 it('enters monocular fallback without applying accumulated motion as a one-frame jump',()=>{
- const f=new StereoFallback();f.update(pose(800,0),[view(0,700,0)],0);
+ const f=new StereoFallback(false);f.update(pose(800,0),[view(0,700,0)],0);
  const handoff=f.update(undefined,[view(0,760,120,90)],120)!;
  expect(handoff.source).toBe('camera1');
  expect(handoff.position.toArray()).toEqual([0,0,800]);
  const moving=f.update(undefined,[view(0,760,160,110)],160)!;
  expect(moving.position.x).toBe(20);
+});
+
+// Build 0.462 (Lance, 2026-12-13): brief drops from stereo to one camera must not leave the
+// instrument behind. The tests above (classic handoff, `?stereoFallback=classic`) keep the old rule.
+it('starts a stereo-to-camera handoff at the pose on screen, then catches up with the real motion',()=>{
+ const f=new StereoFallback(true);f.update(pose(800,0),[view(0,700,0)],0);
+ const handoff=f.update(undefined,[view(0,760,120,90)],120)!;
+ expect(handoff.position.toArray()).toEqual([0,0,800]);
+ const early=f.update(undefined,[view(0,760,140,90)],140)!;
+ expect(early.position.x).toBeGreaterThan(0);
+ expect(early.position.x).toBeLessThan(90);
+ let late=early;
+ for(let t=160;t<=140+HANDOFF_CATCH_UP_S*1000*6;t+=20)late=f.update(undefined,[view(0,760,t,90)],t)!;
+ expect(late.position.x).toBeGreaterThan(89.5);
+});
+it('still hands off between cameras without transferring their pose bias',()=>{
+ const f=new StereoFallback(true);f.update(pose(800,0),[view(0,700,0),view(1,1100,0)],0);
+ const a=f.update(undefined,[view(1,1100,120,0)],120)!;
+ const b=f.update(undefined,[view(0,720,240,70)],240)!;
+ expect(b.position.distanceTo(a.position)).toBeLessThan(1e-8);
+ for(let t=260;t<1000;t+=20)expect(f.update(undefined,[view(0,720,t,70)],t)!.position.distanceTo(a.position)).toBeLessThan(1e-8);
+});
+it('reads the classic switch from the URL',()=>{
+ expect(stereoHandoffKeepsMotion('')).toBe(true);
+ expect(stereoHandoffKeepsMotion('?stereoFallback=classic')).toBe(false);
 });

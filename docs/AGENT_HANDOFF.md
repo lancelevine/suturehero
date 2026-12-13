@@ -85,6 +85,13 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-13 — Claude — Stereo-to-one-camera handoff keeps motion (0.462)
+
+- Lance: brief switches to a single camera lagged. Cause found in `src/input/StereoFallback.ts`: on a stereo→camera handoff the lateral motion since the last stereo sample was discarded (`handoffLateral`), so the instrument stayed behind until stereo returned. Now that offset decays with `HANDOFF_CATCH_UP_S`=0.06 s (no first-frame jump, caught up in ~0.1–0.2 s). Camera↔camera handoffs unchanged (bias between cameras). Switch: `?stereoFallback=classic`.
+- Old tests kept on the classic mode; new tests for the default. Checked: StereoFallback/RenderedPoseState/instrumentPoses tests, tsc, check-stereo-motion, check-stereo-shortcut.
+- Not changed (possible follow-ups if the next recording still lags): the 6 mm / 40 mm still-hold deadband, the 350 ms depth hold, and the 4 px single-view fit limit that leaves 'waiting' when markers are blurred.
+- Note: recordings store the single-camera `liveTargets` poses, not the on-screen stereo pose, so fallback lag cannot be measured from them yet.
+
 ### 2026-12-13 — Claude — Python corner shape fix
 
 - `scripts/validate_stereo_calibration.py` `corners()` reshapes detected corners to (N,1,2); newer OpenCV returns (N,2) from findChessboardCornersSB, which failed `test_detect_actual_checkerboard_image`. `scripts/test_stereo_calibration.py`: 3/3 pass. Offline-solver only; no app change, no build bump.

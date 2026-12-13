@@ -17,14 +17,27 @@ function monoRotation(view:MonoView,anchor:{view:MonoView;pose:FallbackPose}):Qu
  if(turn<MONO_ROTATION_DEADBAND_RADIANS||turn>MONO_MAX_TURN_RADIANS)return anchor.pose.quaternion.clone();
  return view.quaternion.clone().multiply(anchor.view.quaternion.clone().invert()).multiply(anchor.pose.quaternion).normalize();
 }
+/**
+ * Whether motion seen by a camera since the last stereo sample is kept when stereo drops to that
+ * camera (Lance, 2026-12-13: brief drops to one camera lagged). Discarding it left the instrument
+ * behind its real position until stereo returned; it now catches up over ~0.1 s instead of jumping.
+ * `?stereoFallback=classic` restores the old handoff.
+ */
+export function stereoHandoffKeepsMotion(search:string):boolean{
+ return new URLSearchParams(search).get('stereoFallback')!=='classic';
+}
+/** Time constant (s) for catching up motion seen during a stereo-to-single-camera handoff. */
+export const HANDOFF_CATCH_UP_S=.06;
+const DEFAULT_KEEP_HANDOFF_MOTION=stereoHandoffKeepsMotion(typeof location==='undefined'?'':location.search);
 /** All poses share camera 1's metric frame; source changes never reset calibration. */
 export class StereoFallback {
+ constructor(private readonly keepStereoHandoffMotion=DEFAULT_KEEP_HANDOFF_MOTION){}
  private output:FallbackPose|undefined;
  private anchors=new Map<number,{view:MonoView;pose:FallbackPose}>();
  private source:number|'stereo'='stereo';
  private switchedAt=0;private lastAt=0;private lastStereo=-Infinity;
  private lastStereoSample=-Infinity;
- private handoffLateral=new Vector3();
+ private handoffLateral=new Vector3();private catchUp=false;
  private depth=0;private recovery:Vector3|undefined;private recoveryRotation:Quaternion|undefined;
  update(stereo:FallbackPose|undefined,views:MonoView[],now:number){
   const fresh=views.filter(v=>now-v.at<180);
@@ -55,6 +68,9 @@ export class StereoFallback {
    // stereo-time anchor for rotation and approximate depth: replacing it
    // made the first fallback sample become a permanent depth/rotation bias.
    const anchor=this.anchors.get(view.camera);
+   // From stereo to the same camera the anchor was set at the last stereo sample, so this offset is
+   // real motion: it starts the handoff at the pose on screen, then eases away (catchUp below).
+   this.catchUp=this.source==='stereo'&&this.keepStereoHandoffMotion;
    this.handoffLateral=anchor?view.position.clone().sub(anchor.view.position):new Vector3();
    this.handoffLateral.addScaledVector(view.axis,-this.handoffLateral.dot(view.axis));
    if(anchor){
@@ -67,6 +83,7 @@ export class StereoFallback {
    if(!anchor)this.anchors.set(view.camera,{view:this.cloneView(view),pose:this.clone(this.output)});
    this.source=view.camera;this.switchedAt=now;this.depth=0;this.recovery=undefined;this.recoveryRotation=undefined;justSwitched=true;
   }
+  if(this.catchUp&&!justSwitched)this.handoffLateral.multiplyScalar(Math.exp(-dt/HANDOFF_CATCH_UP_S));
   const anchor=this.anchors.get(view.camera)!;
   const delta=view.position.clone().sub(anchor.view.position).sub(this.handoffLateral),along=view.position.clone().sub(anchor.view.position).dot(view.axis);
   // Within single-marker noise of the last stereo pose: hold it exactly
