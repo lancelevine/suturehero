@@ -85,6 +85,12 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-13 — Claude — Stereo freshness window 180 → 100 ms (0.466)
+
+- `StereoFallback`: a stereo pose older than `STEREO_MAX_AGE_MS` (100 ms) now hands over to single-camera tracking; classic mode keeps 180 ms. Measured in Lance's 5:56 PM recording: rendered stereo pose age median 29 ms, 90 % ≤ 33 ms, 95 % ≤ 66 ms; the freeze before each fallback was 100–140 ms.
+- Test "takes each new stereo sample once…" used a 120 ms-old stereo sample; its delays are now 80/95 ms (same behaviour checked, within the new window). New test compares 100 ms vs classic 180 ms.
+- Checks: StereoFallback, instrumentPoses, stereo*, RenderedPose unit tests (98), tsc, check-stereo-motion, check-stereo-shortcut.
+
 ### 2026-12-13 — Claude — Leave one bad marker out of the stereo fit (0.465)
 
 - Lance: "appears to lose [tracking] for no reason". In the 5:56 PM recording, 17 % of frames were single-camera fallback while both cameras still saw markers: stereo was rejected for fit error 9–55 px, with one marker (usually ID 7 in one camera) 28–55 px off and the joint optimum dragged so far that every face exceeded the per-face outlier filter, so nothing was dropped.

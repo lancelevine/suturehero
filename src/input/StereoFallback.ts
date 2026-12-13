@@ -26,6 +26,11 @@ function monoRotation(view:MonoView,anchor:{view:MonoView;pose:FallbackPose}):Qu
 export function stereoHandoffKeepsMotion(search:string):boolean{
  return new URLSearchParams(search).get('stereoFallback')!=='classic';
 }
+/** A stereo pose older than this hands over to single-camera tracking. Normal stereo poses are
+ * 29 ms old (median; 90 % ≤ 33 ms, 12/13 recording); 180 ms froze the instrument ~0.1 s before each
+ * fallback. Classic mode keeps 180 ms. */
+export const STEREO_MAX_AGE_MS=100;
+const CLASSIC_STEREO_MAX_AGE_MS=180;
 /** Time constant (s) for catching up motion seen during a stereo-to-single-camera handoff. */
 export const HANDOFF_CATCH_UP_S=.06;
 const DEFAULT_KEEP_HANDOFF_MOTION=stereoHandoffKeepsMotion(typeof location==='undefined'?'':location.search);
@@ -42,7 +47,8 @@ export class StereoFallback {
  update(stereo:FallbackPose|undefined,views:MonoView[],now:number){
   const fresh=views.filter(v=>now-v.at<180);
   const dt=Math.max(0,Math.min(.1,(now-this.lastAt)/1000));this.lastAt=now;
-  if(stereo&&now-stereo.at<180){
+  const stereoMaxAgeMs=this.keepStereoHandoffMotion?STEREO_MAX_AGE_MS:CLASSIC_STEREO_MAX_AGE_MS;
+  if(stereo&&now-stereo.at<stereoMaxAgeMs){
    // Between stereo samples hold the last stereo pose. Adding single-camera
    // changes (12 mm markers: noisy, sometimes flipped) made a still
    // instrument jump on nearly every frame (11/8 recordings, 0.101).

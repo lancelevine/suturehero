@@ -1,6 +1,6 @@
 import {expect,it} from 'vitest';
 import {Quaternion,Vector3} from 'three';
-import {HANDOFF_CATCH_UP_S,StereoFallback,stereoHandoffKeepsMotion,type MonoView} from './StereoFallback';
+import {HANDOFF_CATCH_UP_S,STEREO_MAX_AGE_MS,StereoFallback,stereoHandoffKeepsMotion,type MonoView} from './StereoFallback';
 const pose=(z:number,at:number,x=0)=>({position:new Vector3(x,0,z),quaternion:new Quaternion(),at});
 const view=(camera:0|1,z:number,at:number,x=0):MonoView=>({...pose(z,at,x),camera,axis:new Vector3(0,0,1)});
 it('continues lateral movement while holding depth, then introduces approximate depth',()=>{
@@ -40,9 +40,10 @@ it('takes each new stereo sample once and holds it until the next',()=>{
  const f=new StereoFallback(),stereo=pose(800,0);
  f.update(stereo,[view(0,700,0)],0);
  expect(f.update(stereo,[view(0,700,60,30)],60)!.position.x).toBe(0);
- const delayed=f.update(pose(820,80,40),[view(0,720,200,40)],200)!;
+ // Delayed but within STEREO_MAX_AGE_MS (80 and 95 ms old).
+ const delayed=f.update(pose(820,80,40),[view(0,720,160,40)],160)!;
  expect(delayed.source).toBe('stereo');expect(delayed.position.x).toBe(40);
- expect(f.update(pose(820,80,40),[view(0,720,220,60)],220)!.position.x).toBe(40);
+ expect(f.update(pose(820,80,40),[view(0,720,175,60)],175)!.position.x).toBe(40);
 });
 
 it('holds rotation through single-marker noise and flips, but follows a clear turn',()=>{
@@ -106,4 +107,11 @@ it('keeps the pose on screen when the other camera takes over after moving away 
  expect(a.position.x).toBeGreaterThan(55);
  const b=f.update(undefined,[view(1,1100,640,5)],640)!;
  expect(b.source).toBe('camera2');expect(b.position.distanceTo(a.position)).toBeLessThan(1e-6);
+});
+it('hands over to a single camera once the stereo pose is 100 ms old (classic: 180 ms)',()=>{
+ const current=new StereoFallback(true),classic=new StereoFallback(false),stereo=pose(800,0);
+ for(const f of [current,classic])f.update(stereo,[view(0,700,0)],0);
+ const at=STEREO_MAX_AGE_MS+10;
+ expect(current.update(stereo,[view(0,700,at,40)],at)!.source).toBe('camera1');
+ expect(classic.update(stereo,[view(0,700,at,40)],at)!.source).toBe('stereo');
 });

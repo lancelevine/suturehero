@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.466 — Shorter freeze when stereo drops
+
+When stereo stopped updating, the instrument stayed frozen at the last stereo position for up to 0.18 s before single-camera tracking took over. That limit is now 0.1 s (normal stereo poses are about 0.03 s old). `?stereoFallback=classic` keeps the old behaviour.
+
 ## Build 0.465 — Stereo no longer drops out because of one bad marker
 
 When one camera's view of one marker was off (badly tracked corners), stereo gave up and fell back to a single camera even though both cameras could see the instrument. Stereo now tries again without the one marker that disagrees, and keeps going if the rest fit within the normal limits.
