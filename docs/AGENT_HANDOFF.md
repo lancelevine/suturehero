@@ -85,6 +85,11 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-13 — Claude — Rendered pose in recordings (0.463)
+
+- New `src/input/renderedPoseLog.ts` (+ test): `instrumentPoses.ts` records each drawn mesh pose with its source; `trackingLab/bridge.ts` adds `rendered` to recording diagnostics (`model.ts`). Positions are scene units (what is drawn), not mm.
+- Checked: unit tests, tsc, check-tracking-lab, check-stereo-motion.
+
 ### 2026-12-13 — Claude — Stereo-to-one-camera handoff keeps motion (0.462)
 
 - Lance: brief switches to a single camera lagged. Cause found in `src/input/StereoFallback.ts`: on a stereo→camera handoff the lateral motion since the last stereo sample was discarded (`handoffLateral`), so the instrument stayed behind until stereo returned. Now that offset decays with `HANDOFF_CATCH_UP_S`=0.06 s (no first-frame jump, caught up in ~0.1–0.2 s). Camera↔camera handoffs unchanged (bias between cameras). Switch: `?stereoFallback=classic`.

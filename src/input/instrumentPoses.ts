@@ -1,6 +1,7 @@
 // Places each tracked instrument for one rendered frame: stereo fusion or the single-camera
 // target, rest filter, instrument calibration, stereo tip frame, and the pose message to the
 // embedding practice page. Moved out of the tracking loop in src/tracking.ts (2026-12-12) unchanged.
+import {recordRenderedPose} from './renderedPoseLog';
 import type * as THREE from 'three';
 import {motionRecorder} from '../gameplay/motionMetrics';
 import {trackingPerformance as perf} from '../diagnostics/TrackingPerformance';
@@ -68,6 +69,7 @@ export function createInstrumentPoses(deps:InstrumentPoseDeps){
     motionRecorder.add(name,shared.tipMm,now);
    }else latestStereoTips.delete(name);
    mesh.position.copy(calibrated.position);mesh.quaternion.copy(calibrated.quaternion);
+   recordRenderedPose({instrument:name,position:mesh.position.toArray(),quaternion:mesh.quaternion.toArray(),source:fallback?.source??'mono',at:now});
    // The standalone lab remains the camera/diagnostic owner. When embedded,
    // publish the exact rendered pose to the simulator on the same origin.
    if(embeddedTracking&&(deps.sameWindowEmbed()||now-lastPoseMessage>=POSE_MESSAGE_INTERVAL_MS)){

@@ -4,6 +4,7 @@ import { snapshotTrackingStorage } from './configuration';
 import type { Diagnostics } from './model';
 import { lastDecodeRegionKind } from '../diagnostics/DecodeSearchMetrics';
 import { newestDecode } from './newestDecode';
+import { renderedPoseSnapshot } from '../input/renderedPoseLog';
 
 /** Markers and poses older than this (ms) are left out of a Lab snapshot. */
 const SNAPSHOT_MAX_AGE_MS = 220;
@@ -121,6 +122,7 @@ export function createTrackingLabBridge(deps: TrackingLabBridgeDeps) {
             quaternion: target.quaternion.toArray(),
             at: target.lastSeen,
           })),
+        rendered: renderedPoseSnapshot(now, SNAPSHOT_MAX_AGE_MS),
         stereo: deps.stereoActive(),
       };
     },

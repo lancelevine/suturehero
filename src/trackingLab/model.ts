@@ -8,6 +8,8 @@ export type Diagnostics = {
     ballProcessed?: boolean;
     /** Newest decode for this camera: region searched, its age (ms) and the marker ids found (build 0.460).
      *  `region` is the newest decode *requested*; while one is in flight it can be newer than the result `ids` come from. */
+    /** Pose each instrument was drawn at and its stereo source (build 0.463). */
+    rendered?: { instrument: string; position: number[]; quaternion: number[]; source: string; at: number }[];
     decode?: { region?: string; ageMs: number | null; ids: number[] };
     ballSupported?:boolean;
     jawEngine?:string;

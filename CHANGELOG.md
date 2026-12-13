@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.463 — Recordings show the on-screen pose
+
+Tracking recordings now also store, each frame, where each instrument was drawn and where that pose came from (stereo, camera 1 or camera 2 alone, lost, or single-camera mode). This lets a recording show how the instrument behaved while stereo dropped to one camera. Diagnostic only.
+
 ## Build 0.462 — No lag when stereo briefly drops to one camera
 
 When stereo drops to one camera, the movement that camera saw since the last stereo frame is no longer thrown away. Before, the instrument stayed behind its real position until stereo came back. It still starts from the pose on screen (no jump), then catches up within about 0.1 s. Switching between the two single cameras is unchanged. `?stereoFallback=classic` restores the old behaviour.
