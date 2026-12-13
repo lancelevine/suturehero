@@ -85,6 +85,10 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-13 — Claude — Angled face (ID 7) error is detection, not geometry
+
+- Lance: marker 7 is on an angled face. In the 5:56 PM recording (its own stored stereo calibration), with the pose fitted from side faces 0–5 only, face 7 reprojects 8–12 px off (median 10.5 px over 118 views) vs ~2 px for side faces. Best-fit 6-DOF correction of face 7's placement is small (≈2° rotation, <1 mm shift) and only lowers the median to 9.0 px, so the modelled geometry (`faceGeometry`, from the STL) is right; the error is corner localisation on the obliquely viewed angled pad. No geometry change. 0.465's leave-one-out already drops it when badly off. Possible follow-up: down-weight angled faces in the joint fit.
+
 ### 2026-12-13 — Claude — Stereo freshness window 180 → 100 ms (0.466)
 
 - `StereoFallback`: a stereo pose older than `STEREO_MAX_AGE_MS` (100 ms) now hands over to single-camera tracking; classic mode keeps 180 ms. Measured in Lance's 5:56 PM recording: rendered stereo pose age median 29 ms, 90 % ≤ 33 ms, 95 % ≤ 66 ms; the freeze before each fallback was 100–140 ms.
