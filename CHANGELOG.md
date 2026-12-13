@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.471 — Tracking settings keep the realistic hand
+
+Adding a camera-tracking setting to the address (such as `?markerContrast=local`) no longer switches the scene away from the realistic hand model.
+
 ## Build 0.470 — Steadier tracking when stereo drops to one camera
 
 With only one camera, the instrument position now comes from all the markers that camera sees together, instead of the single best marker. It stays tracked far more often (fewer "waiting for valid markers" gaps) and jumps less. `?monoFit=single` restores the old behaviour.

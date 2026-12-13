@@ -85,6 +85,11 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-13 — Claude — Tracking-only URL settings keep the default hand scene (0.471)
+
+- Lance saw the primitive ("sausage") hand. `defaultScene.ts` applied the realistic-hand defaults only to an empty address, so the tracking switches suggested today (`markerContrast`, `monoFit`, `stereoFallback`, also `cornerRefine`, `stereoDelay`) dropped them. Now those keys are merged with the defaults (`TRACKING_ONLY_PARAMS`); any other key still means explicit scene settings. If he still sees the primitive hand with defaults, the mesh fetch may have failed (falls back via `onMissing`), e.g. during a deploy.
+- Checks: defaultScene tests, tsc; browser: hand mesh loaded with `markerContrast=local` (screenshot checked).
+
 ### 2026-12-13 — Claude — Self-review of 0.464–0.470
 
 - Reviewed StereoFallback (anchor rebase, 100 ms window, still-hold latch), leave-one-out stereo fit, localContrast worker copy, sceneReadiness, joint mono fit. Fixed: joint mono fit checked camera 2's plausible distance in camera 1's frame (`stereoMonoViews.ts`; limits 30–3000 mm, so low impact). Noted, not changed: leave-one-out refits up to one fit per marker on frames where the joint fit fails (CPU, only on failures); the still-hold latch is kept across camera↔camera switches by design.

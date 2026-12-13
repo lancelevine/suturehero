@@ -9,9 +9,20 @@
  */
 export const DEFAULT_SCENE_PARAMS = { caseBuilder: '1', bodyModel: 'mesh', site: 'hand', skinShape: 'field', woundShape: 'random' } as const;
 
+/**
+ * Camera-tracking settings that do not change the scene: adding one (e.g. `?markerContrast=local`) must
+ * still open the realistic hand rather than dropping to the old scene (Lance, 2026-12-13).
+ */
+export const TRACKING_ONLY_PARAMS = ['markerContrast', 'monoFit', 'stereoFallback', 'cornerRefine', 'stereoDelay'] as const;
+
 export function defaultSceneSearch(search: string, automated: boolean) {
-  if (automated || search.replace(/^\?/, '') !== '') return null;
-  return `?${new URLSearchParams(DEFAULT_SCENE_PARAMS).toString()}`;
+  if (automated) return null;
+  const params = new URLSearchParams(search);
+  const sceneKeys = [...params.keys()].filter(key => !(TRACKING_ONLY_PARAMS as readonly string[]).includes(key));
+  if (sceneKeys.length) return null;
+  const merged = new URLSearchParams(DEFAULT_SCENE_PARAMS);
+  params.forEach((value, key) => merged.set(key, value));
+  return `?${merged.toString()}`;
 }
 
 const nextSearch = typeof location === 'undefined' ? null : defaultSceneSearch(location.search, Boolean(navigator.webdriver));
