@@ -5,6 +5,8 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+- **0.477 (Claude, 2026-12-14):** Stereo depth froze in the 3D view. Lance's 9:10 PM recording: with a stereo tip calibration but no stereo workspace, the forceps tip was sent as an absolute shared-frame pose at z ≈ −10.5…−14 units (camera-centred), and `CameraPoseStore` clamps z to −3…4, so depth sat pinned. Now the shared frame is used only with a workspace; otherwise the pose goes as relative motion. File: `src/input/instrumentPoses.ts`. Also noticed: the saved forceps stereo tip (2026-11-14, before the OV9281 calibration) is +103 mm along the ring, opposite the driver's −46 mm; likely stale, Lance should redo it.
+
 - **0.476 (Claude, 2026-12-14):** Stereo instrument rotations are now converted into the scene frame like positions (were left in the camera frame, so turns came out mirrored; Lance: forceps "all rotations need to be inverted"). New `src/input/stereoRotationFrame.ts` (+test), used in `src/input/instrumentPoses.ts`; `?stereoRotationFrame=camera` restores the old behaviour. Re-set neutral and clear any invert boxes ticked to compensate. Not yet explained: Lance reports forward/back depth not moving the forceps in stereo; needs a recording. Checked: unit tests, tsc, check-stereo-motion/-rig-faces/-shortcut, check-tracking-motion, check-calibration-preview.
 
 - **0.475 (Claude, 2026-12-14):** Hide UI keeps the tracking status badge (Stereo triangulation ACTIVE / fallback / off) visible. File: `src/ui/sceneUiToggle.css`.

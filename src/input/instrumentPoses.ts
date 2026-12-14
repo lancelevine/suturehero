@@ -66,7 +66,9 @@ export function createInstrumentPoses(deps:InstrumentPoseDeps){
    if(fallback?.source==='stereo')stereoTipCalibration.feed(name,{position:fallback.position,quaternion:fallback.quaternion},now);
    // Shared practice frame at the calibrated tip (src/input/stereoTipPose.ts).
    const shared=stereoPose?stereoTipPose(name,stereoPose,trackerType,stereoTipCalibration,stereoSetup.workspace,tableHeight.points(),calibrated.quaternion):null;
-   const sharedFrame=!!shared;
+   // Without a stereo workspace the tip is in camera-centred units (often 300 mm+ from the pad), which the
+   // practice page clamps to its pad bounds, freezing depth; send it as relative motion instead (0.477).
+   const sharedFrame=!!shared&&!!stereoSetup.workspace;
    if(shared){
     calibrated.position.copy(shared.position);calibrated.quaternion.copy(shared.quaternion);
     latestStereoTips.set(name,{mm:shared.tipMm.clone(),at:now});
