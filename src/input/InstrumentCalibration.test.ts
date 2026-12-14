@@ -1,7 +1,7 @@
 import {expect,it} from 'vitest';
 import * as THREE from 'three';
 import {trackedInstrumentRotation} from './trackingFrame';
-import {InstrumentCalibration,trackerTipDistanceMm} from './InstrumentCalibration';
+import {InstrumentCalibration,neutralSlot,trackerTipDistanceMm} from './InstrumentCalibration';
 const q=(angle=0)=>new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),angle),v=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
 it('maps movement per instrument without applying another instrument’s settings',()=>{
  const c=new InstrumentCalibration();c.update('forceps',{depthLock:false,movementGain:2,translationAxes:[1,0,2],translationInvert:[true,false,false]});
@@ -129,4 +129,9 @@ it('remembers the neutral pose across a reload, separately for metric and relati
 it('ignores a corrupt saved neutral',()=>{
  const storage={getItem:()=>'{"forceps":{"relative":{"position":[1,"x",3],"quaternion":[0,0,0,1]}}}',setItem:()=>{}};
  expect(new InstrumentCalibration(storage).savedNeutral('forceps',false)).toBeNull();
+});
+
+it('keeps stereo neutrals in a slot separate from pre-0.480 camera-frame ones',()=>{
+ expect(neutralSlot(true)).toBe('metricScene');
+ expect(neutralSlot(false)).toBe('relative');
 });

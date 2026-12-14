@@ -22,7 +22,9 @@ const KEY='suturehero.instrument-calibration.v1';
 /** Saved neutral poses (raw tracker position + rotation), per instrument and per depth kind, so a reload keeps them. */
 export const NEUTRAL_KEY='suturehero.instrument-neutral.v1';
 type SavedNeutral={position:[number,number,number];quaternion:[number,number,number,number]};
-const neutralSlot=(metricDepth:boolean)=>metricDepth?'metric':'relative';
+// Stereo neutrals saved before build 0.480 hold camera-frame orientations (see src/input/stereoRotationFrame.ts);
+// a new slot ignores them so a stale neutral cannot tilt the instrument after the frame fix.
+export const neutralSlot=(metricDepth:boolean)=>metricDepth?'metricScene':'relative';
 function parseNeutral(value:unknown):SavedNeutral|null{
  const v=value as Partial<SavedNeutral>|null;
  if(!v||!Array.isArray(v.position)||v.position.length!==3||!Array.isArray(v.quaternion)||v.quaternion.length!==4)return null;

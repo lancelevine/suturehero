@@ -9,6 +9,7 @@ Last updated: 2026-12-12 (section 0 is newest; older sections from builds 0.205�
 first (`BUILD 0.2xx`).
 
 ## 0. Newest — try these first (added 2026-12-12, builds 0.393–0.455)
+- [ ] 0.480: after re-setting neutral in stereo, the forceps starts level; with a workspace set, moving well outside the pad is not pinned at the edge.
 - [ ] 0.479: stereo, no workspace: ticking a rotation invert box changes the 3D-view forceps the same way as the panel preview.
 - [ ] 0.478: with only the forceps in view, stereo workspace steps 1–5 complete.
 - [ ] 0.477: in stereo without a workspace set, moving the forceps toward/away from the cameras moves it in depth in the 3D view.

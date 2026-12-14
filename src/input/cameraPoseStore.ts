@@ -6,6 +6,13 @@ import { trackedInstrumentRotation } from './trackingFrame';
 /** Workspace box a camera-driven instrument is kept inside (scene units). */
 export const CAMERA_POSE_MIN = new THREE.Vector3(-4, 0.15, -3);
 export const CAMERA_POSE_MAX = new THREE.Vector3(4, 4, 4);
+/**
+ * Wider bounds for shared-frame stereo poses (real tip at true scale, about 27 mm per unit): the
+ * default ±4 units is only about ±100 mm, so normal hand travel around the pad pinned the instrument
+ * at the edge (0.480). ±10 units is about ±270 mm.
+ */
+export const SHARED_POSE_MIN = new THREE.Vector3(-10, CAMERA_POSE_MIN.y, -10);
+export const SHARED_POSE_MAX = new THREE.Vector3(10, 8, 10);
 /** A pose older than this (ms) no longer drives its instrument. */
 export const POSE_MAX_AGE_MS = 350;
 /** Below these errors the instrument is left alone (sub-pixel bridge jitter). */
@@ -70,7 +77,8 @@ export class CameraPoseStore {
     // retaining the instrument's current depth and subsequent relative motion.
     // A shared-frame pose is the real tip in the common stereo workspace: no per-instrument offset.
     const desiredPosition = pose.shared ? pose.position.clone() : this.bridge(name).target(pose.position, object.position);
-    desiredPosition.clamp(CAMERA_POSE_MIN, CAMERA_POSE_MAX);
+    if (pose.shared) desiredPosition.clamp(SHARED_POSE_MIN, SHARED_POSE_MAX);
+    else desiredPosition.clamp(CAMERA_POSE_MIN, CAMERA_POSE_MAX);
     if (offset) desiredPosition.sub(offset);
     // Use the same neutral handle-up mounting orientation as the lab previews.
     const desiredRotation = trackedInstrumentRotation(pose.quaternion);

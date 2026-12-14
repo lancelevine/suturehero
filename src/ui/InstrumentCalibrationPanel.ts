@@ -1,3 +1,5 @@
+import {tipDateLabel} from './tipDateLabel';
+import {invertMessage} from './invertMessage';
 import {latestStereoTips,stereoTipCalibration,TIP_READOUT_MAX_AGE_MS,tipsApartMm} from '../input/stereoTipCalibration';
 import {TABLE_POINTS,tableHeight} from '../input/tableHeight';
 import {ACCURACY_TOUCHES,tipAccuracyCheck,type AccuracyResult} from '../input/tipAccuracy';
@@ -36,7 +38,7 @@ export class InstrumentCalibrationPanel {
   const status=this.host.querySelector('[data-tip-status]'),apart=this.host.querySelector('[data-tips-apart]'),button=this.host.querySelector<HTMLButtonElement>('[data-tip-capture]');if(!status||!apart||!button)return;
   const capturing=stereoTipCalibration.capturing(this.selected),saved=stereoTipCalibration.saved(this.selected,currentTrackerType());
   const message=stereoTipCalibration.status();
-  const text=capturing?message:saved?`Calibrated: tip ${Math.hypot(...saved.tip).toFixed(0)} mm from the ring centre (±${saved.rmsMm.toFixed(1)} mm)${saved.bodyToModel?' · jaw orientation set':' · jaw orientation not set'}. ${/not calibrated|jaw orientation|Hold the jaws/i.test(message)?message:''}`:(message&&/not calibrated|cancelled/i.test(message)?message+' ':'')+'Not calibrated: with both cameras tracking, press Calibrate tip, rest the tip on one spot and rock the instrument for 8 s.';
+  const text=capturing?message:saved?`Calibrated: tip ${Math.hypot(...saved.tip).toFixed(0)} mm from the ring centre (±${saved.rmsMm.toFixed(1)} mm${tipDateLabel(saved.at)})${saved.bodyToModel?' · jaw orientation set':' · jaw orientation not set'}. ${/not calibrated|jaw orientation|Hold the jaws/i.test(message)?message:''}`:(message&&/not calibrated|cancelled/i.test(message)?message+' ':'')+'Not calibrated: with both cameras tracking, press Calibrate tip, rest the tip on one spot and rock the instrument for 8 s.';
   if(status.textContent!==text)status.textContent=text;
   setText(button,capturing?'Cancel':'Calibrate tip');
   const distance=tipsApartMm(performance.now());
@@ -141,7 +143,7 @@ export class InstrumentCalibrationPanel {
    instrumentCalibration.update(this.selected,{[key]:p[key]});
    const actual=instrumentCalibration.profile(this.selected),companion=key==='rotationInvert'?actual.rotationInvert.findIndex((v,i)=>i!==index&&v!==p.rotationInvert[i]):-1;
    if(key==='rotationInvert')this.host.querySelectorAll<HTMLInputElement>('[data-invert=rotation]').forEach(input=>input.checked=actual.rotationInvert[Number(input.dataset.index)]);
-   this.message(companion>=0?`Direction updated; ${['forward/back tilt','shaft roll','left/right tilt'][companion]} also adjusted to keep a consistent 3D frame. Save to keep it.`:'Direction updated · previewing live · Save to keep it');
+   this.message(invertMessage(key==='rotationInvert'?index:-1,companion,!!stereoTipCalibration.saved(this.selected,currentTrackerType())));
   }
   if(el.dataset.axis){const key=`${el.dataset.axis}Axes` as 'translationAxes'|'rotationAxes',i=Number(el.dataset.index),next=Number(el.value) as Axis,j=p[key].indexOf(next);[p[key][i],p[key][j]]=[p[key][j],p[key][i]];instrumentCalibration.update(this.selected,{[key]:p[key]});this.render();this.message('Axis mapping updated; shaft roll adjusted as needed to keep tilt consistent · unsaved');}
  }

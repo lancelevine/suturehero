@@ -5,6 +5,13 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+- **0.480 (Claude, 2026-12-14):** Follow-ups to the stereo forceps fixes, plus the self-review of 0.474–0.479.
+  - Review: stereo neutrals saved before 0.476 hold camera-frame orientations; they now live in a new slot (`neutralSlot` → `metricScene`, `src/input/InstrumentCalibration.ts`), so a stale one is ignored (re-set neutral once). No other findings: the scene-UI toggle, rotation-frame conversion, workspace instrument choice and shared-frame gating read correct.
+  - Invert boxes: plain message naming both reversed turns and why; notes that reversing all three is impossible (it mirrors) and that the boxes do not apply with a workspace + tip (`src/ui/invertMessage.ts` + test).
+  - Tip status shows its save date (`src/ui/tipDateLabel.ts` + test). Correction: the stereo tip is in the ring's own frame, so a camera recalibration does not make it stale; my earlier "forceps tip looks stale" was not justified.
+  - Shared-frame stereo poses clamp at ±10 units (about ±270 mm) instead of the single-camera ±4 (`SHARED_POSE_MIN/MAX`, `src/input/cameraPoseStore.ts` + test).
+  - Checked: unit suites (cameraPoseStore, InstrumentCalibration, src/ui), tsc, check-calibration-preview, check-stereo-motion, check-stereo-shortcut, check-tracking-storage, check-camera-controls.
+
 - **0.479 (Claude, 2026-12-14):** Without a stereo workspace, a calibrated stereo tip no longer overrides the instrument's position/orientation, so the calibration panel's axis/invert mapping applies in the 3D view as in its preview (Lance: inverting moved the panel forceps but not the 3D one). With a workspace the real-tip shared frame still applies and ignores the invert boxes. File: `src/input/instrumentPoses.ts`.
 
 - **0.478 (Claude, 2026-12-14):** Stereo workspace setup now also accepts the forceps when the needle driver is not in stereo (driver still preferred; 500 ms grace). Lance found setup only listened to the driver. Files: `src/input/instrumentPoses.ts` (+ new test), `src/ui/StereoWorkspacePanel.ts` wording.
