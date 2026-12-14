@@ -86,6 +86,22 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-14 — Claude: check-depth-stability investigated, not fixed (no code change)
+
+While waiting on Question 0, looked at the flaky `check-depth-stability` (2 of 3 runs failed on main, Node 24).
+Findings, which correct the 2026-11-30 "real mono-depth bias" note:
+- At rest, `SizeDepthEstimator` repeats the last recorded proxy, so one frame's size is held (546 mm in the failing run while
+  live frames read 535–551 mm). Holding the median at rest onset instead kept depth steady but then ignored the check's
+  sudden 0.72× move: the rest latch (`MarkerRestLatch`) releases for one frame only, and the old code follows such a move
+  just because it repeats that one live frame. Reverted.
+- With the rest hold switched off, the check still failed 2 of 4: during the ±1 % noise phase the 8-frame median sits on
+  the near side (535–539 mm) for ~600 ms, because the sandbox records more frames of one scale than the other at its low
+  frame rate. The filter then correctly follows a biased input. The check's 0.12 limit equals the raw ±1 % noise
+  amplitude at 540 mm, so any phase imbalance fails it.
+- Conclusion: the failures are mostly the synthetic camera's frame timing, plus the single-frame rest hold. Not a clear
+  real-world bias. Worth re-checking on a real recording of the forceps held still (single camera) before changing the
+  estimator. Check stays out of CI.
+
 ### 2026-12-14 — Claude — Thread loop topology: blocked by the thread model (no code change)
 
 - Step-back (start of the item): wrote a detector that finds the thread passing under its own span near the newest exit (strand self-crossing seen from above, needle side lower; unit-tested on synthetic strands). In the Sandbox with a real lock gesture (pull the thread out to +x, go over to −x, down, under the span, out) it never fired.

@@ -138,7 +138,7 @@ only if it passes reliably in a software-rendered browser.
   In this sandbox (software rendering) two 1280×800 synthetic cameras deliver
   frames 150–240 ms apart, so stereo pairing (limit 120 ms) drops out there;
   a sandbox limit, not a tracking bug.
-- Flaky: `check-depth-stability` (~40–60% pass in this sandbox, also on
+- Flaky: `check-depth-stability` (~40–60% pass in this sandbox, mostly synthetic frame timing per the 2026-12-14 log; also on
   build 0.132; the 6/6 after the sub-pixel corner fix did not hold up)
   (see handoff log).
 
