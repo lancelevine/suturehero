@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## Build 0.473 — Contrast boost for marker detection on by default
+
+The local contrast boost from 0.468 is now always on. In Lance's recordings it raised the share of frames tracked in stereo from 69 % to 98 %. `?markerContrast=off` turns it off.
+
 ## Build 0.472 — Recover from a half-updated page
 
 If the page is opened while a new version is being published and some of its files are missing (no styling, or part of the app fails to load), it now reloads itself once.

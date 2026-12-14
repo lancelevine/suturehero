@@ -1,5 +1,5 @@
 import {expect,it} from 'vitest';
-import {normaliseLocalContrast} from './localContrast';
+import {markerContrastMode,normaliseLocalContrast} from './localContrast';
 
 function image(width:number,height:number,value:(x:number,y:number)=>number){
  const grey=new Uint8Array(width*height);
@@ -29,4 +29,10 @@ it('keeps dark pixels darker than light ones',()=>{
  const grey=image(width,height,(x,y)=>(x>10&&x<20&&y>10&&y<20)?10:60);
  const out=normaliseLocalContrast(grey,width,height);
  expect(out[15*width+15]).toBeLessThan(out[15*width+5]);
+});
+
+it('is on by default and off with ?markerContrast=off',()=>{
+ expect(markerContrastMode('')).toBe('local');
+ expect(markerContrastMode('?markerContrast=local')).toBe('local');
+ expect(markerContrastMode('?markerContrast=off')).toBe('off');
 });

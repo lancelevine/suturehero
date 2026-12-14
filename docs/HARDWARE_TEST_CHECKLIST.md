@@ -10,6 +10,8 @@ first (`BUILD 0.2xx`).
 
 ## 0. Newest — try these first (added 2026-12-12, builds 0.393–0.455)
 
+- [ ] (0.473) Contrast boost is now on without the address setting. Tracking should match your 7:00 PM recording; `?markerContrast=off` to compare.
+
 - [ ] (0.470) Stereo: cover one camera while moving. The status should stay on "Stereo fallback" (not flip to "waiting for valid markers"), and the instrument should follow without jumping. `?monoFit=single` for the old behaviour.
 
 - [ ] (0.469) Launch the app with your hand case: nothing should flash; the scene appears once the hand is ready.

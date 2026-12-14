@@ -2,7 +2,7 @@
  * Local contrast normalisation for marker decoding (2026-12-13). On dark OV9281 frames (mean grey ≈ 36/255,
  * white pads ≈ 89) the angled ring faces get little light and the detected square bleeds 10–18 px into the
  * shadowed crease. Rescaling each pixel by the mean and spread of its neighbourhood evens out the lighting
- * before thresholding. Approximate; benchmarked offline on one recording only. Opt-in: `?markerContrast=local`.
+ * before thresholding. Approximate; benchmarked offline on one recording only. On by default since 0.473; `?markerContrast=off` turns it off.
  */
 /** Neighbourhood half-width (px) for the local mean and spread. */
 export const LOCAL_CONTRAST_RADIUS_PX = 8;
@@ -43,4 +43,9 @@ export function normaliseLocalContrast(grey: Uint8Array | Uint8ClampedArray, wid
     }
   }
   return out;
+}
+
+/** Contrast mode from the address: on ('local') unless `?markerContrast=off`. */
+export function markerContrastMode(search: string): 'local' | 'off' {
+  return new URLSearchParams(search).get('markerContrast') === 'off' ? 'off' : 'local';
 }

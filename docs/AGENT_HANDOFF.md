@@ -85,6 +85,13 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-14 — Claude — Local contrast on by default (0.473)
+
+- Lance's back-to-back recordings on 0.469 (6:58 PM off, 7:00 PM `markerContrast=local`): stereo frames 69 % → 98 %, stereo rejections 515 → 17, fallback runs 10 → ~0, markers per frame cam1 2.3 → 3.1 (cam2 3.3 → 3.0). Lance: "way better".
+- `localContrast.ts`: `markerContrastMode(search)` — on unless `?markerContrast=off`; `WorkerDetector` uses it. Test added.
+- Checks: localContrast tests, tsc, 11 tracking/stereo browser checks (all pass with it on).
+- Follow-up: cost ≈ 20 ms per 1280×800 grey conversion (can run several times per decode) and it amplifies noise in flat dark areas (min std 4); profile on Lance's PC and consider applying only to ROIs / raising min std.
+
 ### 2026-12-13 — Claude — Reload once on a half-deployed page (0.472)
 
 - Lance had an unstyled 0.468 page and then no marker detection on 0.468/0.469 (camera frames at 119 fps, no decode/flow work; profile showed decode sizes 0), fixed by reloading later. Likely a page loaded during back-to-back Pages deploys referencing replaced assets. (The ArUco libraries are bundled, `src/input/arucoLibraries/`; the CDN is only the worker's fallback.) Could not reproduce: production preview of HEAD tracks with the synthetic camera, also with the OV9281 preset and `markerContrast=local`.
