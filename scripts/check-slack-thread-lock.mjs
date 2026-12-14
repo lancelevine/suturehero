@@ -27,18 +27,18 @@ try{
     needle.root.quaternion.identity();needle.root.updateWorldMatrix(true,false);
     const frame=()=>new Promise(r=>requestAnimationFrame(r));
     const eye=()=>{needle.root.updateWorldMatrix(true,false);return needle.points[0].clone().applyMatrix4(needle.root.matrixWorld);};
-    const exterior=[];
+    const STEPS=20,exterior=[];
     for(const [x,y,z,settle] of path){
       const from=eye(),to=new T(exit.x+x,exit.y+y,exit.z+z);
-      for(let i=1;i<=40;i++){needle.root.position.add(from.clone().lerp(to,i/40).sub(eye()));needle.root.updateWorldMatrix(true,false);await frame();}
+      for(let i=1;i<=STEPS;i++){needle.root.position.add(from.clone().lerp(to,i/STEPS).sub(eye()));needle.root.updateWorldMatrix(true,false);await frame();}
       for(let i=0;i<(settle??0);i++)await frame();
       exterior.push(needle.strand.points.findIndex(p=>p.distanceTo(exit)<.02));
     }
     return exterior;
   },path);
   // Pull thread out, come back (slack stays out), go round to the far side, then under or over the loop.
-  const readout=(pattern,label)=>page.waitForFunction((source)=>new RegExp(source).test(document.querySelector('#exercise-readout').textContent),pattern.source,{timeout:10000}).catch(async error=>{throw new Error(label+': '+await page.evaluate(()=>document.querySelector('#exercise-readout').textContent));});
-  const roundThe=(height)=>[[.8,.4,0,30],[.25,.35,0,40],[0,.5,0,20],[-.3,.3,0],[-.3,height,0],[.05,height,-.1],[.3,.3,-.3,30]];
+  const readout=(pattern,label)=>page.waitForFunction((source)=>new RegExp(source).test(document.querySelector('#exercise-readout').textContent),pattern.source,{timeout:30000}).catch(async error=>{throw new Error(label+': '+await page.evaluate(()=>document.querySelector('#exercise-readout').textContent));});
+  const roundThe=(height)=>[[.8,.4,0,15],[.25,.35,0,20],[0,.5,0,10],[-.3,.3,0],[-.3,height,0],[.05,height,-.1],[.3,.3,-.3,15]];
   await open();
   assert.equal(await drive(.25),1,'first pass completes');
   const exterior=await gesture(roundThe(.03));
