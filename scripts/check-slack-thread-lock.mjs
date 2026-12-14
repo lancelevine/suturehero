@@ -37,18 +37,19 @@ try{
     return exterior;
   },path);
   // Pull thread out, come back (slack stays out), go round to the far side, then under or over the loop.
+  const readout=(pattern,label)=>page.waitForFunction((source)=>new RegExp(source).test(document.querySelector('#exercise-readout').textContent),pattern.source,{timeout:10000}).catch(async error=>{throw new Error(label+': '+await page.evaluate(()=>document.querySelector('#exercise-readout').textContent));});
   const roundThe=(height)=>[[.8,.4,0,30],[.25,.35,0,40],[0,.5,0,20],[-.3,.3,0],[-.3,height,0],[.05,height,-.1],[.3,.3,-.3,30]];
   await open();
   assert.equal(await drive(.25),1,'first pass completes');
   const exterior=await gesture(roundThe(.03));
   assert.ok(exterior[1]>=exterior[0]-1,`slack stays out when the needle comes back (exit at strand point ${exterior[0]} then ${exterior[1]})`);
   assert.equal(await drive(-.25),2,'second pass completes');
-  await page.waitForFunction(()=>/Locked running: 1\/1 stitches locked/.test(document.querySelector('#exercise-readout').textContent),{},{timeout:10000});
+  await readout(/Locked running: 1\/1 stitches locked/,'under the loop should lock');
   await open();
   assert.equal(await drive(.25),1);
   await gesture(roundThe(.3));
   assert.equal(await drive(-.25),2);
-  await page.waitForFunction(()=>/Running stitch: 0\/1 stitches locked/.test(document.querySelector('#exercise-readout').textContent),{},{timeout:10000});
+  await readout(/Running stitch: 0\/1 stitches locked/,'over the loop should not lock');
   assert.deepEqual(errors,[]);
   console.log('Slack thread: pulled-out thread stays out; needle under the loop reads as a locked stitch from the thread itself, over it as unlocked.');
 }finally{await browser.close();}
