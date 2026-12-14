@@ -85,6 +85,11 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-14 — Claude — Local contrast cost and noise floor: no change
+
+- Timed `normaliseLocalContrast` at the decode size (960×600): 11.6 ms (Node; runs in the decode worker, not the main thread; cached per frame). A coarse-grid version (4×4 cells, bilinear) was only 9.7 ms and found face 7 in 34/118 bench views vs 44/118, so not adopted.
+- Noise floor (min std) on the same bench: 2 → 44/118, 4 (current) → 44/118, 8 → 43/118, 12 → 25/118; corner error 2.7–3.3 px throughout. Current 4 kept. Follow-up only if Lance's profile shows the decode worker falling behind.
+
 ### 2026-12-14 — Claude — Local contrast on by default (0.473)
 
 - Lance's back-to-back recordings on 0.469 (6:58 PM off, 7:00 PM `markerContrast=local`): stereo frames 69 % → 98 %, stereo rejections 515 → 17, fallback runs 10 → ~0, markers per frame cam1 2.3 → 3.1 (cam2 3.3 → 3.0). Lance: "way better".
