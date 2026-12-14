@@ -5,6 +5,8 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+- **0.475 (Claude, 2026-12-14):** Hide UI keeps the tracking status badge (Stereo triangulation ACTIVE / fallback / off) visible. File: `src/ui/sceneUiToggle.css`.
+
 - **0.474 (Claude, 2026-12-14):** 3D view has a **Show UI / Hide UI** dropdown (bottom-right of the scene). Hidden by default: only the 3D scene shows; choice remembered per browser (`suturehero.sceneUi.v1`). Automated checks start with UI shown. Files: `src/ui/sceneUiToggle.ts` (+css, dom test), mounted in `src/scene/createScene.ts`. Checked: unit tests, tsc, check-layout, check-sandbox, browser default-hidden.
 
 ## Build 0.473 — Contrast boost for marker detection on by default

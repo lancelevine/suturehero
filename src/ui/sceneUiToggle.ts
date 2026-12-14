@@ -1,7 +1,7 @@
 import './sceneUiToggle.css';
 /**
  * "Hide UI" dropdown for the 3D practice view (Lance, 2026-12-14): hides the overlays drawn over the
- * scene (title, timer, metrics, challenge card, legend, hints, view tools) so only the 3D view stays.
+ * scene (title, timer, metrics, challenge card, legend, hints, view tools); the tracking status badge stays.
  * Hidden by default; the choice is remembered per browser. Automated checks (navigator.webdriver)
  * start with the UI shown so they can keep using the overlay controls.
  */
