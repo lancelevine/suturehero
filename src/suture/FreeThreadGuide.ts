@@ -57,7 +57,18 @@ export function lockThreadRequested(search: string = (globalThis as { location?:
   return new URLSearchParams(search).get('lockThread') === '1';
 }
 
+/**
+ * Slack thread (rework, 2026-12-14, behind `?slackThread=1`): thread pulled out of the newest pass stays
+ * out as loose thread when the needle comes back, as real thread does, instead of being handed back to
+ * the tail. Needed for real loops (locked running stitch). Off by default until its checks pass.
+ */
+export function slackThreadRequested(search: string = (globalThis as { location?: { search?: string } }).location?.search ?? '') {
+  return new URLSearchParams(search).get('slackThread') === '1';
+}
+
 export class FreeThreadGuide {
+  /** Keep pulled-out thread out (see slackThreadRequested). */
+  keepSlack = slackThreadRequested();
   /**
    * Locked running stitch (gameplay/runningLock.ts; behind `?lockThread=1`, 2026-12-07): exits of locked stitches.
    * The loose thread from such a stitch's exit to the next bite is pinned through its loop, just above the exit,
@@ -167,7 +178,7 @@ export class FreeThreadGuide {
               this.slid = Math.min(needed, Math.max(this.slid, this.exteriorCount) + (speed * Math.max(0, dt)) / rest);
               this.exteriorCount = Math.max(this.exteriorCount, Math.floor(this.slid));
             }
-          } else if (distance < (this.exteriorCount - SHRINK_MARGIN) * rest) {
+          } else if (!this.keepSlack && distance < (this.exteriorCount - SHRINK_MARGIN) * rest) {
             this.exteriorCount = needed;
             this.slid = needed;
           }

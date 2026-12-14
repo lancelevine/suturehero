@@ -5,15 +5,19 @@ import { assessTieOff, describeTieOff } from '../gameplay/runningTieOff';
 import { LockMarks } from '../scene/LockMarks';
 import { SCENE_MM_PER_UNIT } from '../setup/sceneScale';
 import type { SutureModel } from '../suture/SutureModel';
-import { lockThreadRequested } from '../suture/FreeThreadGuide';
+import { lockThreadRequested, slackThreadRequested } from '../suture/FreeThreadGuide';
+import { threadLockedAtExit } from '../suture/threadLoopTopology';
 
 /** Running stitch wiring (moved out of main.ts, 2026-11-28): lock detection and loops drawn at the
  * locked exits (gameplay/runningLock.ts), and the tie-off graded from the loop slack captured when
  * the knot starts (gameplay/runningTieOff.ts). Register `tieOff` before `lock`: the tie-off reads the
- * loop slack the lock note recorded on the previous frame. */
+ * loop slack the lock note recorded on the previous frame. With `?slackThread=1` the lock is read from the
+ * simulated thread instead (suture/threadLoopTopology.ts). */
 export function mountRunningStitch(scene: THREE.Scene, session: PracticeSession, needle: SutureModel) {
   const locks = new RunningLockTracker();
-  const lockThread = lockThreadRequested();
+  // Slack thread (rework switch): locks come from the thread crossing under its own loop, drawn through it.
+  const slackThread = slackThreadRequested();
+  const lockThread = lockThreadRequested() || slackThread;
   const marks = new LockMarks();
   scene.add(marks.root);
   let lineLoops: number[] = [];
@@ -41,7 +45,10 @@ export function mountRunningStitch(scene: THREE.Scene, session: PracticeSession,
     locks.keepOnly(passes.map((p) => p.order!));
     const threaded = session.freePass.threadedPasses().length;
     const newest = passes.at(-1);
-    locks.update(newest ? { order: newest.order!, exit: newest.exit! } : null, threaded, needle.getTipPose().position, session.freePass.inTissue);
+    if (slackThread) {
+      const crossed = !!newest && !session.freePass.inTissue && threadLockedAtExit(needle.strand.points, newest.exit!);
+      locks.updateFromThread(newest ? { order: newest.order! } : null, threaded, session.freePass.inTissue, crossed);
+    } else locks.update(newest ? { order: newest.order!, exit: newest.exit! } : null, threaded, needle.getTipPose().position, session.freePass.inTissue);
     const lockedExits = passes.filter((p) => locks.locked.has(p.order!)).map((p) => p.exit!);
     marks.update(lockedExits);
     // `?lockThread=1`: the thread is pinned through each drawn loop (suture/FreeThreadGuide.ts lockedExits).

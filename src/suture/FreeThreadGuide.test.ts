@@ -153,3 +153,24 @@ describe('locked running stitch thread (lockThread)', () => {
     expect(pins.get(exitIndex - 1)!.y).toBeCloseTo(olderExit.y + LOCK_LOOP_LIFT);
   });
 });
+
+describe('slack thread (keepSlack)', () => {
+  const exitPin = (guide: FreeThreadGuide, eye: THREE.Vector3, tract: ReturnType<typeof tractAt>) => {
+    const exit = tractPoint(tract, tract.exitAngle!);
+    return [...guide.anchors(new ThreadStrand(), eye, [{ tract, eyeAngle: Infinity }])].find(([, p]) => p.distanceTo(exit) < 1e-9)![0];
+  };
+  it('keeps thread pulled out of a pass when the needle comes back, unlike the default', () => {
+    const tract = tractAt(0);
+    const exit = tractPoint(tract, tract.exitAngle!);
+    const far = exit.clone().add(new THREE.Vector3(0.8, 0.3, 0));
+    const near = exit.clone().add(new THREE.Vector3(0.1, 0.1, 0));
+    const taut = new FreeThreadGuide();
+    taut.keepSlack = false;
+    const pulledOut = exitPin(taut, far, tract);
+    expect(exitPin(taut, near, tract)).toBeLessThan(pulledOut);
+    const slack = new FreeThreadGuide();
+    slack.keepSlack = true;
+    expect(exitPin(slack, far, tract)).toBe(pulledOut);
+    expect(exitPin(slack, near, tract)).toBe(pulledOut);
+  });
+});

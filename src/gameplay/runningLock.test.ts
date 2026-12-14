@@ -34,3 +34,14 @@ describe('running lock tracker', () => {
     expect(text).toContain('strangle');
   });
 });
+
+describe('slack-thread lock (updateFromThread)', () => {
+  it('locks the newest pass once the thread is seen under its loop, and keeps it', () => {
+    const tracker = new RunningLockTracker();
+    expect(tracker.updateFromThread({ order: 1 }, 1, false, false)).toBe(false);
+    expect(tracker.updateFromThread({ order: 1 }, 1, true, true)).toBe(false);
+    expect(tracker.updateFromThread({ order: 1 }, 1, false, true)).toBe(true);
+    expect(tracker.updateFromThread({ order: 1 }, 1, false, false)).toBe(false);
+    expect(tracker.locked.has(1)).toBe(true);
+  });
+});
