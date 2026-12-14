@@ -5,6 +5,8 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+- **0.479 (Claude, 2026-12-14):** Without a stereo workspace, a calibrated stereo tip no longer overrides the instrument's position/orientation, so the calibration panel's axis/invert mapping applies in the 3D view as in its preview (Lance: inverting moved the panel forceps but not the 3D one). With a workspace the real-tip shared frame still applies and ignores the invert boxes. File: `src/input/instrumentPoses.ts`.
+
 - **0.478 (Claude, 2026-12-14):** Stereo workspace setup now also accepts the forceps when the needle driver is not in stereo (driver still preferred; 500 ms grace). Lance found setup only listened to the driver. Files: `src/input/instrumentPoses.ts` (+ new test), `src/ui/StereoWorkspacePanel.ts` wording.
 
 - **0.477 (Claude, 2026-12-14):** Stereo depth froze in the 3D view. Lance's 9:10 PM recording: with a stereo tip calibration but no stereo workspace, the forceps tip was sent as an absolute shared-frame pose at z ≈ −10.5…−14 units (camera-centred), and `CameraPoseStore` clamps z to −3…4, so depth sat pinned. Now the shared frame is used only with a workspace; otherwise the pose goes as relative motion. File: `src/input/instrumentPoses.ts`. Also noticed: the saved forceps stereo tip (2026-11-14, before the OV9281 calibration) is +103 mm along the ring, opposite the driver's −46 mm; likely stale, Lance should redo it.

@@ -76,7 +76,8 @@ export function createInstrumentPoses(deps:InstrumentPoseDeps){
    // practice page clamps to its pad bounds, freezing depth; send it as relative motion instead (0.477).
    const sharedFrame=!!shared&&!!stereoSetup.workspace;
    if(shared){
-    calibrated.position.copy(shared.position);calibrated.quaternion.copy(shared.quaternion);
+    // Without a workspace, keep the panel's mapping (axes, inverts) so the 3D view matches its preview (0.479).
+    if(sharedFrame){calibrated.position.copy(shared.position);calibrated.quaternion.copy(shared.quaternion);}
     latestStereoTips.set(name,{mm:shared.tipMm.clone(),at:now});
     motionRecorder.add(name,shared.tipMm,now);
    }else latestStereoTips.delete(name);
