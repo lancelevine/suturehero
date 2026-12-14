@@ -43,18 +43,6 @@ export class RunningLockTracker {
     return false;
   }
 
-  /**
-   * Slack-thread mode (`?slackThread=1`, suture/threadLoopTopology.ts): lock the newest pass when the
-   * simulated thread is seen passing under its own loop at that exit. Latched: the thread can slip back
-   * through itself on the next pull, but the needle did go through the loop.
-   */
-  updateFromThread(newest: { order: number } | null, threaded: number, inTissue: boolean, crossedUnderLoop: boolean) {
-    this.armedFor = null;
-    if (!newest || threaded < 1 || inTissue || this.locked.has(newest.order) || !crossedUnderLoop) return false;
-    this.locked.add(newest.order);
-    return true;
-  }
-
   /** Forget locks on passes that no longer exist (undo). */
   keepOnly(orders: Iterable<number>) {
     const keep = new Set(orders);
