@@ -9,6 +9,7 @@ Last updated: 2026-12-12 (section 0 is newest; older sections from builds 0.205�
 first (`BUILD 0.2xx`).
 
 ## 0. Newest — try these first (added 2026-12-12, builds 0.393–0.455)
+- [ ] 0.476: in stereo with all invert boxes unticked and neutral re-set, forceps tilt/roll/turn follow the real instrument in the same direction.
 - [ ] 0.475: with Hide UI on, the stereo status badge still shows in the 3D view.
 - [ ] 0.474: 3D view opens with overlays hidden; the bottom-right dropdown → Show UI brings timer/metrics/View tools back, and the choice survives a reload.
 

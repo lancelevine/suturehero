@@ -1,3 +1,5 @@
+import {sceneRotation,stereoRotationFrameRequested} from './stereoRotationFrame';
+const STEREO_ROTATION_FRAME=typeof location==='undefined'?'scene':stereoRotationFrameRequested(location.search);
 // Places each tracked instrument for one rendered frame: stereo fusion or the single-camera
 // target, rest filter, instrument calibration, stereo tip frame, and the pose message to the
 // embedding practice page. Moved out of the tracking loop in src/tracking.ts (2026-12-12) unchanged.
@@ -55,7 +57,9 @@ export function createInstrumentPoses(deps:InstrumentPoseDeps){
    if(fallback?.source==='stereo'&&name==='needleDriver')stereoSetup.feedWorkspace(fallback.position,now);
    // Stereo: hold a still instrument steady against small-marker pose wobble.
    const stereoPose=fallback?renderedPoses.steady(name,fallback.position,fallback.quaternion):undefined;
-   const raw=renderedPoses.filter(name,stereoPose?workspacePracticePosition(stereoPose.position,stereoSetup.workspace):target!.position,stereoPose?.quaternion??target!.quaternion,now);
+   // Stereo orientation in the scene frame, like the position (src/input/stereoRotationFrame.ts).
+   const stereoQuaternion=stereoPose&&STEREO_ROTATION_FRAME==='scene'?sceneRotation(stereoPose.quaternion,stereoSetup.workspace):stereoPose?.quaternion;
+   const raw=renderedPoses.filter(name,stereoPose?workspacePracticePosition(stereoPose.position,stereoSetup.workspace):target!.position,stereoQuaternion??target!.quaternion,now);
    const calibrated=instrumentCalibration.transform(name,raw.position,raw.quaternion,fallback?.at??target!.lastSeen,metric);
    // Stereo tip calibration (src/input/stereoTipCalibration.ts): feed rocking poses; with a calibrated
    // tip, place the instrument at its real tip in the shared workspace (src/input/sharedTipFrame.ts).

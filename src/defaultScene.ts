@@ -14,7 +14,7 @@ export const DEFAULT_SCENE_PARAMS = { caseBuilder: '1', bodyModel: 'mesh', site:
  * Camera-tracking settings that do not change the scene: adding one (e.g. `?markerContrast=local`) must
  * still open the realistic hand rather than dropping to the old scene (Lance, 2026-12-13).
  */
-export const TRACKING_ONLY_PARAMS = ['markerContrast', 'monoFit', 'stereoFallback', 'cornerRefine', 'stereoDelay'] as const;
+export const TRACKING_ONLY_PARAMS = ['markerContrast', 'stereoRotationFrame', 'monoFit', 'stereoFallback', 'cornerRefine', 'stereoDelay'] as const;
 
 export function defaultSceneSearch(search: string, automated: boolean) {
   if (automated) return null;
