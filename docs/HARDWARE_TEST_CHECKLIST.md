@@ -9,6 +9,7 @@ Last updated: 2026-12-12 (section 0 is newest; older sections from builds 0.205�
 first (`BUILD 0.2xx`).
 
 ## 0. Newest — try these first (added 2026-12-12, builds 0.393–0.455)
+- [ ] 0.478: with only the forceps in view, stereo workspace steps 1–5 complete.
 - [ ] 0.477: in stereo without a workspace set, moving the forceps toward/away from the cameras moves it in depth in the 3D view.
 - [ ] 0.476: in stereo with all invert boxes unticked and neutral re-set, forceps tilt/roll/turn follow the real instrument in the same direction.
 - [ ] 0.475: with Hide UI on, the stereo status badge still shows in the 3D view.

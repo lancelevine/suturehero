@@ -40,8 +40,13 @@ export type InstrumentPoseDeps={
  sameWindowEmbed:()=>boolean;
 };
 
+/** Grace period after the needle driver leaves stereo before the forceps drives workspace setup. */
+export const WORKSPACE_DRIVER_GRACE_MS=500;
+/** Which instrument feeds stereo workspace setup: the needle driver, else the forceps. */
+export function workspaceInstrument(name:string,now:number,lastDriverStereoAt:number){return name==='needleDriver'||(name==='forceps'&&now-lastDriverStereoAt>WORKSPACE_DRIVER_GRACE_MS);}
+
 export function createInstrumentPoses(deps:InstrumentPoseDeps){
- let lastPoseMessage=0;
+ let lastPoseMessage=0,lastDriverStereoAt=-Infinity;
  return function placeInstruments(now:number){
   const {meshes:{driver,forceps,scissors},liveTargets,stereoActive,stereoPositions,renderedPoses,stereoMonoViews,stereoFallbackStatus,stereoSetup,embeddedTracking}=deps;
   const trackerType=deps.trackerType();
@@ -54,7 +59,8 @@ export function createInstrumentPoses(deps:InstrumentPoseDeps){
    stereoFallbackStatus.set(name,fallback?.source??'lost');
   }
   if(metric?!!fallback:target&&now-target.lastSeen<TRACKING_HOLD_MS){
-   if(fallback?.source==='stereo'&&name==='needleDriver')stereoSetup.feedWorkspace(fallback.position,now);
+   // Workspace setup follows the needle driver, or the forceps while the driver is not in stereo (0.478).
+   if(fallback?.source==='stereo'){if(name==='needleDriver')lastDriverStereoAt=now;if(workspaceInstrument(name,now,lastDriverStereoAt))stereoSetup.feedWorkspace(fallback.position,now);}
    // Stereo: hold a still instrument steady against small-marker pose wobble.
    const stereoPose=fallback?renderedPoses.steady(name,fallback.position,fallback.quaternion):undefined;
    // Stereo orientation in the scene frame, like the position (src/input/stereoRotationFrame.ts).

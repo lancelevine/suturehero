@@ -12,7 +12,7 @@ const MAX_SAMPLE_AGE_MS = 200;
 
 type Step = keyof GuideCaptures;
 const STEPS: Array<{ step: Step; label: string; prompt: string }> = [
-  { step: 'neutral', label: '1. Neutral', prompt: 'Hold the needle driver still at the centre of your work area.' },
+  { step: 'neutral', label: '1. Neutral', prompt: 'Hold the instrument still at the centre of your work area.' },
   { step: 'right', label: '2. Right', prompt: 'From neutral, move about 10 cm to your right and hold still.' },
   { step: 'forward', label: '3. Forward', prompt: 'From neutral, move about 10 cm away from you and hold still.' },
   { step: 'up', label: '4. Up', prompt: 'From neutral, lift about 10 cm and hold still.' },
@@ -30,7 +30,7 @@ export function mountStereoWorkspacePanel(
   const section = document.createElement('div');
   section.className = 'stereo-workspace';
   section.innerHTML = `
-<p class="tracking-message"><strong>Workspace (stereo).</strong> Lines up movement with your desk and fits your working space to the virtual pad. Uses the needle driver with stereo tracking active. Do steps 1–4, returning to neutral before each move, then sweep.</p>
+<p class="tracking-message"><strong>Workspace (stereo).</strong> Lines up movement with your desk and fits your working space to the virtual pad. Uses the needle driver (or the forceps if the driver is not tracked) with stereo tracking active. Do steps 1–4, returning to neutral before each move, then sweep.</p>
 <div class="tracking-actions">
  ${STEPS.map((s) => `<button type="button" data-workspace-step="${s.step}">${s.label}</button>`).join('')}
  <button type="button" data-workspace-sweep>5. Start sweep</button>
