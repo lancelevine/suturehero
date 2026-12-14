@@ -9,6 +9,7 @@ Last updated: 2026-12-12 (section 0 is newest; older sections from builds 0.205�
 first (`BUILD 0.2xx`).
 
 ## 0. Newest — try these first (added 2026-12-12, builds 0.393–0.455)
+- [ ] 0.474: 3D view opens with overlays hidden; the bottom-right dropdown → Show UI brings timer/metrics/View tools back, and the choice survives a reload.
 
 - [ ] (0.473) Contrast boost is now on without the address setting. Tracking should match your 7:00 PM recording; `?markerContrast=off` to compare.
 

@@ -1,0 +1,3 @@
+#viewport>.scene-ui-toggle{position:absolute;right:8px;bottom:8px;z-index:30;font-size:11px;padding:2px 4px;opacity:.75}
+#viewport>.scene-ui-toggle:hover,#viewport>.scene-ui-toggle:focus{opacity:1}
+#viewport.scene-ui-hidden>:not(canvas):not(.scene-ui-toggle):not(#error):not(.render-recovery){display:none!important}

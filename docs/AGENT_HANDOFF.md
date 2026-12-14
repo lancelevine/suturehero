@@ -85,6 +85,8 @@ entry when finishing.
 
 ## Log
 
+- **0.474 (Claude, 2026-12-14):** 3D view has a **Show UI / Hide UI** dropdown (bottom-right of the scene). Hidden by default: only the 3D scene shows; choice remembered per browser (`suturehero.sceneUi.v1`). Automated checks start with UI shown. Files: `src/ui/sceneUiToggle.ts` (+css, dom test), mounted in `src/scene/createScene.ts`. Checked: unit tests, tsc, check-layout, check-sandbox, browser default-hidden.
+
 ### 2026-12-14 — Claude — Local contrast cost and noise floor: no change
 
 - Timed `normaliseLocalContrast` at the decode size (960×600): 11.6 ms (Node; runs in the decode worker, not the main thread; cached per frame). A coarse-grid version (4×4 cells, bilinear) was only 9.7 ms and found face 7 in 34/118 bench views vs 44/118, so not adopted.
