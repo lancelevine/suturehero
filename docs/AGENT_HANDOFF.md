@@ -6,10 +6,11 @@ entry when finishing.
 
 ## Status
 
-- **In progress:** Claude — thread loop topology (lock detection from the thread path), 2026-12-14
+- **In progress:** (none)
 - **Plan:** *Work order* at the top of `ROADMAP.md` (revised with Lance 2026-12-07: wound model, scoring on any wound, hand-designed cases, dog-ears/suture memory, tracking). App serves both training and research. When working on its own, Claude posts a short daily summary in its session.
 - **Complex wounds (Lance, 2026-12-06):** stellate, jagged and curved first (flaps later); jagged edges interlock like a real tear, so matching them counts; randomly generated wounds (seeded) are the default, with hand-designed cases also supported; ~6 cm to start, bigger later. Built on the measured skin field; approach: wounds as data (cut polylines), real cuts in the pad, each stitch uses the local frame of its nearest edge pair.
 - **Questions for Lance:**
+  0. (2026-12-14) Locked running stitch: the thread model keeps no slack outside the tissue, so true loop topology needs a slack-thread rework (large). Do it, polish the current tip-zone detector, or park? (See 2026-12-14 log.)
   1. (2026-12-02) Should bone physically stop the needle? (Lance 2026-12-05: bone/tendon contact is NOT scored; stays a warning.)
   2. (2026-12-07) Vessel size mismatch, spatulation: how should it be offered and scored? Proposal: a "Spatulate small end" step (cut length ≈ 1–1.5× the small diameter) that widens the small end's opening to match the large end, scored on whether it was done when the ratio is below ~0.75. Also: is 0.7× a sensible default mismatch?
   3. (2026-12-07) Make the single cut surface (`woundSurface=cut`, 0.425) the default? Needs the parked guided pass on any cut.
@@ -84,6 +85,14 @@ entry when finishing.
      stereo with them. Needs real-camera testing by Lance.
 
 ## Log
+
+### 2026-12-14 — Claude — Thread loop topology: blocked by the thread model (no code change)
+
+- Step-back (start of the item): wrote a detector that finds the thread passing under its own span near the newest exit (strand self-crossing seen from above, needle side lower; unit-tested on synthetic strands). In the Sandbox with a real lock gesture (pull the thread out to +x, go over to −x, down, under the span, out) it never fired.
+- Why: outside the tissue the strand keeps only about the straight-line exit→needle length (exterior points 20 → 8 → 6 as the needle comes back toward the exit; every point lies taut on the skin). Pulled-through thread is reeled back in, so no slack loop ever lies on the skin to pass the needle through, and the strand has no self-contact to keep a crossing.
+- So real loop topology needs the exterior thread to keep its pulled-out length as slack (a thread-model rework touching knots and the Demo; behind a switch). Code not committed; the geometric tip-zone lock detector (0.264) and `?lockThread=1` (0.450) stay as they are.
+- Question for Lance: (a) do the slack-thread rework (large, days), (b) keep the tip-zone lock detector and polish it (drawn crossing, scoring), or (c) park locked running stitch.
+
 
 - **0.480 (Claude, 2026-12-14):** Follow-ups to the stereo forceps fixes, plus the self-review of 0.474–0.479.
   - Review: stereo neutrals saved before 0.476 hold camera-frame orientations; they now live in a new slot (`neutralSlot` → `metricScene`, `src/input/InstrumentCalibration.ts`), so a stale one is ignored (re-set neutral once). No other findings: the scene-UI toggle, rotation-frame conversion, workspace instrument choice and shared-frame gating read correct.
