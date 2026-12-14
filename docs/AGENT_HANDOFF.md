@@ -71,7 +71,7 @@ entry when finishing.
   - The Demo fails below about 20 fps (a wrap is lost at 15 fps), on every engine.
 - **Lance's decisions (2026-11-28):** see the log entry of that date (build order, forehand = right-to-left, landmark as a separate centred exercise, body-site sliders with presets that look like the body part, vessel count by circumference + spacing, phone camera below the scene).
 - **Next up (proposed, not started):**
-  URGENT (Lance 2026-12-12): in-app stereo solver fails where the offline one passes; stereo lag when markers are lost. See the 2026-12-12 "solver and lag findings" entry for the plan.
+  (Done 2026-12-12/13: in-app solver drops one bad pair (0.458); stereo lag/dropouts 0.459–0.473, local contrast on by default.) Work order steps 1–4 are done (cases 0.419, dog-ears 0.452, suture memory 0.374); step 5 (tracking with the hand scene) is the active area, driven by Lance's recordings.
   0. Complex wounds follow-ups (Lance 2026-12-07): circular-grid remesh round the stellate centre dropped (filler skin in 0.416 instead; revisit only for tip-stitch physics); guided exercise along generated wounds (parked by Lance 2026-12-07); tip-stitch scoring and limb closure in the scorecard done (0.424); single cut surface for the straight wound: preview switch `woundSurface=cut` (0.425), default needs the guided pass on it; flaps.
   1. (Done 2026-12-12) main.ts split to 430 lines: frame loop, camera tracking, environment switch moved out; the rest are short listeners.
   2. Larger roadmap items left: thread loop topology (locks drawn through loops), real data for
