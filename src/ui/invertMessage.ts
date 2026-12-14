@@ -8,7 +8,7 @@ export const ROTATION_NAMES = ['forward/back tilt', 'shaft roll', 'left/right ti
 export function invertMessage(rotationIndex: number, companion: number, stereoTipSaved: boolean): string {
   const parts: string[] = [];
   if (rotationIndex >= 0 && companion >= 0) {
-    parts.push(`Reversed ${ROTATION_NAMES[rotationIndex]}; ${ROTATION_NAMES[companion]} was reversed too, because reversing one turn alone would mirror the instrument.`);
+    parts.push(`Changed the ${ROTATION_NAMES[rotationIndex]} direction; ${ROTATION_NAMES[companion]} also adjusted, because reversing one turn alone would mirror the instrument.`);
     parts.push('Reversing all three is not possible here (it would also mirror); if every turn is backwards, the tracking frame is wrong, so report it.');
   } else {
     parts.push('Direction updated · previewing live.');
