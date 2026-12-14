@@ -112,7 +112,8 @@ export class FreeThreadGuide {
     // Loops loosen while the thread was not held taut last frame, and tighten when it was.
     if (dt !== undefined) {
       const change = this.tension >= HELD_TAUT ? -LOOP_TIGHTEN_RATE * dt : this.tension > 0 ? LOOP_LOOSEN_RATE * dt : 0;
-      for (const [tract, slack] of this.loopSlack) this.loopSlack.set(tract, THREE.MathUtils.clamp(slack + change, 0, LOOP_SLACK_MAX));
+      // Loosening stops at LOOP_SLACK_MAX, but slack carried over from a previous exit (keepSlack) is only taken in.
+      for (const [tract, slack] of this.loopSlack) this.loopSlack.set(tract, Math.max(0, change > 0 ? Math.min(slack + change, Math.max(slack, LOOP_SLACK_MAX)) : slack + change));
     }
     this.tension = 0;
     this.restLength = strand.restLength;
@@ -138,6 +139,14 @@ export class FreeThreadGuide {
     this.olderTracts = layout.slice(1).map((pass) => pass.tract);
     for (const tract of this.loopSlack.keys()) if (!this.olderTracts.includes(tract)) this.loopSlack.delete(tract);
     for (const tract of this.olderTracts) if (!this.loopSlack.has(tract)) this.loopSlack.set(tract, 0);
+    // Slack thread: when a new bite starts, the thread left out at the previous exit stays in that loop as
+    // slack (to be pulled through the new pass as the thread is tightened), and the new exterior starts short.
+    if (this.keepSlack && layout.length > 1 && layout[0].tract !== this.newestTract && layout[1].tract === this.newestTract && layout[1].exit) {
+      const taut = Math.max(1, Math.ceil((layout[0].entry.distanceTo(layout[1].exit) * LOOSE_SLACK) / rest));
+      this.loopSlack.set(layout[1].tract, Math.max(this.loopSlack.get(layout[1].tract) ?? 0, this.exteriorCount - taut));
+      this.exteriorCount = 1;
+      this.slid = 1;
+    }
     // Older passes get their thread first: their path plus the loose span from the newer pass's entry.
     // Pulling the needle further takes thread from the free tail, never out of earlier passes (2026-11-15:
     // the needle-side thread used the whole strand first, so the thread jumped to the latest pass).

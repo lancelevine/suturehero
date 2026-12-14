@@ -174,3 +174,22 @@ describe('slack thread (keepSlack)', () => {
     expect(exitPin(slack, near, tract)).toBe(pulledOut);
   });
 });
+
+describe('slack thread carried into the loop at the next bite', () => {
+  const run = (keepSlack: boolean) => {
+    const guide = new FreeThreadGuide();
+    guide.keepSlack = keepSlack;
+    const first = tractAt(0.25), second = tractAt(-0.25);
+    const exit = tractPoint(first, first.exitAngle!);
+    guide.anchors(new ThreadStrand(), exit.clone().add(new THREE.Vector3(0.8, 0.3, 0)), [{ tract: first, eyeAngle: Infinity }]);
+    // Needle back near the wound and into the next bite: the eye has not reached its exit yet.
+    const eye = tractPoint(second, 0.3);
+    guide.anchors(new ThreadStrand(), eye, [{ tract: second, eyeAngle: 0.5 }, { tract: first, eyeAngle: Infinity }]);
+    return guide.loopSlackUnits()[0];
+  };
+  it('keeps the thread left at the first exit as that loop\'s slack', () => {
+    expect(run(false)).toBe(0);
+    // About the pulled-out length (≈0.85) less the taut span to the next entry (≈0.55), in whole segments.
+    expect(run(true)).toBeGreaterThan(0.1);
+  });
+});
