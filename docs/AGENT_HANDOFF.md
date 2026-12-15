@@ -86,6 +86,15 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-15 — Claude: daily summary and step-back (no code change)
+
+Yesterday: builds 0.474–0.480 (Hide UI toggle, stereo rotation frame, stereo depth, workspace setup with the forceps,
+invert boxes in the 3D view, review fixes); all deployed. Slack-thread rework on branch `claude/slack-thread` (not merged,
+not deployed; waiting on Question 0). check-depth-stability investigated (see 2026-12-14 entry). Idle since, waiting on Lance.
+Step-back: (1) Slowing us down: hand-scene tracking work needs Lance's recordings; agents cannot test real cameras.
+(2) Simpler way: for locked running stitches, score the tip-zone gesture instead of simulating real loops (option B).
+(3) Right problem: yes, but the next useful step on tracking is a real recording, not more synthetic checks.
+
 ### 2026-12-14 — Claude: check-depth-stability investigated, not fixed (no code change)
 
 While waiting on Question 0, looked at the flaky `check-depth-stability` (2 of 3 runs failed on main, Node 24).
