@@ -96,6 +96,7 @@ so no build bump. Nothing for Lance to test.
 Follow-up (same day): graphics-quality selector moved the same way to `src/ui/graphicsQuality.ts`
 (`mountGraphicsQuality`, tested `graphicsQualityFromParam`); `main.ts` 414 → 409, limit lowered. Browser run: `?graphics=low`
 applied, change writes the URL, `suturehero:graphics-recovered` switches to low; no page errors.
+Self-review of both commits (`28fa370..52b04df`): logic carried over step for step; no findings. Both deploys green.
 
 ### 2026-12-15 — Claude: daily summary and step-back (no code change)
 
