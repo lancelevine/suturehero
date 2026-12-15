@@ -5,7 +5,7 @@ import {SKIN_SURFACE_Y} from './tissue/FreeNeedlePass';
 import {mountPracticeHud} from './ui/practiceHud';
 import {MICRO_MM_PER_UNIT,SCENE_MM_PER_UNIT} from './setup/sceneScale';
 import {setText} from './ui/setText';
-import {createStitchStageDisplay} from './ui/stitchStageDisplay';import {mountCutStitchButton} from './ui/cutStitchButton';import {mountStitchPlanner} from './ui/stitchPlanner';import {guideVisibility} from './scene/guideVisibility';
+import {createStitchStageDisplay} from './ui/stitchStageDisplay';import {mountCutStitchButton} from './ui/cutStitchButton';import {mountStitchPlanner} from './ui/stitchPlanner';import {mountGraphicsQuality} from './ui/graphicsQuality';import {guideVisibility} from './scene/guideVisibility';
 import {cachedQuery} from './ui/cachedQuery';import {mountCoursePanel} from './ui/coursePanel';import {RecentEvents} from './ui/recentEvents';
 import {mountCameraTracking} from './ui/cameraTracking';
 import {mountDemoControl,type DemoControl} from './ui/demoControl';
@@ -178,12 +178,7 @@ try {
     if(closeUp){if(session.preparingEdge)view.edgeCloseUp(session.eversion.target);else view.closeUp(session.freeKnot.active?freeTarget():needle.getTipPose().position);} else view.resetCamera();
   });
   const params=new URLSearchParams(location.search);
-  const graphicsSelect=document.querySelector('#graphics-quality') as HTMLSelectElement;
-  graphicsSelect.value=params.get('graphics')==='low'?'low':'standard';view.setFastGraphics(graphicsSelect.value==='low');
-  graphicsSelect.addEventListener('change',()=>{view.setFastGraphics(graphicsSelect.value==='low');const url=new URL(location.href);url.searchParams.set('graphics',graphicsSelect.value);history.replaceState(null,'',url);});
-  document.querySelector('#viewport')!.addEventListener('suturehero:graphics-recovered',()=>{
-    graphicsSelect.value='low';const url=new URL(location.href);url.searchParams.set('graphics','low');history.replaceState(null,'',url);
-  });
+  mountGraphicsQuality({select:document.querySelector('#graphics-quality') as HTMLSelectElement,viewport:document.querySelector('#viewport')!,setFastGraphics:fast=>view.setFastGraphics(fast),params});
   const skinSelect=document.querySelector('#skin-type') as HTMLSelectElement;skinSelect.value=PRACTICE_SETUP.skin.id;
   const microSelect=document.querySelector('#micro-target') as HTMLSelectElement;microSelect.value=resolveMicroTarget(params.get('target'));
   // Microsurgery checks (ui/vesselChecks.ts): vessel grasp, stray needle touches, stay tension.

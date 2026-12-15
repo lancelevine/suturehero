@@ -93,6 +93,9 @@ Moved the "Plan stitches" / "Clear plan" wiring from `src/main.ts` into `src/ui/
 limit). `main.ts` 430 → 414 lines; `fileSize.test.ts` limit lowered to 414. Checked: `tsc`, `stitchPlanner.test.ts`,
 `fileSize.test.ts`, and a one-off browser run (toggle, click on the skin adds a spot, no page errors). Not user-visible,
 so no build bump. Nothing for Lance to test.
+Follow-up (same day): graphics-quality selector moved the same way to `src/ui/graphicsQuality.ts`
+(`mountGraphicsQuality`, tested `graphicsQualityFromParam`); `main.ts` 414 → 409, limit lowered. Browser run: `?graphics=low`
+applied, change writes the URL, `suturehero:graphics-recovered` switches to low; no page errors.
 
 ### 2026-12-15 — Claude: daily summary and step-back (no code change)
 
