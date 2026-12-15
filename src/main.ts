@@ -5,7 +5,7 @@ import {SKIN_SURFACE_Y} from './tissue/FreeNeedlePass';
 import {mountPracticeHud} from './ui/practiceHud';
 import {MICRO_MM_PER_UNIT,SCENE_MM_PER_UNIT} from './setup/sceneScale';
 import {setText} from './ui/setText';
-import {createStitchStageDisplay} from './ui/stitchStageDisplay';import {mountCutStitchButton} from './ui/cutStitchButton';import {guideVisibility} from './scene/guideVisibility';
+import {createStitchStageDisplay} from './ui/stitchStageDisplay';import {mountCutStitchButton} from './ui/cutStitchButton';import {mountStitchPlanner} from './ui/stitchPlanner';import {guideVisibility} from './scene/guideVisibility';
 import {cachedQuery} from './ui/cachedQuery';import {mountCoursePanel} from './ui/coursePanel';import {RecentEvents} from './ui/recentEvents';
 import {mountCameraTracking} from './ui/cameraTracking';
 import {mountDemoControl,type DemoControl} from './ui/demoControl';
@@ -267,25 +267,9 @@ try {
   const {thickness:thicknessNote,stellate:stellateNote,ellipse:ellipseNote,base:baseNote,undermined:underminedNote,purse:purseNote,corner:cornerNote}=woundExercises.notes;
   const landmarkExercise=mountExerciseToggle(landmarkButton,{value:'landmark',labelOn:'End landmark exercise',labelOff:'Landmark exercise'}).on;
   // Plan vs actual (src/gameplay/planVsActual.ts): click spots on the skin while planning, compare with the passes.
-  const plannedZ:number[]=[];let planning=false;
+  const plannedZ:number[]=[];
   const skinOverlays=mountSkinOverlays({scene:view.scene,getSession:()=>session,exam,landmarkExercise:()=>landmarkExercise(),unequalExercise:()=>unequalExercise(),plannedZ});
-  {const toolsBar=document.querySelector('.workspace-view-tools');
-   const planButton=document.createElement('button');planButton.type='button';planButton.className='plan-toggle';
-   const clearButton=document.createElement('button');clearButton.type='button';clearButton.textContent='Clear plan';clearButton.hidden=true;
-   const label=()=>{planButton.textContent=planning?'Done planning':'Plan stitches';planButton.setAttribute('aria-pressed',String(planning));clearButton.hidden=!plannedZ.length;};label();
-   planButton.addEventListener('click',()=>{planning=!planning;label();planButton.blur();});
-   clearButton.addEventListener('click',()=>{plannedZ.length=0;label();clearButton.blur();});
-   toolsBar?.prepend(clearButton);toolsBar?.prepend(planButton);planButton.hidden=session.environment.id!=='skin';
-   // A click (not a drag) on the skin while planning adds a spot at that point along the wound.
-   const canvas=view.renderer.domElement;let downAt:{x:number;y:number}|null=null;
-   canvas.addEventListener('pointerdown',e=>{downAt={x:e.clientX,y:e.clientY};});
-   canvas.addEventListener('pointerup',e=>{
-    if(!planning||!downAt||Math.hypot(e.clientX-downAt.x,e.clientY-downAt.y)>5||session.environment.id!=='skin')return;
-    const rect=canvas.getBoundingClientRect(),ray=new THREE.Raycaster();
-    ray.setFromCamera(new THREE.Vector2(((e.clientX-rect.left)/rect.width)*2-1,-((e.clientY-rect.top)/rect.height)*2+1),view.camera);
-    const hit=ray.intersectObject(tissue.root,true)[0];
-    if(hit&&Math.abs(hit.point.x)<0.8){plannedZ.push(hit.point.z+session.course.siteZ);plannedZ.sort((a,b)=>a-b);label();}
-   });}
+  mountStitchPlanner({plannedZ,canvas:view.renderer.domElement,camera:view.camera,target:tissue.root,onSkin:()=>session.environment.id==='skin',siteZ:()=>session.course.siteZ});
   // Sandbox: put the needle back at its starting point, cancelling a pass in progress (completed passes stay).
   view.scene.add(replay.paths);
   let demo:DemoControl|null=null;

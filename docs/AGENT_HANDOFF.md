@@ -86,6 +86,14 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-15 — Claude: stitch planner moved out of main.ts (no behaviour change)
+
+Moved the "Plan stitches" / "Clear plan" wiring from `src/main.ts` into `src/ui/stitchPlanner.ts`
+(`mountStitchPlanner`, unit-tested helpers `isPlanClick`, `addPlannedSpot`; same 5 px click limit and 0.8 wound-line
+limit). `main.ts` 430 → 414 lines; `fileSize.test.ts` limit lowered to 414. Checked: `tsc`, `stitchPlanner.test.ts`,
+`fileSize.test.ts`, and a one-off browser run (toggle, click on the skin adds a spot, no page errors). Not user-visible,
+so no build bump. Nothing for Lance to test.
+
 ### 2026-12-15 — Claude: daily summary and step-back (no code change)
 
 Yesterday: builds 0.474–0.480 (Hide UI toggle, stereo rotation frame, stereo depth, workspace setup with the forceps,
