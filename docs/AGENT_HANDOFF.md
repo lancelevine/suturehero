@@ -86,6 +86,18 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-16 — Claude: daily summary and step-back (no code change)
+
+Yesterday: check-depth-stability findings logged (no estimator change without a real still-forceps recording);
+`main.ts` 430 → 409 lines (stitch planner and graphics selector moved to `src/ui/`, behaviour unchanged, deploys green,
+self-reviewed). Slack-thread branch `claude/slack-thread` still unmerged, waiting on Question 0. Otherwise idle,
+waiting on Lance.
+Step back: (1) Slowing us down: nothing technical now; the blockers are decisions (Question 0, 2, 3) and real
+recordings (Question 4, still-forceps depth drift). The 15-minute scheduled check-ins mostly report "no change" while
+blocked; Lance may want to pause them until he replies. (2) Simpler way: for slack-thread, ship it off by default and
+judge it by eye before any loop-physics work. (3) Right problem: yes; tracking quality with real cameras is the main
+open risk, and it needs Lance's recordings, not more synthetic tuning.
+
 ### 2026-12-15 — Claude: stitch planner moved out of main.ts (no behaviour change)
 
 Moved the "Plan stitches" / "Clear plan" wiring from `src/main.ts` into `src/ui/stitchPlanner.ts`
