@@ -86,6 +86,15 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-17 — Claude: daily summary and step-back (no code change)
+
+Yesterday: no code changes after the 2026-12-16 summary; `main` stayed at `dbe7406`, deploy green. Every
+scheduled check-in (about every 15 minutes) found nothing new. Branch `claude/slack-thread` is still unmerged and
+waiting on Question 0. The still-forceps recording (Question 4) has not arrived.
+Step back: (1) Slowing us down: only the open decisions and recordings; no technical blocker. (2) Simpler way: unchanged.
+Ship slack-thread off by default and judge it by eye. (3) Right problem: yes. Real-camera tracking is still the main
+risk, and it needs Lance's recordings.
+
 ### 2026-12-16 — Claude: daily summary and step-back (no code change)
 
 Yesterday: check-depth-stability findings logged (no estimator change without a real still-forceps recording);
