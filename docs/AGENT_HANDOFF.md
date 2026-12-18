@@ -87,6 +87,15 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-18 — Claude: daily summary and step-back (no code change)
+
+Yesterday: no code changes. Lance moved the focus to stereo (23f9e81) and was sent a list of stereo recordings
+(still + slow depth, workspace sweep, slow rotations, ruler check, ordinary needle passes). Deploys green; every
+scheduled check-in since found nothing new. `claude/slack-thread` is still unmerged (Question 0).
+Step back: (1) Slowing us down: stereo work needs Lance's real recordings; synthetic stereo in this sandbox can't
+show real depth jitter or pairing dropouts. (2) Simpler way: measure first (ruler check, still clip) before changing
+any stereo code. (3) Right problem: yes. Real stereo accuracy is the main open risk.
+
 ### 2026-12-18 — Claude: focus moved to stereo (no code change)
 
 Lance asked to focus mostly on stereo. Added a *Focus* line to Status and sent him a list of stereo recordings to make. Next: replay those recordings and fix what they show (depth jitter, pairing dropouts, rotation mapping, scale).
