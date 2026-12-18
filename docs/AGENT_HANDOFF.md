@@ -8,6 +8,7 @@ entry when finishing.
 
 - **In progress:** (none)
 - **Plan:** *Work order* at the top of `ROADMAP.md` (revised with Lance 2026-12-07: wound model, scoring on any wound, hand-designed cases, dog-ears/suture memory, tracking). App serves both training and research. When working on its own, Claude posts a short daily summary in its session.
+- **Focus (Lance, 2026-12-18):** mostly stereo tracking from now on. Lance will send stereo `.suturetrack` recordings (still + slow depth sweep, workspace sweep, slow rotations, known-distance ruler check, ordinary needle passes); work from those first.
 - **Complex wounds (Lance, 2026-12-06):** stellate, jagged and curved first (flaps later); jagged edges interlock like a real tear, so matching them counts; randomly generated wounds (seeded) are the default, with hand-designed cases also supported; ~6 cm to start, bigger later. Built on the measured skin field; approach: wounds as data (cut polylines), real cuts in the pad, each stitch uses the local frame of its nearest edge pair.
 - **Questions for Lance:**
   0. (2026-12-14) Locked running stitch: the thread model keeps no slack outside the tissue, so true loop topology needs a slack-thread rework (large). Do it, polish the current tip-zone detector, or park? (See 2026-12-14 log.)
@@ -85,6 +86,10 @@ entry when finishing.
      stereo with them. Needs real-camera testing by Lance.
 
 ## Log
+
+### 2026-12-18 — Claude: focus moved to stereo (no code change)
+
+Lance asked to focus mostly on stereo. Added a *Focus* line to Status and sent him a list of stereo recordings to make. Next: replay those recordings and fix what they show (depth jitter, pairing dropouts, rotation mapping, scale).
 
 ### 2026-12-17 — Claude: daily summary and step-back (no code change)
 
