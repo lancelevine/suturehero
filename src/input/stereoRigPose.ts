@@ -143,12 +143,12 @@ export function fitStereoRigPose(cal:StereoCalibration,first:MarkerObservation[]
 /** If bad extra faces corrupt the joint optimum, retry independent shared-square
  * constraints. Every accepted candidate still satisfies both cameras and the
  * unchanged reprojection limits; different-face fits keep the normal path. */
-export function solveStereoRigPose(cal:StereoCalibration,first:MarkerObservation[],second:MarkerObservation[],size1:Size,size2:Size,firstId:number,type:TrackerType,previous?:Pose,diagnostics?:StereoRigDiagnostics):StereoRigPose|null {
- const joint=fitStereoRigPose(cal,first,second,size1,size2,firstId,type,previous,diagnostics);
+export function solveStereoRigPose(cal:StereoCalibration,first:MarkerObservation[],second:MarkerObservation[],size1:Size,size2:Size,firstId:number,type:TrackerType,previous?:Pose,diagnostics?:StereoRigDiagnostics,corners:CornerSource=ringFaceCorrections.corners):StereoRigPose|null {
+ const joint=fitStereoRigPose(cal,first,second,size1,size2,firstId,type,previous,diagnostics,STRICT,undefined,corners);
  if(joint)return joint;
  // While tracking: accept a somewhat looser fit that stays near the previous pose.
  if(previous){
-  const looser=fitStereoRigPose(cal,first,second,size1,size2,firstId,type,previous,undefined,{rms:TRACKING_RMS_LIMIT_PX,corner:TRACKING_CORNER_LIMIT_PX});
+  const looser=fitStereoRigPose(cal,first,second,size1,size2,firstId,type,previous,undefined,{rms:TRACKING_RMS_LIMIT_PX,corner:TRACKING_CORNER_LIMIT_PX},undefined,corners);
   if(looser&&looser.quaternion.angleTo(previous.quaternion)<=TRACKING_MAX_TURN_RADIANS&&looser.translation.distanceTo(previous.translation)<=TRACKING_MAX_MOVE_MM){
    if(diagnostics)delete diagnostics.reason;
    return looser;
@@ -158,10 +158,10 @@ export function solveStereoRigPose(cal:StereoCalibration,first:MarkerObservation
  const a=first.filter(valid),b=second.filter(valid);
  const withoutOne=leaveOneMarkerOut(a,b,marker=>{
   const keptFirst=a.filter(m=>m!==marker),keptSecond=b.filter(m=>m!==marker);
-  const fit=fitStereoRigPose(cal,keptFirst,keptSecond,size1,size2,firstId,type,previous);
+  const fit=fitStereoRigPose(cal,keptFirst,keptSecond,size1,size2,firstId,type,previous,undefined,STRICT,undefined,corners);
   if(!fit)return null;
   const camera=first.includes(marker)?0:1;
-  const leftOutError=markerReprojectionPx(cal,marker,camera,camera?size2:size1,firstId,type,fit);
+  const leftOutError=markerReprojectionPx(cal,marker,camera,camera?size2:size1,firstId,type,fit,corners);
   return leftOutError>=OUTLIER_MARKER_MIN_PX?fit:null;
  });
  if(withoutOne){
@@ -176,7 +176,7 @@ export function solveStereoRigPose(cal:StereoCalibration,first:MarkerObservation
   seen.add(marker.id);
   const other=b.find(candidate=>candidate.id===marker.id);
   if(!other)continue;
-  const candidate=fitStereoRigPose(cal,[marker],[other],size1,size2,firstId,type,previous);
+  const candidate=fitStereoRigPose(cal,[marker],[other],size1,size2,firstId,type,previous,undefined,STRICT,undefined,corners);
   if(candidate)candidates.push(candidate);
  }
  // Single-marker fits from different faces can disagree by tens of degrees
