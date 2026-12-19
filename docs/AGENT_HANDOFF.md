@@ -87,6 +87,18 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-19 — Claude: forceps marker 17 and adaptive marker distrust (investigation, no code change)
+
+Adaptive distrust (scratch harness: per-marker running fit error over accepted stereo poses; leave out a marker whose
+error exceeds ratio × the median when enough others remain) on 8:37/9:01/10:23 PM, forceps and driver: ratio 2.5 /
+3 px gave −12, 0, +5, −91, +11, +1 accepted poses; ratio 5 / 10 px −12, 0, +5, −1, 0, +1. Steeply viewed markers fit
+worse by nature, so the rule drops good markers too. Not shipped.
+Marker 17 itself: refitting its detections against every face and rotation, the 8:37 recording fits face 7 as printed
+(median 4.4 px) and 10:23 fits it (10.8 px), but in 9:01 nothing fits (best 83 px). There the "17" squares are 0.71×
+the size of the other forceps markers and ~3.5 marker sides from them (10:23: 0.88×, 2.5 sides); in 8:37 some are 19
+sides away. Likely a second ID-17 square in view (spare printout, platform sheet), not a mis-stuck sticker. Too close
+to the true marker's distance to filter safely (cluster limit is 6 sides). Added to the hardware checklist.
+
 ### 2026-12-19 — Claude: thread folds in the 10:42 PM recording (investigation, no code change)
 
 The folds are a zig-zag pile of slack beside the exit (recorded strand points 28–42, up to y 0.55, skin ≈ 0.42) at

@@ -9,6 +9,7 @@ Last updated: 2026-12-12 (section 0 is newest; older sections from builds 0.205�
 first (`BUILD 0.2xx`).
 
 ## 0. Newest — try these first (added 2026-12-12, builds 0.393–0.455)
+- [ ] Forceps marker 17: look for a second ArUco square with ID 17 in the cameras' view (spare printout, platform or calibration sheet, another instrument). Recordings 8:37 and 9:01 PM (12/18) show smaller "17" squares 3–19 marker widths from the forceps ring.
 - [ ] 0.495: free pass, sweep the driver quickly 5–8 cm away from the stitch: the thread should slide through the tissue instead of stretching thin; tension warnings (sawing/drag) should still appear on fast pulls. Try `?threadLength=long` and say if the longer thread feels better.
 
 - **0.494 View tools:** with Hide UI on, the "View tools" button (bottom right) still opens and closes the view
