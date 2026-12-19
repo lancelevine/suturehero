@@ -10,6 +10,10 @@ first (`BUILD 0.2xx`).
 
 ## 0. Newest — try these first (added 2026-12-12, builds 0.393–0.455)
 
+- **0.492 Calibration panel + jaw sensors:** the calibration panel scrolls as one page. Turn on
+  chrome://flags/#enable-web-bluetooth-new-permissions-backend, relaunch Chrome, connect both jaw sensors once, then
+  refresh: they should reconnect by themselves within a few seconds.
+
 - **0.491 Scene in recordings:** make a Tracking Lab recording from the practice page while suturing, export it and
   send it; nothing to check by eye (it now includes the 3D scene and screenshots of the view).
 

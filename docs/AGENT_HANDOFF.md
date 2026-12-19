@@ -87,6 +87,16 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-19 — Claude: calibration panel scroll, jaw sensor reconnect hint (0.492)
+
+Lance: the calibration panel's bottom part looked like a separate container on the same scroll wheel. Cause: the
+sticky live preview (`.calibration-live-preview`, pinned 2026-12-12 in f0cf833); removed, so the drawer scrolls as one
+(the old Known issue about ticking inverts scrolling the preview away may return; Lance had not seen it). Lance: can
+Bluetooth boards auto-connect on refresh? Already implemented (`HallSensorPanel` reconnects a saved `deviceId` on load)
+but only where Chrome has `navigator.bluetooth.getDevices`, which desktop Chrome gates behind
+chrome://flags/#enable-web-bluetooth-new-permissions-backend; the panel now says so (`AUTO_RECONNECT_HINT`). Checked:
+HallSensorPanel unit + DOM tests, tsc, check-hall-sensor, check-calibration-preview, check-calibration-ui.
+
 ### 2026-12-19 — Claude: faster deploys (workflow only)
 
 Lance: deploys take long; do all browser checks need to run every time? Last run (dc64a19): 8 min, critical path the

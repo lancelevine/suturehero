@@ -24,6 +24,11 @@ const GRAPH_SECONDS = 5;
 export const MIN_CALIBRATION_SPAN = 40;
 /** How often the live reading text refreshes (ms). */
 const DISPLAY_INTERVAL_MS = 150;
+/**
+ * Shown when a board was connected before but this Chrome cannot list remembered Bluetooth devices
+ * (`navigator.bluetooth.getDevices`), so it cannot reconnect after a page refresh (0.492).
+ */
+export const AUTO_RECONNECT_HINT = 'Click Connect to reconnect · to reconnect automatically after a refresh, turn on chrome://flags/#enable-web-bluetooth-new-permissions-backend and relaunch Chrome';
 /** Wait between attempts to reconnect a remembered board that dropped out or is not in range yet (ms). */
 export const RECONNECT_INTERVAL_MS = 4000;
 /** Battery level at or below which the panel suggests charging (%). */
@@ -358,7 +363,7 @@ function mountSensorSlot(slot: number, settings: HallSettings, saved: () => void
     wanted = true;
     setConnected(false);
     void reconnect();
-  }
+  } else if (settings.deviceId && webBluetooth()) reading.textContent = AUTO_RECONNECT_HINT;
 
   rebuildMapper();
   describeCalibration();
