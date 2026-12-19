@@ -87,6 +87,11 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-19 — Claude — 0.511 local contrast with sliding sums
+- `src/input/localContrast.ts` and the classic-worker copy in `src/input/arucoWorker.ts`: column sums over the window rows plus a running row sum replace the two Float64 summed-area tables, with branch-free bounds in the inner loop. The worker no longer copies the grey image before the call. Bit-identical on random images (sizes 1×1 to 1280×800, radius 1/8/20; scratch comparison, worker copy compared too); 21 → 14 ms at 1280×800 in Node.
+- "Camera N decode grayscale" in the performance report includes this step (on by default since 0.473).
+- Checks: src/input suite (423), tsc, check-tracking-motion, check-ring-handoffs, check-driver-depth.
+
 ### 2026-12-19 — Claude — 0.510 manual exposure sticks
 - Lance: choosing Manual exposure flipped straight back to Auto. `src/ui/CameraSettingsPanel.ts` `cameraConstraintSet`: manual mode is sent with the current exposureTime or focusDistance, and a manual value is sent with its mode set to manual. A refusal note appears when the driver keeps the old mode. Unit test added; check-camera-controls passes. The real OV9281 driver response is not known (synthetic camera only).
 

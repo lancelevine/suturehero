@@ -5,6 +5,8 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+- **0.511** — Faster marker reading. The local-contrast step uses sliding-window sums, which give identical output; a full 1280×800 frame took 21 ms before and 14 ms after in a benchmark. One extra image copy per decode is also gone. In your profile this step was counted under "decode grayscale" (17–26 ms).
+
 - **0.510** — Manual exposure: choosing Manual now sends the current exposure time along with it, since many webcam drivers ignore the mode on its own and stay on auto. Moving the Exposure slider also switches to manual. If the camera still refuses, a note under the controls says so instead of the setting silently flipping back.
 
 - **0.509** — Faster marker following between frames. Each marker's search no longer scores the same image offsets twice when the predicted and zero-motion windows overlap. Results are identical (120/120 random cases); per marker it took 1.44 ms before and 0.56 ms after in a benchmark of slow motion. Your profile showed this step limiting each camera to about 35 updates per second.

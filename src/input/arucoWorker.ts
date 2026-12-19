@@ -93,7 +93,7 @@ async function initialize(libraries?:{cv:string;aruco:string}){
   // A local crop replaces d.grey, so only the most recent source can be reused.
   if(frame===grayscaleFrame&&image===detector!.grey)return;
   grayscale(frame,image);grayscaleFrame=image===detector!.grey?frame:null;
-  if(markerContrastMode==='local'){const data=image.data,normalised=normaliseLocalContrast(Uint8ClampedArray.from(data),image.width,image.height);for(let i=0;i<normalised.length;i++)data[i]=normalised[i];}
+  if(markerContrastMode==='local'){const data=image.data,normalised=normaliseLocalContrast(data,image.width,image.height);for(let i=0;i<normalised.length;i++)data[i]=normalised[i];}
  };
  timedMethod(detector,'findCandidates','quadrilateral candidates');timedMethod(detector,'findMarkers','dictionary decoding');
  if(workerScope.CV){timedMethod(workerScope.CV,'grayscale','grayscale');timedMethod(workerScope.CV,'adaptiveThreshold','thresholding');timedMethod(workerScope.CV,'findContours','contour detection');}
@@ -174,14 +174,24 @@ let cornerRefineMode:'harris'|'edges'='harris';
 // Local contrast normalisation (?markerContrast=local). Classic worker copy of src/input/localContrast.ts
 // (tested there); keep the two in sync.
 let markerContrastMode:'off'|'local'='off';
-function normaliseLocalContrast(grey:Uint8Array|Uint8ClampedArray,width:number,height:number,radius=8):Uint8ClampedArray{
- const gain=48,minStd=4,stride=width+1,sum=new Float64Array(stride*(height+1)),squares=new Float64Array(stride*(height+1));
- for(let y=0;y<height;y++){let rowSum=0,rowSquares=0;for(let x=0;x<width;x++){const v=grey[y*width+x];rowSum+=v;rowSquares+=v*v;sum[(y+1)*stride+x+1]=sum[y*stride+x+1]+rowSum;squares[(y+1)*stride+x+1]=squares[y*stride+x+1]+rowSquares;}}
- const out=new Uint8ClampedArray(width*height);
- for(let y=0;y<height;y++){const top=Math.max(0,y-radius),bottom=Math.min(height,y+radius+1);
-  for(let x=0;x<width;x++){const left=Math.max(0,x-radius),right=Math.min(width,x+radius+1),count=(bottom-top)*(right-left);
-   const s1=sum[bottom*stride+right]-sum[top*stride+right]-sum[bottom*stride+left]+sum[top*stride+left],s2=squares[bottom*stride+right]-squares[top*stride+right]-squares[bottom*stride+left]+squares[top*stride+left];
-   const mean=s1/count,std=Math.sqrt(Math.max(0,s2/count-mean*mean));out[y*width+x]=128+(grey[y*width+x]-mean)*gain/Math.max(minStd,std);}}
+function normaliseLocalContrast(grey:ArrayLike<number>,width:number,height:number,radius=8):Uint8ClampedArray{
+ // Sliding-window sums (0.511), bit-identical to the summed-area version.
+ const gain=48,minStd=4,out=new Uint8ClampedArray(width*height),columnSum=new Int32Array(width),columnSquares=new Int32Array(width);
+ let rowsTop=0,rowsBottom=0;
+ for(let y=0;y<height;y++){
+  const top=Math.max(0,y-radius),bottom=Math.min(height,y+radius+1);
+  while(rowsBottom<bottom){const row=rowsBottom*width;for(let x=0;x<width;x++){const v=grey[row+x];columnSum[x]+=v;columnSquares[x]+=v*v;}rowsBottom++;}
+  while(rowsTop<top){const row=rowsTop*width;for(let x=0;x<width;x++){const v=grey[row+x];columnSum[x]-=v;columnSquares[x]-=v*v;}rowsTop++;}
+  const rows=bottom-top,row=y*width,firstRight=Math.min(width,radius+1);let boxSum=0,boxSquares=0;
+  for(let x=0;x<firstRight;x++){boxSum+=columnSum[x];boxSquares+=columnSquares[x];}
+  for(let x=0;x<width;x++){
+   const left=x-radius>0?x-radius:0,right=x+radius+1<width?x+radius+1:width,count=rows*(right-left);
+   const mean=boxSum/count,variance=boxSquares/count-mean*mean,std=Math.sqrt(variance>0?variance:0);
+   out[row+x]=128+(grey[row+x]-mean)*gain/(std>minStd?std:minStd);
+   const entering=x+radius+1;if(entering<width){boxSum+=columnSum[entering];boxSquares+=columnSquares[entering];}
+   const leaving=x-radius;if(leaving>=0){boxSum-=columnSum[leaving];boxSquares-=columnSquares[leaving];}
+  }
+ }
  return out;
 }
 type GreySampler=(x:number,y:number)=>number;

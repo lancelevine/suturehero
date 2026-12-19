@@ -11,35 +11,67 @@ export const LOCAL_CONTRAST_GAIN = 48;
 /** Smallest local standard deviation used (grey levels), so flat regions are not amplified into noise. */
 export const LOCAL_CONTRAST_MIN_STD = 4;
 
-/** Returns a new grey image (one byte per pixel) with local contrast normalised. */
-export function normaliseLocalContrast(grey: Uint8Array | Uint8ClampedArray, width: number, height: number, radius = LOCAL_CONTRAST_RADIUS_PX): Uint8ClampedArray {
-  const stride = width + 1;
-  const sum = new Float64Array(stride * (height + 1));
-  const squares = new Float64Array(stride * (height + 1));
-  for (let y = 0; y < height; y++) {
-    let rowSum = 0;
-    let rowSquares = 0;
-    for (let x = 0; x < width; x++) {
-      const value = grey[y * width + x];
-      rowSum += value;
-      rowSquares += value * value;
-      sum[(y + 1) * stride + x + 1] = sum[y * stride + x + 1] + rowSum;
-      squares[(y + 1) * stride + x + 1] = squares[y * stride + x + 1] + rowSquares;
-    }
-  }
+/**
+ * Returns a new grey image (one byte per pixel) with local contrast normalised.
+ * Sliding-window sums (column sums over the window's rows, then a running sum along each row) replace the two
+ * summed-area tables (0.511): the same integer box sums, so the output is bit-identical, at less memory and work.
+ */
+export function normaliseLocalContrast(grey: ArrayLike<number>, width: number, height: number, radius = LOCAL_CONTRAST_RADIUS_PX): Uint8ClampedArray {
   const out = new Uint8ClampedArray(width * height);
+  // Sums over the window's rows for each column; at most (2·radius+1)·255² per entry, well inside Int32.
+  const columnSum = new Int32Array(width);
+  const columnSquares = new Int32Array(width);
+  let rowsTop = 0;
+  let rowsBottom = 0;
   for (let y = 0; y < height; y++) {
     const top = Math.max(0, y - radius);
     const bottom = Math.min(height, y + radius + 1);
+    while (rowsBottom < bottom) {
+      const row = rowsBottom * width;
+      for (let x = 0; x < width; x++) {
+        const value = grey[row + x];
+        columnSum[x] += value;
+        columnSquares[x] += value * value;
+      }
+      rowsBottom++;
+    }
+    while (rowsTop < top) {
+      const row = rowsTop * width;
+      for (let x = 0; x < width; x++) {
+        const value = grey[row + x];
+        columnSum[x] -= value;
+        columnSquares[x] -= value * value;
+      }
+      rowsTop++;
+    }
+    const rows = bottom - top;
+    let boxSum = 0;
+    let boxSquares = 0;
+    const row = y * width;
+    // Start with the window for x = 0, then slide it: add the column entering on the right, drop the one leaving.
+    const firstRight = Math.min(width, radius + 1);
+    for (let x = 0; x < firstRight; x++) {
+      boxSum += columnSum[x];
+      boxSquares += columnSquares[x];
+    }
     for (let x = 0; x < width; x++) {
-      const left = Math.max(0, x - radius);
-      const right = Math.min(width, x + radius + 1);
-      const count = (bottom - top) * (right - left);
-      const boxSum = sum[bottom * stride + right] - sum[top * stride + right] - sum[bottom * stride + left] + sum[top * stride + left];
-      const boxSquares = squares[bottom * stride + right] - squares[top * stride + right] - squares[bottom * stride + left] + squares[top * stride + left];
+      const left = x - radius > 0 ? x - radius : 0;
+      const right = x + radius + 1 < width ? x + radius + 1 : width;
+      const count = rows * (right - left);
       const mean = boxSum / count;
-      const std = Math.sqrt(Math.max(0, boxSquares / count - mean * mean));
-      out[y * width + x] = 128 + (grey[y * width + x] - mean) * LOCAL_CONTRAST_GAIN / Math.max(LOCAL_CONTRAST_MIN_STD, std);
+      const variance = boxSquares / count - mean * mean;
+      const std = Math.sqrt(variance > 0 ? variance : 0);
+      out[row + x] = 128 + (grey[row + x] - mean) * LOCAL_CONTRAST_GAIN / (std > LOCAL_CONTRAST_MIN_STD ? std : LOCAL_CONTRAST_MIN_STD);
+      const entering = x + radius + 1;
+      if (entering < width) {
+        boxSum += columnSum[entering];
+        boxSquares += columnSquares[entering];
+      }
+      const leaving = x - radius;
+      if (leaving >= 0) {
+        boxSum -= columnSum[leaving];
+        boxSquares -= columnSquares[leaving];
+      }
     }
   }
   return out;
