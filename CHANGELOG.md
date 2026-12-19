@@ -5,6 +5,8 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+- **0.508** — The needle thread no longer passes through the forceps' arms. The forceps only collided with the thread over their tip section; they now collide along their whole length, so the thread drapes over and wraps around them. The knot-tying strands are unchanged.
+
 - **0.507** — Fixes the cameras not starting by themselves after a refresh (0.501's auto-start). The start ran before the tracking page had finished loading and stopped with "Cannot access 'refreshCameras' before initialization". It now waits until loading is done.
 
 - **0.506** — Camera 1 no longer draws the shaft axis or tip dots over the video. `?cameraAxes=1` brings them back. Also fixes the browser check that blocked the 0.503–0.505 deploys.

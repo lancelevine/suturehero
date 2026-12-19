@@ -7,7 +7,8 @@
  *   stayed where it was dropped and the thread stretched to reach the instrument.
  * - The needle thread collides with the instruments (suture/InstrumentThreadContact.ts,
  *   as the knot strands already do), so it can be wrapped around the forceps and no
- *   longer runs through an instrument's shaft.
+ *   longer runs through an instrument's shaft. Since 0.508 the forceps collide along their whole length,
+ *   not only the tip section, so the thread can be wrapped around the forceps' arms.
  *
  * `?looseNeedle=0` restores the old behaviour (needle stays put, no instrument contact).
  * Approximate: the needle is a weightless rigid body that follows the thread's end and
@@ -85,7 +86,7 @@ type ToolContact = NonNullable<Parameters<ThreadStrand['advance']>[3]>;
 export class NeedleThreadContact {
   private readonly contact = new InstrumentThreadContact();
   callback(strand: ThreadStrand, tools: readonly Instrument[], grips: ReadonlyMap<string, number>, needleHolder: string | null): ToolContact {
-    this.contact.configure(tools);
+    this.contact.configure(tools, false, true);
     const half = Math.max(2, Math.ceil(GRIP_EXEMPT_LENGTH / strand.restLength));
     const exemptions = new Map<string, Set<number>>();
     const exempt = (id: string, from: number, to: number) => {

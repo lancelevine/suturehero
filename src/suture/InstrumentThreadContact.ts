@@ -20,6 +20,8 @@ function joinSpans(out:Float64Array,at:number,points:Float64Array,first:number,s
 function spanHits(spans:Float64Array,at:number,box:THREE.Box3){
   return !(spans[at+3]<box.min.x||spans[at]>box.max.x||spans[at+4]<box.min.y||spans[at+1]>box.max.y||spans[at+5]<box.min.z||spans[at+2]>box.max.z);
 }
+/** Capsules per forceps prong beyond the tip section with `forcepsShaft` (each follows the prong's bow). */
+export const FORCEPS_SHAFT_SEGMENTS=4;
 interface Capsule {toolId:string;driver:boolean;a:THREE.Vector3;b:THREE.Vector3;oldA:THREE.Vector3;oldB:THREE.Vector3;radius:number;bounds:THREE.Box3}
 /** Substep-interpolated, conservatively sampled swept segment/capsule contact. Instrument bodies remain kinematic. */
 export class InstrumentThreadContact {
@@ -31,7 +33,11 @@ export class InstrumentThreadContact {
     const opening=new MaterialOpening(points,normal);
     return this.capsules.some(c=>c.toolId===toolId&&opening.intersectsCapsule(c.a,c.b,c.radius));
   }
-  configure(tools:readonly Instrument[],preserveSweep=false) {
+  /**
+   * `forcepsShaft` (needle thread, suture/looseNeedle.ts, 0.508): the forceps prongs collide along their whole
+   * length, not only the tip section, so thread can be wrapped around the forceps' arms. Off for the knot strands.
+   */
+  configure(tools:readonly Instrument[],preserveSweep=false,forcepsShaft=false) {
     const last=this.capsules;this.capsules=[];
     for(const tool of tools) {
       tool.root.updateWorldMatrix(true,false);
@@ -48,7 +54,9 @@ export class InstrumentThreadContact {
       for(const side of [-1,1]) {
         if(tool.kind==='forceps') {
           const at=(t:number)=>new THREE.Vector3(side*(tool.openness*0.18*(1-t)+0.085*Math.sin(Math.PI*t)+(0.045+0.05*Math.sin(Math.PI*t))/2),0,t*3.1);
-          add(at(0),at(0.15),0.045);continue;
+          add(at(0),at(0.15),0.045);
+          if(forcepsShaft)for(let k=0;k<FORCEPS_SHAFT_SEGMENTS;k++){const from=.15+.85*k/FORCEPS_SHAFT_SEGMENTS,to=.15+.85*(k+1)/FORCEPS_SHAFT_SEGMENTS;add(at(from),at(to),0.045);}
+          continue;
         }
         const pivot=new THREE.Vector3(side*(tool.driverStyle==='castro'?.025:.035),0,0.35);
         const tip=new THREE.Vector3(0,0,-0.42).applyAxisAngle(new THREE.Vector3(0,1,0),side*tool.openness*0.35).add(pivot);

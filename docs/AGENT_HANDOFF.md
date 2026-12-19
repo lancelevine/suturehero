@@ -87,6 +87,11 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-19 — Claude — 0.508 forceps shaft collides with the needle thread
+- `InstrumentThreadContact.configure(tools, preserveSweep, forcepsShaft)`: with `forcepsShaft`, 4 more capsules per prong follow the prong's bow from t=0.15 to the end. Only `NeedleThreadContact` (looseNeedle.ts) turns it on; FreeKnotPractice still uses the tip section only, which may be worth extending later.
+- Why: in the 11:04 recording the thread passed through the forceps. A scratch drape test (thread pulled over a closed forceps) stayed on top 0.2 units from the tip but fell through at 1.5 units; with the change it drapes at 0.2, 1.5 and 2.6.
+- Checks: suture/gameplay/knot/demo suites (512), new contact test, tsc, check-sandbox, check-running-lock, check-free-tying.
+
 ### 2026-12-19 — Claude — 0.507 camera auto-start fixed
 - `src/input/startBothCameras.ts`: the automatic start now runs from a `setTimeout` after mount. At mount it dispatched change events and called `refreshCameras` before the rest of tracking.ts had initialized (TDZ ReferenceError, caught, so the status showed "Stereo start failed"). 0.501 never worked on a real refresh: the browser checks run with navigator.webdriver, which turns auto-start off.
 - Verified with a scratch Playwright script (AutomationControlled off, two fake cameras, saved calibration and remembered cameras): the error appeared before the fix; after it, both streams started. Unit test updated.

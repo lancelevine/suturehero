@@ -81,3 +81,12 @@ it('blocks a shallow swept crossing even when the endpoint normals are not oppos
   expect(point.distanceTo(before)).toBeGreaterThan(0.01);
   expect(Math.hypot(point.x,point.y-1)).toBeGreaterThanOrEqual(0.086);
 });
+it('with forcepsShaft, the forceps prongs collide along their length, not only at the tip (0.508)',()=>{
+  const forceps=new Instrument('left',0);forceps.root.position.set(0,1,0);forceps.root.quaternion.identity();forceps.openness=0;forceps.root.updateWorldMatrix(true,false);
+  // A point on a prong halfway along (prong bow: 0.085 sin(πt) plus half its width), well past the tip section.
+  const t=.5,x=.085*Math.sin(Math.PI*t)+(.045+.05*Math.sin(Math.PI*t))/2;
+  const onProng=new THREE.Vector3(x,1,t*3.1);
+  const run=(shaft:boolean)=>{const contact=new InstrumentThreadContact();contact.configure([forceps],false,shaft);const p=onProng.clone();contact.resolve([p],[p.clone()],new Set());return p.distanceTo(onProng);};
+  expect(run(false)).toBe(0);
+  expect(run(true)).toBeGreaterThan(.02);
+});
