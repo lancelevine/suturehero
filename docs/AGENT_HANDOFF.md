@@ -87,6 +87,15 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-19 — Claude: duplicate-marker filter dropped (no code change)
+
+8:37 PM recording: overlapping outlines on one square (cam0 13/14 ×127, 6/5 ×60; cam1 16/11 ×26), almost all
+flow-carried on both sides, so "keep the fresh one" rarely applies and both IDs are seen by the other camera.
+Offline (scratchpad replay of the recorded markers): every filter variant, including trying each copy and keeping
+the best fit, lowered forceps stereo acceptance 205 → 193 of 259 pairs; the other recordings were unchanged. The stereo
+solver's own per-face outlier rejection already handles the bad copy. Not shipped; the forceps rejections in that
+clip need another explanation (camera 2 coverage / marker 13 geometry, see the 12-18 entries).
+
 ### 2026-12-19 — Claude: handling fixes (0.487)
 
 Lance: needle "gets held up", needle "doesn't come to a point", and "make handling a bit better". Recordings
