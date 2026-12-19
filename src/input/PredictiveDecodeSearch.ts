@@ -16,11 +16,23 @@ export const DISCOVERY_INTERVAL_MS=1000;
 export const DISCOVERY_TILES=4;
 /** Tile overlap so a marker on a tile edge is wholly inside one tile (px, at least). */
 export const DISCOVERY_OVERLAP_PX=120;
+/**
+ * Build 0.514: an instrument that a full-frame scan could not decode (flow still tracks it, e.g.
+ * seen edge-on) stops counting as a region miss until a decode finds it again. Before, every
+ * later decode became another full scan (Lance's 0.510 profile: camera 2, 47 of 50 full scans
+ * for "repeated region misses"). `?decodeMiss=strict` keeps the old rule.
+ */
+export function decodeMissForgivenRequested(search=typeof location==='undefined'?'':location.search):boolean{
+ return new URLSearchParams(search).get('decodeMiss')!=='strict';
+}
 export class PredictiveDecodeSearch {
+ /** Groups a full scan missed while hinted; not expected until decoded again (see above). */
+ private undecodable=new Set<number>();
+ constructor(private readonly forgiveFullMisses=decodeMissForgivenRequested()){}
  private hints=new Map<number,{marker:MarkerObservation;at:number;vx:number;vy:number}>();
  private lastFull=-Infinity;private lastDiscovery=-Infinity;private tile=0;private lastKind:DecodeRegion['kind']='full';private misses=0;private expected=new Set<number>();
  private groups:readonly (readonly number[])[]=[];private dimensions='';
- reset(){this.hints.clear();this.lastFull=-Infinity;this.lastDiscovery=-Infinity;this.tile=0;this.misses=0;this.expected.clear();}
+ reset(){this.hints.clear();this.lastFull=-Infinity;this.lastDiscovery=-Infinity;this.tile=0;this.misses=0;this.expected.clear();this.undecodable.clear();}
  private group(id:number){const index=this.groups.findIndex(ids=>ids.includes(id));return index>=0?index:100+id;}
  plan(markers:readonly MarkerObservation[],now:number,width:number,height:number,enabled:boolean,groups:readonly (readonly number[])[]):DecodeRegion{
   const signature=width+'x'+height+JSON.stringify(groups);if(signature!==this.dimensions){this.reset();this.dimensions=signature;}
@@ -29,6 +41,7 @@ export class PredictiveDecodeSearch {
    this.hints.set(marker.id,{marker:structuredClone(marker),at:now,vx:dt>10?(a.x-b.x)/dt:previous?.vx??0,vy:dt>10?(a.y-b.y)/dt:previous?.vy??0});}
   for(const [id,hint] of this.hints)if(now-hint.at>500)this.hints.delete(id);
   this.expected=new Set([...this.hints.keys()].map(id=>this.group(id)));
+  for(const group of this.undecodable)if(!this.expected.has(group))this.undecodable.delete(group);
   const full=(reason:string):DecodeRegion=>{this.lastFull=now;this.lastKind='full';return {left:0,top:0,width,height,kind:'full',reason};};
   if(!enabled)return full('baseline selected');
   if(!this.hints.size)return full('no recent hints');
@@ -53,5 +66,11 @@ export class PredictiveDecodeSearch {
   return {left,top,width:w,height:h,kind:this.misses?'expanded':'predicted',reason:this.misses?'region miss':'flow prediction'};
  }
  result(markers:readonly MarkerObservation[]){if(this.lastKind==='discovery')return;// A discovery tile need not contain the tracked instruments: never a miss.
- const found=new Set(markers.map(m=>this.group(m.id)));this.misses=markers.length&&[...this.expected].every(group=>found.has(group))?0:this.misses+1;}
+ const found=new Set(markers.map(m=>this.group(m.id)));
+ if(this.forgiveFullMisses){
+  for(const group of found)this.undecodable.delete(group);
+  if(this.lastKind==='full'&&markers.length)for(const group of this.expected)if(!found.has(group))this.undecodable.add(group);
+ }
+ const expected=[...this.expected].filter(group=>!this.undecodable.has(group));
+ this.misses=markers.length&&expected.every(group=>found.has(group))?0:this.misses+1;}
 }

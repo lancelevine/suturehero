@@ -87,6 +87,13 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-19 — Claude — 0.514 camera 2 full-scan loop
+- Deep dive on Lance's 0.510 profile: camera 2 ran 50 full scans, 47 of them for "repeated region misses", against 18 on camera 1. Its decode worker averaged 69 ms against 42.
+- Cause (src/input/PredictiveDecodeSearch.ts `result`): a decode counted as a miss unless it found every instrument with a live flow hint. Flow hints are refreshed on every plan, so they never expire while flow still tracks a marker. When the decoder cannot read that instrument (oblique in camera 2), even full scans miss it, `misses` never resets, and every decode becomes a full frame. In Lance's 11:45 recording, camera 2 had 143 full decodes against camera 1's 14, often in long unbroken runs.
+- Fix: groups that a full scan missed while it found other markers go into `undecodable`. They are excluded from the miss test until any decode finds them again, and dropped when their hints expire. `?decodeMiss=strict` keeps the old rule (`decodeMissForgivenRequested`).
+- Checks: PredictiveDecodeSearch test (the new case reproduces ≥4 full scans in 8 decodes with the strict rule, ≤1 with the new one); input suite (425); tsc; check-tracking-motion, check-ring-handoffs, check-driver-depth pass.
+- Lance to test: Profiler with two cameras. Camera 2's "full" search count and "Camera 2 decode worker" time should drop toward camera 1's.
+
 ### 2026-12-19 — Claude — knot strands: opt-in full-forceps contact (`?knotForcepsShaft=1`)
 - `FreeKnotPractice.forcepsShaft` passes `forcepsShaft` to every `InstrumentThreadContact.configure`. On by default, 5 scripted tying tests failed (double surgeon retention, sliding-start detection, seat/release against skin, sliding start regrasp/trim, 2-turn diagonal pull): their scripted moves pass the thread through the forceps arms, which had no collision before. So it is opt-in and the default is unchanged (514 tests pass). Follow-up: make the scripted ties route around the arms, then reconsider the default.
 

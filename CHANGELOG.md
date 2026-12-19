@@ -5,6 +5,8 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+- **0.514** — Camera 2 no longer gets stuck doing full-frame marker scans. Optical flow kept tracking an instrument that the decoder could not read, for example one seen edge-on. Each decode that missed it counted as a "region miss", and two misses forced another full 1280×800 scan (~114 ms), over and over. Now an instrument that a full scan could not decode stops counting as a miss until a decode reads it again. `?decodeMiss=strict` restores the old rule.
+
 - **0.513** — Tracking Lab recordings now store which wound was on screen (shape and seed, or hand-designed case) and the page's address settings, so a generated wound can be rebuilt when reviewing a recording.
 
 - **0.512** — The needle driver's jaws now close fully: in the drawn driver the two gripping faces stopped about 1.2 mm apart even when closed. Thread can be grabbed anywhere along the jaws' gripping face (driver: tip back toward the hinge; forceps: the tip section). Before, it had to be within about 1.9 mm of one point about 2.7 mm behind the tip. The thread stays where it was taken along the jaw. `?threadGrasp=tip` brings back the old rule.

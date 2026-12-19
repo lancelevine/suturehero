@@ -35,3 +35,19 @@ it('tiles the OV9281 frame (1280×800) completely, each tile inside the frame',(
  expect(tiles.every(t=>t.kind==='discovery'&&t.left>=0&&t.top>=0&&t.left+t.width<=1280&&t.top+t.height<=800)).toBe(true);
  for(let x=0;x<1280;x+=40)for(let y=0;y<800;y+=40)expect(tiles.some(t=>x>=t.left&&x<t.left+t.width&&y>=t.top&&y<t.top+t.height)).toBe(true);
 });
+it('stops full-scanning for an instrument that flow tracks but a full scan cannot decode (0.514)',()=>{
+ // Flow keeps hinting both instruments; the decoder only ever reads instrument 0 (e.g. instrument 1 is edge-on).
+ const run=(s:PredictiveDecodeSearch)=>{const kinds:string[]=[];s.plan([marker(),marker(10,400)],0,1920,1080,true,groups);s.result([marker()]);
+  for(let i=1;i<=8;i++){const now=i*60;const r=s.plan([marker(),marker(10,400)],now,1920,1080,true,groups);s.result(r.kind==='discovery'?[]:[marker()]);kinds.push(r.kind);}return kinds;};
+ const strict=run(new PredictiveDecodeSearch(false)),forgiving=run(new PredictiveDecodeSearch(true));
+ expect(strict.filter(k=>k==='full').length).toBeGreaterThanOrEqual(4);
+ expect(forgiving.filter(k=>k==='full').length).toBeLessThanOrEqual(1);
+ // Once instrument 1 decodes again, missing it counts as a miss again.
+ const s=new PredictiveDecodeSearch(true);run(s);const both=[marker(),marker(10,400)];
+ for(let now=600;;now+=20){const r=s.plan(both,now,1920,1080,true,groups);if(r.kind!=='discovery'){s.result(both);break;}s.result([]);}
+ expect(s.plan(both,700,1920,1080,true,groups).kind).toBe('predicted');s.result([marker()]);expect(s.plan(both,720,1920,1080,true,groups).kind).toBe('expanded');
+});
+it('reads the decode-miss switch from the URL',async()=>{
+ const {decodeMissForgivenRequested}=await import('./PredictiveDecodeSearch');
+ expect(decodeMissForgivenRequested('')).toBe(true);expect(decodeMissForgivenRequested('?decodeMiss=strict')).toBe(false);
+});

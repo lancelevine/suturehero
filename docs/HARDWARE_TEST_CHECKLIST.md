@@ -10,6 +10,8 @@ first (`BUILD 0.2xx`).
 
 ## 0. Newest — try these first (added 2026-12-12, builds 0.393–0.455)
 
+- [ ] 0.514: with both cameras tracking, the profiler's camera 2 full-scan count ("repeated region misses") is close to camera 1's, and camera 2's decode worker time drops. Compare with `?decodeMiss=strict`.
+
 - **0.512 jaws and thread grab:** squeeze the driver fully; the drawn jaws should meet. Close the driver or forceps on the thread anywhere along the jaws, including right at the tips. It should pick up the thread more easily than 0.511.
 
 - **0.510 manual exposure:** in Camera controls, set Exposure mode to Manual, or move the Exposure slider. It should stay on Manual. If a note says the camera refused, report the note text.
