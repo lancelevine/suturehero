@@ -87,6 +87,14 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-19 — Claude: thread folds in the 10:42 PM recording (investigation, no code change)
+
+The folds are a zig-zag pile of slack beside the exit (recorded strand points 28–42, up to y 0.55, skin ≈ 0.42) at
+4.0–5.1 s, while the driver swept back toward the stitch (x −1.96 → −0.42 in ~0.2 s). Offline (scratch harness: free
+pass on the skin surface, pull 2 units out, return in 15/6/3 frames, then over the stitch) with 0.495: at most 1–2 sharp
+bends at once, all gone within 1 s; with and without `smoothShallowBends`. Not reproduced, so no change. The recording
+is from 0.492 (old drag and the EYE_JUMP slide, both changed since); re-check with a 0.495 recording before more work.
+
 ### 2026-12-19 — Claude: drag as tension, not stretch (0.495)
 
 Lance's rubber-band complaint (10:42 PM recording). `FreeThreadGuide` (free passes): drag no longer caps the exterior
