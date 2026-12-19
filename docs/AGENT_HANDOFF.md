@@ -87,6 +87,15 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-19 — Claude: 10:17 PM recording on build 0.490 (no code change)
+
+Lance: "wow it seems a lot better". 16 s, both cameras, captureAt present. Camera-to-camera capture offset: median 2 ms,
+95% within 6.5 ms, so unsynchronised capture is NOT a cause of stereo rejections (drop that theory). Stereo acceptance
+(offline replay): forceps 447/451, driver 426/451. Rendered driver p99 one-frame turn 14° (9 PM clips: 20–25°), 12 steps
+≥10° vs the solver's 15 (all with real marker motion): the render path now follows the solver instead of adding spins.
+Remaining driver rejections: camera-1 marker 1 off by 22–35 px while 7 and 4 fit (camera 2 also 8–12 px off), short
+runs (≤8 frames). Possible follow-up: why marker 1 misfits (steep view or face geometry).
+
 ### 2026-12-19 — Claude: fixed shaft roll for stereo instruments without a jaw orientation (0.490)
 
 Lance asked for a flip guard. Finding: the flips are not from the solver (replayed solver p99 step 7–9°, 0 unexplained
