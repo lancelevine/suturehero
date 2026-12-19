@@ -5,6 +5,8 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+- **0.510** — Manual exposure: choosing Manual now sends the current exposure time along with it, since many webcam drivers ignore the mode on its own and stay on auto. Moving the Exposure slider also switches to manual. If the camera still refuses, a note under the controls says so instead of the setting silently flipping back.
+
 - **0.509** — Faster marker following between frames. Each marker's search no longer scores the same image offsets twice when the predicted and zero-motion windows overlap. Results are identical (120/120 random cases); per marker it took 1.44 ms before and 0.56 ms after in a benchmark of slow motion. Your profile showed this step limiting each camera to about 35 updates per second.
 
 - **0.508** — The needle thread no longer passes through the forceps' arms. The forceps only collided with the thread over their tip section; they now collide along their whole length, so the thread drapes over and wraps around them. The knot-tying strands are unchanged.

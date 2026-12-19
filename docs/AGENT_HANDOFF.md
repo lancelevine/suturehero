@@ -87,6 +87,9 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-19 — Claude — 0.510 manual exposure sticks
+- Lance: choosing Manual exposure flipped straight back to Auto. `src/ui/CameraSettingsPanel.ts` `cameraConstraintSet`: manual mode is sent with the current exposureTime or focusDistance, and a manual value is sent with its mode set to manual. A refusal note appears when the driver keeps the old mode. Unit test added; check-camera-controls passes. The real OV9281 driver response is not known (synthetic camera only).
+
 ### 2026-12-19 — Claude — 0.509 flow search skips repeated offsets
 - Lance's 16:32 profile (build 0.507): cameras present ~80 fps each, but flow runs ~35/s per camera. The flow worker takes 15 ms (readback 3 ms) and the round trip 20 ms, one request in flight per camera. Decode runs ~12/s with a 45–68 ms worker (grayscale 17–26 ms?!). Tracking loop and render are at 30 Hz.
 - `src/input/markerFlow.ts` trackMarker: the coarse integer search over the second (zero-motion) window skips offsets already scored in the predicted window. A CPU profile put that search at ~70% of trackMarker. Identical outputs on 120 random cases (scratch comparison against HEAD); 1.44 → 0.56 ms per marker in a slow-motion benchmark.

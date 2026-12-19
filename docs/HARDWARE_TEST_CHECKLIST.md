@@ -10,6 +10,8 @@ first (`BUILD 0.2xx`).
 
 ## 0. Newest — try these first (added 2026-12-12, builds 0.393–0.455)
 
+- **0.510 manual exposure:** in Camera controls, set Exposure mode to Manual, or move the Exposure slider. It should stay on Manual. If a note says the camera refused, report the note text.
+
 - **0.509 flow speed:** with both cameras running, copy Diagnostics → Performance diagnostics. Compare "Camera N flow worker" (was ~15 ms) and flow rate (was ~35/s) with the 16:32 report.
 
 - **0.508 thread around the forceps:** hold the thread with the driver and wrap it around the forceps' arms, not just the tip. It should catch and wrap instead of passing through.
