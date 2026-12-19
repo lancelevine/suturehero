@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { automaticTrackingDiagnosis } from './automaticTrackingDiagnosis';
+import { automaticTrackingDiagnosis, STRAY_MARKER_COUNTER, STRAY_MARKER_MIN_COUNT } from './automaticTrackingDiagnosis';
 
 it('identifies full-scan pressure, late decode, stale results, and stereo fallback', () => {
   const findings = automaticTrackingDiagnosis({
@@ -22,4 +22,13 @@ it('identifies full-scan pressure, late decode, stale results, and stereo fallba
 it('waits for useful data and reports a healthy window without inventing accuracy', () => {
   expect(automaticTrackingDiagnosis({ elapsedSeconds: 1, rows: [], counters: {} }, {})[0].message).toMatch(/Collecting/);
   expect(automaticTrackingDiagnosis({ elapsedSeconds: 5, rows: [], counters: {} }, {})[0]).toEqual({ severity: 'good', message: 'No automatic performance warning in the current window.' });
+});
+
+it('suggests a second copy of a marker only when the same id keeps landing away from its ring', () => {
+  const counters = { [`${STRAY_MARKER_COUNTER}17`]: STRAY_MARKER_MIN_COUNT, [`${STRAY_MARKER_COUNTER}12`]: STRAY_MARKER_MIN_COUNT - 1 };
+  const messages = automaticTrackingDiagnosis({ elapsedSeconds: 10, rows: [], counters }, {}).map((finding) => finding.message);
+  expect(messages.filter((message) => /second copy of marker 17/.test(message))).toHaveLength(1);
+  expect(messages.some((message) => /marker 12/.test(message))).toBe(false);
+  const longSession = automaticTrackingDiagnosis({ elapsedSeconds: 600, rows: [], counters }, {}).map((finding) => finding.message);
+  expect(longSession.some((message) => /second copy/.test(message))).toBe(false);
 });

@@ -38,6 +38,15 @@ it('uses the measured angled geometry with an unrelated side face in the second 
  const pose=solveStereoRigPose(cal,[observation(0,0,6,q,t,'ring8')],[observation(1,0,4,q,t,'ring8')],...sizes,0,'ring8')!;
  expect(pose).not.toBeNull();expect(pose.translation.distanceTo(t)).toBeLessThan(.02);expect(pose.quaternion.angleTo(q)).toBeLessThan(.001);
 });
+it('reports a second copy of a marker far from its ring and still fits the rest',()=>{
+ const q=new Quaternion().setFromEuler(new Euler(.2,Math.PI,.02,'YXZ')),t=new Vector3(0,-10,600);
+ const ring=[5,6,7].map(face=>observation(0,0,face,q,t,'ring8'));
+ const copy=observation(0,0,6,q,t,'ring8');copy.id=3;copy.corners=copy.corners.map(p=>({x:p.x+300,y:p.y}));
+ const diagnostics:{reason?:string;strayMarkers?:number[]}={};
+ const pose=solveStereoRigPose(cal,[...ring,copy],[observation(1,0,4,q,t,'ring8')],...sizes,0,'ring8',undefined,diagnostics);
+ expect(diagnostics.strayMarkers).toEqual([3]);
+ expect(pose).not.toBeNull();expect(pose!.firstIds).not.toContain(3);
+});
 it('rejects missing views, other instruments, and a corrupted sole face',()=>{
  const q=new Quaternion().setFromAxisAngle(new Vector3(0,1,0),Math.PI),t=new Vector3(0,0,600),a=observation(0,0,0,q,t),b=observation(1,0,4,q,t);
  expect(solveStereoRigPose(cal,[a],[],...sizes,0,'ring6')).toBeNull();expect(solveStereoRigPose(cal,[a],[{...b,id:14}],...sizes,0,'ring6')).toBeNull();

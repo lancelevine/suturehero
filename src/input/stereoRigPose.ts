@@ -9,7 +9,8 @@ type Size={width:number;height:number};
 type Point={local:Vector3;x:number;y:number;fx:number;fy:number;camera:0|1;id:number};
 export type StereoRigPose=Pose&{errorPx:number;faces:number;corners:number;firstIds:number[];secondIds:number[]};
 /** Filled with the reason when solveStereoRigPose returns null. */
-export type StereoRigDiagnostics={reason?:string};
+/** `strayMarkers`: ids left out because they sat away from the rest of their ring (ringMarkerCluster.ts), per camera. */
+export type StereoRigDiagnostics={reason?:string;strayMarkers?:number[]};
 const RMS_LIMIT_PX=3,CORNER_LIMIT_PX=6;
 /**
  * Once tracking, a fit up to these limits is kept if it stays close to the
@@ -142,7 +143,10 @@ export function fitStereoRigPose(cal:StereoCalibration,first:MarkerObservation[]
  * unchanged reprojection limits; different-face fits keep the normal path. */
 export function solveStereoRigPose(cal:StereoCalibration,first:MarkerObservation[],second:MarkerObservation[],size1:Size,size2:Size,firstId:number,type:TrackerType,previous?:Pose,diagnostics?:StereoRigDiagnostics):StereoRigPose|null {
  const own=(marker:MarkerObservation)=>marker.id>=firstId&&marker.id<firstId+trackerGeometry(type).faceCount;
- first=dropMarkersOutsideRing(first.filter(own));second=dropMarkersOutsideRing(second.filter(own));
+ const ownFirst=first.filter(own),ownSecond=second.filter(own);
+ first=dropMarkersOutsideRing(ownFirst);second=dropMarkersOutsideRing(ownSecond);
+ const stray=[...ownFirst.filter(m=>!first.includes(m)),...ownSecond.filter(m=>!second.includes(m))].map(m=>m.id);
+ if(diagnostics&&stray.length)diagnostics.strayMarkers=stray;
  const joint=fitStereoRigPose(cal,first,second,size1,size2,firstId,type,previous,diagnostics);
  if(joint)return joint;
  // While tracking: accept a somewhat looser fit that stays near the previous pose.

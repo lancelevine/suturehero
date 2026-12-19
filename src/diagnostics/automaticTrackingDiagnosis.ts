@@ -14,6 +14,17 @@ export interface DiagnosisContext {
   stereoRejections?: Record<string, string>;
 }
 
+/** Profiler counter prefix (+ marker id): a stereo frame left this marker out as away from its ring. */
+export const STRAY_MARKER_COUNTER = 'Stereo marker away from its ring: ';
+/**
+ * Drops of one marker id since the profiler started (counters are cumulative) before the diagnosis suggests a second
+ * copy in view, and the least average rate (drops/s), so scattered misreads over a long session do not add up to it.
+ * Lance's 12/18 recordings: repeated drops 27–66 per id at about 1.8–4/s (forceps 17 and 12, driver 7 and 6);
+ * one-off misreads 1–11 per id, below 0.5/s.
+ */
+export const STRAY_MARKER_MIN_COUNT = 20;
+export const STRAY_MARKER_MIN_RATE_PER_S = 0.5;
+
 export interface TrackingFinding { severity: 'good' | 'info' | 'warning'; message: string }
 
 /** Converts profiler numbers into short, evidence-based next actions. */
@@ -42,6 +53,11 @@ export function automaticTrackingDiagnosis(performance: DiagnosisInput, context:
   if ((context.staleDecodeDrops ?? 0) > 0) findings.push({ severity: 'warning', message: `${context.staleDecodeDrops} stale decode result(s) were discarded; reduce scan/decode latency.` });
   const rejections = Object.entries(context.stereoRejections ?? {});
   if (context.stereoActive && rejections.length) findings.push({ severity: 'warning', message: `Stereo fallback active: ${rejections.map(([instrument, reason]) => `${instrument}: ${reason}`).join(' · ')}` });
+  for (const [label, count] of Object.entries(performance.counters)) {
+    if (!label.startsWith(STRAY_MARKER_COUNTER) || count < STRAY_MARKER_MIN_COUNT || count / performance.elapsedSeconds < STRAY_MARKER_MIN_RATE_PER_S) continue;
+    const id = label.slice(STRAY_MARKER_COUNTER.length);
+    findings.push({ severity: 'warning', message: `Marker ${id} was seen ${count} times away from the rest of its ring and left out. Is there a second copy of marker ${id} in view (spare printout, calibration sheet), or is its sticker damaged?` });
+  }
   if (!findings.some((finding) => finding.severity === 'warning')) findings.unshift({ severity: 'good', message: 'No automatic performance warning in the current window.' });
   return findings;
 }

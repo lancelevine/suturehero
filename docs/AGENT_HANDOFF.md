@@ -87,6 +87,15 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-19 — Claude: stray-marker hint in the profiler (0.497)
+
+Follow-up to the marker 17 finding. `solveStereoRigPose` reports ids that `dropMarkersOutsideRing` removed
+(`StereoRigDiagnostics.strayMarkers`); `stereoPoseSources` counts each as profiler counter
+`Stereo marker away from its ring: <id>`; `automaticTrackingDiagnosis` warns at ≥ 20 drops and ≥ 0.5 drops/s since the
+profiler started (counters are cumulative). Replaying the 12/18 recordings through the filter: forceps 17 (66) and 12
+(38) at 9:01, driver 7 (66) at 9:06, driver 6 (27) at 10:42 would trigger; one-off misreads (1–11) would not. No change
+to tracking behaviour. Checked: tsc, diagnostics/stereoRigPose/ringMarkerCluster/PerformancePanel tests, check-profiler.
+
 ### 2026-12-19 — Claude: daily summary and step-back (no code change)
 
 Since the last summary: builds 0.481–0.496, all deployed green, driven by Lance's eight 12/18 recordings.
