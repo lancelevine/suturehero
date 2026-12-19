@@ -107,8 +107,8 @@ Now Set neutral puts each instrument at `NEUTRAL_HOME` (`src/input/cameraPoseSto
 beside the wound, ~8 mm above skin. Reversible decision; old XY-align remains in `TrackedPositionBridge` when no home
 is given. `check-neutral-placement` updated to the new expectation (it asserted the old depth-keeping rule).
 Checked: cameraPoseStore + TrackedPositionBridge tests, tsc, check-neutral-placement, check-calibration-preview,
-check-calibration-ui. Also noticed in the recording: the stereo square-size control reads 16 mm (black square is
-12 mm); follow-up, not changed here.
+check-calibration-ui. (Correction, later 2026-12-19: the 16 mm "stereo square size" in the recording is the
+calibration checkerboard square, not the ArUco marker, so it is not a problem.)
 
 ### 2026-12-18 — Claude: daily summary and step-back (no code change)
 
