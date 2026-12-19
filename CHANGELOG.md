@@ -5,6 +5,8 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+- **0.521** — A marker that stays put in one camera while the rest of its instrument moves (the "17" on the microwave) is left out of that camera's stereo fit until it moves. In the 1:13 PM recording it was in 65 of the 83 failed forceps fits; the filter removes it in 534 of its 746 camera-1 sightings and never removed a real forceps face. A still instrument is never affected. `?staticStray=off` turns it off.
+
 - **0.520** — Tracking Lab recordings also log every stereo fit: whether it was used, the fit error and marker IDs, or why it was rejected. This is for diagnosing the needle driver's stereo fit errors during movement.
 
 - **0.519** — The marker decoder re-checks up to 8 recently seen but unread markers each decode, instead of 3. Optical flow kept hinting misreads (IDs 37, 42) and old forceps faces, which took all 3 places, so the needle driver's markers were rarely re-checked. Tested offline on camera 1 frames from the 1:13 PM recording: with those hints present, the driver was decoded in 50 of 50 frames instead of 35. `?decodeRecoverySlots=3` restores the old number.

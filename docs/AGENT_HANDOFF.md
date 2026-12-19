@@ -87,6 +87,11 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-19 — Claude — 0.521 static stray markers left out of stereo fits
+- New `src/input/staticStrayMarkers.ts` (`StaticStrayFilter`, one per camera in `stereoPoseSources`). A marker still within 3 px for ≥2 s while another marker of its group moved ≥30 px is dropped from the rig fit until it moves; flags survive dropouts up to 5 s. `?staticStray=off`.
+- Evidence: 1:13 PM recording, camera 1. The microwave 17 sat at one spot (655/746 sightings) and was in 65 of 83 failed forceps fits (worst marker in 44). Replaying the recording's flow events through the filter: 17 removed in 534/746 camera-1 sightings (the rest before the forceps first moved, or elsewhere); nothing removed in camera 2, where 17 is the real forceps face.
+- Checks: staticStrayMarkers tests, input suite (438), tsc; check-stereo-motion, check-stereo-rig-faces, check-ring-handoffs pass.
+
 ### 2026-12-19 — Claude — 0.520 stereo fits in the event log; driver fit-error findings
 - `trackingEventLog` gains `kind:'stereo'` events (instrument, pairAt, ok, errorPx, ids per camera, reason, stray), logged by `stereoPoseSources.rigRotation` for each fresh solve while recording.
 - Findings from the 1:13 PM recording (0.518): driver stereo fits fail in 13% of frames when still and ~30% when moving (flow speed > 60 px/s). Not camera timing as far as can be measured: the recorded capture-to-page delay is 5.8 ms median (sd ~2.5) on both cameras. Flow and decode marker centres differ by 0.4 flow px when still and 1.0–1.4 flow px (~3 native px) at 100–400 flow px/s, after choosing the best flow latency (~20 ms). So flow corner accuracy during motion is a candidate but not proven. The next recording's stereo events will show which markers and cameras drive the failed fits.
