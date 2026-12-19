@@ -87,6 +87,17 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-19 — Claude: rendered-pose analysis of 9:01/9:06 PM; correction to 0.487 (no code change)
+
+Rendered poses stored in the recordings (pre-0.487): stereo ↔ single-camera switches are small (median <2°, <3 mm).
+Large one-frame steps are within stereo: driver p99 21–25° and 0.3–0.75 units. **Correction:** replaying those poses
+through `TrackedPoseFilter` (the 0.487 shared-frame smoothing) barely changes p99 (23→21°, 25→25°): its fast branch passes
+large steps quickly by design. It only trims small jitter (p50 0.46→0.39°). Of steps >10°, few return within 3 frames
+(4 of 56), and most come with 4–21 px marker motion (plausible quick hand turns with 2–3 faces visible); about 1 in 6
+have markers nearly still (<4 px), e.g. 56–61° with 6–8 px: solver flips. Faces visible per camera are mostly 2–3.
+Possible follow-up: guard against rotation flips that the markers' image motion cannot explain (needs care: a tilt
+moves corners only second order for one marker). Recorded capture times (0.489) will show if camera offset adds to it.
+
 ### 2026-12-19 — Claude: camera capture time in recordings (0.489)
 
 Follow-up to the 0.488 analysis (reversible, decided without asking): recorded frames get `captureAt` from
