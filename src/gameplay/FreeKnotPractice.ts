@@ -16,7 +16,7 @@ import * as THREE from 'three';
 import type { Instrument } from '../instruments/Instrument';
 import { ThreadStrand,type StrandObstacle } from '../suture/ThreadStrand';
 import { threadSurfaceAt,threadBaseAt } from '../suture/TissueThreadGuide';
-import { InstrumentThreadContact,shaftWinding } from '../suture/InstrumentThreadContact';
+import { InstrumentThreadContact,knotForcepsShaftRequested,shaftWinding } from '../suture/InstrumentThreadContact';
 interface Grip {strand:ThreadStrand;index:number;local:THREE.Vector3}
 /** Free handling sandbox: no prescribed instrument poses, wrap path or completed-knot score. */
 /**
@@ -144,6 +144,8 @@ export class FreeKnotPractice {
   private gripRequests=new Map<string,{strand:ThreadStrand;index:number;request:THREE.Vector3;limiting:boolean}>();
   private lastOpen=new Map<string,number>();
   private contact=new InstrumentThreadContact();
+  /** With `?knotForcepsShaft=1` (0.514) the forceps collide with the knot strands along their whole arms, as with the needle thread since 0.508; default: tip section only. */
+  forcepsShaft=knotForcepsShaftRequested();
   private accumulator=0;
   /** Each gripping jaw's grip point at the last update, for motion sub-stepping. */
   private readonly lastJaw=new Map<string,THREE.Vector3>();
@@ -172,7 +174,7 @@ export class FreeKnotPractice {
       this.lastOpen.set(tool.id,tool.openness);
       if(tool.id==='left')this.grips.set(tool.id,{strand:this.long,index:this.long.count-1,local:new THREE.Vector3(0,0,0.05)});
     }
-    this.contact.configure(tools);
+    this.contact.configure(tools,false,this.forcepsShaft);
   }
   protected grasp(tool:Instrument) {
     const jaw=tool.root.localToWorld(new THREE.Vector3(0,0,0.05));
@@ -222,7 +224,7 @@ export class FreeKnotPractice {
     };
     let constrained=this.contact.constrainDriverToSurface(tool,floor,this.driverObstacle?0:.04);
     if(this.driverObstacle&&tool.kind==='needle-driver'){
-      this.contact.configure(tools,true);constrained=this.contact.constrainDriverToObstacle(tool,this.driverObstacle)||constrained;
+      this.contact.configure(tools,true,this.forcepsShaft);constrained=this.contact.constrainDriverToObstacle(tool,this.driverObstacle)||constrained;
       constrained=this.contact.constrainDriverToSurface(tool,floor,0)||constrained;
     }
     return constrained;
@@ -289,10 +291,10 @@ export class FreeKnotPractice {
       if(tool.openness<=0.2 && (this.lastOpen.get(tool.id)??1)>0.2 && !this.grips.has(tool.id) && !blockedGrips?.has(tool.id))this.grasp(tool);
       this.lastOpen.set(tool.id,tool.openness);
     }
-    this.contact.configure(tools);
+    this.contact.configure(tools,false,this.forcepsShaft);
     this.driverOnTissue=false;
     for(const tool of tools)this.driverOnTissue=this.constrainDriver(tool,tools)||this.driverOnTissue;
-    this.contact.configure(tools,true);
+    this.contact.configure(tools,true,this.forcepsShaft);
     const paired=[this.long,this.short].every(strand=>[...this.grips.values()].some(grip=>grip.strand===strand));
     if(!paired){
       this.seatingArmed=false;
@@ -330,9 +332,9 @@ export class FreeKnotPractice {
       tool.root.position.add(allowed.sub(target));tool.root.updateWorldMatrix(true,false);
     }
     this.constrainHeldPair(tools);
-    this.contact.configure(tools,true);
+    this.contact.configure(tools,true,this.forcepsShaft);
     for(const tool of tools)this.driverOnTissue=this.constrainDriver(tool,tools)||this.driverOnTissue;
-    this.contact.configure(tools,true);
+    this.contact.configure(tools,true,this.forcepsShaft);
     const pins=new Map<ThreadStrand,Map<number,THREE.Vector3>>([[this.long,new Map([[0,this.exit]])],[this.short,new Map([[0,this.entry]])],...this.fragments.map(s=>[s,new Map<number,THREE.Vector3>()] as const)]);
     for(const tool of tools) {
       const grip=this.grips.get(tool.id);if(grip)pins.get(grip.strand)!.set(grip.index,tool.root.localToWorld(grip.local.clone()));

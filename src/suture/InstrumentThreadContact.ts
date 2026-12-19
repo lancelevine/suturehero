@@ -20,6 +20,11 @@ function joinSpans(out:Float64Array,at:number,points:Float64Array,first:number,s
 function spanHits(spans:Float64Array,at:number,box:THREE.Box3){
   return !(spans[at+3]<box.min.x||spans[at]>box.max.x||spans[at+4]<box.min.y||spans[at+1]>box.max.y||spans[at+5]<box.min.z||spans[at+2]>box.max.z);
 }
+/**
+ * `?knotForcepsShaft=1` (0.514): the knot strands also collide with the forceps' whole arms. Opt-in: on by default it
+ * broke 5 scripted tying tests (their moves pass the thread through the arms), so the tip-only contact stays the default.
+ */
+export function knotForcepsShaftRequested(search=typeof location==='undefined'?'':location.search){return new URLSearchParams(search).get('knotForcepsShaft')==='1';}
 /** Capsules per forceps prong beyond the tip section with `forcepsShaft` (each follows the prong's bow). */
 export const FORCEPS_SHAFT_SEGMENTS=4;
 interface Capsule {toolId:string;driver:boolean;a:THREE.Vector3;b:THREE.Vector3;oldA:THREE.Vector3;oldB:THREE.Vector3;radius:number;bounds:THREE.Box3}
@@ -34,8 +39,8 @@ export class InstrumentThreadContact {
     return this.capsules.some(c=>c.toolId===toolId&&opening.intersectsCapsule(c.a,c.b,c.radius));
   }
   /**
-   * `forcepsShaft` (needle thread, suture/looseNeedle.ts, 0.508): the forceps prongs collide along their whole
-   * length, not only the tip section, so thread can be wrapped around the forceps' arms. Off for the knot strands.
+   * `forcepsShaft` (needle thread since 0.508; knot strands with `?knotForcepsShaft=1`, 0.514): the forceps prongs collide along their whole
+   * length, not only the tip section, so thread can be wrapped around the forceps' arms.
    */
   configure(tools:readonly Instrument[],preserveSweep=false,forcepsShaft=false) {
     const last=this.capsules;this.capsules=[];

@@ -87,6 +87,9 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-19 — Claude — knot strands: opt-in full-forceps contact (`?knotForcepsShaft=1`)
+- `FreeKnotPractice.forcepsShaft` passes `forcepsShaft` to every `InstrumentThreadContact.configure`. On by default, 5 scripted tying tests failed (double surgeon retention, sliding-start detection, seat/release against skin, sliding start regrasp/trim, 2-turn diagonal pull): their scripted moves pass the thread through the forceps arms, which had no collision before. So it is opt-in and the default is unchanged (514 tests pass). Follow-up: make the scripted ties route around the arms, then reconsider the default.
+
 ### 2026-12-19 — Claude — 0.513 wound in scene recordings
 - `SceneState.wound` (from `woundRecord(location.search)`) and `SceneState.search` in each scene snapshot (`src/ui/sceneRecordingSource.ts`, `src/trackingLab/sceneRecording.ts`). Rebuild a recorded generated wound with `?woundShape=<kind>&woundSeed=<seed>`. Test updated.
 

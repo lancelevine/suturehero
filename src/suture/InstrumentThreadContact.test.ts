@@ -90,3 +90,8 @@ it('with forcepsShaft, the forceps prongs collide along their length, not only a
   expect(run(false)).toBe(0);
   expect(run(true)).toBeGreaterThan(.02);
 });
+it('keeps the knot strands on tip-only forceps contact unless ?knotForcepsShaft=1 (0.514)',async()=>{
+  const {knotForcepsShaftRequested}=await import('./InstrumentThreadContact');
+  expect(knotForcepsShaftRequested('')).toBe(false);
+  expect(knotForcepsShaftRequested('?knotForcepsShaft=1')).toBe(true);
+});
