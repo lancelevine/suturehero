@@ -89,6 +89,7 @@ describe('exercise readout', () => {
   };
   it('describes Sandbox free play and the guided stages', () => {
     expect(exerciseReadout({ ...base, sandbox: true })).toMatch(/^Free play · Standard dermis: tears if forced over 35° or 7\.0 mm off the curve/);
+    expect(exerciseReadout({ ...base, sandbox: true, skin: { ...base.skin, tearing: false } })).toMatch(/^Free play · Standard dermis: tearing off · Push/);
     expect(exerciseReadout(base)).toBe('First evert the right skin edge · Optional forceps positioning available');
     expect(exerciseReadout({ ...base, preparingEdge: true, edge: { held: true, active: true, ready: true, instruction: 'EDGE' } })).toBe('Skin edge: held · Eversion ready · Needle stays right → left');
     expect(exerciseReadout({ ...base, pull: { phase: 'pulling', angle: Math.PI / 2, totalAngle: Math.PI } })).toBe('Needle rotation: 90° / 180° · GUIDE');

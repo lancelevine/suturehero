@@ -87,6 +87,13 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-19 — Claude: self-review of 0.481–0.484 (0.485)
+
+One finding fixed: the free-play hint still promised tears; now "tearing off" by default (`practiceMessages.ts`,
+`practiceFrameLoop.ts` passes `session.tearing`). Reviewed and fine: neutral home placement (Reset calibration also
+sends the instrument home, acceptable), workspace redo and `WORKSPACE_SET_EVENT`, fixed-height status CSS, tearing
+switch (cut-through also gated). Checked: practiceMessages test, tsc.
+
 ### 2026-12-19 — Claude: tissue tearing off by default (0.484); second stereo recording
 
 Lance: "For now I think we should disable tissue tearing", plus recording 2026-12-18 8:32 PM ("difficult to control
