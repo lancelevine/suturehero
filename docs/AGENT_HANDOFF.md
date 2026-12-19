@@ -87,6 +87,18 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-19 — Claude: flash on skin contact fixed (0.486)
+
+Lance: "Every time the needle encounters the skin the screen flashes." Measured in Chromium (sandbox hook, scripted
+needle pass): the canvas shrank 648 → 609 px on entry and grew back on exit, because `#exercise-title` wrapped from
+1 to 3 lines ("Sandbox · Needle in the skin · rotate along its curve … · tip: evert the edge …"). Fixed-height
+3-line title box; re-measured: canvas stays 613 px through the pass. CSS only.
+Also found earlier today (not yet fixed): flow-carried stale markers landing on another marker's square (13 on 14 in
+camera 1, about 300 overlaps in the 8:37 PM clip) cause most forceps stereo rejections; a camera-pair-aware filter is
+in progress (copy kept outside the repo). Lance also reports: the needle is not needle-shaped (no point), and the
+needle gets held up mid-pass (advance comes only from driver rotation about the arc; tearing off removed the old
+escape).
+
 ### 2026-12-19 — Claude: guided turn capture solver tried, UI not built (branch `claude/ring-face-learner`)
 
 Lance chose "Guided turn capture". Built the batch solver first (`ringBundleAdjust.ts` on the branch: alternate

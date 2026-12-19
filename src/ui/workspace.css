@@ -132,3 +132,6 @@
 
 /* Flip the double clamp to the back wall (ui/vesselAnastomosis.ts): always on the scene in microsurgery, bottom centre. */
 .workspace-first #viewport .flip-clamp-button{position:absolute;left:50%;transform:translateX(-50%);bottom:34px;z-index:4;font-size:11px;padding:6px 12px;background:#1d6b4fd9;color:#fff;border:1px solid #3fae7e;border-radius:999px}
+/* The exercise title wraps to 3 lines while the needle is in the skin; a fixed 3-line box keeps the 3D view
+   from resizing (a resize clears the canvas: the flash Lance saw on every skin contact, 0.486). */
+.workspace-coach #exercise-title{line-height:1.3;height:3.9em;overflow-y:auto;overflow-anchor:none}
