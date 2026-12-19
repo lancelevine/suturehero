@@ -176,6 +176,8 @@ export class FreeNeedlePass {
   }
   /** Tear limits for the current tissue. */
   tearLimits: TearLimits = DEFAULT_TEAR_LIMITS;
+  /** Whether sustained forcing tears the needle out (tissue/tearingSwitch.ts; the practice page sets it, off by default since 0.484). */
+  tearing = true;
   /** Buried stitch switch (`buriedStitch=1`): passes may start and end at the wound wall, below the skin. */
   wallBites = false;
   /** Raw (unsmoothed) forcing this frame. */
@@ -272,7 +274,7 @@ export class FreeNeedlePass {
     // Sustained hard forcing tears the needle out: the pass ends, the skin splits, and the needle follows the hand again.
     const limits = this.tearLimits;
     const hard = this.forcing.degrees > limits.degrees || this.forcing.units > limits.units;
-    this.tearTime = hard ? this.tearTime + Math.max(0, dt) : 0;
+    this.tearTime = hard && this.tearing ? this.tearTime + Math.max(0, dt) : 0;
     if (this.tearTime >= limits.seconds) {
       e.record.torn = true;
       this.torn.push(e.record);

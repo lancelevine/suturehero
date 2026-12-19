@@ -9,6 +9,7 @@ import {assessEdges,assessKnot,SLIP_CLOSURE_LOSS} from './stitchOutcome';
 import {ThreadGrasp,type JawState} from '../suture/ThreadGrasp';
 import {PRACTICE_SETUP} from '../setup/PracticeSetup';
 import {shapedSkinSurface} from '../tissue/freeSkinSurface';
+import {tearingEnabled} from '../tissue/tearingSwitch';
 /** Taper-point needles in skin tear out at this share of the skin's tear limits (cutting points: 1). */
 export {TAPER_IN_SKIN_TEAR_FACTOR} from '../tissue/needlePoint';
 import {pointTearFactor} from '../tissue/needlePoint';
@@ -249,6 +250,8 @@ export class PracticeSession {
   readonly needleWear=new NeedleWear();
   /** Thin-edge exercise: how much lower the left skin surface is (scene units; 0 = off). */
   thinSideDrop=0;
+  /** Tissue tearing and thread cut-through (tissue/tearingSwitch.ts): off unless ?tearing=1 (0.484). */
+  tearing=tearingEnabled();
   /** Free passes meet the live skin (tissue/freeSkinSurface.ts) and tear at the skin type's limits. */
   private shapeFreePass(){
     const pass=this.freePass;
@@ -261,6 +264,7 @@ export class PracticeSession {
     this.needleWear.tip=PRACTICE_SETUP.needle.tip;
     const steadied=(this.eversion.held?COUNTER_TRACTION_TEAR_FACTOR:1)*point*this.needleWear.tearFactor,tear=PRACTICE_SETUP.skin.tear;
     pass.tearLimits={degrees:tear.degrees*steadied,units:tear.units*steadied,seconds:tear.seconds};
+    pass.tearing=this.tearing;
     // Buried stitch (gameplay/buriedDermal.ts, ?buriedStitch=1): bites from inside the open wound, skin only.
     pass.wallBites=this.environment.id==='skin'&&buriedStitchRequested();
     if(this.environment.id!=='skin'){pass.surfaceAt=()=>SKIN_SURFACE_Y;pass.halfGapAt=()=>0;return;}
@@ -581,7 +585,7 @@ export class PracticeSession {
       if(this.sandbox){
         // Yanking the thread cuts it through the newest completed pass (approximate: thread tension is geometric, not a force).
         this.cutTime=this.freeThread.tension>cutThroughTension(PRACTICE_SETUP.skin.site?.toughness??1)*this.holeStrength&&!this.freePass.inTissue?this.cutTime+step:0;
-        if(this.cutTime>=PracticeSession.CUT_SECONDS){this.cutTime=0;if(this.freePass.cutThrough()){this.cutThroughs++;this.freeThread.reset();}}
+        if(this.cutTime>=PracticeSession.CUT_SECONDS){this.cutTime=0;if(this.tearing&&this.freePass.cutThrough()){this.cutThroughs++;this.freeThread.reset();}}
       }
       else{this.threadGrasp.reset();this.grasp.needle.advanceThread(step,threaded?this.pass.angle+this.pull.angle:null,this.pass.center,(this.course.active?this.freeKnot.surfaceAt:this.environment.threadFloorAt??this.environment.surfaceAt),this.environment.threadContact);}
       const pose=this.grasp.needle.getTipPose();

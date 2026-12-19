@@ -10,7 +10,8 @@ try{
   page.on('pageerror',e=>errors.push(e.message));
   // The scene is medium width here, so the view buttons are folded away (ui/viewToolsToggle.ts): start with them open.
   await page.addInitScript(()=>{try{localStorage.setItem('suturehero.viewToolsOpen.v1','1');}catch{}});
-  await page.goto(process.env.SUTURE_TEST_URL??'http://127.0.0.1:5173/',{waitUntil:'domcontentloaded'});
+  // Tearing is off by default since 0.484; this check tests it, so turn it on.
+  await page.goto(new URL('?tearing=1',process.env.SUTURE_TEST_URL??'http://127.0.0.1:5173/').href,{waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>window.__sutureHeroSandbox,{},{timeout:20000});
   // Drive the needle driver (holding the needle) about the needle's curve centre, one step per frame, like a real wrist turn.
   const drive=(z,steps,shove)=>page.evaluate(async([z,steps,shove])=>{

@@ -87,6 +87,18 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-19 — Claude: tissue tearing off by default (0.484); second stereo recording
+
+Lance: "For now I think we should disable tissue tearing", plus recording 2026-12-18 8:32 PM ("difficult to control
+things and I can't even land a stitch"). Tearing and thread cut-through are now behind `?tearing=1` (default off);
+`check-sandbox` loads with `?tearing=1` because it tests tears. Checked: src/gameplay, src/tissue, src/demo,
+src/suture tests (610 pass), tsc, check-sandbox, check-targeting.
+Recording findings (23 s): (1) the forceps never got stereo: camera 2 never saw a forceps marker ("camera 2 sees no
+marker of this instrument"), so it ran on one camera with approximate depth, about 220 mm to the side; (2) no stereo
+workspace was saved, so the needle driver moved in tilted camera axes (moving down to the skin also moves it
+sideways/forward); (3) needle-driver stereo jitter was small (median 0.003 scene units frame to frame). Advice sent:
+set the workspace (0.482), Set neutral (0.481), and place or turn the forceps so both cameras see its ring.
+
 ### 2026-12-19 — Claude: stop stereo status text resizing the page (0.483)
 
 Lance: the text above and below the workspace resizes the page and flickers. `#stereo-3d-points` (rewritten every

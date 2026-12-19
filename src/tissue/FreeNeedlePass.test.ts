@@ -134,6 +134,16 @@ describe('tearing when forced', () => {
     expect(free.quaternion.angleTo(hardTwist(turn).quaternion)).toBeLessThan(1e-6);
   });
 
+  it('with tearing off, sustained hard forcing keeps the needle in the tissue (0.484)', () => {
+    const pass = new FreeNeedlePass(RADIUS, ARC);
+    pass.tearing = false;
+    const turn = enter(pass);
+    for (let i = 0; i < 300; i++) pass.update(hardTwist(turn), true, true, 1 / 60);
+    expect(pass.inTissue).toBe(true);
+    expect(pass.torn).toHaveLength(0);
+    expect(pass.rents).toHaveLength(0);
+  });
+
   it('does not tear on a brief flick or on ordinary forcing', () => {
     const pass = new FreeNeedlePass(RADIUS, ARC);
     const turn = enter(pass);

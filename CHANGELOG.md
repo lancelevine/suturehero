@@ -5,6 +5,8 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+- **0.484 (Claude, 2026-12-19):** Tissue tearing is off by default (Lance's request). Forcing the needle keeps it on its curve instead of tearing it out, and a tight thread no longer cuts through the skin. `?tearing=1` turns both back on (`src/tissue/tearingSwitch.ts` + test; `FreeNeedlePass.tearing`, `PracticeSession.tearing`).
+
 - **0.483 (Claude, 2026-12-19):** The stereo status lines above and below the workspace buttons (live triangulation status; workspace capture status) have a fixed height and scroll inside, so their changing text no longer resizes the page and makes it flicker (`src/tracking.css`).
 
 - **0.482 (Claude, 2026-12-19):** Stereo workspace setup now visibly takes effect.
