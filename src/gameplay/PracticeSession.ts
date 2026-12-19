@@ -81,8 +81,8 @@ export class PracticeSession {
   selectedTechnique?:KnotTechnique;
   setEnvironment(id:EnvironmentId,target:MicroTarget='artery'){
     this.reset();this.vesselStitches=0;this.vesselEversions.length=0;this.environment=id==='microsurgery'?createMicroEnvironment(target):environments.skin;
-    // Resting-thread smoothing (suture/threadStiffness.ts) is for skin; in microsurgery it fought the tube contact and kept the thread hopping.
-    if(this.grasp)this.grasp.needle.strand.smoothShallowBends=id==='skin'&&threadStiffRequested();
+    // Resting-thread smoothing (suture/threadStiffness.ts), in both environments since 0.496: in microsurgery the longer thread's slack otherwise hops on the tray.
+    if(this.grasp)this.grasp.needle.strand.smoothShallowBends=threadStiffRequested();
 
     this.wound.initialGap=id==='microsurgery'?microProfile(target).gap:PRACTICE_SETUP.skin.gap??.1;
     this.eversion.edgeX=this.wound.initialGap/2;this.eversion.reset();

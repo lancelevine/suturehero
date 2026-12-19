@@ -5,6 +5,8 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+- **0.496 (Claude, 2026-12-19):** The needle's thread is longer by default: 5.7 scene units (≈ 15 cm) instead of 3.8 (≈ 10 cm), so sweeping the needle well away from the stitch no longer runs out of thread and stretches it. In microsurgery the resting thread is now smoothed like on skin, which keeps the extra slack from twitching on the tray. `?threadLength=short` restores the old thread.
+
 - **0.495 (Claude, 2026-12-19):** The thread no longer stretches like a rubber band when you pull the needle away from a free-pass stitch. Before, tissue drag limited how fast thread could slide through the stitch, so a quick pull stretched the outside thread instead (Lance's 12/18 10:42 PM recording: up to ~19% at 2.6 units out). Now the thread slides through as needed and drag only raises the measured tension, which still feeds the sawing, drag, catch, tangle and cut-through checks; stretch at the same reach is about 3% (offline simulation). `?threadDrag=stretch` restores the old behaviour. A longer needle thread (5.7 units ≈ 15 cm instead of 3.8 ≈ 10 cm) is available with `?threadLength=long` for testing; it is not the default yet because its extra tail does not settle on the microsurgery tray.
 
 - **0.494 (Claude, 2026-12-19):** The 3D view's tools (reset view, demo, replay, close-up, …) are their own overlay, separate from Hide UI (Lance): the "View tools" button now shows at every scene width and alone opens or closes them, and Hide UI no longer hides them. Remembered per browser; closed by default (open for automated checks).

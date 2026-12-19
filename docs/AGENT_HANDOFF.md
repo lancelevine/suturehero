@@ -87,6 +87,16 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-19 — Claude: longer needle thread by default (0.496)
+
+Follow-up to 0.495. The 5.7-unit / 120-point thread failed GuidedThreadSettling in microsurgery only because
+resting-thread smoothing (`smoothShallowBends`) was skin-only; turned on in both environments (PracticeSession
+`setEnvironment`; `?threadStiff=0` still turns it off). The old reason ("fought the tube contact") is no longer in git
+history; the 18 microsurgery test files (74 tests), check-guided-thread (BV-1) pass with it. Long thread is now the
+default, `?threadLength=short` for the old one. Checked: tsc, suture/tissue/gameplay/demo/knot/scene/ui suites (903),
+check-guided-thread, check-sandbox, check-free-tying. Cost ≈ +0.3 ms/frame (offline). Lance: watch the thread around the
+vessel in microsurgery for jitter.
+
 ### 2026-12-19 — Claude: forceps marker 17 and adaptive marker distrust (investigation, no code change)
 
 Adaptive distrust (scratch harness: per-marker running fit error over accepted stereo poses; leave out a marker whose
