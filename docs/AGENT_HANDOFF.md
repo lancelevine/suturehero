@@ -99,6 +99,8 @@ Offline pipeline replay (solver → sceneRotation → panel mapping → tip pose
 solver's (p99 7.2/9.1°); old roll 8.9/10.8° with 6/8 steps ≥10° vs 5/4. The replay does not reproduce all the app's
 jumps (no live filter/neutral presses), so Lance should confirm by hand. Checked: src/input (417), tsc, fileSize,
 check-stereo-motion.
+Self-review of 0.489–0.490 (inline): `profile` events fire only on a settings change (not per frame), so the roll is
+not re-taken every frame; `createInstrumentPoses` is created once (tracking.ts), so one subscription. No findings.
 
 ### 2026-12-19 — Claude: rendered-pose analysis of 9:01/9:06 PM; correction to 0.487 (no code change)
 
