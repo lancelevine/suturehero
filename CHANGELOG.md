@@ -5,6 +5,8 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+- **0.519** — The marker decoder re-checks up to 8 recently seen but unread markers each decode, instead of 3. Optical flow kept hinting misreads (IDs 37, 42) and old forceps faces, which took all 3 places, so the needle driver's markers were rarely re-checked. Tested offline on camera 1 frames from the 1:13 PM recording: with those hints present, the driver was decoded in 50 of 50 frames instead of 35. `?decodeRecoverySlots=3` restores the old number.
+
 - **0.518** — A misread marker ID that belongs to no instrument (37 in the 12:53 recording) no longer makes the decoder hunt for it. Flow kept tracking it and the decoder never read it again, so every decode counted it as a missing instrument and fell back to slow full-frame scans. Covered by `?decodeMiss=strict` too.
 
 - **0.517** — Fewer stereo dropouts. Pairing the two cameras' views dropped any marker missing from either frame around the pairing time, so one partial frame (a region decode that missed it, or a flow frame that briefly lost it) removed it from stereo. In the 12:53 recording that made the needle driver fall back to one camera in about 12% of frames while camera 2 was still following it. Each marker is now interpolated between the nearest frames that saw it (within 120 ms). `?stereoPairing=frame` restores the old rule.

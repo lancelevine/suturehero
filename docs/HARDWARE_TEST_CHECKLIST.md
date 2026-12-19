@@ -10,6 +10,8 @@ first (`BUILD 0.2xx`).
 
 ## 0. Newest — try these first (added 2026-12-12, builds 0.393–0.455)
 
+- [ ] 0.519: Profiler → camera decode workers: the needle driver's markers are read in most decodes (Tracking Lab recording event log); compare with `?decodeRecoverySlots=3`.
+
 - [ ] 0.517: moving the needle driver gently back and forth with both cameras, it stays on stereo instead of flicking to one camera. Compare with `?stereoPairing=frame`.
 
 - [ ] 0.516: the header Disconnect button stops both cameras and both jaw sensors; Connect starts both cameras and reconnects the sensors.

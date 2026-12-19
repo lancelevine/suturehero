@@ -174,6 +174,8 @@ let cornerRefineMode:'harris'|'edges'='harris';
 // Local contrast normalisation (?markerContrast=local). Classic worker copy of src/input/localContrast.ts
 // (tested there); keep the two in sync.
 let markerContrastMode:'off'|'local'='off';
+// Undecoded hinted markers re-checked per decode (src/input/decodeRecovery.ts DECODE_RECOVERY_SLOTS; set at init).
+let recoverySlots=8;
 function normaliseLocalContrast(grey:ArrayLike<number>,width:number,height:number,radius=8):Uint8ClampedArray{
  // Sliding-window sums (0.511), bit-identical to the summed-area version.
  const gain=48,minStd=4,out=new Uint8ClampedArray(width*height),columnSum=new Int32Array(width),columnSquares=new Int32Array(width);
@@ -303,7 +305,7 @@ function recoverNative(frame:ImageData,original:MarkerObservation[]){
  const ids=new Set([...original,...found].map(m=>m.id));
  // Recover recently seen faces locally at native resolution. Recognizing one
  // easy face must not suppress recovery of the other instruments/faces.
- for(const marker of roiHints.filter(m=>!ids.has(m.id)&&sourceNow()-(hintSeenAt.get(m.id)??-Infinity)<1500).slice(0,3)){
+ for(const marker of roiHints.filter(m=>!ids.has(m.id)&&sourceNow()-(hintSeenAt.get(m.id)??-Infinity)<1500).slice(0,recoverySlots)){
   const xs=marker.corners.map(p=>p.x),ys=marker.corners.map(p=>p.y);
   const side=Math.max(Math.max(...xs)-Math.min(...xs),Math.max(...ys)-Math.min(...ys));
   if(side>240)continue;
@@ -403,10 +405,10 @@ function readCropBitmap(bitmap:ImageBitmap):ImageData{
  cropContext!.drawImage(bitmap,0,0);bitmap.close();
  return cropContext!.getImageData(0,0,cropCanvas.width,cropCanvas.height);
 }
-self.onmessage=async(e:MessageEvent<{type:string;at?:number;frame?:ImageData;bitmap?:ImageBitmap;id?:number;flowOnly?:boolean;libraries?:{cv:string;aruco:string};cornerRefine?:string;markerContrast?:string;markers?:MarkerObservation[];origin?:{x:number;y:number}}>)=>{
+self.onmessage=async(e:MessageEvent<{type:string;at?:number;frame?:ImageData;bitmap?:ImageBitmap;id?:number;flowOnly?:boolean;libraries?:{cv:string;aruco:string};cornerRefine?:string;markerContrast?:string;recoverySlots?:number;markers?:MarkerObservation[];origin?:{x:number;y:number}}>)=>{
  try{
   sourceTimestamp=e.data.at;
-  if(e.data.type==='init'){cornerRefineMode=e.data.cornerRefine==='edges'?'edges':'harris';markerContrastMode=e.data.markerContrast==='local'?'local':'off';await initialize(e.data.libraries);self.postMessage({type:'ready'});}
+  if(e.data.type==='init'){cornerRefineMode=e.data.cornerRefine==='edges'?'edges':'harris';markerContrastMode=e.data.markerContrast==='local'?'local':'off';if(Number.isInteger(e.data.recoverySlots)&&e.data.recoverySlots!>0)recoverySlots=e.data.recoverySlots!;await initialize(e.data.libraries);self.postMessage({type:'ready'});}
   else if(e.data.type==='seed'){
    const markers=(e.data.markers??[]).map(m=>({...m,corners:m.corners.map(p=>({x:p.x-frameOrigin.x,y:p.y-frameOrigin.y}))}));
    const merged=new Map(roiHints.map(m=>[m.id,m]));

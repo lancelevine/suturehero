@@ -87,6 +87,14 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-19 — Claude — 0.519 decode recovery places 3 → 8; 1:13 PM recording findings
+- Lance's 1:13 PM recording (build 0.518, full-quality export, 22.7 s). The needle driver was stereo in 438 of 569 drawn frames. Rejections were 143 fit errors (median 17.5 px) and 43 "camera 2 sees no marker" (down from the main cause in the 12:53 recording). Live decodes missed flow-tracked driver markers very often on both cameras (camera 1 marker 3: 99 of 141).
+- Offline method (scratchpad harness): the real `arucoWorker.ts` in Chromium on the recording's 1280×800 camera images, one fresh worker per frame, seeded like the live app. A fresh worker decodes the driver in 50/50 camera 1 frames and 33–36/50 camera 2 frames. Note: an earlier run on the 12:53 *compact* export (800 px) suggested region size mattered; that was an artifact of the downscaled images.
+- Cause found: `recoverNative` re-checks only the first 3 hinted-but-undecoded markers (by insertion order) in small native crops. Flow re-seeds misreads (37, 42) and old forceps faces, which fill those places. Live, the periodic adaptive full pass runs only every 500 ms once anything decodes. Under those live-like conditions with three stray hints ahead, the driver was decoded in 35/50 camera 1 frames with 3 places and 50/50 with 8; camera 2 stayed at 35–36/50. Worker time was unchanged (~185 ms for a fresh full frame).
+- Change: `DECODE_RECOVERY_SLOTS` = 8 in src/input/decodeRecovery.ts, sent to the worker at init (`recoverySlots`); `?decodeRecoverySlots=3` restores the old value.
+- Still open: (1) driver fit errors rise from 13% of frames when still to ~30% when moving. The camera 2 delay estimate swings between −24 and +15 ms and is not applied (`?stereoDelay=auto` is off), so camera timing is the suspect. (2) Camera 2 decodes the driver in only ~70% of frames even offline; look at the images. (3) Misreads 37/42 in camera 1 and the microwave 17.
+- Checks: decodeRecovery test, input suite (434), tsc; check-tracking-motion, check-ring-handoffs, check-driver-depth, check-stereo-motion pass.
+
 ### 2026-12-19 — Claude — 0.518 decode search ignores IDs on no instrument
 - PredictiveDecodeSearch.plan drops hints for IDs outside every marker group (follow-up (1) of the 0.517 entry). In the 12:53 recording ID 37 was in camera 2's flow for 43 decodes and never decoded; it was an expected "group" in every miss test. `?decodeMiss=strict` keeps the old behaviour.
 - Checks: PredictiveDecodeSearch tests (new case), tsc; check-tracking-motion, check-ring-handoffs pass.
