@@ -5,6 +5,11 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+- **0.487 (Claude, 2026-12-19):** Easier handling.
+  - Smoother stereo instruments once the workspace is set: with a calibrated tip and a stereo workspace the instrument pose went to the screen unfiltered, so it jerked with every small-marker fit (15–20° one-frame turns in Lance's 12/18 9 PM recordings). It now goes through the same smoothing as other poses (`RenderedPoseState.filterShared`, `src/input/instrumentPoses.ts`).
+  - The needle no longer gets held up mid-pass: in the skin it advances as far as either the driver's turn or the hand's grip position along the curve says (`FreeNeedlePass.advanceFromGrip`, `src/tissue/needleAdvance.ts`; `?needleAdvance=rotation` restores turn-only).
+  - The needle comes to a sharp point: the last 18% of its length tapers, the back end is rounded, and the tip marker is smaller (`src/scene/needleMesh.ts`).
+
 - **0.486 (Claude, 2026-12-19):** No more flash when the needle touches the skin. The exercise title above the 3D view grew from one line to three while the needle was in the skin, which shrank the view; each resize clears the canvas for a frame. The title now has a fixed three-line box (`src/ui/workspace.css`).
 
 - **0.485 (Claude, 2026-12-19):** Self-review of 0.481–0.484: the free-play hint said "tears if forced over …" although tearing is now off; it says "tearing off" unless `?tearing=1` (`src/ui/practiceMessages.ts` + test). No other findings.

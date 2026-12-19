@@ -10,6 +10,7 @@ import {ThreadGrasp,type JawState} from '../suture/ThreadGrasp';
 import {PRACTICE_SETUP} from '../setup/PracticeSetup';
 import {shapedSkinSurface} from '../tissue/freeSkinSurface';
 import {tearingEnabled} from '../tissue/tearingSwitch';
+import {gripAdvanceEnabled} from '../tissue/needleAdvance';
 /** Taper-point needles in skin tear out at this share of the skin's tear limits (cutting points: 1). */
 export {TAPER_IN_SKIN_TEAR_FACTOR} from '../tissue/needlePoint';
 import {pointTearFactor} from '../tissue/needlePoint';
@@ -252,6 +253,8 @@ export class PracticeSession {
   thinSideDrop=0;
   /** Tissue tearing and thread cut-through (tissue/tearingSwitch.ts): off unless ?tearing=1 (0.484). */
   tearing=tearingEnabled();
+  /** Needle advance also follows the hand's grip position (tissue/needleAdvance.ts), 0.487. */
+  advanceFromGrip=gripAdvanceEnabled();
   /** Free passes meet the live skin (tissue/freeSkinSurface.ts) and tear at the skin type's limits. */
   private shapeFreePass(){
     const pass=this.freePass;
@@ -265,6 +268,7 @@ export class PracticeSession {
     const steadied=(this.eversion.held?COUNTER_TRACTION_TEAR_FACTOR:1)*point*this.needleWear.tearFactor,tear=PRACTICE_SETUP.skin.tear;
     pass.tearLimits={degrees:tear.degrees*steadied,units:tear.units*steadied,seconds:tear.seconds};
     pass.tearing=this.tearing;
+    pass.advanceFromGrip=this.advanceFromGrip;
     // Buried stitch (gameplay/buriedDermal.ts, ?buriedStitch=1): bites from inside the open wound, skin only.
     pass.wallBites=this.environment.id==='skin'&&buriedStitchRequested();
     if(this.environment.id!=='skin'){pass.surfaceAt=()=>SKIN_SURFACE_Y;pass.halfGapAt=()=>0;return;}

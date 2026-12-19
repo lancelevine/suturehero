@@ -49,6 +49,8 @@ export const DEFAULT_TEAR_LIMITS: TearLimits = { degrees: TEAR_DEGREES, units: T
  */
 export const FORCING_SMOOTHING_S = 0.12;
 export const ANGLE_DEADBAND = 0.0045;
+/** Where the needle driver usually grips the needle: this share of the arc from the swage. */
+export const GRIP_ARC_SHARE = 0.3;
 /** A skin tear (rent) runs this long at least / at most (scene units, about 1.4-5.4 mm). */
 const RENT_MIN = 0.05;
 const RENT_MAX = 0.2;
@@ -178,6 +180,8 @@ export class FreeNeedlePass {
   tearLimits: TearLimits = DEFAULT_TEAR_LIMITS;
   /** Whether sustained forcing tears the needle out (tissue/tearingSwitch.ts; the practice page sets it, off by default since 0.484). */
   tearing = true;
+  /** Advance by the hand's grip position along the curve as well as by its turn (0.487; `?needleAdvance=rotation` turns it off). */
+  advanceFromGrip = true;
   /** Buried stitch switch (`buriedStitch=1`): passes may start and end at the wound wall, below the skin. */
   wallBites = false;
   /** Raw (unsmoothed) forcing this frame. */
@@ -261,7 +265,13 @@ export class FreeNeedlePass {
       const twist = Math.abs(unwrapped - e.angle) < ANGLE_DEADBAND ? e.angle : unwrapped;
       // Before the tip exits, the swage stops at the entry; after, the needle can travel until the swage leaves the exit.
       const limit = e.exitAngle === null ? this.arc : e.exitAngle + this.arc;
-      e.angle = Math.min(Math.max(twist, -0.05), limit + 0.05);
+      const clampAngle = (angle: number) => Math.min(Math.max(angle, -0.05), limit + 0.05);
+      // Also read how far along the curve the hand has carried the grip (0.487): rotation tracking can
+      // lag or be off, which left the needle stuck mid-pass. The needle goes as far as either reading
+      // says, so backing out needs both the turn and the grip to come back.
+      const fromGrip = this.advanceFromGrip ? this.gripAngle(e, wanted, e.angle) : null;
+      const gripAngle = fromGrip !== null && Math.abs(fromGrip - e.angle) >= ANGLE_DEADBAND ? fromGrip : e.angle;
+      e.angle = fromGrip === null ? clampAngle(twist) : clampAngle(Math.max(twist, gripAngle));
     }
     const pose = this.poseAt(e, e.angle);
     this.rawForcing = held ? { degrees: THREE.MathUtils.radToDeg(wanted.quaternion.angleTo(pose.quaternion)), units: wanted.position.distanceTo(pose.position) } : { degrees: 0, units: 0 };
@@ -313,6 +323,19 @@ export class FreeNeedlePass {
   }
 
   /** Needle pose after advancing `angle` along the curve from the entry pose. */
+  /** The arc angle whose grip point is nearest the hand's grip point (unwrapped near `near`), radians. */
+  private gripAngle(e: Engagement, wanted: { position: THREE.Vector3; quaternion: THREE.Quaternion }, near: number): number | null {
+    const gripLocal = new THREE.Vector3(Math.cos(this.arc * GRIP_ARC_SHARE) * this.radius, 0, Math.sin(this.arc * GRIP_ARC_SHARE) * this.radius);
+    const atEntry = this.poseAt(e, 0);
+    const from = gripLocal.clone().applyQuaternion(atEntry.quaternion).add(atEntry.position).sub(e.centre);
+    const to = gripLocal.clone().applyQuaternion(wanted.quaternion).add(wanted.position).sub(e.centre);
+    from.addScaledVector(e.axis, -from.dot(e.axis));
+    to.addScaledVector(e.axis, -to.dot(e.axis));
+    if (from.lengthSq() < 1e-12 || to.lengthSq() < 1e-12) return null;
+    const wrapped = Math.atan2(from.clone().cross(to).dot(e.axis), from.dot(to));
+    return wrapped + 2 * Math.PI * Math.round((near - wrapped) / (2 * Math.PI));
+  }
+
   private poseAt(e: Engagement, angle: number) {
     const turn = new THREE.Quaternion().setFromAxisAngle(e.axis, angle);
     const position = e.basePosition.clone().sub(e.centre).applyQuaternion(turn).add(e.centre);

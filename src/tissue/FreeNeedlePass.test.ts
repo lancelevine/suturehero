@@ -346,3 +346,31 @@ describe('free needle pass on a generated wound', () => {
     expect(record.entryEdge).toBeCloseTo(0.5 - record.entry.x - gape, 3);
   });
 });
+
+describe('advance from the grip position (0.487)', () => {
+  const centre = new THREE.Vector3(0, SKIN_SURFACE_Y + 0.2, 0.2);
+  // The hand keeps the entry orientation but carries the grip point around the needle's curve.
+  const carried = (entryTurn: number, extra: number) => {
+    const entry = pose(centre, entryTurn);
+    const grip = new THREE.Vector3(Math.cos(ARC * 0.3) * RADIUS, 0, Math.sin(ARC * 0.3) * RADIUS).applyQuaternion(entry.quaternion);
+    const moved = grip.clone().applyAxisAngle(new THREE.Vector3(0, 0, 1), extra);
+    return { position: centre.clone().add(moved).sub(grip), quaternion: entry.quaternion.clone() };
+  };
+  const run = (advanceFromGrip: boolean) => {
+    const pass = new FreeNeedlePass(RADIUS, ARC);
+    pass.advanceFromGrip = advanceFromGrip;
+    pass.tearing = false;
+    let turn = 0;
+    while (!pass.inTissue) pass.update(pose(centre, (turn += 0.01)), true, true);
+    for (let extra = 0; extra < Math.PI * 1.6 && pass.passes.length === 0; extra += 0.01) pass.update(carried(turn, extra), true, true, 1 / 60);
+    return pass;
+  };
+
+  it('completes a pass when the hand carries the grip around the curve without turning', () => {
+    expect(run(true).passes).toHaveLength(1);
+  });
+
+  it('turn-only advance (needleAdvance=rotation) stays held up for the same hand path', () => {
+    expect(run(false).passes).toHaveLength(0);
+  });
+});

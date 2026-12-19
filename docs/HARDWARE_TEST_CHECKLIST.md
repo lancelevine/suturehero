@@ -10,6 +10,9 @@ first (`BUILD 0.2xx`).
 
 ## 0. Newest — try these first (added 2026-12-12, builds 0.393–0.455)
 
+- **0.487 Handling:** with the workspace set, instruments should move without sudden twitches; a needle pass should
+  go all the way through by moving the driver along the curve; the needle should look pointed.
+
 - **0.486 No flash:** push the needle into the skin and back out; the 3D view should not flash.
 
 - **0.483 No flicker:** with stereo active, open the stereo/workspace panel and do the workspace steps; the page

@@ -77,7 +77,7 @@ export function createInstrumentPoses(deps:InstrumentPoseDeps){
    const sharedFrame=!!shared&&!!stereoSetup.workspace;
    if(shared){
     // Without a workspace, keep the panel's mapping (axes, inverts) so the 3D view matches its preview (0.479).
-    if(sharedFrame){calibrated.position.copy(shared.position);calibrated.quaternion.copy(shared.quaternion);}
+    if(sharedFrame){const smooth=renderedPoses.filterShared(name,shared.position,shared.quaternion,now);calibrated.position.copy(smooth.position);calibrated.quaternion.copy(smooth.quaternion);}
     latestStereoTips.set(name,{mm:shared.tipMm.clone(),at:now});
     motionRecorder.add(name,shared.tipMm,now);
    }else latestStereoTips.delete(name);

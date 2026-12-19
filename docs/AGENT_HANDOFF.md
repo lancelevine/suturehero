@@ -87,6 +87,17 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-19 — Claude: handling fixes (0.487)
+
+Lance: needle "gets held up", needle "doesn't come to a point", and "make handling a bit better". Recordings
+9:01 PM (30 s) and 9:06 PM (16 s) have the workspace set; the needle driver showed 15–20° one-frame rotation spikes
+(p99) while the raw stereo fits replayed offline were only 7–9° p99: the shared-frame pose (tip + workspace) bypassed
+`TrackedPoseFilter`. Now filtered (`filterShared`). Needle advance: max of turn angle and grip-position angle along
+the arc (`advanceFromGrip`, default on; `?needleAdvance=rotation` for the old way). Tapered needle mesh.
+Checked: src/gameplay, src/tissue, src/demo, src/suture (629 pass), RenderedPoseState/instrumentPoses/
+TrackedPoseFilter/fileSize tests, tsc, check-targeting, check-free-tying, check-sandbox (2 of 3 runs passed; the
+failed run printed no assertion). No browser check covers the shared frame. Screenshot checked: pointed needle.
+
 ### 2026-12-19 — Claude: flash on skin contact fixed (0.486)
 
 Lance: "Every time the needle encounters the skin the screen flashes." Measured in Chromium (sandbox hook, scripted

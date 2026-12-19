@@ -7,6 +7,9 @@ import { StrandMesh } from '../scene/StrandMesh';
 import { NEEDLE_ARC, NEEDLE_RADIUS } from './needleGeometry';
 import type { FreeThreadGuide, ThreadedPass } from './FreeThreadGuide';
 import * as THREE from 'three';
+import { taperedNeedleGeometry } from '../scene/needleMesh';
+/** Tip marker (an indicator): small enough not to hide the needle's point (was 0.035 before 0.487). */
+const TIP_MARKER_RADIUS=0.012;
 /** Kinematic needle and an independent, length-constrained thread strand. */
 export class SutureModel {
   readonly root = new THREE.Group();
@@ -20,10 +23,13 @@ export class SutureModel {
   private material = new THREE.MeshStandardMaterial({color:0xe0e9ed,metalness:0.95,roughness:0.2});
   constructor() {
     this.strand.internalDamping=.3;
-    this.root.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(this.points),64,0.018*Math.sqrt(NEEDLE_RADIUS/.3),PRACTICE_SETUP.needle.tip==='cutting'?3:8,false),this.material));
+    // Tapered to a sharp point at the tip (scene/needleMesh.ts, 0.487), with a round cap on the swage end.
+    const bodyRadius=0.018*Math.sqrt(NEEDLE_RADIUS/.3);
+    this.root.add(new THREE.Mesh(taperedNeedleGeometry(this.points,bodyRadius,PRACTICE_SETUP.needle.tip==='cutting'?3:12),this.material));
+    const swageCap=new THREE.Mesh(new THREE.SphereGeometry(bodyRadius,12,8),this.material);swageCap.position.copy(this.points[0]);this.root.add(swageCap);
     this.thread=new StrandMesh(this.strand.count);
     this.root.add(this.thread);
-    const tipMarker=new THREE.Mesh(new THREE.SphereGeometry(0.035,12,8),new THREE.MeshBasicMaterial({color:0x70d5ee}));
+    const tipMarker=new THREE.Mesh(new THREE.SphereGeometry(TIP_MARKER_RADIUS,12,8),new THREE.MeshBasicMaterial({color:0x70d5ee}));
     tipMarker.position.copy(this.points[this.points.length-1]); this.root.add(markIndicator(tipMarker));
     this.root.traverse(object=>{if(object instanceof THREE.Mesh) object.castShadow=true;});
     this.reset();

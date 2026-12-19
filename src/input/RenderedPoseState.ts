@@ -17,6 +17,7 @@ export class RenderedPoseState<Name> {
   private readonly fallbacks = new Map<Name, StereoFallback>();
   private readonly restLocks = new Map<Name, RestLock>();
   private readonly filters = new Map<Name, TrackedPoseFilter>();
+  private readonly sharedFilters = new Map<Name, TrackedPoseFilter>();
 
   /** Fuse this frame's stereo pose (practice units, if any) with the single-camera views. */
   fuse(name: Name, now: number, stereo: { position: Vector3; quaternion: Quaternion; lastSeen: number } | undefined, views: MonoView[]) {
@@ -36,8 +37,20 @@ export class RenderedPoseState<Name> {
     return filter;
   }
 
+  /**
+   * The same smoothing for the shared-frame pose (calibrated tip with a stereo workspace). Before 0.487
+   * that pose went to the screen unfiltered, so it jerked with every small-marker fit (15–20° one-frame
+   * turns in Lance's 12/18 9 PM recordings) once the workspace was set.
+   */
+  filterShared(name: Name, position: Vector3, quaternion: Quaternion, now: number) {
+    const filter = getOrCreate(this.sharedFilters, name, () => new TrackedPoseFilter());
+    filter.update(position, quaternion, now);
+    return filter;
+  }
+
   reset() {
     this.filters.clear();
+    this.sharedFilters.clear();
     this.fallbacks.clear();
   }
 }
