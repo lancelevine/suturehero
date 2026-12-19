@@ -20,7 +20,7 @@ export const DISCOVERY_OVERLAP_PX=120;
  * Build 0.514: an instrument that a full-frame scan could not decode (flow still tracks it, e.g.
  * seen edge-on) stops counting as a region miss until a decode finds it again. Before, every
  * later decode became another full scan (Lance's 0.510 profile: camera 2, 47 of 50 full scans
- * for "repeated region misses"). `?decodeMiss=strict` keeps the old rule.
+ * for "repeated region misses"). From 0.518 IDs on no instrument are ignored too. `?decodeMiss=strict` keeps the old rules.
  */
 export function decodeMissForgivenRequested(search=typeof location==='undefined'?'':location.search):boolean{
  return new URLSearchParams(search).get('decodeMiss')!=='strict';
@@ -37,7 +37,11 @@ export class PredictiveDecodeSearch {
  plan(markers:readonly MarkerObservation[],now:number,width:number,height:number,enabled:boolean,groups:readonly (readonly number[])[]):DecodeRegion{
   const signature=width+'x'+height+JSON.stringify(groups);if(signature!==this.dimensions){this.reset();this.dimensions=signature;}
   this.groups=groups;
-  for(const marker of markers){const previous=this.hints.get(marker.id),center=(m:MarkerObservation)=>({x:m.corners.reduce((s,p)=>s+p.x,0)/4,y:m.corners.reduce((s,p)=>s+p.y,0)/4}),a=center(marker),b=previous?center(previous.marker):a,dt=previous?now-previous.at:0;
+  // 0.518: an ID on no instrument (a misread, e.g. 37 in Lance's 12:53 recording) is never expected: flow keeps it while
+  // the decoder never reads it again, so it counted as a missing instrument on every decode.
+  const known=(id:number)=>!this.forgiveFullMisses||!groups.length||groups.some(ids=>ids.includes(id));
+  for(const id of [...this.hints.keys()])if(!known(id))this.hints.delete(id);
+  for(const marker of markers){if(!known(marker.id))continue;const previous=this.hints.get(marker.id),center=(m:MarkerObservation)=>({x:m.corners.reduce((s,p)=>s+p.x,0)/4,y:m.corners.reduce((s,p)=>s+p.y,0)/4}),a=center(marker),b=previous?center(previous.marker):a,dt=previous?now-previous.at:0;
    this.hints.set(marker.id,{marker:structuredClone(marker),at:now,vx:dt>10?(a.x-b.x)/dt:previous?.vx??0,vy:dt>10?(a.y-b.y)/dt:previous?.vy??0});}
   for(const [id,hint] of this.hints)if(now-hint.at>500)this.hints.delete(id);
   this.expected=new Set([...this.hints.keys()].map(id=>this.group(id)));

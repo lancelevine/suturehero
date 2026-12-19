@@ -51,3 +51,12 @@ it('reads the decode-miss switch from the URL',async()=>{
  const {decodeMissForgivenRequested}=await import('./PredictiveDecodeSearch');
  expect(decodeMissForgivenRequested('')).toBe(true);expect(decodeMissForgivenRequested('?decodeMiss=strict')).toBe(false);
 });
+it('ignores a tracked ID that belongs to no instrument (0.518)',()=>{
+ const stray=marker(37,1500);
+ const run=(forgiving:boolean)=>{const s=new PredictiveDecodeSearch(forgiving);s.plan([marker(),stray],0,1920,1080,true,groups);s.result([marker()]);
+  const kinds:string[]=[];for(let i=1;i<=6;i++){const r=s.plan([marker(),stray],i*60,1920,1080,true,groups);s.result(r.kind==='discovery'?[]:[marker()]);kinds.push(r.kind);}
+  const box=s.plan([marker(),stray],420,1920,1080,true,groups);return {kinds,box};};
+ expect(run(true).kinds.every(k=>k==='predicted'||k==='discovery')).toBe(true);
+ const box=run(true).box;expect(box.left+box.width).toBeLessThan(1500);
+ expect(run(false).kinds).toContain('full');
+});

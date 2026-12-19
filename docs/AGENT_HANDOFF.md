@@ -87,6 +87,10 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-19 — Claude — 0.518 decode search ignores IDs on no instrument
+- PredictiveDecodeSearch.plan drops hints for IDs outside every marker group (follow-up (1) of the 0.517 entry). In the 12:53 recording ID 37 was in camera 2's flow for 43 decodes and never decoded; it was an expected "group" in every miss test. `?decodeMiss=strict` keeps the old behaviour.
+- Checks: PredictiveDecodeSearch tests (new case), tsc; check-tracking-motion, check-ring-handoffs pass.
+
 ### 2026-12-19 — Claude — 0.517 per-marker stereo pairing
 - Lance's 12:53 recording (first with the 0.515 event log; Lance: "loses tracking a lot even slightly moving the needle driver"). The needle driver was stereo in 352 drawn frames and single-camera in 77. The status said "camera 2 sees no marker of this instrument" in 45 of 368 camera-1 frames, yet camera 2's flow had driver markers 5–20 ms before most of them (only 28 of 697 camera 2 flow frames lacked the driver, mostly one 0.5 s spell at 13.2–13.8 s).
 - Cause: `StereoFrames.pair` keeps a marker only if both frames around the pairing time contain it. Decode results are pushed too, and region decodes miss markers that flow still tracks: camera 2 decodes read driver markers 1/2/6/7 in only about 40% of decodes. A briefly lost flow marker has the same effect.

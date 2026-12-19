@@ -5,6 +5,8 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+- **0.518** — A misread marker ID that belongs to no instrument (37 in the 12:53 recording) no longer makes the decoder hunt for it. Flow kept tracking it and the decoder never read it again, so every decode counted it as a missing instrument and fell back to slow full-frame scans. Covered by `?decodeMiss=strict` too.
+
 - **0.517** — Fewer stereo dropouts. Pairing the two cameras' views dropped any marker missing from either frame around the pairing time, so one partial frame (a region decode that missed it, or a flow frame that briefly lost it) removed it from stereo. In the 12:53 recording that made the needle driver fall back to one camera in about 12% of frames while camera 2 was still following it. Each marker is now interpolated between the nearest frames that saw it (within 120 ms). `?stereoPairing=frame` restores the old rule.
 
 - **0.516** — A **Connect / Disconnect** button next to Camera at the top. Disconnect stops both cameras and disconnects the Bluetooth jaw sensors. With nothing connected it reads Connect: it starts both cameras (choosing a camera 2 different from camera 1 if none is set) and reconnects the jaw sensors this browser remembers.
