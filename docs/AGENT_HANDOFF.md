@@ -99,6 +99,8 @@ Follow-up measured, not shipped: leave-two-out recovers only 7 pairs across four
 Remaining driver rejections come with 2–5× faster hand motion (median 82–223 px/s rejected vs 37–63 accepted), with
 one camera's markers all off together: likely the unsynchronised cameras or motion blur. Recordings store one time per
 pair, so the real capture offset is not visible; recording each camera's own frame time would show it.
+Self-review of 0.487–0.488 (inline, diff f8f3570..HEAD): two misplaced/inaccurate comments fixed; no bugs found
+(shared-pose filter resets after its 700 ms gap; solver fallbacks use the filtered markers).
 
 ### 2026-12-19 — Claude: duplicate-marker filter dropped (no code change)
 
