@@ -23,11 +23,13 @@ export const DRIVER_JAW_INSET = 0.022;
 /** Jaw length from the pivot to the tip (the simple model's blade reaches z ≈ −0.07). */
 const DRIVER_JAW_LENGTH = 0.4;
 /** Plate thickness of the driver (y). */
-const DRIVER_THICKNESS = 0.06;
+export const DRIVER_THICKNESS = 0.06;
 /** Finger ring centre and size, as in the simple model. */
-const RING_CENTRE = { x: 0.27, z: 3.28 };
-const RING_RADIUS = 0.22;
-const RING_TUBE = 0.03;
+export const RING_CENTRE = { x: 0.27, z: 3.28 };
+export const RING_RADIUS = 0.22;
+export const RING_TUBE = 0.03;
+/** The finger rings' scale across (x) and along (z) the instrument. */
+export const RING_SCALE = { x: 0.9, z: 1.2 };
 
 /** Tungsten-carbide inserts and ring handles read as gold. */
 export function goldMaterial() {
@@ -111,7 +113,7 @@ export function buildRealisticDriver(steel: THREE.Material, gold: THREE.Material
     // Gold finger ring.
     const ring = new THREE.Mesh(new THREE.TorusGeometry(RING_RADIUS, RING_TUBE, 14, 40), gold);
     ring.rotation.x = Math.PI / 2;
-    ring.scale.set(0.9, 1.2, 1);
+    ring.scale.set(RING_SCALE.x, RING_SCALE.z, 1);
     ring.position.set(side * RING_CENTRE.x, 0, RING_CENTRE.z);
     body.add(ring);
   }

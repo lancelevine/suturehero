@@ -85,8 +85,9 @@ type ToolContact = NonNullable<Parameters<ThreadStrand['advance']>[3]>;
 /** Instrument contact for the needle thread, sparing the thread a jaw grips and the thread at a held needle's swage. */
 export class NeedleThreadContact {
   private readonly contact = new InstrumentThreadContact();
-  callback(strand: ThreadStrand, tools: readonly Instrument[], grips: ReadonlyMap<string, number>, needleHolder: string | null): ToolContact {
-    this.contact.configure(tools, false, true);
+  /** `handleContact` (0.522): whether the realistic driver's box lock, shanks and rings meet the thread (default `?driverHandleContact=1`; during free tying the session passes the knot strands' setting). */
+  callback(strand: ThreadStrand, tools: readonly Instrument[], grips: ReadonlyMap<string, number>, needleHolder: string | null, handleContact?: boolean): ToolContact {
+    this.contact.configure(tools, false, true, handleContact);
     const half = Math.max(2, Math.ceil(GRIP_EXEMPT_LENGTH / strand.restLength));
     const exemptions = new Map<string, Set<number>>();
     const exempt = (id: string, from: number, to: number) => {

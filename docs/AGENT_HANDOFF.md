@@ -87,6 +87,13 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-19 — Claude: driver handle thread contact, opt-in (0.522)
+- Recordings: checked recorded thread points against the realistic driver's visible meshes (11 recordings). Most hits are inside closed jaws mid-thread (driver holding the thread: expected) or at the held needle's swage. Real penetration: shanks/rings in 12:53 PM (7 frames) and 1:13 PM (13 frames); more in the older 9:16/9:19 recordings.
+- New `src/suture/driverHandleCapsules.ts`: box-lock, shank and ring capsules (32) that follow `realisticInstruments.ts` (now exports the ring and thickness constants). `InstrumentThreadContact.configure` takes a `handleContact` argument. Handle capsules are thread-only: the driver's own skin/obstacle limits and `supportAt` skip them. During free tying the needle thread uses the knot strands' setting (`PracticeSession`).
+- **Opt-in** (`?driverHandleContact=1`, knot strands `&knotDriverHandle=1`). Default on broke 9 scripted tying tests (knot strands) and the Demo test (needle thread only).
+- **Finding: the Demo test is chaotic.** With the old contact, slowing the pickup descent from 0.7 to 0.72 s also stops the opposing lock throw from forming. So any thread-physics change can break it. Making the Demo's lock throw robust comes next, before more thread-physics changes.
+- Checks: suture/gameplay/knot/demo/instruments suites (528 pass), tsc. With the shapes on by default: check-sandbox and check-free-tying passed.
+
 ### 2026-12-19 — Claude — why camera 2 misreads the needle driver (findings)
 - Offline with the real worker on 50 camera-2 frames of the 1:13 PM recording (full quality): driver decoded in 36/50. Looking at the 14 failures: the driver faces are seen steeply side-on (a 12 mm marker foreshortened to ~30×12 px, so ~2 px per code cell) or motion-blurred, and the image is dark (the thin white label margin reads grey against the black ring). The frames camera 2 decodes show the same faces more square-on. This is mostly a viewing-angle and resolution limit, not a decoder bug. Flow keeps tracking these markers, and since 0.517 stereo uses the flow positions.
 - Options for Lance: aim camera 2 so it sees the driver faces less side-on; more light or gain on camera 2 (a shorter exposure would also cut blur); a wider white margin around each black square would give the decoder a cleaner edge.

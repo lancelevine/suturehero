@@ -5,6 +5,9 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## 0.522 — 2026-12-19
+- Optional thread contact for the realistic needle driver's box lock, shanks and finger rings (`?driverHandleContact=1`; knot strands too with `&knotDriverHandle=1`). Before, the thread met the handle only as a thin capsule down the middle and could pass through the visible shanks and rings, as seen in the 12:53 PM and 1:13 PM recordings. Off by default for now (see the handoff log).
+
 - **0.521** — A marker that stays put in one camera while the rest of its instrument moves (the "17" on the microwave) is left out of that camera's stereo fit until it moves. In the 1:13 PM recording it was in 65 of the 83 failed forceps fits; the filter removes it in 534 of its 746 camera-1 sightings and never removed a real forceps face. A still instrument is never affected. `?staticStray=off` turns it off.
 
 - **0.520** — Tracking Lab recordings also log every stereo fit: whether it was used, the fit error and marker IDs, or why it was rejected. This is for diagnosing the needle driver's stereo fit errors during movement.

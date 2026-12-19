@@ -4,6 +4,7 @@ import type { Instrument } from '../instruments/Instrument';
 import { closestSegments } from './StrandContact';
 import { THREAD_RADIUS } from './threadMaterial';
 import {MaterialOpening} from './MaterialOpening';
+import {driverHandleCapsules,driverHandleContactRequested} from './driverHandleCapsules';
 /** Writes the box (min x,y,z, max x,y,z) around two points at `out[at]` (plain comparisons: Math.min/max with several arguments were a hot spot). */
 function writeSpan(out:Float64Array,at:number,p:THREE.Vector3,q:THREE.Vector3){
   out[at]=p.x<q.x?p.x:q.x;out[at+1]=p.y<q.y?p.y:q.y;out[at+2]=p.z<q.z?p.z:q.z;
@@ -27,7 +28,10 @@ function spanHits(spans:Float64Array,at:number,box:THREE.Box3){
 export function knotForcepsShaftRequested(search=typeof location==='undefined'?'':location.search){return new URLSearchParams(search).get('knotForcepsShaft')==='1';}
 /** Capsules per forceps prong beyond the tip section with `forcepsShaft` (each follows the prong's bow). */
 export const FORCEPS_SHAFT_SEGMENTS=4;
-interface Capsule {toolId:string;driver:boolean;a:THREE.Vector3;b:THREE.Vector3;oldA:THREE.Vector3;oldB:THREE.Vector3;radius:number;bounds:THREE.Box3}
+/** Read once: the realistic driver's handle capsules (driverHandleCapsules.ts, 0.522) with `?driverHandleContact=1`. */
+const DRIVER_HANDLE_CONTACT=driverHandleContactRequested();
+/** `handle`: thread-only part (the realistic driver's box lock, shanks and rings); the driver's own skin/obstacle limits skip it. */
+interface Capsule {toolId:string;driver:boolean;handle?:boolean;a:THREE.Vector3;b:THREE.Vector3;oldA:THREE.Vector3;oldB:THREE.Vector3;radius:number;bounds:THREE.Box3}
 /** Substep-interpolated, conservatively sampled swept segment/capsule contact. Instrument bodies remain kinematic. */
 export class InstrumentThreadContact {
   private capsules:Capsule[]=[];
@@ -42,19 +46,20 @@ export class InstrumentThreadContact {
    * `forcepsShaft` (needle thread since 0.508; knot strands with `?knotForcepsShaft=1`, 0.514): the forceps prongs collide along their whole
    * length, not only the tip section, so thread can be wrapped around the forceps' arms.
    */
-  configure(tools:readonly Instrument[],preserveSweep=false,forcepsShaft=false) {
+  configure(tools:readonly Instrument[],preserveSweep=false,forcepsShaft=false,handleContact=DRIVER_HANDLE_CONTACT) {
     const last=this.capsules;this.capsules=[];
     for(const tool of tools) {
       tool.root.updateWorldMatrix(true,false);
-      const add=(a:THREE.Vector3,b:THREE.Vector3,radius:number)=>{
+      const add=(a:THREE.Vector3,b:THREE.Vector3,radius:number,handle=false)=>{
         a.applyMatrix4(tool.root.matrixWorld);b.applyMatrix4(tool.root.matrixWorld);
         const prior=last[this.capsules.length];
         const oldA=prior?.toolId===tool.id?(preserveSweep?prior.oldA:prior.a).clone():a.clone(),oldB=prior?.toolId===tool.id?(preserveSweep?prior.oldB:prior.b).clone():b.clone();
-        this.capsules.push({toolId:tool.id,driver:tool.kind==='needle-driver',a,b,oldA,oldB,radius:radius+THREAD_RADIUS,bounds:new THREE.Box3().setFromPoints([a,b,oldA,oldB]).expandByScalar(radius+THREAD_RADIUS)});
+        this.capsules.push({toolId:tool.id,driver:tool.kind==='needle-driver',a,b,oldA,oldB,radius:radius+THREAD_RADIUS,bounds:new THREE.Box3().setFromPoints([a,b,oldA,oldB]).expandByScalar(radius+THREAD_RADIUS),...(handle?{handle}:{})});
       };
       if(tool.kind==='needle-driver'){
         add(new THREE.Vector3(0,0,.3),new THREE.Vector3(0,0,tool.driverStyle==='castro'?1.35:2.9),tool.driverStyle==='castro'?.055:.077);
         if(tool.driverStyle==='castro')for(const side of [-1,1])add(new THREE.Vector3(side*.07,0,1.35),new THREE.Vector3(side*.15,0,2.75),.05);
+        else if(tool.realistic&&handleContact)for(const part of driverHandleCapsules())add(part.a.clone(),part.b.clone(),part.radius,true);
       }
       for(const side of [-1,1]) {
         if(tool.kind==='forceps') {
@@ -74,7 +79,7 @@ export class InstrumentThreadContact {
   constrainDriverToSurface(tool:Instrument,surfaceAt:(p:THREE.Vector3)=>number,overlap=.04) {
     if(tool.kind!=='needle-driver')return false;
     let lift=-Infinity;
-    for(const capsule of this.capsules)if(capsule.toolId===tool.id){
+    for(const capsule of this.capsules)if(capsule.toolId===tool.id&&!capsule.handle){
       const steps=Math.max(1,Math.ceil(capsule.a.distanceTo(capsule.b)/0.06));
       for(let i=0;i<=steps;i++){
         const center=capsule.a.clone().lerp(capsule.b,i/steps);
@@ -94,7 +99,7 @@ export class InstrumentThreadContact {
     const points=[point],previous=[old],pins=new Set<number>();let changed=false;
     for(let iteration=0;iteration<3;iteration++){
       deepest.set(0,0,0);
-      for(const capsule of this.capsules)if(capsule.toolId===tool.id){
+      for(const capsule of this.capsules)if(capsule.toolId===tool.id&&!capsule.handle){
         const project=obstacle(capsule.radius-THREAD_RADIUS+.002),steps=Math.ceil(capsule.a.distanceTo(capsule.b)/Math.max(.03,capsule.radius));
         for(let i=0;i<=steps;i++){
           const t=i/steps;point.copy(capsule.a).lerp(capsule.b,t).add(tool.root.position).sub(origin);before.copy(point);
@@ -113,7 +118,7 @@ export class InstrumentThreadContact {
     const surface=surfaceAt(point);
     if(surface<0.4)return surface;
     for(const capsule of this.capsules){
-      if(!capsule.driver)continue;
+      if(!capsule.driver||capsule.handle)continue;
       // Outside the part's footprint (its bounds already include its radius): the test below fails.
       const box=capsule.bounds;
       if(point.x<box.min.x-0.02||point.x>box.max.x+0.02||point.z<box.min.z-0.02||point.z>box.max.z+0.02)continue;
