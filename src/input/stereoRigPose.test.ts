@@ -1,7 +1,7 @@
 import {measuredRing12} from './fixtures/measuredRing12';
 import {expect,it} from 'vitest';
 import {Euler,Matrix3,Quaternion,Vector3} from 'three';
-import {chooseFallbackPose,fitSingleCameraRigPose,solveStereoRigPose} from './stereoRigPose';
+import {chooseFallbackPose,fitSingleCameraRigPose,solveStereoRigPose,stereoMoveGateGrows,trackingAllowance} from './stereoRigPose';
 import {localCorners,type TrackerType} from './prismPose';
 import type {StereoCalibration} from './stereoGeometry';
 const cal:StereoCalibration={format:'suturehero-stereo-calibration-v1',imageSize:{width:1920,height:1080},
@@ -118,6 +118,17 @@ it('keeps a slightly noisier fit while tracking, but only near the previous pose
  expect(tracked).not.toBeNull();
  expect(tracked!.translation.distanceTo(t)).toBeLessThan(15);
  expect(far).toBeNull();
+});
+it('lets a fast move keep the noisier tracking fit when the previous pose is that old (0.504)',()=>{
+ const q=new Quaternion().setFromAxisAngle(new Vector3(0,1,0),Math.PI),t=new Vector3(0,0,600);
+ const noisy=[observation(0,0,0,q,t,'ring6',3.4),observation(0,0,1,q,t,'ring6',3.4)],other=[observation(1,0,4,q,t,'ring6',3.4),observation(1,0,5,q,t,'ring6',3.4)];
+ // Previous pose 25 mm away: beyond the fixed 15 mm, within 15 mm + 400 mm/s × 33 ms ≈ 28 mm.
+ const previous={quaternion:q.clone(),translation:t.clone().add(new Vector3(25,0,0))};
+ expect(solveStereoRigPose(cal,noisy,other,...sizes,0,'ring6',previous)).toBeNull();
+ expect(solveStereoRigPose(cal,noisy,other,...sizes,0,'ring6',previous,undefined,33)).not.toBeNull();
+ expect(trackingAllowance(33,false).moveMm).toBe(15);
+ expect(trackingAllowance(10_000).moveMm).toBeCloseTo(15+400*.15);
+ expect(stereoMoveGateGrows('?stereoMoveGate=fixed')).toBe(false);
 });
 it.each([[20,1],[35,1],[50,1],[35,2],[50,2],[80,2]])('drops one drifted marker that drags the whole joint fit off (%i px, %i faces)',(shift,extra)=>{
  const q=new Quaternion().setFromAxisAngle(new Vector3(0,1,0),Math.PI),t=new Vector3(0,0,600);

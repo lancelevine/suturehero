@@ -5,6 +5,8 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+- **0.504** — Fewer stereo cut-outs during fast moves. While tracking, stereo keeps a slightly noisier two-camera fit if the instrument stays within reach of its last pose. That reach was a fixed 15 mm; it now grows with the time since that pose, by up to 400 mm/s. In the 10:13 recording this covers about a third of the needle driver's drops to single-camera depth. `?stereoMoveGate=fixed` keeps the old 15 mm.
+
 - **0.503** — In the Sandbox, a needle no instrument is holding now hangs from the thread. Picking up the thread lifts the needle, which swings below it, so you can tie with it. Before, the needle stayed on the pad and the thread stretched. The needle thread now also collides with the instruments, so it can wrap around the forceps and no longer runs through an instrument's shaft. `?looseNeedle=0` brings back the old behaviour.
 
 - **0.502** — The needle thread no longer collides with itself. Knots are tied on the knot's own strands, so this only made a resting pile of thread jostle itself. In a synthetic resting-thread test, the largest per-frame motion roughly halved (0.0081 → 0.0041 units). `?threadSelfContact=1` brings back the old behaviour.

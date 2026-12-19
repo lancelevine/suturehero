@@ -87,6 +87,12 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-19 — Claude — 0.504 stereo move gate grows with elapsed time
+- `src/input/stereoRigPose.ts`: `trackingAllowance(elapsedMs)` gives the looser tracking fit (5/10 px) a move allowance of 15 mm + 400 mm/s (turn 10° + 180°/s), counting at most 150 ms. `StereoPoseMemory.seedAge` supplies the age. `?stereoMoveGate=fixed` keeps the old allowance.
+- Why: in the 10:13 recording 64 driver frames fell back to Camera 1. All of them happened at about 2.5× the driver's normal speed, and 22 of them fitted within the 5/10 px tracking limits.
+- The other drops have 5–26 px joint errors during fast motion. The cameras are not hardware-synchronized: camera-2 delay estimates wander from −8 to +36 ms, and the cameras are processed at about 30 fps each. Not fixed. Possible next steps: per-camera exposure timestamps, or a faster detector so pairing interpolates over shorter gaps.
+- Checks: src/input unit suite (422), tsc, check-stereo-motion.
+
 ### 2026-12-19 — Claude — 0.503 loose needle hangs from the thread; needle thread meets instruments
 - New `src/suture/looseNeedle.ts`: `hangNeedle` puts the swage on the thread's first point (unpinned) when no instrument holds the needle and it is out of the tissue. `NeedleThreadContact` uses InstrumentThreadContact for the needle strand, sparing gripped spans. Wired in `SutureModel.advanceFreeThread` and the PracticeSession sandbox. `?looseNeedle=0` gives the old behaviour.
 - Why: the 10:04 recording showed the needle left on the pad and the thread stretched about 3.5× up to the driver, running inside the driver shaft.

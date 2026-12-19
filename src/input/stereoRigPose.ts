@@ -24,6 +24,22 @@ const FACE_OUTLIER_MARGIN_PX=.5;
 /** A marker is left out of the joint fit only if it misses the fit made without it by at least this much (RMS px). */
 const OUTLIER_MARKER_MIN_PX=12;
 const TRACKING_MAX_TURN_RADIANS=10*Math.PI/180,TRACKING_MAX_MOVE_MM=15;
+/**
+ * The looser tracking fit's move and turn allowances also grow with the time since the previous
+ * pose (build 0.504): a fixed 15 mm rejected fast moves, and those drops to single-camera depth
+ * were Lance's stereo cut-outs (12/19 10:13 recording, a third of the drops). Fast hand speeds:
+ * approximate. `?stereoMoveGate=fixed` keeps the fixed allowances.
+ */
+export const TRACKING_MAX_SPEED_MM_PER_S=400,TRACKING_MAX_TURN_RADIANS_PER_S=180*Math.PI/180;
+/** Elapsed time counted at most this long when growing the allowances (ms). */
+export const TRACKING_MAX_ELAPSED_MS=150;
+export function stereoMoveGateGrows(search=typeof location==='undefined'?'':location.search){return new URLSearchParams(search).get('stereoMoveGate')!=='fixed';}
+const MOVE_GATE_GROWS=stereoMoveGateGrows();
+/** Move (mm) and turn (radians) a looser tracking fit may make from a previous pose `elapsedMs` old. */
+export function trackingAllowance(elapsedMs:number|undefined,grows=MOVE_GATE_GROWS){
+ const seconds=grows&&elapsedMs!==undefined&&Number.isFinite(elapsedMs)?Math.min(Math.max(elapsedMs,0),TRACKING_MAX_ELAPSED_MS)/1000:0;
+ return {moveMm:TRACKING_MAX_MOVE_MM+TRACKING_MAX_SPEED_MM_PER_S*seconds,turnRadians:TRACKING_MAX_TURN_RADIANS+TRACKING_MAX_TURN_RADIANS_PER_S*seconds};
+}
 type Limits={rms:number;corner:number};
 const STRICT:Limits={rms:RMS_LIMIT_PX,corner:CORNER_LIMIT_PX};
 /** A single-marker fallback fit may turn at most this far from the previous pose per update. */
@@ -141,7 +157,7 @@ export function fitStereoRigPose(cal:StereoCalibration,first:MarkerObservation[]
 /** If bad extra faces corrupt the joint optimum, retry independent shared-square
  * constraints. Every accepted candidate still satisfies both cameras and the
  * unchanged reprojection limits; different-face fits keep the normal path. */
-export function solveStereoRigPose(cal:StereoCalibration,first:MarkerObservation[],second:MarkerObservation[],size1:Size,size2:Size,firstId:number,type:TrackerType,previous?:Pose,diagnostics?:StereoRigDiagnostics):StereoRigPose|null {
+export function solveStereoRigPose(cal:StereoCalibration,first:MarkerObservation[],second:MarkerObservation[],size1:Size,size2:Size,firstId:number,type:TrackerType,previous?:Pose,diagnostics?:StereoRigDiagnostics,previousAgeMs?:number):StereoRigPose|null {
  const own=(marker:MarkerObservation)=>marker.id>=firstId&&marker.id<firstId+trackerGeometry(type).faceCount;
  const ownFirst=first.filter(own),ownSecond=second.filter(own);
  first=dropMarkersOutsideRing(ownFirst);second=dropMarkersOutsideRing(ownSecond);
@@ -152,7 +168,8 @@ export function solveStereoRigPose(cal:StereoCalibration,first:MarkerObservation
  // While tracking: accept a somewhat looser fit that stays near the previous pose.
  if(previous){
   const looser=fitStereoRigPose(cal,first,second,size1,size2,firstId,type,previous,undefined,{rms:TRACKING_RMS_LIMIT_PX,corner:TRACKING_CORNER_LIMIT_PX});
-  if(looser&&looser.quaternion.angleTo(previous.quaternion)<=TRACKING_MAX_TURN_RADIANS&&looser.translation.distanceTo(previous.translation)<=TRACKING_MAX_MOVE_MM){
+  const allowance=trackingAllowance(previousAgeMs);
+  if(looser&&looser.quaternion.angleTo(previous.quaternion)<=allowance.turnRadians&&looser.translation.distanceTo(previous.translation)<=allowance.moveMm){
    if(diagnostics)delete diagnostics.reason;
    return looser;
   }

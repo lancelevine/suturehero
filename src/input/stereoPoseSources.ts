@@ -58,7 +58,7 @@ export function createStereoPoseSources<Name extends string>(deps:StereoPoseSour
   if(cached!==undefined)return cached;
   const diagnostics:StereoRigDiagnostics={};
   const [firstSize,secondSize]=deps.sizes();
-  const pose=solveStereoRigPose(calibration,synchronized.first,synchronized.second,firstSize,secondSize,deps.markerGroups()[name][0],trackerType,poseCache.seed(name,synchronized.at),diagnostics);
+  const pose=solveStereoRigPose(calibration,synchronized.first,synchronized.second,firstSize,secondSize,deps.markerGroups()[name][0],trackerType,poseCache.seed(name,synchronized.at),diagnostics,poseCache.seedAge(name,synchronized.at));
   for(const id of diagnostics.strayMarkers??[])deps.count(`${STRAY_MARKER_COUNTER}${id}`);
   if(pose)deps.rejections.delete(name);
   else noteRejection(name,diagnostics.reason??'rejected');

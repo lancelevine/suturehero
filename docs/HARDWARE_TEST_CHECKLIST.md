@@ -10,6 +10,8 @@ first (`BUILD 0.2xx`).
 
 ## 0. Newest — try these first (added 2026-12-12, builds 0.393–0.455)
 
+- **0.504 stereo during fast moves:** move the driver quickly. The status should stay at "Stereo triangulation: ACTIVE" more often, with fewer depth jumps. Compare with `?stereoMoveGate=fixed`.
+
 - **0.503 loose needle:** after a pass, let go of the needle and lift the thread with the driver. The needle should come up with it and hang. Wrap the thread around the forceps: it should wrap, not pass through. The thread should never run inside an instrument.
 
 - **0.502 thread self-contact off:** leave a loose pile of needle thread on the pad with nothing moving. It should sit still instead of twitching. Check that tying still works. Compare with `?threadSelfContact=1`.

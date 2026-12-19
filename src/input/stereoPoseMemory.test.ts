@@ -23,3 +23,14 @@ it('seeds the next fit with the last accepted pose while it is recent', () => {
   memory.remember('forceps', 'c', {}, null, 1200);
   expect(memory.seed('forceps', 1201)).toBeUndefined();
 });
+
+it('reports how old the seed pose is (0.504)', () => {
+  const memory = new StereoPoseMemory<string, string, object>();
+  const calibration = {};
+  expect(memory.seedAge('forceps', 1000)).toBeUndefined();
+  memory.remember('forceps', 'a', calibration, 'good', 1000);
+  expect(memory.seedAge('forceps', 1033)).toBe(33);
+  memory.remember('forceps', 'b', calibration, null, 1033);
+  expect(memory.seedAge('forceps', 1066)).toBe(66);
+  expect(memory.seedAge('forceps', 1000 + 600)).toBeUndefined();
+});

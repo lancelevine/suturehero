@@ -12,6 +12,7 @@ interface Entry<Pose, Calibration> {
   key: string;
   calibration: Calibration;
   pose: Pose | null;
+  poseAt?: number;
   lastGood?: Pose;
   lastGoodAt?: number;
 }
@@ -32,6 +33,14 @@ export class StereoPoseMemory<Name, Pose, Calibration> {
     return entry?.lastGood && pairAt - (entry.lastGoodAt ?? -Infinity) < STEREO_CONTINUITY_MS ? entry.lastGood : undefined;
   }
 
+  /** How old (ms) the seed() pose for `pairAt` is, or undefined without one. */
+  seedAge(name: Name, pairAt: number): number | undefined {
+    const entry = this.entries.get(name);
+    if (!this.seed(name, pairAt)) return undefined;
+    const at = entry?.pose ? entry.poseAt : entry?.lastGoodAt;
+    return at === undefined ? undefined : pairAt - at;
+  }
+
   remember(name: Name, key: string, calibration: Calibration, pose: Pose | null, pairAt: number) {
     const previous = this.entries.get(name);
     const keep = previous?.calibration === calibration;
@@ -39,6 +48,7 @@ export class StereoPoseMemory<Name, Pose, Calibration> {
       key,
       calibration,
       pose,
+      poseAt: pairAt,
       lastGood: pose ?? (keep ? previous?.lastGood : undefined),
       lastGoodAt: pose ? pairAt : keep ? previous?.lastGoodAt : undefined,
     });
