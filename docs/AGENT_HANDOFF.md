@@ -87,6 +87,18 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-19 — Claude: guided turn capture solver tried, UI not built (branch `claude/ring-face-learner`)
+
+Lance chose "Guided turn capture". Built the batch solver first (`ringBundleAdjust.ts` on the branch: alternate
+per-frame body poses and per-marker corrections, Huber LM, most-seen marker as anchor) and tested it on the 8:37 PM
+recording before any UI. Findings: marker 13 sits about 9 mm / 39° and marker 16 about 4 mm / 9° away from the
+nominal ring geometry (their errors fall 46 → 4.5 px and 27 → 5.4 px once corrected), so those labels really are
+off. But strict stereo acceptance stays about 79% (205 → 203 of 259 pairs; first-half train / second-half test
+103 → 102), and ignoring 13/16/17 does not help either. The remaining rejections are 11–44 px corner outliers
+(marker 17 averages 441 px, likely misdecodes or corrupted corners), not placement, and they do not depend on decode
+age (all < 60 ms). So the capture UI was not built: it would not make the forceps feel better. Suggested to Lance:
+check labels 13 and 16 on the forceps ring (lifted, bent or stuck on askew?), and next look at corner outliers.
+
 ### 2026-12-19 — Claude: ring marker-position learner tried, not merged (branch `claude/ring-face-learner`)
 
 Lance approved a fix for forceps stereo rejections (8:37 PM recording: 79% of camera pairs accepted, rejections
