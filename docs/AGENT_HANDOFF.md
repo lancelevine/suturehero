@@ -87,6 +87,18 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-19 — Claude: ring marker-position learner tried, not merged (branch `claude/ring-face-learner`)
+
+Lance approved a fix for forceps stereo rejections (8:37 PM recording: 79% of camera pairs accepted, rejections
+mostly with marker 13 or 16/17 in view). Built an offline replay of the recording through `solveStereoRigPose`
+(reproduces 79%) and a learner (per marker: body fit without it vs. its own fit, averaged). Result: samples scatter
+5–20 mm and 20–120°, so no correction is trusted and acceptance stays 79%. Reasons: marker 13 is only ever seen by
+camera 1 (no triangulation), the markers are 12 mm at roughly 400 mm, and 99% of corners are optical-flow carried
+between decodes. Rejections are not mainly speed-related (23% when nearly still). In rejected frames every marker
+shows several px of error, not one bad face. Next options: (a) batch bundle adjustment over a dedicated slow
+"turn the forceps in front of both cameras" capture; (b) check flow-carried corner drift against fresh decodes;
+(c) larger or more markers on the forceps ring. Branch kept, unmerged.
+
 ### 2026-12-19 — Claude: self-review of 0.481–0.484 (0.485)
 
 One finding fixed: the free-play hint still promised tears; now "tearing off" by default (`practiceMessages.ts`,
