@@ -53,7 +53,13 @@ try{
  assert.equal(await page.locator('#lab-diagnostics').textContent(),firstSummary,'Reset and full preroll should reproduce the same detection metrics');
  await page.locator('#lab-seek').fill('1000');await page.locator('#lab-seek').dispatchEvent('change');await page.waitForFunction(()=>document.querySelector('#lab-mode').textContent==='Paused');assert.match(await page.locator('#lab-time').textContent(),/^0\./);
  await page.locator('.lab-session input').fill('Tracking failure fixture');await page.locator('.lab-session input').dispatchEvent('change');
- const downloadPromise=page.waitForEvent('download');await page.locator('.lab-session').getByRole('button',{name:'Export',exact:true}).click();const download=await downloadPromise,path=await download.path();assert(path);const bytes=(await readFile(path)).length;assert(bytes>0);
+ let sceneImages=0;const downloadPromise=page.waitForEvent('download');await page.locator('.lab-session').getByRole('button',{name:'Export',exact:true}).click();const download=await downloadPromise,path=await download.path();assert(path);const bytes=(await readFile(path)).length;assert(bytes>0);
+ // 3D scene in recordings made in the practice page (0.491): camera-1 frames carry the scene, with screenshots.
+ {const file=await readFile(path),magic=Buffer.byteLength('SUTUREHERO-TRACKING-LAB\n1\n'),length=file.readUInt32LE(magic),manifest=JSON.parse(file.subarray(magic+4,magic+4+length).toString());
+  const scenes=manifest.frames.filter(f=>f.diagnostics?.scene).map(f=>f.diagnostics.scene);
+  assert(scenes.length>0,'recording has no 3D scene snapshots');assert(manifest.frames.every(f=>f.camera===0||!f.diagnostics?.scene),'scene only on camera-1 frames');
+  assert(scenes.every(s=>s.thread.length>10&&s.instruments.length===2&&Array.isArray(s.needle.position)),'scene snapshot incomplete');
+  sceneImages=scenes.filter(s=>typeof s.image==='string'&&s.image.startsWith('data:image/jpeg')).length;assert(sceneImages>0,'recording has no 3D view screenshots');}
  const chooserPromise=page.waitForEvent('filechooser');await page.locator('#lab-import').click();const chooser=await chooserPromise;await chooser.setFiles(path);
  await page.waitForFunction(()=>document.querySelectorAll('.lab-session').length===2&&document.querySelector('#lab-mode').textContent==='Paused',null,{timeout:30000});
  assert.equal(await page.locator('.lab-session input').last().inputValue(),'Tracking failure fixture');
@@ -65,5 +71,5 @@ try{
  await page.reload();await page.getByRole('tab',{name:'Tracking Lab',exact:true}).click();await page.waitForFunction(()=>document.querySelector('.lab-session small')?.textContent.includes('Interrupted recording recovered'));
  await page.locator('.lab-session').getByRole('button',{name:'Replay',exact:true}).click();await page.waitForFunction(()=>document.querySelector('#lab-mode').textContent==='Replay complete'||document.querySelector('#lab-message').textContent,null,{timeout:90000});assert.equal(await page.locator('#lab-message').textContent(),'');
  assert.deepEqual(errors,[]);
- console.log(`Passed: ${stereo?'dual':'single'}-camera recording (${saved.count} frames), automatic save, actual marker pipeline replay, isolated calibration/poses, repeatable reset/preroll metrics, seek/step, rename, portable UI export/import (${bytes} bytes), delete and simulator restoration.`);
+ console.log(`Passed: ${stereo?'dual':'single'}-camera recording (${saved.count} frames, ${sceneImages} 3D view screenshots), automatic save, actual marker pipeline replay, isolated calibration/poses, repeatable reset/preroll metrics, seek/step, rename, portable UI export/import (${bytes} bytes), delete and simulator restoration.`);
 }finally{await browser.close();}

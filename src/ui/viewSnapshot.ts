@@ -12,15 +12,21 @@ export function captureCanvas(source: HTMLCanvasElement): string {
   return copy.toDataURL('image/jpeg', SNAPSHOT_JPEG_QUALITY);
 }
 
-/** `request()` resolves with the image after the next `afterRender()`; null if capture fails. */
+/**
+ * `request()` resolves with the image after the next `afterRender()`; null if capture fails. Several
+ * requests may wait at once (Tracking Lab scene recording asks twice a second, 0.491); one capture
+ * answers them all.
+ */
 export function createViewSnapshot(capture: () => string) {
-  let pending: ((image: string | null) => void) | null = null;
-  const request = () => new Promise<string | null>(resolve => { pending = resolve; });
+  let pending: ((image: string | null) => void)[] = [];
+  const request = () => new Promise<string | null>(resolve => { pending.push(resolve); });
   const afterRender = () => {
-    if (!pending) return;
-    const resolve = pending;
-    pending = null;
-    try { resolve(capture()); } catch { resolve(null); }
+    if (!pending.length) return;
+    const waiting = pending;
+    pending = [];
+    let image: string | null;
+    try { image = capture(); } catch { image = null; }
+    for (const resolve of waiting) resolve(image);
   };
   return { request, afterRender };
 }

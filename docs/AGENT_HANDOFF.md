@@ -87,6 +87,18 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-19 — Claude: 3D scene in Tracking Lab recordings (0.491)
+
+Lance sent a 10:23 PM recording to "look into this suture behavior", but recordings held only camera images and
+tracking (no thread, no jaw readings). Asked what went wrong; he asked for the Lab to record the 3D scene instead.
+New `scene` on camera-1 diagnostics while recording (`SceneRecorder`, registered by the practice page through a global
+source; standalone tracking page: none): instrument scene poses + openness, needle holder and pose, thread (every other
+point, 4 decimals), knot strands while tying, passes, inTissue, rejection, instruction, and a 240 px JPEG of the view
+every 500 ms (via `createViewSnapshot`, which now answers several waiting requests with one capture instead of dropping
+all but the last). Roughly 1.3 KB per frame plus ~15 KB per screenshot. Checked: src/ui + src/trackingLab (212), tsc,
+fileSize, check-tracking-lab (now asserts scene snapshots and screenshots in the exported file: 7 in its 15-frame clip).
+Next: Lance re-records the suture problem; analyse it from the scene data and screenshots.
+
 ### 2026-12-19 — Claude: 10:17 PM recording on build 0.490 (no code change)
 
 Lance: "wow it seems a lot better". 16 s, both cameras, captureAt present. Camera-to-camera capture offset: median 2 ms,

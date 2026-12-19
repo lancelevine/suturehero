@@ -66,7 +66,7 @@ import {mountCurriculumPanel} from './ui/CurriculumPanel';
 import {langerAngle} from './environments/langerLines';
 import {LangerLinesView} from './scene/LangerLinesView';import {CASE_BUILDER} from './tissue/anatomy';
 import {mountPracticeModes} from './ui/practiceModes';
-import {captureCanvas,createViewSnapshot} from './ui/viewSnapshot';
+import {captureCanvas,createViewSnapshot} from './ui/viewSnapshot';import {mountSceneRecording} from './ui/sceneRecordingSource';
 import {describeVesselKnots} from './gameplay/vesselKnots';
 import {mountVesselChecks} from './ui/vesselChecks';
 import {AIR_KNOT_WARNING,AirKnotWatcher} from './gameplay/airKnot';
@@ -90,7 +90,7 @@ import {describeVesselBites} from './gameplay/vesselBite';
 const app=document.querySelector<HTMLDivElement>('#app')!;
 /** User-facing build number: bump for each user-visible change (AGENTS.md → Versioning). */
 /** Camera-driven instruments stay inside this box (scene units); allocated once, not per frame. */
-const APP_BUILD='0.490';
+const APP_BUILD='0.491';
 app.innerHTML=practicePageMarkup({build:APP_BUILD,buildInfo:__SUTUREHERO_BUILD__,revision:__SUTUREHERO_REVISION__});
 const workspaceLayout=mountWorkspaceLayout(app);
 mountCalibrationPanel(workspaceLayout.calibrationHost);
@@ -239,7 +239,7 @@ try {
   // Shareable highlight clips (ui/clipRecorder.ts).
   let clipAfterRender=()=>{};
   const viewSnapshot=createViewSnapshot(()=>captureCanvas(view.renderer.domElement));
-  const requestSnapshot=viewSnapshot.request,takeSnapshot=viewSnapshot.afterRender;
+  const requestSnapshot=viewSnapshot.request,takeSnapshot=viewSnapshot.afterRender;mountSceneRecording(session,grasp,requestSnapshot);
   {const host=document.querySelector('.workspace-view-tools');if(host)clipAfterRender=mountClipButton(host,view.renderer.domElement,()=>({title:frameQuery('#exercise-title')?.textContent?.trim()??'',timer:document.querySelector('.practice-hud-timer, .hud-timer')?.textContent?.trim()??'',instruction:frameQuery('#exercise-readout')?.textContent?.trim()??''}),replay).afterRender;}
   // Complication events (ui/complications.ts).
   const complications=mountComplications({scene:view.scene,freePass:session.freePass,forceps:tools[0],sandbox:()=>session.sandbox,now:()=>session.clock.secondsSoFar,dropNeedle:()=>grasp.reset()});

@@ -19,4 +19,14 @@ describe('createViewSnapshot', () => {
     snap.afterRender();
     expect(await image).toBeNull();
   });
+  it('answers several waiting requests with one capture (0.491)', async () => {
+    let calls = 0;
+    const snap = createViewSnapshot(() => { calls++; return 'img'; });
+    const first = snap.request();
+    const second = snap.request();
+    snap.afterRender();
+    expect(await first).toBe('img');
+    expect(await second).toBe('img');
+    expect(calls).toBe(1);
+  });
 });

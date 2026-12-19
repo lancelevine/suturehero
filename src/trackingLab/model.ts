@@ -1,3 +1,4 @@
+import type { SceneSnapshot } from './sceneRecording';
 export const FORMAT_VERSION = 1;
 export const MAX_BYTES = 256 * 1024 * 1024;
 export const MAX_MANIFEST_BYTES = 32 * 1024 * 1024;
@@ -44,6 +45,8 @@ export type Diagnostics = {
         at: number;
     }[];
     stereo: boolean;
+    /** 3D practice-scene state on camera-1 frames while recording in the practice page (build 0.491). */
+    scene?: SceneSnapshot;
 };
 export interface Frame {
     session: string;

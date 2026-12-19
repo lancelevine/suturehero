@@ -1,6 +1,7 @@
 import { movableView } from './liveView';
 import './lab.css';
 import { Recorder } from './recorder';
+import { SceneRecorder, withScene } from './sceneRecording';
 import { RecordingStore } from './store';
 import { compactFrames } from './compactExport';
 import { exportRecording, importRecording, orderedFrames, ReplayCursor, metrics, jitter, type Session, type Frame, type Diagnostics } from './model';
@@ -249,7 +250,8 @@ export function mountTrackingLab(app: HTMLElement) {
                 throw new Error('No camera frames available');
             const duration = Number(q<HTMLSelectElement>('duration').value);
             q<HTMLProgressElement>('progress').max = duration;
-            recorder = new Recorder(session, videos, store, c => live.snapshot(c), s => { q<HTMLProgressElement>('progress').value = s.duration; q('mode').textContent = s.status === 'recording' ? `Recording ${(s.duration / 1000).toFixed(1)} s · ${s.frames} frames` : `Saved ${s.frames} frames${s.note ? ' · ' + s.note : ''}`; if (s.status !== 'recording') {
+            const scene = new SceneRecorder();
+            recorder = new Recorder(session, videos, store, c => withScene(live.snapshot(c), c, scene), s => { q<HTMLProgressElement>('progress').value = s.duration; q('mode').textContent = s.status === 'recording' ? `Recording ${(s.duration / 1000).toFixed(1)} s · ${s.frames} frames` : `Saved ${s.frames} frames${s.note ? ' · ' + s.note : ''}`; if (s.status !== 'recording') {
                 buttons();
                 void library().catch(fail);
             } q('time').textContent = `${(s.duration / 1000).toFixed(1)} s`; });
