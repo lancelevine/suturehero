@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+- **0.482 (Claude, 2026-12-19):** Stereo workspace setup now visibly takes effect.
+  - Finishing steps 1–4 moves every instrument to the middle of the work area (same homes as Set neutral, 0.481) and says so (`WORKSPACE_SET_EVENT`, `alignAllOnNeutral` in `src/input/cameraPoseStore.ts`; `src/ui/StereoWorkspacePanel.ts` + `StereoWorkspacePanel.dom.test.ts`). Before, the practice view kept each instrument where it was, so only the movement directions changed.
+  - Redoing steps 1–4 replaces an existing workspace; before, a second setup was silently ignored until Reset workspace.
+
 - **0.481 (Claude, 2026-12-19):** Set neutral pose now moves the instrument to the middle of the work area.
   - Pressing **Set neutral pose** puts the instrument at a fixed home either side of the wound (forceps left, needle driver right, scissors centre), tip about 8 mm above the skin, then follows relative hand motion (`NEUTRAL_HOME`, `src/input/cameraPoseStore.ts`; `src/input/TrackedPositionBridge.ts` + tests). Before, neutral kept the instrument's earlier height and only lined up the other two axes, so in Lance's 2026-12-18 stereo recording the forceps sat about 60 mm and the driver about 24 mm above the skin and could not reach the pad.
   - Not changed: a stereo instrument with a calibrated tip and a stereo workspace uses the true shared frame, where the workspace's neutral capture already maps to the pad centre.

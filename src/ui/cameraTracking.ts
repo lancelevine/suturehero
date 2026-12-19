@@ -2,7 +2,7 @@
 // panel, lazy loading of the tracking page module, live poses into a CameraPoseStore, the
 // tracking status badge and the setup-check note.
 import * as THREE from 'three';
-import {CameraPoseStore} from '../input/cameraPoseStore';
+import {CameraPoseStore,WORKSPACE_SET_EVENT} from '../input/cameraPoseStore';
 import {FpsCounter} from '../diagnostics/FrameRates';
 import {TRACKING_MESSAGE,isTrackingStatus,parseTrackingFps,parseTrackingPose,type TrackedInstrument} from '../input/trackingMessages';
 import {describeSetupCheck,setupCheck} from '../input/setupCheck';
@@ -60,6 +60,7 @@ export function mountCameraTracking({workspaceLayout,productionMode}:CameraTrack
   {const stage=document.querySelector<HTMLElement>('#production-mode .production-stage');if(stage&&deviceCameraMode()==='iphone')mountIphoneStart(stage,productionMode.open);}
   document.querySelector('#disable-camera-tracking')!.addEventListener('click',()=>{void setCameraMode(false);});
   instrumentCalibration.subscribe((name,reason)=>{if(reason==='reset')cameraPoses.reset(name);if(reason==='neutral')cameraPoses.alignOnNeutral(name);});
+  window.addEventListener(WORKSPACE_SET_EVENT,()=>cameraPoses.alignAllOnNeutral());
   const onTrackingData=(data:unknown)=>{
    if(!cameraEnabled)return;
    if(isTrackingStatus(data)){if(trackingBadge.update(data))lastTrackingStatusAt=performance.now();return;}

@@ -40,3 +40,20 @@ it('Set neutral moves a relative-motion instrument to the middle of the work are
   for (let i = 0; i < 200; i++) store.apply('needleDriver', object, 1 / 60, null, 1000);
   expect(object.position.distanceTo(NEUTRAL_HOME.needleDriver)).toBeLessThan(0.01);
 });
+
+it('alignAllOnNeutral sends every instrument to its home (workspace set, 0.482)', () => {
+  const store = new CameraPoseStore();
+  const forceps = new THREE.Object3D();
+  const driver = new THREE.Object3D();
+  forceps.position.set(-3, 3, 3);
+  driver.position.set(3, 3, -2);
+  store.set('forceps', pose(2, 1000, false));
+  store.set('needleDriver', pose(-2, 1000, false));
+  store.alignAllOnNeutral();
+  for (let i = 0; i < 200; i++) {
+    store.apply('forceps', forceps, 1 / 60, null, 1000);
+    store.apply('needleDriver', driver, 1 / 60, null, 1000);
+  }
+  expect(forceps.position.distanceTo(NEUTRAL_HOME.forceps)).toBeLessThan(0.01);
+  expect(driver.position.distanceTo(NEUTRAL_HOME.needleDriver)).toBeLessThan(0.01);
+});

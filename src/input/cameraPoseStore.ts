@@ -23,6 +23,8 @@ export const NEUTRAL_HOME: Record<TrackedInstrument, THREE.Vector3> = {
   needleDriver: new THREE.Vector3(0.85, 0.7, 0.1),
   scissors: new THREE.Vector3(0, 0.7, 0.1),
 };
+/** Window event sent when a stereo workspace is applied: every instrument goes to its NEUTRAL_HOME (0.482). */
+export const WORKSPACE_SET_EVENT = 'suturehero:stereo-workspace-set';
 /** A pose older than this (ms) no longer drives its instrument. */
 export const POSE_MAX_AGE_MS = 350;
 /** Below these errors the instrument is left alone (sub-pixel bridge jitter). */
@@ -74,6 +76,11 @@ export class CameraPoseStore {
   /** Set neutral: the next pose puts the instrument at its home in the middle of the work area. */
   alignOnNeutral(name: TrackedInstrument) {
     this.bridge(name).alignOnNeutral(NEUTRAL_HOME[name]);
+  }
+
+  /** Workspace set: every instrument's next pose puts it at its home in the middle of the work area. */
+  alignAllOnNeutral() {
+    for (const name of Object.keys(NEUTRAL_HOME) as TrackedInstrument[]) this.alignOnNeutral(name);
   }
 
   /**

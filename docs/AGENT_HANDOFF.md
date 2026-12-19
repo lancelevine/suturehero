@@ -87,6 +87,16 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-19 — Claude: workspace setup takes visible effect, can be redone (0.482)
+
+Lance: "when I do tracking setup and set the workspace nothing changes?" Causes in code: (1) applying a workspace
+only changed movement directions; the practice view's relative-motion bridge kept instruments in place; (2) once a
+workspace existed, new captures were ignored (`!current()` guard) until Reset. Now the panel replaces the workspace
+on every full capture set, clears the captures, and sends `WORKSPACE_SET_EVENT`; the practice view moves every
+instrument to `NEUTRAL_HOME`. Not changed: with a calibrated stereo tip plus a workspace the true shared frame is
+used (neutral → pad centre x/z, height from the table touches). Checked: StereoWorkspacePanel.dom, cameraPoseStore,
+stereoWorkspace tests, tsc, fileSize. No browser check covers the workspace steps.
+
 ### 2026-12-19 — Claude: Set neutral moves the instrument to the work-area middle (0.481)
 
 Lance: "too hard to get the instruments in the proper working area"; "Setting neutral pose should move the

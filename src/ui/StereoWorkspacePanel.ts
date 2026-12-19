@@ -1,4 +1,5 @@
 import { Vector3 } from 'three';
+import { WORKSPACE_SET_EVENT } from '../input/cameraPoseStore';
 import { solveWorkspaceAxes, sweepScale, DEFAULT_UNITS_PER_MM, TRUE_MM_PER_UNIT, type GuideCaptures, type StereoWorkspace } from '../input/stereoWorkspace';
 
 /** Stereo positions averaged per guided capture, once the instrument is still. */
@@ -144,13 +145,18 @@ export function mountStereoWorkspacePanel(
       captures[collecting.step] = mean;
       status.textContent = `${STEPS.find((s) => s.step === collecting!.step)!.label} captured.`;
       collecting = null;
-      // With all four captured, apply the axes right away at the default scale.
-      if (STEPS.every((s) => captures[s.step]) && !current()) {
+      // With all four captured, apply the axes right away at the default scale. A new set of captures
+      // replaces an earlier workspace (before 0.482 a second setup was silently ignored).
+      if (STEPS.every((s) => captures[s.step])) {
         const axes = solveWorkspaceAxes(captures as GuideCaptures);
         if ('error' in axes) status.textContent = axes.error;
         else {
           onChange({ ...axes, unitsPerMm: DEFAULT_UNITS_PER_MM });
-          status.textContent = 'Axes set. The scene is at true size, so no sweep is needed.';
+          // Start the next setup from scratch, so a single new capture cannot reuse stale ones.
+          for (const key of Object.keys(captures) as Step[]) delete captures[key];
+          status.textContent = 'Workspace set: instruments moved to the middle of the work area. True size, so no sweep is needed.';
+          // Tell the practice view to place the instruments in the middle of the work area (src/input/cameraPoseStore.ts).
+          window.dispatchEvent(new CustomEvent(WORKSPACE_SET_EVENT));
         }
       }
     },
