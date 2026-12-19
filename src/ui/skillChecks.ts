@@ -122,12 +122,13 @@ export function mountSkillChecks(deps: SkillCheckDeps) {
     sawingPulls.update(session.freeThread.tension, session.freePass.threadedPasses().length > 0, dt);
     if (session.sandbox && session.grasp) threadDrag.update(session.grasp.needle.strand.points, SKIN_SURFACE_Y, session.freeThread.tension, dt);
     if (session.sandbox && !session.freeKnot.active) {
-      catchShapes.configure(tools);
+      // Without the driver's handle capsules (0.522): the catch score keeps its meaning until Lance decides.
+      catchShapes.configure(tools, false, false, false);
       threadCatch.update(needle.strand.points, catchShapes.shapes, new Set(grasp.holder ? [grasp.holder.id] : []), session.freeThread.tension, dt);
       if (tangleOn) threadTangle.update(needle.strand.points, session.freeThread.tension, dt);
     } else if (session.freeKnot.active) {
       const free = session.freeKnot;
-      catchShapes.configure([tools[0]]);
+      catchShapes.configure([tools[0]], false, false, false);
       const pulled = Math.max(free.tension.long.demand, free.tension.short.demand) >= HARD_DEMAND ? 1 : 0;
       threadCatch.update([...free.long.points, ...free.short.points], catchShapes.shapes, new Set(free.grips.has('left') ? ['left'] : []), pulled, dt);
     }

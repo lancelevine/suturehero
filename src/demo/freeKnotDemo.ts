@@ -71,6 +71,8 @@ const LONG_REGRASP_POINTS = 8;
 const FALLEN_END_DROP = 0.1;
 /** Where the forceps pause above a thread end before closing in on it (scene units, ≈ 8 mm up). */
 const REGRASP_ABOVE = new THREE.Vector3(0, 0.3, 0);
+/** A grip retry farther than this across (scene units, ≈ 4 mm) passes above the thread end first. */
+const HIGH_REACH_ACROSS = 0.15;
 
 /**
  * Reaches for a thread end that may be moving, closes on it, and retries
@@ -93,7 +95,11 @@ function gripEnd(tool: Instrument, end: () => THREE.Vector3, gripped: () => bool
       const dt = Math.max(0, now - last);
       last = now;
       const target = end().sub(TIP);
-      const step = target.clone().sub(tool.root.position);
+      // Far off to the side (a retry after the end drifted): pass above it and come down, rather than sweeping the
+      // open jaws through the thread on the pad (0.523).
+      const across = Math.hypot(target.x - tool.root.position.x, target.z - tool.root.position.z);
+      const aim = across > HIGH_REACH_ACROSS ? target.clone().add(REGRASP_ABOVE) : target;
+      const step = aim.clone().sub(tool.root.position);
       tool.root.position.add(step.clampLength(0, REACH_SPEED * dt));
       // Judge the closing distance after this frame's move (2026-11-27): measured before it, a
       // thread end drifting more than CLOSE_WITHIN per frame (low frame rates) was never reached.

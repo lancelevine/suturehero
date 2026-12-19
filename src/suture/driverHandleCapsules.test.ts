@@ -66,3 +66,20 @@ it('leaves the driver\'s own skin limit on the simple body capsule', () => {
   };
   expect(lift(true)).toBeCloseTo(lift(false), 10);
 });
+
+it('switching the handle capsules off does not sweep the jaws from where a handle part was', () => {
+  const driver = new Instrument('right', 0);
+  driver.root.position.set(0, 1, 0);
+  driver.root.quaternion.identity();
+  const contact = new InstrumentThreadContact();
+  contact.configure([driver], false, false, true);
+  // The driver has not moved: only the set of parts changes (free tying starts).
+  contact.configure([driver], false, false, false);
+  // Thread points beside the jaws, clear of every part: before the fix a jaw took its sweep start from a box-lock
+  // capsule and swept across these.
+  for (const [x, z] of [[0.06, 0.18], [0.08, 0.14], [0.08, 0.2], [0.1, 0.14]]) {
+    const point = [new THREE.Vector3(x, 1, z)];
+    contact.resolve(point, [point[0].clone()], new Set());
+    expect(point[0].distanceTo(new THREE.Vector3(x, 1, z))).toBeLessThan(1e-9);
+  }
+});

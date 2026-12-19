@@ -11,6 +11,7 @@ entry when finishing.
 - **Focus (Lance, 2026-12-18):** mostly stereo tracking from now on. Lance will send stereo `.suturetrack` recordings (still + slow depth sweep, workspace sweep, slow rotations, known-distance ruler check, ordinary needle passes); work from those first.
 - **Complex wounds (Lance, 2026-12-06):** stellate, jagged and curved first (flaps later); jagged edges interlock like a real tear, so matching them counts; randomly generated wounds (seeded) are the default, with hand-designed cases also supported; ~6 cm to start, bigger later. Built on the measured skin field; approach: wounds as data (cut polylines), real cuts in the pad, each stitch uses the local frame of its nearest edge pair.
 - **Questions for Lance:**
+  - (2026-12-19) Should thread caught on the needle driver's shanks or finger rings count toward the "thread caught on an instrument" score? Since 0.523 the thread collides with them, but the score still uses only the old shaft capsule (`skillChecks.ts` passes `handleContact=false`), so the score's meaning is unchanged.
   0. (2026-12-14) Locked running stitch: the thread model keeps no slack outside the tissue, so true loop topology needs a slack-thread rework (large). Do it, polish the current tip-zone detector, or park? (See 2026-12-14 log.)
   1. (2026-12-02) Should bone physically stop the needle? (Lance 2026-12-05: bone/tendon contact is NOT scored; stays a warning.)
   2. (2026-12-07) Vessel size mismatch, spatulation: how should it be offered and scored? Proposal: a "Spatulate small end" step (cut length ≈ 1–1.5× the small diameter) that widens the small end's opening to match the large end, scored on whether it was done when the ratio is below ~0.75. Also: is 0.7× a sensible default mismatch?
@@ -86,6 +87,13 @@ entry when finishing.
      stereo with them. Needs real-camera testing by Lance.
 
 ## Log
+
+### 2026-12-19 — Claude: code review fixes for the driver handle contact
+- Review of 322d20d..cc7aaf3 found 3 real issues, all fixed:
+  1. `InstrumentThreadContact.configure` matched each part to last frame's part by array position. When the handle capsules switch on or off (free tying starts or ends), a jaw took its sweep start from a box-lock capsule and could push nearby thread. Parts are now matched by tool, kind and order. New test (fails on the old code).
+  2. The catch score (`threadCatch` via `skillChecks.ts`) would have started counting the handle capsules. It now leaves them out, so the score's meaning is unchanged. Question added for Lance.
+  3. The Demo's `gripEnd` retry could still sweep low across the pad. When more than 0.15 across from the end, it now passes above it first.
+- Checks: tsc; suture/gameplay/knot/demo/instruments/ui suites (707 pass); Demo variants (pickup 0.6/0.72/0.8 s pass, 0.66 s fails with handles on, as before); check-sandbox, check-demo pass.
 
 ### 2026-12-19 — Claude: driver handle contact on by default for the needle thread (0.523)
 - `driverHandleContactRequested` now defaults to on (`?driverHandleContact=off` turns it off). Knot strands still need `?knotDriverHandle=1` (9 scripted tying tests fail with it on).

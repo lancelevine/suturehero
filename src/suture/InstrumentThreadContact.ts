@@ -31,7 +31,7 @@ export const FORCEPS_SHAFT_SEGMENTS=4;
 /** Read once: the realistic driver's handle capsules (driverHandleCapsules.ts, 0.522) unless `?driverHandleContact=off`. */
 const DRIVER_HANDLE_CONTACT=driverHandleContactRequested();
 /** `handle`: thread-only part (the realistic driver's box lock, shanks and rings); the driver's own skin/obstacle limits skip it. */
-interface Capsule {toolId:string;driver:boolean;handle?:boolean;a:THREE.Vector3;b:THREE.Vector3;oldA:THREE.Vector3;oldB:THREE.Vector3;radius:number;bounds:THREE.Box3}
+interface Capsule {key:string;toolId:string;driver:boolean;handle?:boolean;a:THREE.Vector3;b:THREE.Vector3;oldA:THREE.Vector3;oldB:THREE.Vector3;radius:number;bounds:THREE.Box3}
 /** Substep-interpolated, conservatively sampled swept segment/capsule contact. Instrument bodies remain kinematic. */
 export class InstrumentThreadContact {
   private capsules:Capsule[]=[];
@@ -47,14 +47,18 @@ export class InstrumentThreadContact {
    * length, not only the tip section, so thread can be wrapped around the forceps' arms.
    */
   configure(tools:readonly Instrument[],preserveSweep=false,forcepsShaft=false,handleContact=DRIVER_HANDLE_CONTACT) {
-    const last=this.capsules;this.capsules=[];
+    // Each part's sweep starts where the same part was last time: matched by tool, kind (handle or not) and order,
+    // so switching the handle capsules on or off (free tying, 0.522) never pairs a jaw with a shank.
+    const last=new Map(this.capsules.map(c=>[c.key,c]));this.capsules=[];
     for(const tool of tools) {
       tool.root.updateWorldMatrix(true,false);
+      let parts=0,handles=0;
       const add=(a:THREE.Vector3,b:THREE.Vector3,radius:number,handle=false)=>{
         a.applyMatrix4(tool.root.matrixWorld);b.applyMatrix4(tool.root.matrixWorld);
-        const prior=last[this.capsules.length];
-        const oldA=prior?.toolId===tool.id?(preserveSweep?prior.oldA:prior.a).clone():a.clone(),oldB=prior?.toolId===tool.id?(preserveSweep?prior.oldB:prior.b).clone():b.clone();
-        this.capsules.push({toolId:tool.id,driver:tool.kind==='needle-driver',a,b,oldA,oldB,radius:radius+THREAD_RADIUS,bounds:new THREE.Box3().setFromPoints([a,b,oldA,oldB]).expandByScalar(radius+THREAD_RADIUS),...(handle?{handle}:{})});
+        const key=`${tool.id}:${handle?'h'+handles++:'p'+parts++}`;
+        const prior=last.get(key);
+        const oldA=prior?(preserveSweep?prior.oldA:prior.a).clone():a.clone(),oldB=prior?(preserveSweep?prior.oldB:prior.b).clone():b.clone();
+        this.capsules.push({key,toolId:tool.id,driver:tool.kind==='needle-driver',a,b,oldA,oldB,radius:radius+THREAD_RADIUS,bounds:new THREE.Box3().setFromPoints([a,b,oldA,oldB]).expandByScalar(radius+THREAD_RADIUS),...(handle?{handle}:{})});
       };
       if(tool.kind==='needle-driver'){
         add(new THREE.Vector3(0,0,.3),new THREE.Vector3(0,0,tool.driverStyle==='castro'?1.35:2.9),tool.driverStyle==='castro'?.055:.077);
