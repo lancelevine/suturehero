@@ -1,7 +1,9 @@
 /**
- * "View tools" button for a medium-width scene (Lance 2026-12-07): the scene's view buttons (reset view, demo,
- * vessel turns, …) covered the microsurgery vessel, so below 760 px of scene width they fold away behind this one
- * button (CSS in ui/workspace.css; wider scenes show them as before). Whether they are open is remembered.
+ * "View tools" button (Lance 2026-12-07): the scene's view buttons (reset view, demo, vessel turns, …) fold away
+ * behind this one button (CSS in ui/workspace.css). First only in a medium-width scene, where they covered the
+ * microsurgery vessel; since 0.494 at every width, as its own overlay separate from Hide UI (Lance: "bring the tools
+ * overlay out separate from the hide UI overlay"). Whether they are open is remembered; with no saved choice they
+ * start closed, or open for automated checks (navigator.webdriver) so those can keep clicking them.
  */
 export const VIEW_TOOLS_STORAGE_KEY = 'suturehero.viewToolsOpen.v1';
 
@@ -10,14 +12,17 @@ interface StorageLike {
   setItem(key: string, value: string): void;
 }
 
-export function mountViewToolsToggle(viewTools: HTMLElement, host: HTMLElement, storage: StorageLike | null): HTMLButtonElement {
+export function mountViewToolsToggle(viewTools: HTMLElement, host: HTMLElement, storage: StorageLike | null, automated = typeof navigator !== 'undefined' && Boolean(navigator.webdriver)): HTMLButtonElement {
   const doc = viewTools.ownerDocument;
   const button = doc.createElement('button');
   button.type = 'button';
   button.className = 'view-tools-toggle';
   button.setAttribute('aria-controls', viewTools.id || (viewTools.id = 'workspace-view-tools'));
   let open = false;
-  try { open = storage?.getItem(VIEW_TOOLS_STORAGE_KEY) === '1'; } catch { open = false; }
+  try {
+    const saved = storage?.getItem(VIEW_TOOLS_STORAGE_KEY) ?? null;
+    open = saved === null ? automated : saved === '1';
+  } catch { open = automated; }
   const show = () => {
     viewTools.classList.toggle('open', open);
     button.textContent = open ? 'View tools ▾' : 'View tools ▸';

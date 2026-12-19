@@ -87,6 +87,14 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-19 — Claude: view tools separate from Hide UI (0.494)
+
+Lance: "bring the tools overlay out separate from the hide UI overlay". `sceneUiToggle.css` no longer hides
+`.workspace-view-tools`/`.view-tools-toggle`; the View tools toggle (`viewToolsToggle.ts`) applies at every width
+(was medium-width only), default closed for people, open for `navigator.webdriver` (new `automated` parameter, like the
+Hide UI default). Checked: viewToolsToggle DOM tests, tsc, check-layout, check-sandbox; screenshot with UI hidden shows
+the tools strip above the toggle.
+
 ### 2026-12-19 — Claude: thread jump on fast pulls (0.493)
 
 From the 10:42 PM recording (first with scene data, 457 snapshots, 31 screenshots): at 8.0 s the thread tail moved

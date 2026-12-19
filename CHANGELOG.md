@@ -5,6 +5,8 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+- **0.494 (Claude, 2026-12-19):** The 3D view's tools (reset view, demo, replay, close-up, …) are their own overlay, separate from Hide UI (Lance): the "View tools" button now shows at every scene width and alone opens or closes them, and Hide UI no longer hides them. Remembered per browser; closed by default (open for automated checks).
+
 - **0.493 (Claude, 2026-12-19):** The thread no longer jumps through the stitch on a fast hand move. A needle move over 0.25 units (≈ 7 mm) in one frame was treated as a tracking glitch and slid as much thread through the tissue as the new distance needed, all at once; Lance's 12/18 10:42 PM recording (the first with the 3D scene) shows the tail leaping ~1.9 units in under 0.1 s while he swept the driver away. Fast pulls now obey the same drag as slow ones, so the thread goes taut instead (`src/suture/FreeThreadGuide.ts`). Recordings also store each pass's entry and exit points.
 
 - **0.492 (Claude, 2026-12-19):** The calibration panel scrolls as one page again: the live instrument preview is no longer pinned to the top (pinned since 2026-12-12, the settings slid under it and looked like a second box on the same scroll wheel). Jaw sensors: when a board was connected before but Chrome cannot list remembered Bluetooth devices, the panel now explains how to get automatic reconnection after a refresh (chrome://flags/#enable-web-bluetooth-new-permissions-backend); with that setting the page already reconnects remembered boards by itself.
