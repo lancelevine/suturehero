@@ -28,7 +28,7 @@ function spanHits(spans:Float64Array,at:number,box:THREE.Box3){
 export function knotForcepsShaftRequested(search=typeof location==='undefined'?'':location.search){return new URLSearchParams(search).get('knotForcepsShaft')==='1';}
 /** Capsules per forceps prong beyond the tip section with `forcepsShaft` (each follows the prong's bow). */
 export const FORCEPS_SHAFT_SEGMENTS=4;
-/** Read once: the realistic driver's handle capsules (driverHandleCapsules.ts, 0.522) with `?driverHandleContact=1`. */
+/** Read once: the realistic driver's handle capsules (driverHandleCapsules.ts, 0.522) unless `?driverHandleContact=off`. */
 const DRIVER_HANDLE_CONTACT=driverHandleContactRequested();
 /** `handle`: thread-only part (the realistic driver's box lock, shanks and rings); the driver's own skin/obstacle limits skip it. */
 interface Capsule {toolId:string;driver:boolean;handle?:boolean;a:THREE.Vector3;b:THREE.Vector3;oldA:THREE.Vector3;oldB:THREE.Vector3;radius:number;bounds:THREE.Box3}

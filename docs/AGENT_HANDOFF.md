@@ -87,6 +87,10 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-19 — Claude: driver handle contact on by default for the needle thread (0.523)
+- `driverHandleContactRequested` now defaults to on (`?driverHandleContact=off` turns it off). Knot strands still need `?knotDriverHandle=1` (9 scripted tying tests fail with it on).
+- Checks: suture/gameplay/knot/demo/instruments/ui suites + fileSize (708 pass), tsc; check-sandbox, check-free-tying, check-demo (332 s) pass.
+
 ### 2026-12-19 — Claude: Demo regrasp comes in from above
 - Found why the long tail left the pad: the forceps' low, straight reach to regrasp swept their arms through the released strand lying on the pad (one segment briefly 1.87× its rest length) and knocked the end away. There was no release recoil: stretch during the pull was at most about 8%.
 - `src/demo/freeKnotDemo.ts`: the forceps move 0.3 above the end (0.8 s), then down to it (0.4 s); the total time is unchanged.

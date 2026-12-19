@@ -30,11 +30,12 @@ it('covers the visible box lock, shanks and rings of the realistic driver', () =
   expect(worst).toBeLessThan(0.02);
 });
 
-it('stops thread crossing a finger ring with ?driverHandleContact=1; by default the old single shaft capsule stays', () => {
-  expect(driverHandleContactRequested('')).toBe(false);
-  expect(driverHandleContactRequested('?driverHandleContact=1')).toBe(true);
-  expect(knotDriverHandleRequested('?knotDriverHandle=1')).toBe(false);
-  expect(knotDriverHandleRequested('?driverHandleContact=1&knotDriverHandle=1')).toBe(true);
+it('stops thread crossing a finger ring; ?driverHandleContact=off keeps the old single shaft capsule', () => {
+  expect(driverHandleContactRequested('')).toBe(true);
+  expect(driverHandleContactRequested('?driverHandleContact=off')).toBe(false);
+  expect(knotDriverHandleRequested('')).toBe(false);
+  expect(knotDriverHandleRequested('?knotDriverHandle=1')).toBe(true);
+  expect(knotDriverHandleRequested('?driverHandleContact=off&knotDriverHandle=1')).toBe(false);
   const driver = new Instrument('right', 0);
   driver.root.position.set(0, 1, 0);
   driver.root.quaternion.identity();

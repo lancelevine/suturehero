@@ -6,10 +6,10 @@
  * (12:53 PM and 1:13 PM, 19 December) the thread passed through the visible shanks and rings. These capsules
  * follow the shapes in realisticInstruments.ts (driver-local coordinates, scene units; 1 unit ≈ 27 mm).
  * They are for thread contact only: the driver's own skin/obstacle limits keep the simple body capsule.
- * Opt-in for now: `?driverHandleContact=1` gives them to the needle thread; add `&knotDriverHandle=1` for the knot
- * strands. Not the default yet because the Demo's scripted surgeon's knot stops locking with them, and the Demo
- * test is chaotic: slowing one Demo move by 20 ms with the old contact breaks the lock just the same. On the knot
- * strands they also broke 9 scripted tying tests (wraps near the box lock counted differently), as `?knotForcepsShaft=1` did.
+ * The needle thread meets them by default since 0.523 (`?driverHandleContact=off` restores the single middle capsule).
+ * Knot strands only with `&knotDriverHandle=1`: on by default they broke 9 scripted tying tests (wraps near the box
+ * lock counted differently), as `?knotForcepsShaft=1` did. (0.522 had them opt-in while the Demo test broke under any
+ * thread change; its regrasp was made robust the same day.)
  */
 import * as THREE from 'three';
 import { DRIVER_PIVOT_Z, DRIVER_THICKNESS, RING_CENTRE, RING_RADIUS, RING_SCALE, RING_TUBE } from '../instruments/realisticInstruments';
@@ -31,7 +31,7 @@ const BOX_HALF_WIDTH = 0.1 - BOX_RADIUS;
 let cached: LocalCapsule[] | undefined;
 
 export function driverHandleContactRequested(search = typeof location === 'undefined' ? '' : location.search) {
-  return new URLSearchParams(search).get('driverHandleContact') === '1';
+  return new URLSearchParams(search).get('driverHandleContact') !== 'off';
 }
 
 /** Knot strands meet the handle capsules only when asked (see the header). */

@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## 0.523 — 2026-12-19
+- The needle thread now rests on the needle driver's box lock, shanks and finger rings instead of passing through them (on by default; `?driverHandleContact=off` restores the old behaviour). Knot strands: `?knotDriverHandle=1`.
+- Demo: the forceps regrasp the thread from above instead of sweeping through it.
+
 ## 0.522 — 2026-12-19
 - Optional thread contact for the realistic needle driver's box lock, shanks and finger rings (`?driverHandleContact=1`; knot strands too with `&knotDriverHandle=1`). Before, the thread met the handle only as a thin capsule down the middle and could pass through the visible shanks and rings, as seen in the 12:53 PM and 1:13 PM recordings. Off by default for now (see the handoff log).
 
