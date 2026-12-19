@@ -8,8 +8,20 @@ import { NEEDLE_ARC, NEEDLE_RADIUS } from './needleGeometry';
 import type { FreeThreadGuide, ThreadedPass } from './FreeThreadGuide';
 import * as THREE from 'three';
 import { taperedNeedleGeometry } from '../scene/needleMesh';
+import { NEEDLE_THREAD, needleThread } from './needleThreadLength';
 /** Tip marker (an indicator): small enough not to hide the needle's point (was 0.035 before 0.487). */
 const TIP_MARKER_RADIUS=0.012;
+/**
+ * The thread's resting path after a reset: the original curl over the pad, then (for the `?threadLength=long` thread,
+ * 0.495) a straight leg along the pad, so the strand starts at its natural spacing instead of squeezed onto a shorter
+ * path (it then crept for seconds while relaxing).
+ */
+export function restingThreadPath(eye:THREE.Vector3,length:number):THREE.Vector3[]{
+  const path=[eye,eye.clone().add(new THREE.Vector3(0.6,-0.1,0.2)),new THREE.Vector3(1.2,0.44,0.65),new THREE.Vector3(1.8,0.44,0.2),new THREE.Vector3(2.3,0.44,1),new THREE.Vector3(2.4,0.44,1.4),new THREE.Vector3(1.8,0.44,1.1)];
+  let curl=0;for(let i=1;i<path.length;i++)curl+=path[i].distanceTo(path[i-1]);
+  if(length>NEEDLE_THREAD.length&&length>curl)path.push(path[path.length-1].clone().addScaledVector(new THREE.Vector3(-1,0,-0.3).normalize(),length-curl));
+  return path;
+}
 /** Kinematic needle and an independent, length-constrained thread strand. */
 export class SutureModel {
   readonly root = new THREE.Group();
@@ -17,7 +29,8 @@ export class SutureModel {
     const a=i/64*NEEDLE_ARC;
     return new THREE.Vector3(Math.cos(a)*NEEDLE_RADIUS,0,Math.sin(a)*NEEDLE_RADIUS);
   });
-  readonly strand=Object.assign(new ThreadStrand(),{smoothShallowBends:threadStiffRequested()});
+  /** Needle thread: 3.8 units, or 5.7 with `?threadLength=long` (suture/needleThreadLength.ts). */
+  readonly strand=Object.assign(new ThreadStrand(needleThread().length,needleThread().points),{smoothShallowBends:threadStiffRequested()});
   readonly threadGuide=new TissueThreadGuide();
   private thread: StrandMesh;
   private material = new THREE.MeshStandardMaterial({color:0xe0e9ed,metalness:0.95,roughness:0.2});
@@ -72,7 +85,7 @@ export class SutureModel {
     if(this.thread) {
       this.thread.visible=true;this.root.updateWorldMatrix(true,false);
       const eye=this.points[0].clone().applyMatrix4(this.root.matrixWorld);
-      this.strand.reset([eye,eye.clone().add(new THREE.Vector3(0.6,-0.1,0.2)),new THREE.Vector3(1.2,0.44,0.65),new THREE.Vector3(1.8,0.44,0.2),new THREE.Vector3(2.3,0.44,1),new THREE.Vector3(2.4,0.44,1.4),new THREE.Vector3(1.8,0.44,1.1)]);
+      this.strand.reset(restingThreadPath(eye,this.strand.length));
       this.threadGuide.reset();this.thread.update(this.strand.points,this.root.matrixWorld);
     }
   }

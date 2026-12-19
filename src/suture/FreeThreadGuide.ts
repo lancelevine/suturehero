@@ -55,7 +55,21 @@ export function lockThreadRequested(search: string = (globalThis as { location?:
   return new URLSearchParams(search).get('lockThread') === '1';
 }
 
+/**
+ * Drag as tension only (0.495, default): the thread's shape follows the needle at once and the drag-limited slide
+ * only sets `tension`. Before, drag also limited how much thread came out, so any pull faster than the slide speed
+ * (≈ 0.8 units/s through a typical bite) stretched the strand like a rubber band (Lance's 12/18 10:42 PM recording;
+ * 19% at 2.6 units in an offline replay). `?threadDrag=stretch` restores the old behaviour.
+ */
+export function dragStretchesThread(search: string = (globalThis as { location?: { search?: string } }).location?.search ?? ''): boolean {
+  return new URLSearchParams(search).get('threadDrag') === 'stretch';
+}
+
 export class FreeThreadGuide {
+  /** True: drag limits how much thread comes out (pre-0.495); false: drag only sets the tension. */
+  dragStretches = dragStretchesThread();
+  /** Thread (strand segments, fractional) that drag has let through so far, for the tension (0.495 mode). */
+  private dragged = 1;
   /**
    * Locked running stitch (gameplay/runningLock.ts; behind `?lockThread=1`, 2026-12-07): exits of locked stitches.
    * The loose thread from such a stitch's exit to the next bite is pinned through its loop, just above the exit,
@@ -83,6 +97,7 @@ export class FreeThreadGuide {
     this.newestTract = null;
     this.exteriorCount = 1;
     this.slid = 1;
+    this.dragged = 1;
     this.tension = 0;
     this.loopSlack.clear();
     this.olderTracts = [];
@@ -156,6 +171,13 @@ export class FreeThreadGuide {
             this.newestTract = pass.tract;
             this.exteriorCount = Math.max(this.exteriorCount, needed);
             this.slid = this.exteriorCount;
+            this.dragged = this.exteriorCount;
+          } else if (!this.dragStretches && dt !== undefined) {
+            // The thread comes out as far as the needle pulls it; the drag-limited slide only sets the tension.
+            if (needed > this.exteriorCount || distance < (this.exteriorCount - SHRINK_MARGIN) * rest) this.exteriorCount = needed;
+            const tract = layout.reduce((sum, p) => sum + p.insideEnd * p.tract.start.length(), 0);
+            const speed = MAX_SLIDE_SPEED / ((1 + tract / DRAG_TRACT_UNITS) * this.materialFriction);
+            this.dragged = needed <= this.dragged ? needed : Math.min(needed, this.dragged + (speed * dt) / rest);
           } else if (needed > this.exteriorCount) {
             // Drag: with a time step, the thread can only slide so fast through the tissue.
             if (dt === undefined) this.exteriorCount = needed;
@@ -172,7 +194,8 @@ export class FreeThreadGuide {
           // Only the thread left after the earlier passes: beyond it the thread is taut.
           segments = THREE.MathUtils.clamp(this.exteriorCount, 1, Math.max(1, last - pass.arcCount - olderTotal));
           // Only drag counts: thread running out at the tail end slides on out instead of cutting.
-          this.tension = distance / Math.max(rest, this.exteriorCount * rest);
+          const throughDrag = !this.dragStretches && dt !== undefined ? this.dragged : this.exteriorCount;
+          this.tension = distance / Math.max(rest, throughDrag * rest);
         } else segments = olderCost(k) - pass.arcCount;
         start = index + segments;
         if (start + pass.arcCount > last) break;

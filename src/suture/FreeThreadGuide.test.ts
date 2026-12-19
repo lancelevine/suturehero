@@ -97,12 +97,13 @@ describe('thread drag through the tissue', () => {
 });
 
 describe('fast pulls (0.493)', () => {
-  it('slides the thread at the drag limit even when the hand moves fast, instead of jumping it through the stitch', async () => {
+  it('with ?threadDrag=stretch: slides the thread at the drag limit even when the hand moves fast, instead of jumping it through the stitch', async () => {
     const { tractPoint } = await import('../tissue/FreeNeedlePass');
     const tract = { centre: new THREE.Vector3(0, 0.61, 0.2), axis: new THREE.Vector3(0, 0, 1), start: new THREE.Vector3(-0.2, -0.2, 0).normalize().multiplyScalar(0.3), exitAngle: 1.6 };
     const exit = tractPoint(tract, tract.exitAngle);
     const strand = new ThreadStrand();
     const guide = new FreeThreadGuide();
+    guide.dragStretches = true;
     const dt = 1 / 60;
     const entryIndex = (pins: Map<number, THREE.Vector3>) => Math.max(...pins.keys());
     let eye = exit.clone().add(new THREE.Vector3(0.1, 0.1, 0));
@@ -118,6 +119,34 @@ describe('fast pulls (0.493)', () => {
     const dragLimitSegments = Math.ceil((MAX_SLIDE_SPEED * dt) / strand.restLength) + 1;
     expect(largestStep).toBeLessThanOrEqual(dragLimitSegments);
     expect(guide.tension).toBeGreaterThan(1);
+  });
+});
+
+describe('drag as tension only (0.495)', () => {
+  it('lets out as much thread as the needle moved, never a catch-up jump, and still reads a fast pull as taut', async () => {
+    const { tractPoint } = await import('../tissue/FreeNeedlePass');
+    const tract = { centre: new THREE.Vector3(0, 0.61, 0.2), axis: new THREE.Vector3(0, 0, 1), start: new THREE.Vector3(-0.2, -0.2, 0).normalize().multiplyScalar(0.3), exitAngle: 1.6 };
+    const exit = tractPoint(tract, tract.exitAngle);
+    const strand = new ThreadStrand();
+    const guide = new FreeThreadGuide();
+    guide.dragStretches = false;
+    const dt = 1 / 60;
+    const exitIndex = (pins: Map<number, THREE.Vector3>) => [...pins].find(([, p]) => p.distanceTo(exit) < 1e-9)![0];
+    let eye = exit.clone().add(new THREE.Vector3(0.1, 0.1, 0));
+    let previous = exitIndex(guide.anchors(strand, eye, [{ tract, eyeAngle: Infinity }], dt));
+    const step = new THREE.Vector3(0.3, 0.05, 0);
+    let peakTension = 0;
+    for (let frame = 0; frame < 6; frame++) {
+      eye = eye.clone().add(step);
+      const pins = guide.anchors(strand, eye, [{ tract, eyeAngle: Infinity }], dt);
+      const index = exitIndex(pins);
+      // The thread outside follows the needle: about one segment per rest length the eye moved away.
+      expect(index - previous).toBeLessThanOrEqual(Math.ceil(step.length() / strand.restLength) + 1);
+      expect(index * strand.restLength).toBeGreaterThanOrEqual(eye.distanceTo(exit) - 1e-9);
+      previous = index;
+      peakTension = Math.max(peakTension, guide.tension);
+    }
+    expect(peakTension).toBeGreaterThan(1.35);
   });
 });
 

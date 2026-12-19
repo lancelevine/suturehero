@@ -87,6 +87,19 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-19 — Claude: drag as tension, not stretch (0.495)
+
+Lance's rubber-band complaint (10:42 PM recording). `FreeThreadGuide` (free passes): drag no longer caps the exterior
+thread; the exit pin follows the needle's distance (`needed`), and a separate `dragged` count, which grows at the old
+drag speed, sets the tension (`distance / (dragged × rest)`), so tension-based checks keep their signal. Old behaviour:
+`?threadDrag=stretch` (`dragStretchesThread`). Offline (scratch harness): stretch at 2.6 units 19% → 3% (80-point thread);
+pulling to 3.2 units at 0.3 units/frame still stretches ~37% because the thread runs out. Longer thread (5.7 units,
+120 points, `src/suture/needleThreadLength.ts`, `restingThreadPath` in SutureModel) is opt-in `?threadLength=long`: as
+default it failed GuidedThreadSettling (microsurgery): the extra tail piles on the tray at y −0.45 and hops 0.0068/frame
+(limit 0.005); skin passes. Follow-up: settle slack piles on the tray, then reconsider the long default.
+Checked: FreeThreadGuide (new drag-as-tension test), needleThreadLength tests, tsc, suture/tissue/gameplay/demo/knot/scene/ui
+suites, check-sandbox, check-free-tying.
+
 ### 2026-12-19 — Claude: view tools separate from Hide UI (0.494)
 
 Lance: "bring the tools overlay out separate from the hide UI overlay". `sceneUiToggle.css` no longer hides

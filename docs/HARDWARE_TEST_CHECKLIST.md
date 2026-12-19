@@ -9,6 +9,7 @@ Last updated: 2026-12-12 (section 0 is newest; older sections from builds 0.205�
 first (`BUILD 0.2xx`).
 
 ## 0. Newest — try these first (added 2026-12-12, builds 0.393–0.455)
+- [ ] 0.495: free pass, sweep the driver quickly 5–8 cm away from the stitch: the thread should slide through the tissue instead of stretching thin; tension warnings (sawing/drag) should still appear on fast pulls. Try `?threadLength=long` and say if the longer thread feels better.
 
 - **0.494 View tools:** with Hide UI on, the "View tools" button (bottom right) still opens and closes the view
   buttons; with Show UI, the view buttons stay closed until you open them.
