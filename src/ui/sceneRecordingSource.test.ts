@@ -20,6 +20,7 @@ describe('practiceSceneState (0.491)', () => {
     expect(state.thread.length).toBe(Math.ceil(count / 2) + (count % 2 === 0 ? 1 : 0));
     expect(state.thread[state.thread.length - 1]).toEqual(needle.strand.points[needle.strand.points.length - 1].toArray().map((v) => Math.round(v * 1e4) / 1e4));
     expect(state.instruction).toBe('Grasp the needle');
+    expect(state.passPoints).toEqual([]);
     expect(JSON.stringify(state).length).toBeLessThan(4000);
   });
 });

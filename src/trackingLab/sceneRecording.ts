@@ -29,6 +29,8 @@ export interface SceneState {
   /** Knot strands while free tying (every other point), else empty. */
   knotStrands: Vec3[][];
   passes: number;
+  /** Each pass's skin entry and exit (null until the tip comes out), build 0.493. */
+  passPoints?: { entry: Vec3; exit: Vec3 | null }[];
   inTissue: boolean;
   /** Why the last pass was refused, if it was. */
   rejection: string | null;

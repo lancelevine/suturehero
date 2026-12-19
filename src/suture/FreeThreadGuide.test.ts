@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { tractPoint, type FreeTract } from '../tissue/FreeNeedlePass';
-import { FreeThreadGuide } from './FreeThreadGuide';
+import { FreeThreadGuide, MAX_SLIDE_SPEED } from './FreeThreadGuide';
 import { ThreadStrand } from './ThreadStrand';
 
 const tractAt = (z: number): FreeTract => ({ centre: new THREE.Vector3(0, 0.61, z), axis: new THREE.Vector3(0, 0, 1), start: new THREE.Vector3(-0.22, -0.2, 0), exitAngle: 1.6 });
@@ -93,6 +93,31 @@ describe('thread drag through the tissue', () => {
     };
     expect(pull(0.2)).toBeLessThan(1.35);
     expect(pull(3)).toBeGreaterThan(1.35);
+  });
+});
+
+describe('fast pulls (0.493)', () => {
+  it('slides the thread at the drag limit even when the hand moves fast, instead of jumping it through the stitch', async () => {
+    const { tractPoint } = await import('../tissue/FreeNeedlePass');
+    const tract = { centre: new THREE.Vector3(0, 0.61, 0.2), axis: new THREE.Vector3(0, 0, 1), start: new THREE.Vector3(-0.2, -0.2, 0).normalize().multiplyScalar(0.3), exitAngle: 1.6 };
+    const exit = tractPoint(tract, tract.exitAngle);
+    const strand = new ThreadStrand();
+    const guide = new FreeThreadGuide();
+    const dt = 1 / 60;
+    const entryIndex = (pins: Map<number, THREE.Vector3>) => Math.max(...pins.keys());
+    let eye = exit.clone().add(new THREE.Vector3(0.1, 0.1, 0));
+    let previous = entryIndex(guide.anchors(strand, eye, [{ tract, eyeAngle: Infinity }], dt));
+    // 0.5 units per frame at 60 frames/s ≈ 0.8 m/s: a quick but real hand move.
+    let largestStep = 0;
+    for (let frame = 0; frame < 6; frame++) {
+      eye = eye.clone().add(new THREE.Vector3(0.5, 0.1, 0));
+      const index = entryIndex(guide.anchors(strand, eye, [{ tract, eyeAngle: Infinity }], dt));
+      largestStep = Math.max(largestStep, index - previous);
+      previous = index;
+    }
+    const dragLimitSegments = Math.ceil((MAX_SLIDE_SPEED * dt) / strand.restLength) + 1;
+    expect(largestStep).toBeLessThanOrEqual(dragLimitSegments);
+    expect(guide.tension).toBeGreaterThan(1);
   });
 });
 

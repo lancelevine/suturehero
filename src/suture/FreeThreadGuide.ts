@@ -39,8 +39,6 @@ export const LOOP_SLACK_MAX = 3;
 /** The thread counts as held taut at this tension or above. */
 export const HELD_TAUT = 0.97;
 export const DRAG_TRACT_UNITS = 0.3;
-/** An eye jump larger than this in one frame (scene units, ≈ 7 mm) is a tracking glitch or a reset, not a pull: no drag. */
-const EYE_JUMP = 0.25;
 
 /** One pass on the thread: its path, and where the needle eye is along it (≤ 0 not in yet, Infinity through). */
 export interface ThreadedPass {
@@ -76,7 +74,6 @@ export class FreeThreadGuide {
   tension = 0;
   /** The newest pass's tract last frame: drag applies from the frame its thread first comes out. */
   private newestTract: FreeTract | null = null;
-  private previousDistance = 0;
   /** Extra thread (segments) in each earlier loop, by pass. */
   private readonly loopSlack = new Map<FreeTract, number>();
   private restLength = 0;
@@ -152,9 +149,10 @@ export class FreeThreadGuide {
         if (k === 0) {
           const distance = pass.exit.distanceTo(eye);
           const needed = Math.max(1, Math.ceil(distance / rest));
-          const jumped = distance - this.previousDistance > EYE_JUMP;
-          this.previousDistance = distance;
-          if (this.newestTract !== pass.tract || jumped) {
+          // A fast hand move is a pull like any other and is limited by drag (0.493): before, a move over
+          // 0.25 units (≈ 7 mm) in one frame counted as a tracking glitch and slid the thread through at
+          // once, so it jumped through the stitch (Lance's 12/18 10:42 PM recording). Resets clear the guide.
+          if (this.newestTract !== pass.tract) {
             this.newestTract = pass.tract;
             this.exteriorCount = Math.max(this.exteriorCount, needed);
             this.slid = this.exteriorCount;

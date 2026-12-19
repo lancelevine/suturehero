@@ -87,6 +87,18 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-19 — Claude: thread jump on fast pulls (0.493)
+
+From the 10:42 PM recording (first with scene data, 457 snapshots, 31 screenshots): at 8.0 s the thread tail moved
+~1.9 units in <0.1 s while the driver moved 0.3–0.4 units per 33 ms (1.2 units in one step at 8.5 s). Cause:
+`FreeThreadGuide`'s EYE_JUMP rule (eye >0.25 units/frame = glitch → instant slide). Removed (resets already call
+`freeThread.reset()`). Offline sim (scratchpad pull.ts): tail jump per frame at 0.3/0.5 units per frame 0.82/1.46 → 0;
+new unit test fails on the old code (11-segment jump vs ≤2). Not fixed, follow-ups: (1) once the needle is farther than
+the thread can reach (thread is 3.8 units ≈ 103 mm), the strand stretches 60–90% (rubber band) at any speed;
+(2) the recording shows brief sharp folds in the in-tissue section (points 15–23 of 41) from 4 s on, not reproduced
+without skin contact. Recordings now include `passPoints` (entry/exit) to locate them. Checked: src/suture, tissue,
+gameplay, demo, knot (641), tsc, check-sandbox, check-free-tying.
+
 ### 2026-12-19 — Claude: calibration panel scroll, jaw sensor reconnect hint (0.492)
 
 Lance: the calibration panel's bottom part looked like a separate container on the same scroll wheel. Cause: the
