@@ -27,10 +27,15 @@ try{
   assert.equal(await drive(.25),1,'first pass completes');
   // Lock: bring the needle tip above the first exit, then down through the loop beside it.
   const locked=await page.evaluate(async()=>{
-    const {session,needle,grasp,heldDisplay}=window.__sutureHeroSandbox;
-    heldDisplay.restore();grasp.release();
+    const {session,needle,grasp,heldDisplay,tools}=window.__sutureHeroSandbox,right=tools[1];
+    // The needle stays in the driver (a released needle hangs from the thread since 0.503): re-attached where it is placed.
+    heldDisplay.restore();grasp.release();grasp.attach(right);
     const exit=session.freePass.passes.at(-1).exit;
-    const place=async(dy)=>{const tip=needle.getTipPose().position;needle.root.position.add(exit.clone().setY(exit.y+dy).sub(tip));needle.root.updateWorldMatrix(true,false);for(let i=0;i<4;i++)await new Promise(r=>requestAnimationFrame(r));};
+    const place=async(dy)=>{
+      heldDisplay.restore();
+      const at=needle.root.position.clone().add(exit.clone().setY(exit.y+dy).sub(needle.getTipPose().position));
+      for(let i=0;i<4;i++){heldDisplay.restore();needle.root.position.copy(at);needle.root.updateWorldMatrix(true,false);grasp.attach(right);await new Promise(r=>requestAnimationFrame(r));}
+    };
     await place(.3);await place(.02);await place(.3);
     return true;
   });

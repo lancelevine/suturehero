@@ -43,6 +43,9 @@ export type Camera1OverlayDeps={
  faceOverlapShown:()=>boolean;
 };
 
+/** `?cameraAxes=1` draws the shaft axis and tip dots over camera 1 (off by default since 0.506). */
+export function cameraAxesRequested(search=typeof location==='undefined'?'':location.search){return new URLSearchParams(search).get('cameraAxes')==='1';}
+
 export function createCamera1Overlay(deps:Camera1OverlayDeps){
  const {overlay,overlayContext,cam1,markerGroups,liveMarkers,verifiedMarkers,pruneMarkers,markerLastDecoded,rawDecodedCorners,stereoSetup,updateLiveTargets,liveTargets,filterMeasurements,simulation,cornerDebug,cornerDebugStatus,markerReadout,driverReadout,forcepsReadout,scissorsReadout,filterDiagnostics,faceOverlapReadout,faceOverlapShown}=deps;
 function drawCornerDebugView(){
@@ -50,9 +53,11 @@ function drawCornerDebugView(){
  const instrumentIds=[...markerGroups().needleDriver,...markerGroups().forceps,...markerGroups().scissors] as number[];
  cornerDebugStatus.textContent=drawCornerDebug(overlayContext,rawDecodedCorners,liveMarkers().filter(m=>instrumentIds.includes(m.id)),performance.now());
 }
-/** Black line along each visible ring's shaft axis. */
+/** Black line along each visible ring's shaft axis, and the stereo tip dots: off in camera 1 since 0.506 (Lance: not needed); `?cameraAxes=1` draws them. */
 const ringAxisPoses=new Map<InstrumentName,PrismPose>();
+const showRingAxes=cameraAxesRequested();
 function drawRingAxes(){
+ if(!showRingAxes)return;
  drawRingAxesOverlay(overlayContext,markerGroups(),cam1.observations,id=>performance.now()-(markerLastDecoded.get(id)??-Infinity),deps.trackerType(),overlay.width,overlay.height,ringAxisPoses);
  drawTipDots(overlayContext,1,overlay.width,overlay.height);
 }

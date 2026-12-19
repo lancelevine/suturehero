@@ -87,6 +87,11 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-19 — Claude — 0.506 camera 1 axis/tip off; running-lock check fixed
+- `src/ui/camera1Overlay.ts`: `cameraAxesRequested` (`?cameraAxes=1`) gates the ring axis and tip dots on camera 1 (Lance: not needed). Camera 2's tip dots are unchanged.
+- The 0.504 and 0.505 deploys failed on `check-running-lock`, broken by 0.503's loose needle. The check released the needle and moved it by hand; it now keeps the needle in the driver, re-attached each frame where it is placed. It failed with the old script and default settings and passed with `?looseNeedle=0`; the updated script passes.
+- Lesson: run browser checks that move a released needle (`grasp.release()` in scripts/check-*.mjs) after changes to needle physics.
+
 ### 2026-12-19 — Claude — 0.505 forceps take the edge through the skin's depth
 - `src/tissue/EdgeEversion.ts`: `withinEdgeReach` gives the same 0.09 sideways reach and a height band from the dermis bottom minus 0.09 to the epidermis top plus 0.09. `?edgeGrasp=point` restores the old 0.09 sphere.
 - Why: in the 10:09 recording all closings had the jaw at y≈0.19 against an edge point at 0.395, so no grab was possible. The sideways offset could not be checked: the recording does not store the generated wound's layout or seed (follow-up: record it in scene diagnostics).
