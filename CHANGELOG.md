@@ -5,6 +5,8 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+- **0.517** — Fewer stereo dropouts. Pairing the two cameras' views dropped any marker missing from either frame around the pairing time, so one partial frame (a region decode that missed it, or a flow frame that briefly lost it) removed it from stereo. In the 12:53 recording that made the needle driver fall back to one camera in about 12% of frames while camera 2 was still following it. Each marker is now interpolated between the nearest frames that saw it (within 120 ms). `?stereoPairing=frame` restores the old rule.
+
 - **0.516** — A **Connect / Disconnect** button next to Camera at the top. Disconnect stops both cameras and disconnects the Bluetooth jaw sensors. With nothing connected it reads Connect: it starts both cameras (choosing a camera 2 different from camera 1 if none is set) and reconnects the jaw sensors this browser remembers.
 
 - **0.515** — Tracking Lab recordings now also save every tracking result: each camera's optical-flow and decode results (marker IDs and centres, the decode region and worker time) and each drawn instrument pose with its source (stereo, camera 1, camera 2 or lost). Camera images are still saved at about 30 per second, but stereo dropouts and the real tracking rates can now be measured from a recording.

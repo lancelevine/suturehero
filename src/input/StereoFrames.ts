@@ -1,8 +1,20 @@
 import type {MarkerObservation} from './arucoTracking';
 type Frame={at:number;markers:MarkerObservation[]};
+/** Longest interval interpolated across, per frame pair and (0.517) per marker (ms). */
+export const MAX_INTERPOLATION_GAP_MS=120;
+/**
+ * Build 0.517: interpolate each marker between the nearest frames that contain it. Before, a marker was kept only
+ * when both frames around the pairing time had it, so one partial frame (a region decode that missed it, or a flow
+ * frame that briefly lost it) removed it from stereo: Lance's 12:53 recording showed "camera 2 sees no marker" for
+ * the needle driver in 12% of frames while camera 2's flow had it. `?stereoPairing=frame` keeps the old rule.
+ */
+export function perMarkerPairingRequested(search=typeof location==='undefined'?'':location.search):boolean{
+ return new URLSearchParams(search).get('stereoPairing')!=='frame';
+}
 /** Pair source images, never worker completion times. Interpolate only inside
  * the observed interval, without predicting unseen motion or missing IDs. */
 export class StereoFrames {
+ constructor(private readonly perMarker=perMarkerPairingRequested()){}
  private frames:[Frame[],Frame[]]=[[],[]];
  /** Why the most recent pair() returned null (for diagnostics), else null. */
  lastFailure:string|null=null;
@@ -27,11 +39,20 @@ export class StereoFrames {
    if(frames[high].at===at)return frames[high].markers;
    if(high===0){this.lastFailure=`camera ${camera} has no frame before the pairing time`;return null;}
    const before=frames[high-1],after=frames[high];
-   if(after.at-before.at>120){this.lastFailure=`camera ${camera} frame gap ${Math.round(after.at-before.at)} ms around the pairing time (limit 120)`;return null;}
-   const t=(at-before.at)/(after.at-before.at);
-   return before.markers.flatMap(m=>{
+   if(after.at-before.at>MAX_INTERPOLATION_GAP_MS){this.lastFailure=`camera ${camera} frame gap ${Math.round(after.at-before.at)} ms around the pairing time (limit ${MAX_INTERPOLATION_GAP_MS})`;return null;}
+   const lerp=(m:MarkerObservation,next:MarkerObservation,t:number)=>({id:m.id,corners:m.corners.map((p,i)=>({x:p.x+(next.corners[i].x-p.x)*t,y:p.y+(next.corners[i].y-p.y)*t}))});
+   if(!this.perMarker)return before.markers.flatMap(m=>{
     const next=after.markers.find(n=>n.id===m.id);if(!next||m.corners.length!==4||next.corners.length!==4)return [];
-    return [{id:m.id,corners:m.corners.map((p,i)=>({x:p.x+(next.corners[i].x-p.x)*t,y:p.y+(next.corners[i].y-p.y)*t}))}];
+    return [lerp(m,next,(at-before.at)/(after.at-before.at))];
+   });
+   // Each marker between its own nearest observations on either side of the pairing time, never across a longer gap.
+   const ids=[...new Set(frames.flatMap(f=>f.markers.map(m=>m.id)))];
+   return ids.flatMap(id=>{
+    let earlier:{at:number;marker:MarkerObservation}|undefined,later:{at:number;marker:MarkerObservation}|undefined;
+    for(let i=high-1;i>=0&&!earlier;i--){const m=frames[i].markers.find(n=>n.id===id&&n.corners.length===4);if(m)earlier={at:frames[i].at,marker:m};}
+    for(let i=high;i<frames.length&&!later;i++){const m=frames[i].markers.find(n=>n.id===id&&n.corners.length===4);if(m)later={at:frames[i].at,marker:m};}
+    if(!earlier||!later||later.at-earlier.at>MAX_INTERPOLATION_GAP_MS)return [];
+    return [lerp(earlier.marker,later.marker,(at-earlier.at)/(later.at-earlier.at))];
    });
   };
   const first=sample(a,1),second=first&&sample(b,2);
