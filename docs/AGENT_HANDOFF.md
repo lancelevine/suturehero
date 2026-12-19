@@ -87,6 +87,12 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-19 — Claude — 0.503 loose needle hangs from the thread; needle thread meets instruments
+- New `src/suture/looseNeedle.ts`: `hangNeedle` puts the swage on the thread's first point (unpinned) when no instrument holds the needle and it is out of the tissue. `NeedleThreadContact` uses InstrumentThreadContact for the needle strand, sparing gripped spans. Wired in `SutureModel.advanceFreeThread` and the PracticeSession sandbox. `?looseNeedle=0` gives the old behaviour.
+- Why: the 10:04 recording showed the needle left on the pad and the thread stretched about 3.5× up to the driver, running inside the driver shaft.
+- Checks: 916 unit tests (suture/tissue/gameplay/knot/demo/scene/ui), new looseNeedle tests plus a PracticeSession lift test, tsc, check-sandbox, check-free-tying, check-guided-thread.
+- Limitations: the needle is weightless and turns toward hanging at a fixed rate (no swing dynamics). Instrument contact may cost some frame time.
+
 ### 2026-12-19 — Claude — 0.502 needle thread skips self-contact
 - New `src/suture/threadSelfContact.ts` with `ThreadStrand.selfContact` (default true). `SutureModel` turns it off for the needle thread unless `?threadSelfContact=1`. Knot strands (FreeKnotPractice/KnotSlack) are unchanged; tying never uses the needle strand.
 - Why: Lance's 9:19 recording showed resting thread loops twitching. In the synthetic unpinned resting harness, the largest per-frame motion went from 0.0081 to 0.0041.

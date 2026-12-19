@@ -360,6 +360,30 @@ it('lets either instrument hold the suture in the sandbox, outside knot tying',(
  left.openness=.7;session.update(1/60);
  expect(session.threadGrasp.holds('left')).toBe(false);
 });
+it('lifts a loose needle with the thread (0.503)',()=>{
+ const needle=new SutureModel(),left=new Instrument('left',0),right=new Instrument('right',0);
+ const scene=new THREE.Scene();scene.add(needle.root,left.root,right.root);
+ left.root.position.set(3,3,3);right.root.position.set(-3,3,3);
+ const session=new PracticeSession({sample:()=>({translation:[0,0,0],rotation:[0,0,0],jaw:0}),dispose:()=>{}},[left,right],new NeedleGrasp(needle));
+ for(let i=0;i<60;i++)session.update(1/60);
+ const eye=()=>needle.points[0].clone().applyMatrix4(needle.root.matrixWorld);
+ const restingEye=eye();
+ const index=Math.floor(needle.strand.points.length*.15),target=needle.strand.points[index].clone();
+ const placeTip=(p:THREE.Vector3)=>{left.root.position.copy(p).sub(new THREE.Vector3(0,0,.05).applyQuaternion(left.root.quaternion));left.root.updateWorldMatrix(true,false);};
+ placeTip(target);left.openness=.7;session.update(1/60);left.openness=.1;session.update(1/60);
+ expect(session.threadGrasp.holds('left')).toBe(true);
+ for(let i=1;i<=120;i++){placeTip(target.clone().add(new THREE.Vector3(0,1.5*Math.min(1,i/60),0)));session.update(1/60);}
+ // The needle hangs from the thread: its swage is on the thread's end, lifted well off the pad.
+ expect(eye().distanceTo(needle.strand.points[0])).toBeLessThan(1e-3);
+ expect(eye().y-restingEye.y).toBeGreaterThan(.5);
+ // ... with its body below the swage.
+ const centre=needle.points[32].clone().applyMatrix4(needle.root.matrixWorld);
+ expect(centre.y).toBeLessThan(eye().y);
+ // The thread stays near its own length (no stretching to an immovable needle).
+ const grip=session.threadGrasp.grips.get('left')!;
+ let span=0;for(let i=1;i<=grip;i++)span+=needle.strand.points[i].distanceTo(needle.strand.points[i-1]);
+ expect(span).toBeLessThan(grip*needle.strand.restLength*1.2);
+});
 it('keeps a free knot’s closure after letting go once its lock has been seated',()=>{
  const tools=[new Instrument('left',0),new Instrument('right',0)];
  const s=new PracticeSession({sample:()=>({translation:[0,0,0],rotation:[0,0,0],jaw:0}),dispose:()=>{}},tools);

@@ -10,6 +10,8 @@ import * as THREE from 'three';
 import { taperedNeedleGeometry } from '../scene/needleMesh';
 import { SHORT_NEEDLE_THREAD, needleThread } from './needleThreadLength';
 import { threadSelfContactRequested } from './threadSelfContact';
+import { hangNeedle } from './looseNeedle';
+type ToolContact=NonNullable<Parameters<ThreadStrand['advance']>[3]>;
 /** Tip marker (an indicator): small enough not to hide the needle's point (was 0.035 before 0.487). */
 const TIP_MARKER_RADIUS=0.012;
 /**
@@ -69,14 +71,17 @@ export class SutureModel {
     this.thread.update(this.strand.points,this.root.matrixWorld);
   }
   /** Advances the thread with pins from FreeThreadGuide (Sandbox free passes) instead of the guided-pass guide. */
-  advanceFreeThread(dt:number,guide:FreeThreadGuide,passes:readonly ThreadedPass[],surfaceAt=threadSurfaceAt,tissueContact?:StrandObstacle,held?:{grasp:ThreadGrasp;jaws:readonly JawState[]}) {
+  advanceFreeThread(dt:number,guide:FreeThreadGuide,passes:readonly ThreadedPass[],surfaceAt=threadSurfaceAt,tissueContact?:StrandObstacle,held?:{grasp:ThreadGrasp;jaws:readonly JawState[]},loose?:{needle:boolean;toolContact?:ToolContact}) {
     this.root.updateWorldMatrix(true,false);
     const eye=this.points[0].clone().applyMatrix4(this.root.matrixWorld);
     this.strand.tissueContact=tissueContact;
     const pins=guide.anchors(this.strand,eye,passes,dt);
+    // A loose needle (suture/looseNeedle.ts) hangs from the thread's end instead of pinning it.
+    if(loose?.needle)pins.delete(0);
     // Thread held by an instrument (suture/ThreadGrasp.ts) follows the jaw; thread in the tissue stays put.
     if(held){held.grasp.update(held.jaws,this.strand.points,new Set(pins.keys()));for(const [i,p] of held.grasp.pins(held.jaws))if(!pins.has(i))pins.set(i,p);}
-    this.strand.advance(dt,pins,surfaceAt);
+    this.strand.advance(dt,pins,surfaceAt,loose?.toolContact);
+    if(loose?.needle)hangNeedle(this.root,this.points,this.strand,surfaceAt,dt);
     this.thread.update(this.strand.points,this.root.matrixWorld);
   }
   /** Redraws the thread from the strand (after a replay sets it). */

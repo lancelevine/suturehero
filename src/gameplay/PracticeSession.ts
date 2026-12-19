@@ -23,6 +23,7 @@ import {EDGE_GRASP_Z_LIMIT} from '../tissue/EdgeEversion';
 import {complexSkinSurface} from '../tissue/freeSkinSurface';
 import {threadStiffRequested} from '../suture/threadStiffness';
 import {memoryShare,sutureMemoryRequested} from '../suture/sutureMemory';
+import {NeedleThreadContact,looseNeedleRequested} from '../suture/looseNeedle';
 /** Tear limits are this much higher while the forceps hold the skin edge (counter-traction; approximate). */
 const COUNTER_TRACTION_TEAR_FACTOR=1.3;
 import {SKIN_SURFACE_Y} from '../tissue/FreeNeedlePass';
@@ -463,6 +464,9 @@ export class PracticeSession {
 
   /** Suture memory (suture/sutureMemory.ts, `?sutureMemory=1`): the needle thread's rest curl, relaxing with each pass. */
   private readonly sutureMemoryOn=sutureMemoryRequested();
+  /** Loose needle hangs from the thread; the needle thread meets the instruments (suture/looseNeedle.ts, `?looseNeedle=0` off). */
+  private readonly looseNeedle=looseNeedleRequested();
+  private readonly needleThreadContact=new NeedleThreadContact();
   private updateSutureMemory(){
     if(!this.grasp)return;
     this.grasp.needle.strand.memoryShare=this.sutureMemoryOn&&this.environment.id==='skin'?memoryShare(PRACTICE_SETUP.suture.id,this.freePass.passes.length):0;
@@ -585,7 +589,7 @@ export class PracticeSession {
     if(this.grasp) {
       const threaded=this.pass.phase==='passing' || this.pass.phase==='complete';
       // Sandbox: the thread runs through every threaded free pass, newest first (suture/FreeThreadGuide.ts).
-      if(this.sandbox)this.grasp.needle.advanceFreeThread(step,this.freeThread,this.freePass.threadedPasses(),this.environment.threadFloorAt??this.environment.surfaceAt,this.environment.threadContact,{grasp:this.threadGrasp,jaws:this.threadJaws()});
+      if(this.sandbox)this.grasp.needle.advanceFreeThread(step,this.freeThread,this.freePass.threadedPasses(),this.environment.threadFloorAt??this.environment.surfaceAt,this.environment.threadContact,{grasp:this.threadGrasp,jaws:this.threadJaws()},this.looseNeedle?{needle:!this.grasp.holder&&!this.freePass.inTissue,toolContact:this.needleThreadContact.callback(this.grasp.needle.strand,this.instruments,this.threadGrasp.grips,this.grasp.holder?.id??null)}:undefined);
       if(this.sandbox){
         // Yanking the thread cuts it through the newest completed pass (approximate: thread tension is geometric, not a force).
         this.cutTime=this.freeThread.tension>cutThroughTension(PRACTICE_SETUP.skin.site?.toughness??1)*this.holeStrength&&!this.freePass.inTissue?this.cutTime+step:0;

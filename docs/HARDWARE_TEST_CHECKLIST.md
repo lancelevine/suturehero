@@ -10,6 +10,8 @@ first (`BUILD 0.2xx`).
 
 ## 0. Newest — try these first (added 2026-12-12, builds 0.393–0.455)
 
+- **0.503 loose needle:** after a pass, let go of the needle and lift the thread with the driver. The needle should come up with it and hang. Wrap the thread around the forceps: it should wrap, not pass through. The thread should never run inside an instrument.
+
 - **0.502 thread self-contact off:** leave a loose pile of needle thread on the pad with nothing moving. It should sit still instead of twitching. Check that tying still works. Compare with `?threadSelfContact=1`.
 - [ ] 0.501: with a stereo calibration saved, refresh: both cameras should start with metric 3D on, without pressing the button. Without a saved calibration nothing should start by itself.
 - [ ] 0.500: with the jaw sensor connected once, refresh the page with the board on: it should show "Looking for …" then connect within ~10 s. With the board off it should keep showing "Waiting for …" and connect when switched on.
