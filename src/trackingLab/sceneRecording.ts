@@ -35,6 +35,13 @@ export interface SceneState {
   /** Why the last pass was refused, if it was. */
   rejection: string | null;
   instruction: string;
+  /**
+   * The wound on screen (build 0.513): its shape and seed, or hand-designed case, and the wound model, so a
+   * generated wound can be rebuilt when reviewing a recording (woundShape=…&woundSeed=…).
+   */
+  wound?: { kind: string; seed: number | null; model: string; caseId?: string };
+  /** The page's address settings (location.search) while recording, build 0.513. */
+  search?: string;
 }
 
 export interface SceneSnapshot extends SceneState {

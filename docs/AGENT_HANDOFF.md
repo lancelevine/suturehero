@@ -87,6 +87,9 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-19 — Claude — 0.513 wound in scene recordings
+- `SceneState.wound` (from `woundRecord(location.search)`) and `SceneState.search` in each scene snapshot (`src/ui/sceneRecordingSource.ts`, `src/trackingLab/sceneRecording.ts`). Rebuild a recorded generated wound with `?woundShape=<kind>&woundSeed=<seed>`. Test updated.
+
 ### 2026-12-19 — Claude — 0.512 driver jaws meet; thread grabbed along the jaws
 - Lance (11:45 recording): hard to grab the suture; the driver did not look fully closed; the action was not at the tips. The recording shows the driver sensor at openness 0 for most frames (reading fine). Two causes:
   - `buildRealisticDriver`: closed jaws had a 0.044 gap between the serrated faces. Each jaw's parts are now inset by `DRIVER_JAW_INSET` (0.022), measured to meet within 0.005. Test added.

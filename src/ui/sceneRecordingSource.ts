@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { PracticeSession } from '../gameplay/PracticeSession';
 import type { NeedleGrasp } from '../suture/NeedleGrasp';
+import { woundRecord } from '../tissue/woundLayout';
 import { provideSceneSource, rounded, type SceneState, type Vec3, type Quat } from '../trackingLab/sceneRecording';
 
 /** Keep every Nth thread point in recordings (the needle thread has 65). */
@@ -8,6 +9,9 @@ export const THREAD_POINT_STEP = 2;
 
 const everyOther = (points: readonly THREE.Vector3[]): Vec3[] =>
   points.filter((_, i) => i % THREAD_POINT_STEP === 0 || i === points.length - 1).map((p) => rounded(p.toArray() as Vec3));
+
+/** The page's address settings, or '' outside a browser. */
+const pageSearch = () => (typeof location === 'undefined' ? '' : location.search);
 
 /** The practice scene's state for Tracking Lab recordings (src/trackingLab/sceneRecording.ts). */
 export function practiceSceneState(session: PracticeSession, grasp: NeedleGrasp, instruction: () => string): SceneState {
@@ -32,6 +36,8 @@ export function practiceSceneState(session: PracticeSession, grasp: NeedleGrasp,
     inTissue: pass.inTissue,
     rejection: pass.rejection,
     instruction: instruction(),
+    wound: woundRecord(pageSearch()),
+    search: pageSearch(),
   };
 }
 

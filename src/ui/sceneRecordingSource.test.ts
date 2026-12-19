@@ -22,5 +22,8 @@ describe('practiceSceneState (0.491)', () => {
     expect(state.instruction).toBe('Grasp the needle');
     expect(state.passPoints).toEqual([]);
     expect(JSON.stringify(state).length).toBeLessThan(4000);
+    // The wound on screen (0.513): straight without woundShape in a test environment.
+    expect(state.wound).toEqual({ kind: 'straight', seed: null, model: 'chart' });
+    expect(state.search).toBe('');
   });
 });

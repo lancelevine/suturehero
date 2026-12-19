@@ -5,6 +5,8 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+- **0.513** — Tracking Lab recordings now store which wound was on screen (shape and seed, or hand-designed case) and the page's address settings, so a generated wound can be rebuilt when reviewing a recording.
+
 - **0.512** — The needle driver's jaws now close fully: in the drawn driver the two gripping faces stopped about 1.2 mm apart even when closed. Thread can be grabbed anywhere along the jaws' gripping face (driver: tip back toward the hinge; forceps: the tip section). Before, it had to be within about 1.9 mm of one point about 2.7 mm behind the tip. The thread stays where it was taken along the jaw. `?threadGrasp=tip` brings back the old rule.
 
 - **0.511** — Faster marker reading. The local-contrast step uses sliding-window sums, which give identical output; a full 1280×800 frame took 21 ms before and 14 ms after in a benchmark. One extra image copy per decode is also gone. In your profile this step was counted under "decode grayscale" (17–26 ms).
