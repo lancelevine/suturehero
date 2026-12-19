@@ -65,7 +65,19 @@ export function dragStretchesThread(search: string = (globalThis as { location?:
   return new URLSearchParams(search).get('threadDrag') === 'stretch';
 }
 
+/**
+ * Slack stays outside (0.498, default): once thread has come out of the stitch it is not handed back through the
+ * tissue when the needle comes closer again. Before, every approach slid thread back in and every move away drew it
+ * out again, so the tail at the entry whipped about with the driver (Lance's 12/19 9:16 AM recording: tail points
+ * moving up to 0.8 units in 0.2 s). `?threadSlack=return` restores the old behaviour.
+ */
+export function slackReturnsThroughTissue(search: string = (globalThis as { location?: { search?: string } }).location?.search ?? ''): boolean {
+  return new URLSearchParams(search).get('threadSlack') === 'return';
+}
+
 export class FreeThreadGuide {
+  /** True: slack exterior thread slides back through the tissue (pre-0.498); false: it stays outside. */
+  slackReturns = slackReturnsThroughTissue();
   /** True: drag limits how much thread comes out (pre-0.495); false: drag only sets the tension. */
   dragStretches = dragStretchesThread();
   /** Thread (strand segments, fractional) that drag has let through so far, for the tension (0.495 mode). */
@@ -174,7 +186,7 @@ export class FreeThreadGuide {
             this.dragged = this.exteriorCount;
           } else if (!this.dragStretches && dt !== undefined) {
             // The thread comes out as far as the needle pulls it; the drag-limited slide only sets the tension.
-            if (needed > this.exteriorCount || distance < (this.exteriorCount - SHRINK_MARGIN) * rest) this.exteriorCount = needed;
+            if (needed > this.exteriorCount || (this.slackReturns && distance < (this.exteriorCount - SHRINK_MARGIN) * rest)) this.exteriorCount = needed;
             const tract = layout.reduce((sum, p) => sum + p.insideEnd * p.tract.start.length(), 0);
             const speed = MAX_SLIDE_SPEED / ((1 + tract / DRAG_TRACT_UNITS) * this.materialFriction);
             this.dragged = needed <= this.dragged ? needed : Math.min(needed, this.dragged + (speed * Math.max(0, dt)) / rest);
@@ -187,7 +199,7 @@ export class FreeThreadGuide {
               this.slid = Math.min(needed, Math.max(this.slid, this.exteriorCount) + (speed * Math.max(0, dt)) / rest);
               this.exteriorCount = Math.max(this.exteriorCount, Math.floor(this.slid));
             }
-          } else if (distance < (this.exteriorCount - SHRINK_MARGIN) * rest) {
+          } else if (this.slackReturns && distance < (this.exteriorCount - SHRINK_MARGIN) * rest) {
             this.exteriorCount = needed;
             this.slid = needed;
           }

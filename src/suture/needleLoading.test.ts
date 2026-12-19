@@ -12,4 +12,7 @@ it('measures the grip from swage to tip and grades it', () => {
   expect(loadingVerdict(0.8)).toBe('near tip');
   expect(describeLoading(0.4)).toBe('Gripped 40% from the swage · good loading');
   expect(describeLoading(0.9)).toMatch(/too near the tip/);
+  // Near-swage warning off by default since 0.498 (Lance); ?swageWarning=1 brings it back.
+  expect(describeLoading(0.1, false)).toBe('Gripped 10% from the swage');
+  expect(describeLoading(0.1, true)).toMatch(/too near the swage/);
 });

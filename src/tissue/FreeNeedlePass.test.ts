@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
-import { FreeNeedlePass, layerAtDepth, SKIN_SURFACE_Y } from './FreeNeedlePass';
+import { FreeNeedlePass, GAPE_MESSAGE, gapeExitRequested, layerAtDepth, SKIN_SURFACE_Y } from './FreeNeedlePass';
 import { complexWound } from './woundGeometry';
 
 const RADIUS = 0.3, ARC = Math.PI * 0.75;
@@ -186,6 +186,49 @@ describe('tissue shape, jitter, skin tears and undo', () => {
     const r = pass.passes[0];
     expect(r.entryEdge).toBeCloseTo(Math.abs(r.entry.x) - halfGap, 6);
     expect(r.exitEdge!).toBeCloseTo(Math.abs(r.exit!.x) - halfGap, 6);
+  });
+
+  it('counts a tip that comes up through the open wound as out, so the needle is not locked mid-pass (0.498)', () => {
+    // Skin on the left only near the entry; the tip comes back up at x ≈ +0.26, over a wide gape.
+    const wideGape = (pass: FreeNeedlePass) => {
+      pass.surfaceAt = (x) => (x > -0.1 && x < 0.5 ? null : SKIN_SURFACE_Y);
+    };
+    const sweep = (pass: FreeNeedlePass) => {
+      for (let turn = 0; turn <= Math.PI * 1.9; turn += 0.01) pass.update(pose(centre, turn), true, true);
+    };
+    const on = new FreeNeedlePass(RADIUS, ARC);
+    on.gapeExit = true;
+    wideGape(on);
+    sweep(on);
+    expect(on.inTissue).toBe(false);
+    expect(on.passes).toHaveLength(1);
+    expect(on.passes[0].exitWall).toBe(true);
+    expect(on.passes[0].crossesWound).toBe(false);
+    expect(on.passes[0].exit!.y).toBeCloseTo(SKIN_SURFACE_Y, 6);
+    const off = new FreeNeedlePass(RADIUS, ARC);
+    off.gapeExit = false;
+    wideGape(off);
+    sweep(off);
+    // Old behaviour: no exit, so no completed pass (the over-turned needle is held, then torn out).
+    expect(off.passes).toHaveLength(0);
+    expect(gapeExitRequested('')).toBe(true);
+    expect(gapeExitRequested('?gapeExit=0')).toBe(false);
+  });
+
+  it('says so when the driver pushes the tip into the open wound, and not when nobody holds it', () => {
+    const halfGap = 0.1;
+    const pass = new FreeNeedlePass(RADIUS, ARC);
+    pass.surfaceAt = (x) => (Math.abs(x) < halfGap ? null : SKIN_SURFACE_Y);
+    // Lower the needle straight down so its tip (at x = 0, in the gape) goes from above to below the skin's level.
+    const tipOffset = tipOf(pose(new THREE.Vector3(), 0));
+    const lower = (driverHolds: boolean) => {
+      for (let y = 0.2; y >= -0.1; y -= 0.01) pass.update(pose(new THREE.Vector3(-tipOffset.x, SKIN_SURFACE_Y + y - tipOffset.y, 0.2), 0), true, driverHolds);
+    };
+    lower(false);
+    expect(pass.rejection).toBeNull();
+    lower(true);
+    expect(pass.inTissue).toBe(false);
+    expect(pass.rejection).toBe(GAPE_MESSAGE);
   });
 
   it('buriedStitch: bites from the open wound into its wall and back out, below the skin', () => {

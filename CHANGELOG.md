@@ -5,6 +5,8 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+- **0.498 (Claude, 2026-12-19):** Needle handling fixes from Lance's 12/19 morning recordings. A needle whose tip comes up through the open wound now counts as out (one half of a two-bite stitch); before, it stayed locked mid-pass with only "the tip is not coming out" (`?gapeExit=0` for the old way). Pushing the tip into the open wound now says there is no skin there instead of doing nothing silently. Thread that has come out of a stitch stays outside as slack when the needle comes closer, instead of sliding back through the skin, so the thread at the entry no longer whips about with the driver (`?threadSlack=return` for the old way). The "angle too flat" skid check is off (`?needleSkid=1` to turn it on), and so is the near-swage grip warning (`?swageWarning=1`); nothing in the simulation bends the needle.
+
 - **0.497 (Claude, 2026-12-19):** Tracking profiler: when stereo keeps leaving out the same marker because it appears away from the rest of its ring (20+ times, at least every 2 s on average), the automatic diagnosis asks whether a second copy of that marker is in view or its sticker is damaged. In Lance's 12/18 recordings this happened for forceps markers 17 and 12 and driver markers 7 and 6.
 
 - **0.496 (Claude, 2026-12-19):** The needle's thread is longer by default: 5.7 scene units (≈ 15 cm) instead of 3.8 (≈ 10 cm), so sweeping the needle well away from the stitch no longer runs out of thread and stretches it. In microsurgery the resting thread is now smoothed like on skin, which keeps the extra slack from twitching on the tray. `?threadLength=short` restores the old thread.

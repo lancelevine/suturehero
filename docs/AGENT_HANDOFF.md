@@ -87,6 +87,23 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-19 — Claude: stuck needle, thread at the entry, skid and swage off (0.498)
+
+From Lance's 9:09 and 9:16 AM recordings (both 0.497, back-of-hand site, generated wound).
+- 9:09: tip stuck 11 s with BURIED_WARNING; tip over the pad and above skin height, so by elimination over the gape
+  (`surface()` null) and exit detection never fired. `FreeNeedlePass.gapeExit` (default on, `?gapeExit=0`): a tip
+  rising above SKIN_SURFACE_Y over the gape is an exit (`exitWall`, not across the wound). After backing out, four
+  clean down-crossings of skin height with the driver closed gave no pass and no message; new `GAPE_MESSAGE` when
+  the driver pushes the tip into the open wound (not with `wallBites`; tear message keeps priority).
+- 9:16: the strand slid back and forth through the stitch with the driver (tail points up to 0.8 units / 0.2 s): the
+  guide handed exterior thread back whenever the needle came closer. `FreeThreadGuide.slackReturns` (default off,
+  `?threadSlack=return`) keeps slack outside.
+- Lance: skid "a bit too much" → `skids()` off unless `?needleSkid=1`; near-swage note off unless `?swageWarning=1`
+  (only text claimed bending).
+Checked: tsc, FreeNeedlePass/FreeThreadGuide/needleSkid/needleLoading tests (new cases), suture/tissue/gameplay/demo/
+knot/scene/ui/docs suites, check-sandbox (caught the message-priority bug, fixed), check-free-tying.
+Next: 9:19 AM recording: a resting tail that loops over itself keeps jittering (self-contact vs gravity/skin).
+
 ### 2026-12-19 — Claude: stray-marker hint in the profiler (0.497)
 
 Follow-up to the marker 17 finding. `solveStereoRigPose` reports ids that `dropMarkersOutsideRing` removed

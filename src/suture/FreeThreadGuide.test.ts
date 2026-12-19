@@ -150,6 +150,34 @@ describe('drag as tension only (0.495)', () => {
   });
 });
 
+describe('slack stays outside (0.498)', () => {
+  it('does not slide thread back through the stitch when the needle comes closer, unless ?threadSlack=return', async () => {
+    const { tractPoint } = await import('../tissue/FreeNeedlePass');
+    const { slackReturnsThroughTissue } = await import('./FreeThreadGuide');
+    const tract = { centre: new THREE.Vector3(0, 0.61, 0.2), axis: new THREE.Vector3(0, 0, 1), start: new THREE.Vector3(-0.2, -0.2, 0).normalize().multiplyScalar(0.3), exitAngle: 1.6 };
+    const exit = tractPoint(tract, tract.exitAngle);
+    const exitIndexAfter = (slackReturns: boolean) => {
+      const strand = new ThreadStrand();
+      const guide = new FreeThreadGuide();
+      guide.slackReturns = slackReturns;
+      const exitIndex = (pins: Map<number, THREE.Vector3>) => [...pins].find(([, p]) => p.distanceTo(exit) < 1e-9)![0];
+      const far = exit.clone().add(new THREE.Vector3(1.2, 0.3, 0));
+      const near = exit.clone().add(new THREE.Vector3(0.2, 0.1, 0));
+      let atFar = 0;
+      for (let frame = 0; frame < 120; frame++) atFar = exitIndex(guide.anchors(strand, far, [{ tract, eyeAngle: Infinity }], 1 / 60));
+      let atNear = 0;
+      for (let frame = 0; frame < 30; frame++) atNear = exitIndex(guide.anchors(strand, near, [{ tract, eyeAngle: Infinity }], 1 / 60));
+      return { atFar, atNear };
+    };
+    const kept = exitIndexAfter(false);
+    expect(kept.atNear).toBe(kept.atFar);
+    const returned = exitIndexAfter(true);
+    expect(returned.atNear).toBeLessThan(returned.atFar);
+    expect(slackReturnsThroughTissue('')).toBe(false);
+    expect(slackReturnsThroughTissue('?threadSlack=return')).toBe(true);
+  });
+});
+
 describe('tension hold on running stitches', () => {
   it('lets earlier loops go slack while the thread is not held taut, and tightens them when pulled', () => {
     const strand = new ThreadStrand();

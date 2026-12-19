@@ -21,9 +21,18 @@ export function loadingVerdict(fraction: number): LoadingVerdict {
   return fraction < LOADING_MIN ? 'near swage' : fraction > LOADING_MAX ? 'near tip' : 'good';
 }
 
-export function describeLoading(fraction: number): string {
+/**
+ * Near-swage warning off for now (Lance, 2026-12-19: "if grabbing too near the swage bends the needle let's disable
+ * that"). Nothing bends the needle in the simulation; only this message said so. `?swageWarning=1` shows it again.
+ */
+export function swageWarningEnabled(search: string = (globalThis as { location?: { search?: string } }).location?.search ?? ''): boolean {
+  return new URLSearchParams(search).get('swageWarning') === '1';
+}
+
+export function describeLoading(fraction: number, warnNearSwage = swageWarningEnabled()): string {
   const percent = `${Math.round(fraction * 100)}% from the swage`;
   const verdict = loadingVerdict(fraction);
+  if (verdict === 'near swage' && !warnNearSwage) return `Gripped ${percent}`;
   if (verdict === 'near swage') return `Gripped ${percent} · too near the swage (bends the needle) · regrasp a third to half way along`;
   if (verdict === 'near tip') return `Gripped ${percent} · too near the tip (hard to drive) · regrasp a third to half way along`;
   return `Gripped ${percent} · good loading`;

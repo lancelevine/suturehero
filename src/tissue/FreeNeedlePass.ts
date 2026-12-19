@@ -58,8 +58,18 @@ const RENT_MAX = 0.2;
 const RENT_CLEARANCE = 0.03;
 /** Lifting the tip this far above the skin (scene units, ≈ 4 mm) clears a "no purchase" note. */
 const REJECTION_CLEAR_HEIGHT = 0.15;
+/**
+ * Tip in the open wound (0.498): shown when the driver pushes the tip below the skin's level into the gape, where there
+ * is no skin to enter (Lance's 12/19 9:09 AM recording: four such tries, no message).
+ */
+export const GAPE_MESSAGE = 'Tip in the open wound · there is no skin there · enter the skin beside the cut';
 /** The tip must emerge this far (scene units, ≈ 1 mm) from the entry to count as an exit. */
 const MIN_EXIT_DISTANCE = 0.037;
+
+/** False with `?gapeExit=0` (see FreeNeedlePass.gapeExit). */
+export function gapeExitRequested(search: string = (globalThis as { location?: { search?: string } }).location?.search ?? ''): boolean {
+  return new URLSearchParams(search).get('gapeExit') !== '0';
+}
 
 export type PassLayer = 'epidermis' | 'dermis' | 'subcutaneous fat';
 
@@ -182,6 +192,12 @@ export class FreeNeedlePass {
   tearing = true;
   /** Advance by the hand's grip position along the curve as well as by its turn (0.487; `?needleAdvance=rotation` turns it off). */
   advanceFromGrip = true;
+  /**
+   * A tip that rises out through the open wound (above the skin's level over the gape) counts as out: one half of a
+   * two-bite stitch (0.498). Before, only skin counted, so the needle stayed locked with its eye at the entry
+   * (Lance's 12/19 9:09 AM recording: stuck 11 s). `?gapeExit=0` restores the old behaviour.
+   */
+  gapeExit = gapeExitRequested();
   /** Buried stitch switch (`buriedStitch=1`): passes may start and end at the wound wall, below the skin. */
   wallBites = false;
   /** Raw (unsmoothed) forcing this frame. */
@@ -243,6 +259,7 @@ export class FreeNeedlePass {
       const surfaceAbove = previous ? this.surface(previous) ?? surfaceBelow : null;
       // The "no purchase" note lasts until the needle is lifted clear of the skin.
       if (surfaceBelow === null || tip.y > surfaceBelow + REJECTION_CLEAR_HEIGHT) this.rejection = null;
+      if (driverHolds && !this.wallBites && this.inOpenWound(tip)) this.rejection = GAPE_MESSAGE;
       if (driverHolds && previous && surfaceBelow !== null && surfaceAbove !== null && previous.y >= surfaceAbove && tip.y < surfaceBelow) {
         if (this.rents.some((rent) => !rent.wall && horizontalSegmentDistance(tip, rent.from, rent.to) < RENT_CLEARANCE)) this.rejection = 'torn skin holds no stitch';
         else {
@@ -380,7 +397,12 @@ export class FreeNeedlePass {
 
   /** In the open wound: over the pad, in the gap (no skin above) and below the skin's level beside it. */
   private inOpenWound(p: THREE.Vector3) {
-    return overPad(p) && this.surface(p) === null && p.y < SKIN_SURFACE_Y;
+    return this.overGape(p) && p.y < SKIN_SURFACE_Y;
+  }
+
+  /** Over the open wound: over the pad where there is no skin (the gape). */
+  private overGape(p: THREE.Vector3) {
+    return overPad(p) && this.surface(p) === null;
   }
 
   /** Buried bite: the tip pushed from the open wound into its wall, below the skin. */
@@ -418,6 +440,15 @@ export class FreeNeedlePass {
       const exitFrame = this.frameAt(r.exit.x, r.exit.z);
       r.exitEdge = distanceFromEdge(exitFrame);
       r.crossesWound = this.woundAt ? acrossWound(this.frameAt(r.entry.x, r.entry.z), exitFrame) : Math.sign(r.entry.x - WOUND_X) !== Math.sign(r.exit.x - WOUND_X);
+      e.exitAngle = e.angle;
+      r.tract.exitAngle = e.angle;
+    } else if (!r.exit && this.gapeExit && !r.entryWall && this.overGape(tip) && tip.y >= SKIN_SURFACE_Y && tip.distanceTo(r.entry) > MIN_EXIT_DISTANCE) {
+      // Out through the open wound (0.498): the tip came out of the wound wall and up through the gape.
+      r.exit = tip.clone();
+      r.exit.y = SKIN_SURFACE_Y;
+      r.exitWall = true;
+      r.exitEdge = 0;
+      r.crossesWound = false;
       e.exitAngle = e.angle;
       r.tract.exitAngle = e.angle;
     } else if (!r.exit && r.entryWall && this.inOpenWound(tip) && tip.distanceTo(r.entry) > MIN_EXIT_DISTANCE) {
