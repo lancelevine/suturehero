@@ -91,6 +91,7 @@ entry when finishing.
 ### 2026-12-19 — Claude: next thread-physics item, knot strands on the forceps arms (docs only)
 - With `knotForcepsShaft` on by default, 5 gameplay tests fail (Demo passes): FreeKnotApproaches "2-turn throw near the jaws" (1 wrap counted, not 2), FreeKnotTechniques double surgeon (held-path strain 0.048 > 0.034) and sliding start (no lock), FreeSlipSeating, FreeTensionTissue (unequal bites: false).
 - Likely causes: (a) the scripted pickups in those tests (e.g. FreeKnotTechniques lines 18–21) reach low and straight, like the Demo's old regrasp, and sweep the forceps' arms through the strands; (b) the lost wrap happens during circling, so it is a separate cause. Plan: give the test fixtures an above-then-down reach (choreography only, no threshold changes), then investigate the wrap case. Estimated more than 10 minutes.
+- Measured (FreeKnotApproaches, `knotForcepsShaft` on): the new corrections come almost all from the first arm capsule behind each forceps tip (t 0.15–0.36). The fixture circles the forceps parallel to the driver (identity rotation), so the strand leaving the held tip bends back along the forceps' own arm. Options: tilt the forceps in the fixtures as a hand would, or model the held thread leaving between the prongs. Waiting for Lance to choose between this and stereo tracking.
 
 ### 2026-12-19 — Claude: code review fixes for the driver handle contact
 - Review of 322d20d..cc7aaf3 found 3 real issues, all fixed:
