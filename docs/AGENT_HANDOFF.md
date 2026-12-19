@@ -87,6 +87,15 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-19 — Claude: jaw sensor reconnect that hung (0.500)
+
+Lance: after a refresh the panel said "Reconnecting…" and never connected. `gatt.connect()` on a device from
+`getDevices()` has no timeout and can wait until Chrome hears the board advertise. New in `BleHallSensorSource.ts`:
+`waitForAdvertisement` (`watchAdvertisements` + `advertisementreceived`, ADVERTISEMENT_WAIT_MS 10 s, aborted after),
+`withTimeout` around `gatt.connect()` (CONNECT_TIMEOUT_MS 8 s); `HallSensorPanel` reconnect waits for the
+advertisement, then connects, retrying every 4 s as before. Real Chrome behaviour not testable here (fake devices).
+Checked: tsc, BleHallSensorSource tests (new), HallSensorPanel tests, check-hall-sensor.
+
 ### 2026-12-19 — Claude: earlier stitches keep their thread (0.499)
 
 Lance: 0.498 "much better"; "the thread shouldn't really move backwards in the tissue". Offline (scratch harness, two

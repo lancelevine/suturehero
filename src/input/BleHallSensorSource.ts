@@ -43,7 +43,7 @@ export interface BluetoothDeviceLike extends EventTarget {
   name?: string;
   gatt?: { connect(): Promise<BluetoothServer> };
   /** Chrome: report advertisements from an already permitted device (used to reconnect when it is back in range). */
-  watchAdvertisements?(): Promise<void>;
+  watchAdvertisements?(options?: { signal?: AbortSignal }): Promise<void>;
 }
 interface BluetoothLike {
   requestDevice(options: { filters: Array<{ services: string[] }>; optionalServices?: string[] }): Promise<BluetoothDeviceLike>;
@@ -63,6 +63,40 @@ export async function knownHallDevice(id: string | undefined): Promise<Bluetooth
     return (await bluetooth.getDevices()).find((device) => device.id === id) ?? null;
   } catch {
     return null;
+  }
+}
+
+/**
+ * After a page refresh, Chrome's `gatt.connect()` on a remembered board can wait forever until Chrome has heard the
+ * board advertise again (Lance, 2026-12-19: "it says reconnecting but doesn't do it"). Reconnects therefore listen for
+ * an advertisement first (ADVERTISEMENT_WAIT_MS at most) and give each connect CONNECT_TIMEOUT_MS before retrying.
+ */
+export const ADVERTISEMENT_WAIT_MS = 10000;
+export const CONNECT_TIMEOUT_MS = 8000;
+
+/** Rejects with `message` if `promise` has not settled within `ms`. */
+export function withTimeout<T>(promise: Promise<T>, ms: number, message: string): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error(message)), ms);
+    promise.then((value) => { clearTimeout(timer); resolve(value); }, (error) => { clearTimeout(timer); reject(error); });
+  });
+}
+
+/**
+ * Wait until a remembered board advertises (it is on and in range), at most `ms`. Resolves true when heard, false on
+ * timeout or where the browser cannot watch advertisements (then the caller simply tries to connect).
+ */
+export async function waitForAdvertisement(device: BluetoothDeviceLike, ms = ADVERTISEMENT_WAIT_MS): Promise<boolean> {
+  if (!device.watchAdvertisements) return false;
+  const stop = new AbortController();
+  try {
+    return await new Promise<boolean>((resolve) => {
+      const timer = setTimeout(() => resolve(false), ms);
+      device.addEventListener('advertisementreceived', () => { clearTimeout(timer); resolve(true); }, { once: true, signal: stop.signal });
+      device.watchAdvertisements!({ signal: stop.signal }).catch(() => { clearTimeout(timer); resolve(false); });
+    });
+  } finally {
+    stop.abort();
   }
 }
 
@@ -103,7 +137,7 @@ export class BleHallSensorSource implements HallSensorSource {
       this._device.addEventListener('gattserverdisconnected', this.onDisconnect);
     }
     if (!this._device.gatt) throw new Error('The sensor offers no Bluetooth services');
-    this.server = await this._device.gatt.connect();
+    this.server = await withTimeout(this._device.gatt.connect(), CONNECT_TIMEOUT_MS, 'The sensor did not answer');
     const service = await this.server.getPrimaryService(HALL_SERVICE_UUID);
     this.characteristic = await service.getCharacteristic(HALL_READING_UUID);
     this.characteristic.addEventListener('characteristicvaluechanged', this.onValue);

@@ -1,4 +1,4 @@
-import { BleHallSensorSource, knownHallDevice, webBluetooth, type BluetoothDeviceLike } from '../input/BleHallSensorSource';
+import { BleHallSensorSource, knownHallDevice, waitForAdvertisement, webBluetooth, type BluetoothDeviceLike } from '../input/BleHallSensorSource';
 import { HallJawMapper, type HallCalibration, type HallInstrument } from '../input/HallJawInput';
 import { readStoredJson, writeStored } from '../input/trackingStorage';
 import { sweepCalibration } from '../input/hallCalibrationSweep';
@@ -324,6 +324,10 @@ function mountSensorSlot(slot: number, settings: HallSettings, saved: () => void
       wanted = false;
       return;
     }
+    reading.textContent = `Looking for ${device.name ?? 'the jaw sensor'}…`;
+    // Chrome may only connect a remembered board once it has heard it advertise (BleHallSensorSource.ts).
+    await waitForAdvertisement(device);
+    if (source || !wanted) return;
     reading.textContent = `Reconnecting to ${device.name ?? 'the jaw sensor'}…`;
     try {
       await connect(device);
