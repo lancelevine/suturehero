@@ -87,6 +87,10 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-19 — Claude — 0.507 camera auto-start fixed
+- `src/input/startBothCameras.ts`: the automatic start now runs from a `setTimeout` after mount. At mount it dispatched change events and called `refreshCameras` before the rest of tracking.ts had initialized (TDZ ReferenceError, caught, so the status showed "Stereo start failed"). 0.501 never worked on a real refresh: the browser checks run with navigator.webdriver, which turns auto-start off.
+- Verified with a scratch Playwright script (AutomationControlled off, two fake cameras, saved calibration and remembered cameras): the error appeared before the fix; after it, both streams started. Unit test updated.
+
 ### 2026-12-19 — Claude — 0.506 camera 1 axis/tip off; running-lock check fixed
 - `src/ui/camera1Overlay.ts`: `cameraAxesRequested` (`?cameraAxes=1`) gates the ring axis and tip dots on camera 1 (Lance: not needed). Camera 2's tip dots are unchanged.
 - The 0.504 and 0.505 deploys failed on `check-running-lock`, broken by 0.503's loose needle. The check released the needle and moved it by hand; it now keeps the needle in the driver, re-attached each frame where it is placed. It failed with the old script and default settings and passed with `?looseNeedle=0`; the updated script passes.

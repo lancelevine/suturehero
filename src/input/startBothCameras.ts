@@ -63,5 +63,10 @@ export function mountStartBothCamerasButton(button: HTMLButtonElement, deps: Sta
     }
   };
   button.addEventListener('click', () => void run());
-  if (autoStart) void run();
+  // After the rest of the tracking page has loaded: run at mount, it reached page code not yet initialized
+  // ("Cannot access 'refreshCameras' before initialization") and the cameras never started (fixed 0.507).
+  if (autoStart) setTimeout(() => void run(), AUTO_START_DELAY_MS);
 }
+
+/** The automatic start waits this long after mounting, so the tracking page has finished loading (ms). */
+export const AUTO_START_DELAY_MS = 0;

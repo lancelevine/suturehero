@@ -10,6 +10,8 @@ first (`BUILD 0.2xx`).
 
 ## 0. Newest — try these first (added 2026-12-12, builds 0.393–0.455)
 
+- **0.507 camera auto-start:** with a stereo calibration saved and both cameras chosen before, refresh the page. Both cameras should start without pressing the button.
+
 - **0.505 forceps eversion:** close the forceps on the wound edge, with the jaws down beside the cut. The edge should lift and roll out. Closing well away from the edge sideways should still not grab.
 
 - **0.504 stereo during fast moves:** move the driver quickly. The status should stay at "Stereo triangulation: ACTIVE" more often, with fewer depth jumps. Compare with `?stereoMoveGate=fixed`.

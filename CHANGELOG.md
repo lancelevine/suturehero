@@ -5,6 +5,8 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+- **0.507** — Fixes the cameras not starting by themselves after a refresh (0.501's auto-start). The start ran before the tracking page had finished loading and stopped with "Cannot access 'refreshCameras' before initialization". It now waits until loading is done.
+
 - **0.506** — Camera 1 no longer draws the shaft axis or tip dots over the video. `?cameraAxes=1` brings them back. Also fixes the browser check that blocked the 0.503–0.505 deploys.
 
 - **0.505** — The forceps take the skin edge for eversion when the jaws reach down beside it, anywhere from just above the skin to the bottom of the dermis. Before, the jaws had to close within about 2.4 mm of a point in the top skin layer; in the 10:09 recording every closing was about 5 mm too deep. The sideways reach is unchanged. `?edgeGrasp=point` brings back the old rule.

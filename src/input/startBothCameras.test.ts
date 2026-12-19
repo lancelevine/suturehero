@@ -54,6 +54,8 @@ it('runs the start sequence at mount when asked, and again on click', async () =
   const { d } = deps({ calibrated: () => true });
   const button = Object.assign(new EventTarget(), { disabled: false }) as unknown as HTMLButtonElement;
   mountStartBothCamerasButton(button, d, true);
+  // Not during mount: the rest of the tracking page has not loaded yet (0.507).
+  expect(d.trackingMode.value).not.toBe('stereo');
   await vi.waitFor(() => expect(d.startSecondary).toHaveBeenCalledTimes(1));
   const idle = deps();
   mountStartBothCamerasButton(button, idle.d, false);
