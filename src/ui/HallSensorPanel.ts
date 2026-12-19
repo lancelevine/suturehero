@@ -108,22 +108,38 @@ export function mountHallSensorPanel(host: HTMLElement, onOpening: (instrument: 
   addButton.type = 'button';
   addButton.textContent = 'Add a third sensor';
   addButton.dataset.hallAdd = '';
-  for (let slot = 0; slot < all.length; slot++) body.append(mountSensorSlot(slot, all[slot], changed, onOpening));
+  const controls: SensorSlotControls[] = [];
+  for (let slot = 0; slot < all.length; slot++) body.append(mountSensorSlot(slot, all[slot], changed, onOpening, controls));
   addButton.hidden = all.length >= MAX_HALL_SENSOR_SLOTS;
   addButton.addEventListener('click', () => {
     if (all.length >= MAX_HALL_SENSOR_SLOTS) return;
     const slot = all.length;
     all.push(parseHallSettings(undefined, DEFAULT_INSTRUMENTS[slot]));
-    addButton.before(mountSensorSlot(slot, all[slot], changed, onOpening));
+    addButton.before(mountSensorSlot(slot, all[slot], changed, onOpening, controls));
     addButton.hidden = all.length >= MAX_HALL_SENSOR_SLOTS;
     changed();
   });
   body.append(addButton);
   checkDuplicates();
-  return panel;
+  return {
+    panel,
+    /** Whether any sensor is connected or reconnecting (0.516, header Connect/Disconnect button). */
+    active: () => controls.some((control) => control.active()),
+    disconnectAll: () => controls.forEach((control) => control.disconnect()),
+    /** Reconnect each remembered board; returns how many slots are trying. */
+    reconnectAll: () => controls.filter((control) => control.reconnect()).length,
+  };
 }
 
-function mountSensorSlot(slot: number, settings: HallSettings, saved: () => void, onOpening: (instrument: HallInstrument, opening: number) => void) {
+/** One slot's connection, for the header Connect/Disconnect button. */
+interface SensorSlotControls {
+  active(): boolean;
+  disconnect(): void;
+  /** Start reconnecting to the remembered board; false when there is none. */
+  reconnect(): boolean;
+}
+
+function mountSensorSlot(slot: number, settings: HallSettings, saved: () => void, onOpening: (instrument: HallInstrument, opening: number) => void, controls: SensorSlotControls[] = []) {
   const section = document.createElement('fieldset');
   section.className = 'hall-sensor-slot';
   section.dataset.hallSlot = String(slot + 1);
@@ -337,13 +353,29 @@ function mountSensorSlot(slot: number, settings: HallSettings, saved: () => void
     }
   };
 
+  const disconnect = () => {
+    window.clearTimeout(reconnectTimer);
+    wanted = false;
+    source?.stop();
+    source = null;
+    setConnected(false);
+  };
+  controls.push({
+    active: () => !!source || wanted,
+    disconnect,
+    reconnect: () => {
+      if (source || wanted) return true;
+      if (!lastDevice && !(settings.deviceId && webBluetooth()?.getDevices)) return false;
+      wanted = true;
+      setConnected(false);
+      void reconnect();
+      return true;
+    },
+  });
   connectButton.addEventListener('click', async () => {
     window.clearTimeout(reconnectTimer);
     if (source || wanted) {
-      wanted = false;
-      source?.stop();
-      source = null;
-      setConnected(false);
+      disconnect();
       return;
     }
     if (!webBluetooth()) {

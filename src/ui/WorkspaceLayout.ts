@@ -10,7 +10,7 @@ export function mountWorkspaceLayout(app:HTMLElement){
  buttons.innerHTML='<button id="workspace-setup-toggle" type="button" aria-expanded="false">Setup</button><button id="workspace-plan-toggle" type="button" aria-expanded="false">Stitch plan</button><button id="workspace-review-toggle" type="button" aria-expanded="false">Review</button><button id="workspace-analysis-toggle" type="button" aria-expanded="false">Analysis</button><button id="workspace-calibrate-toggle" type="button" aria-expanded="false">⊕ Calibrate</button><button id="workspace-guide-toggle" type="button" aria-expanded="false">? Guide</button>'
   // Less-used tracking tools (added by TrackingLayout) live in one menu (2026-11-27).
   +'<details class="workspace-menu" id="workspace-tracking-menu"><summary>Tracking ▾</summary><div class="workspace-menu-items"></div></details>';
- buttons.prepend(app.querySelector('#camera-tracking-toggle')!);header.append(buttons);
+ buttons.prepend(app.querySelector('#camera-tracking-toggle')!);const devices=app.querySelector('#devices-toggle');if(devices)buttons.querySelector('#camera-tracking-toggle')!.after(devices);header.append(buttons);
  const viewport=workspace.querySelector<HTMLElement>('#viewport')!,cameraPanel=app.querySelector<HTMLElement>('#camera-tracking-panel')!;
  cameraPanel.removeAttribute('style');cameraPanel.className='workspace-camera-dock';
  const cameraHead=cameraPanel.firstElementChild as HTMLElement;cameraHead.removeAttribute('style');cameraHead.className='workspace-camera-heading';

@@ -5,6 +5,8 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+- **0.516** — A **Connect / Disconnect** button next to Camera at the top. Disconnect stops both cameras and disconnects the Bluetooth jaw sensors. With nothing connected it reads Connect: it starts both cameras (choosing a camera 2 different from camera 1 if none is set) and reconnects the jaw sensors this browser remembers.
+
 - **0.515** — Tracking Lab recordings now also save every tracking result: each camera's optical-flow and decode results (marker IDs and centres, the decode region and worker time) and each drawn instrument pose with its source (stereo, camera 1, camera 2 or lost). Camera images are still saved at about 30 per second, but stereo dropouts and the real tracking rates can now be measured from a recording.
 
 - **0.514** — Camera 2 no longer gets stuck doing full-frame marker scans. Optical flow kept tracking an instrument that the decoder could not read, for example one seen edge-on. Each decode that missed it counted as a "region miss", and two misses forced another full 1280×800 scan (~114 ms), over and over. Now an instrument that a full scan could not decode stops counting as a miss until a decode reads it again. `?decodeMiss=strict` restores the old rule.

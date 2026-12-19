@@ -87,6 +87,12 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-19 — Claude — 0.516 header Connect/Disconnect
+- New `src/ui/deviceConnectButton.ts` (`mountDeviceConnectButton`, `toggleDevices`, `chooseDistinctSecondCamera`), wired in tracking.ts on the `#devices-toggle` header button (practicePageMarkup.ts; WorkspaceLayout places it after Camera). The label follows connections made elsewhere every 500 ms.
+- `mountHallSensorPanel` now returns `{panel, active, disconnectAll, reconnectAll}`. Reconnect works only for boards the browser remembers; a new board still needs that sensor's own Connect button (Chrome's chooser).
+- Connect runs the existing "Start 2 cameras + metric 3D" button.
+- Checks: deviceConnectButton and HallSensorPanel DOM tests, tsc, fileSize; check-hall-sensor and check-layout pass. Playwright with two fake cameras: Connect started both cameras, Disconnect stopped them.
+
 ### 2026-12-19 — Claude — 0.515 tracking event log in recordings
 - New `src/input/trackingEventLog.ts`. While a recording runs it collects flow and decode results per camera (`logMarkerResult` in camera1Frames.ts / secondCameraFrames.ts) and drawn poses (`recordRenderedPose`). The Recorder starts the log and stores it as `session.events` (plus `eventsDropped` beyond 200,000 events). Import validates it (`validTrackingEvents`). Nothing is collected when not recording.
 - Checks: trackingEventLog test, trackingLab tests (48), tsc, check-tracking-lab pass.
