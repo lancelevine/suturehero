@@ -1,6 +1,7 @@
 import { MAX_BYTES, MAX_FRAMES, type Session, type Diagnostics } from './model';
 import { RecordingStore } from './store';
 import { MAX_CAPTURE_TO_READ_MS } from '../input/CameraFrameClock';
+import { startTrackingEventCapture, takeTrackingEvents } from '../input/trackingEventLog';
 /** One in-flight encode/write per camera, independent asynchronous workers. */
 export class Recorder {
     private stopped = false;
@@ -25,6 +26,7 @@ export class Recorder {
         this.started = performance.now();
         this.session.monotonicStartMs=this.started;
         this.session.timeOrigin=performance.timeOrigin;
+        startTrackingEventCapture();
         await this.store.save(this.session);
         this.videos.forEach((video, camera) => {
             if (!video.srcObject || !video.videoWidth)
@@ -95,7 +97,7 @@ export class Recorder {
         return this;
     }
     stop(partial = false) { return this.finished ??= this.finish(partial); }
-    private async finish(partial: boolean) { this.stopped = true; this.session.duration = performance.now() - this.started; this.callbacks.forEach((id, v) => v.cancelVideoFrameCallback(id)); this.timers.forEach(t => { clearTimeout(t); clearInterval(t); }); await Promise.allSettled([...this.jobs]); this.workers.forEach(w => w.terminate()); this.session.status = partial || !!this.session.note ? 'partial' : 'complete'; try {
+    private async finish(partial: boolean) { this.stopped = true; this.session.duration = performance.now() - this.started; this.callbacks.forEach((id, v) => v.cancelVideoFrameCallback(id)); this.timers.forEach(t => { clearTimeout(t); clearInterval(t); }); await Promise.allSettled([...this.jobs]); this.workers.forEach(w => w.terminate()); const log = takeTrackingEvents(this.started); this.session.events = log.events; if (log.dropped) this.session.eventsDropped = log.dropped; this.session.status = partial || !!this.session.note ? 'partial' : 'complete'; try {
         await this.store.save(this.session);
     }
     catch (error) {

@@ -1,4 +1,5 @@
 import type { SceneSnapshot } from './sceneRecording';
+import { validTrackingEvents, type TrackingEvent } from '../input/trackingEventLog';
 export const FORMAT_VERSION = 1;
 export const MAX_BYTES = 256 * 1024 * 1024;
 export const MAX_MANIFEST_BYTES = 32 * 1024 * 1024;
@@ -95,6 +96,10 @@ export interface Session {
         start: number;
         end: number;
     }[];
+    /** Every flow/decode result and drawn pose during the recording, times in ms after its start (build 0.515). */
+    events?: TrackingEvent[];
+    /** Events left out after MAX_TRACKING_EVENTS. */
+    eventsDropped?: number;
 }
 export const orderedFrames = <T extends {
     at: number;
@@ -153,7 +158,7 @@ export async function importRecording(file: Blob): Promise<{
     }
     if (offset !== file.size)
         throw new Error('Unexpected recording data');
-    return { session: { ...s, id, frames: frames.length, bytes: frames.reduce((a, f) => a + f.image.size, 0), status: s.status === 'complete' ? 'complete' : 'partial' }, frames: orderedFrames(frames) };
+    return { session: { ...s, events: validTrackingEvents(s.events), eventsDropped: Number.isInteger(s.eventsDropped) ? s.eventsDropped : undefined, id, frames: frames.length, bytes: frames.reduce((a, f) => a + f.image.size, 0), status: s.status === 'complete' ? 'complete' : 'partial' }, frames: orderedFrames(frames) };
 }
 export interface ReplayProcessor {
     reset(): Promise<void>;

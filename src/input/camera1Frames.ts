@@ -13,6 +13,7 @@ import {trackingPerformance as perf} from '../diagnostics/TrackingPerformance';
 import type {mountDetectionPreviews} from '../ui/detectionPreviews';
 import {setText} from '../ui/setText';
 import {decodeDiagnosticsText} from '../ui/trackingReadouts';
+import {logMarkerResult} from './trackingEventLog';
 
 /** Camera 1's current markers and frame bookkeeping, shared with the rest of the tracking page. */
 export type Camera1MarkerState={
@@ -73,7 +74,7 @@ async function detectFrame(now:number){
   const flowResult=capture1.requestFlow(frame,now);
   void flowResult.then(found=>{
    if(session!==currentSession())return;
-   perf.sample('Camera 1 flow frame age',performance.now()-capturedAt);rates1.flow();
+   perf.sample('Camera 1 flow frame age',performance.now()-capturedAt);rates1.flow();logMarkerResult('flow',0,found);
    const stamp=performance.now();
    if(capturedAt<cam1.lastAppliedFrameAt)return;
    cam1.lastAppliedFrameAt=capturedAt;
@@ -101,7 +102,7 @@ async function detectFrame(now:number){
   void decodeRequest.then(nativeFound=>{
    const nativeMarkers=offsetMarkers(nativeFound,left,top);
    const found=toFlow(nativeMarkers);
-   if(session!==currentSession())return;capture1.search.result(nativeMarkers);perf.sample('Camera 1 '+region.kind+' decode worker',detector.diagnostics.durationMs);
+   if(session!==currentSession())return;capture1.search.result(nativeMarkers);perf.sample('Camera 1 '+region.kind+' decode worker',detector.diagnostics.durationMs);logMarkerResult('decode',0,found,region.kind,detector.diagnostics.durationMs);
    if(cornerDebug.checked)for(const marker of found)rawDecodedCorners.set(marker.id,{marker,capturedAt,receivedAt:performance.now()});
    perf.sample('Camera 1 decode frame age',performance.now()-capturedAt);rates1.decode();cam1.framesAnalyzed++;
    for(const [name,text] of Object.entries(decodeDiagnosticsText({frames:cam1.framesAnalyzed,matched:found.length,outlines:detector.candidateCorners.length,cropped,regionW,regionH,regionKind:region.kind,decoder:detector.diagnostics,flowNote:fastTracker.diagnostics.note})))setText(diag(name),text);

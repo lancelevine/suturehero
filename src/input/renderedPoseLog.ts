@@ -12,10 +12,13 @@ export type RenderedPoseEntry = {
   at: number;
 };
 
+import { logTrackingEvent, trackingEventCaptureActive } from './trackingEventLog';
+
 const latest = new Map<string, RenderedPoseEntry>();
 
 export function recordRenderedPose(entry: RenderedPoseEntry): void {
   latest.set(entry.instrument, entry);
+  if (trackingEventCaptureActive()) logTrackingEvent({ t: entry.at, kind: 'pose', instrument: entry.instrument, source: entry.source, position: entry.position.map((n) => Math.round(n * 1e4) / 1e4) });
 }
 
 /** Entries no older than `maxAgeMs` at `now`, copied so callers cannot change the log. */

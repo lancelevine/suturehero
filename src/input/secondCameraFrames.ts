@@ -9,6 +9,7 @@ import type {SecondCameraState} from './secondCamera';
 import type {WorkerDetector} from './WorkerDetector';
 import {trackingPerformance as perf} from '../diagnostics/TrackingPerformance';
 import {cameraStatusText,drawDecodedMarkers} from '../ui/markerOverlay';
+import {logMarkerResult} from './trackingEventLog';
 
 export type SecondCameraFrameDeps={
  cam2:SecondCameraState;
@@ -49,7 +50,7 @@ async function detectSecondFrame(now:number){
   void flowResult.then(found=>{
    if(currentSession!==cam2.session)return;
    perf.sample('Camera 2 flow frame age',performance.now()-secondaryCaptureAt);const stamp=performance.now();
-   markers2.applyFlow(found,stamp);
+   markers2.applyFlow(found,stamp);logMarkerResult('flow',1,found);
    stereoFrames.push(1,secondaryPairAt,found);
    if(found.length)detector2.seed(toNative(found));
    else capture2.lastDecodeAt=Math.min(capture2.lastDecodeAt,stamp-DECODE_RECOVERY_INTERVAL_MS);
@@ -64,7 +65,7 @@ async function detectSecondFrame(now:number){
    if(currentSession!==cam2.session)return;
    perf.sample('Camera 2 decode frame age',performance.now()-secondaryCaptureAt);markers2.countDecode();
    const nativeMarkers=offsetMarkers(nativeFound,left,top);capture2.search.result(nativeMarkers);perf.sample('Camera 2 '+region.kind+' decode worker',detector2.diagnostics.durationMs);
-   const found=toFlow(nativeMarkers),stamp=performance.now();
+   const found=toFlow(nativeMarkers),stamp=performance.now();logMarkerResult('decode',1,found,region.kind,detector2.diagnostics.durationMs);
    if(found.length&&stamp-secondaryCaptureAt<STEREO_PUSH_MAX_AGE_MS)stereoFrames.push(1,secondaryPairAt,found);
    if(found.length)fastTracker2.seed(found,flowSeedFrame);
    markers2.applyDecode(found,stamp);

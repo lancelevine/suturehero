@@ -87,6 +87,11 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-19 — Claude — 0.515 tracking event log in recordings
+- New `src/input/trackingEventLog.ts`. While a recording runs it collects flow and decode results per camera (`logMarkerResult` in camera1Frames.ts / secondCameraFrames.ts) and drawn poses (`recordRenderedPose`). The Recorder starts the log and stores it as `session.events` (plus `eventsDropped` beyond 200,000 events). Import validates it (`validTrackingEvents`). Nothing is collected when not recording.
+- Checks: trackingEventLog test, trackingLab tests (48), tsc, check-tracking-lab pass.
+- Lance's 0.514 profile: camera 2 full scans for "repeated region misses" fell from 47 to 23, and its decode worker averaged 62 ms instead of 69. Marker 17 being "away from its ring" 488 times was a false detection on the microwave (Lance); stereo correctly rejects it. Camera 1's "stale decode results" are by design (a decode older than the newest flow is only used for drift correction).
+
 ### 2026-12-19 — Claude — 0.514 camera 2 full-scan loop
 - Deep dive on Lance's 0.510 profile: camera 2 ran 50 full scans, 47 of them for "repeated region misses", against 18 on camera 1. Its decode worker averaged 69 ms against 42.
 - Cause (src/input/PredictiveDecodeSearch.ts `result`): a decode counted as a miss unless it found every instrument with a live flow hint. Flow hints are refreshed on every plan, so they never expire while flow still tracks a marker. When the decoder cannot read that instrument (oblique in camera 2), even full scans miss it, `misses` never resets, and every decode becomes a full frame. In Lance's 11:45 recording, camera 2 had 143 full decodes against camera 1's 14, often in long unbroken runs.
