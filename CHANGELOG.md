@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+- **0.481 (Claude, 2026-12-19):** Set neutral pose now moves the instrument to the middle of the work area.
+  - Pressing **Set neutral pose** puts the instrument at a fixed home either side of the wound (forceps left, needle driver right, scissors centre), tip about 8 mm above the skin, then follows relative hand motion (`NEUTRAL_HOME`, `src/input/cameraPoseStore.ts`; `src/input/TrackedPositionBridge.ts` + tests). Before, neutral kept the instrument's earlier height and only lined up the other two axes, so in Lance's 2026-12-18 stereo recording the forceps sat about 60 mm and the driver about 24 mm above the skin and could not reach the pad.
+  - Not changed: a stereo instrument with a calibrated tip and a stereo workspace uses the true shared frame, where the workspace's neutral capture already maps to the pad centre.
+
 - **0.480 (Claude, 2026-12-14):** Follow-ups to the stereo forceps fixes, plus the self-review of 0.474–0.479.
   - Review: stereo neutrals saved before 0.476 hold camera-frame orientations; they now live in a new slot (`neutralSlot` → `metricScene`, `src/input/InstrumentCalibration.ts`), so a stale one is ignored (re-set neutral once). No other findings: the scene-UI toggle, rotation-frame conversion, workspace instrument choice and shared-frame gating read correct.
   - Invert boxes: plain message naming both reversed turns and why; notes that reversing all three is impossible (it mirrors) and that the boxes do not apply with a workspace + tip (`src/ui/invertMessage.ts` + test).

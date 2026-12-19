@@ -13,6 +13,16 @@ export const CAMERA_POSE_MAX = new THREE.Vector3(4, 4, 4);
  */
 export const SHARED_POSE_MIN = new THREE.Vector3(-10, CAMERA_POSE_MIN.y, -10);
 export const SHARED_POSE_MAX = new THREE.Vector3(10, 8, 10);
+/**
+ * Where Set neutral puts each instrument (scene units): the middle of the work area, either side of
+ * the wound like the keyboard start (src/instruments/Instrument.ts reset), tip about 8 mm above the
+ * skin. Before 0.481 neutral kept the current depth, so instruments were hard to bring onto the pad.
+ */
+export const NEUTRAL_HOME: Record<TrackedInstrument, THREE.Vector3> = {
+  forceps: new THREE.Vector3(-0.85, 0.7, 0.1),
+  needleDriver: new THREE.Vector3(0.85, 0.7, 0.1),
+  scissors: new THREE.Vector3(0, 0.7, 0.1),
+};
 /** A pose older than this (ms) no longer drives its instrument. */
 export const POSE_MAX_AGE_MS = 350;
 /** Below these errors the instrument is left alone (sub-pixel bridge jitter). */
@@ -61,9 +71,9 @@ export class CameraPoseStore {
     this.poses.delete(name);
   }
 
-  /** Set neutral: the next pose aligns the tracked position with the instrument. */
+  /** Set neutral: the next pose puts the instrument at its home in the middle of the work area. */
   alignOnNeutral(name: TrackedInstrument) {
-    this.bridge(name).alignOnNeutral();
+    this.bridge(name).alignOnNeutral(NEUTRAL_HOME[name]);
   }
 
   /**
@@ -73,8 +83,8 @@ export class CameraPoseStore {
   apply(name: TrackedInstrument, object: THREE.Object3D, frameDt: number, offset: THREE.Vector3 | null = null, now = performance.now()) {
     const pose = this.poses.get(name);
     if (!pose || now - pose.seenAt > POSE_MAX_AGE_MS) return;
-    // First acquisition preserves placement; explicit neutral aligns tracked XY,
-    // retaining the instrument's current depth and subsequent relative motion.
+    // First acquisition preserves placement; explicit neutral moves the instrument to its
+    // NEUTRAL_HOME, then follows relative motion.
     // A shared-frame pose is the real tip in the common stereo workspace: no per-instrument offset.
     const desiredPosition = pose.shared ? pose.position.clone() : this.bridge(name).target(pose.position, object.position);
     if (pose.shared) desiredPosition.clamp(SHARED_POSE_MIN, SHARED_POSE_MAX);

@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { expect, it } from 'vitest';
-import { CAMERA_POSE_MAX, CameraPoseStore, POSE_MAX_AGE_MS, SHARED_POSE_MAX } from './cameraPoseStore';
+import { CAMERA_POSE_MAX, CameraPoseStore, NEUTRAL_HOME, POSE_MAX_AGE_MS, SHARED_POSE_MAX } from './cameraPoseStore';
 
 const pose = (x: number, seenAt: number, shared = true) => ({ position: new THREE.Vector3(x, 1, 0), quaternion: new THREE.Quaternion(), seenAt, shared });
 
@@ -28,4 +28,15 @@ it('ignores stale poses and forgets reset ones', () => {
   expect(object.position.x).toBe(0);
   store.reset('forceps');
   expect(store.get('forceps')).toBeUndefined();
+});
+
+it('Set neutral moves a relative-motion instrument to the middle of the work area (0.481)', () => {
+  const store = new CameraPoseStore();
+  const object = new THREE.Object3D();
+  object.position.set(3, 2, 2.5);
+  store.set('needleDriver', pose(-1.5, 1000, false));
+  store.apply('needleDriver', object, 1 / 60, null, 1000);
+  store.alignOnNeutral('needleDriver');
+  for (let i = 0; i < 200; i++) store.apply('needleDriver', object, 1 / 60, null, 1000);
+  expect(object.position.distanceTo(NEUTRAL_HOME.needleDriver)).toBeLessThan(0.01);
 });

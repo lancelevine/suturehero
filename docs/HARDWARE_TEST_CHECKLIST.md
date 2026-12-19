@@ -9,6 +9,10 @@ Last updated: 2026-12-12 (section 0 is newest; older sections from builds 0.205�
 first (`BUILD 0.2xx`).
 
 ## 0. Newest — try these first (added 2026-12-12, builds 0.393–0.455)
+
+- **0.481 Set neutral → middle of work area:** with stereo on, hold each instrument comfortably over the pad and press
+  Set neutral pose. The 3D instrument should jump beside the wound (forceps left, driver right) just above the skin,
+  then follow your hand; lowering your hand ~1 cm should touch the skin.
 - [ ] 0.480: after re-setting neutral in stereo, the forceps starts level; with a workspace set, moving well outside the pad is not pinned at the edge.
 - [ ] 0.479: stereo, no workspace: ticking a rotation invert box changes the 3D-view forceps the same way as the panel preview.
 - [ ] 0.478: with only the forceps in view, stereo workspace steps 1–5 complete.

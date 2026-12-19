@@ -87,6 +87,19 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-19 — Claude: Set neutral moves the instrument to the work-area middle (0.481)
+
+Lance: "too hard to get the instruments in the proper working area"; "Setting neutral pose should move the
+instrument to the middle of the work area"; recording 2026-12-18 8:06 PM: "needle driver height is too high so it
+can't reach the hand. And the forcep is way too high". Cause: no stereo workspace was set, so poses took the
+relative path, where Set neutral kept the old height (saved neutrals ≈2.6 / 1.3 scene units up vs skin at 0.41).
+Now Set neutral puts each instrument at `NEUTRAL_HOME` (`src/input/cameraPoseStore.ts`), the keyboard start spots
+beside the wound, ~8 mm above skin. Reversible decision; old XY-align remains in `TrackedPositionBridge` when no home
+is given. `check-neutral-placement` updated to the new expectation (it asserted the old depth-keeping rule).
+Checked: cameraPoseStore + TrackedPositionBridge tests, tsc, check-neutral-placement, check-calibration-preview,
+check-calibration-ui. Also noticed in the recording: the stereo square-size control reads 16 mm (black square is
+12 mm); follow-up, not changed here.
+
 ### 2026-12-18 — Claude: daily summary and step-back (no code change)
 
 Yesterday: no code changes. Lance moved the focus to stereo (23f9e81) and was sent a list of stereo recordings

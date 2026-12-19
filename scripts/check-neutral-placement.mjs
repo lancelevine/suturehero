@@ -13,8 +13,9 @@ try{
  await page.waitForFunction(()=>!document.querySelector('[data-neutral]').disabled);await page.waitForTimeout(200);
  const before=await page.evaluate(()=>window.__neutralCheckTools[0].root.position.toArray());assert(Math.abs(before[0]-initial[0][0])<.02,'initial acquisition must preserve placement');
  await page.locator('[data-neutral]').click();
- await page.waitForFunction(()=>{const p=window.__neutralCheckTools[0].root.position;return Math.abs(p.x-.9)<.02&&Math.abs(p.y-1.2)<.02;});
- const after=await page.evaluate(()=>window.__neutralCheckTools.map(t=>t.root.position.toArray()));assert(Math.abs(after[0][2]-before[2])<.02,'neutral preserves depth');assert.deepEqual(after[1],initial[1],'driver must remain unchanged');
- await page.evaluate(()=>window.source=[1,2.45,1.7]);await page.waitForFunction(()=>{const p=window.__neutralCheckTools[0].root.position;return Math.abs(p.x-1)<.02&&Math.abs(p.y-1.35)<.02;});
- await page.evaluate(()=>clearInterval(window.feed));assert.deepEqual(errors,[]);console.log('Passed: real Set neutral button aligns forceps main-view XY, keeps depth and driver placement, and subsequent tracking continues without a jump.');
+ // Since 0.481 Set neutral moves the instrument to its home in the middle of the work area (NEUTRAL_HOME in src/input/cameraPoseStore.ts).
+ await page.waitForFunction(()=>{const p=window.__neutralCheckTools[0].root.position;return Math.abs(p.x+.85)<.02&&Math.abs(p.y-.7)<.02&&Math.abs(p.z-.1)<.02;});
+ const after=await page.evaluate(()=>window.__neutralCheckTools.map(t=>t.root.position.toArray()));assert.deepEqual(after[1],initial[1],'driver must remain unchanged');
+ await page.evaluate(()=>window.source=[1,2.45,1.7]);await page.waitForFunction(()=>{const p=window.__neutralCheckTools[0].root.position;return Math.abs(p.x+.75)<.02&&Math.abs(p.y-.85)<.02&&Math.abs(p.z-.1)<.02;});
+ await page.evaluate(()=>clearInterval(window.feed));assert.deepEqual(errors,[]);console.log('Passed: real Set neutral button moves the forceps to the middle of the work area, keeps driver placement, and subsequent tracking continues without a jump.');
 }finally{await browser.close();}

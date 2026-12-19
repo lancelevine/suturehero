@@ -21,3 +21,13 @@ it('repeated neutral preserves depth and does not mutate tracked or scene inputs
  for(let i=0;i<3;i++){bridge.alignOnNeutral();const target=bridge.target(source,current);expect(target.toArray()).toEqual([1,2,5]);target.set(99,99,99);}
  expect(source.toArray()).toEqual([1,2,8]);expect(current.toArray()).toEqual([3,4,5]);
 });
+it('neutral with a home places the instrument there, then follows relative motion (0.481)',()=>{
+ const bridge=new TrackedPositionBridge(),home=v(.85,.7,.1);
+ bridge.target(v(5,6,7),v(3,3,3));
+ bridge.alignOnNeutral(home);home.set(9,9,9);
+ expect(bridge.target(v(5,6,7),v(3,3,3)).distanceTo(v(.85,.7,.1))).toBeLessThan(1e-9);
+ expect(bridge.target(v(5.1,6,6.9),v(.85,.7,.1)).distanceTo(v(.95,.7,0))).toBeLessThan(1e-9);
+ // A later neutral without a home falls back to aligning XY and keeping depth.
+ bridge.alignOnNeutral();
+ expect(bridge.target(v(1,2,8),v(3,4,5)).toArray()).toEqual([1,2,5]);
+});
