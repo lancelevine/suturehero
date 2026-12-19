@@ -15,7 +15,9 @@ export type EventMarker = [id: number, x: number, y: number];
 export type TrackingEvent =
   | { t: number; kind: 'flow'; camera: number; markers: EventMarker[] }
   | { t: number; kind: 'decode'; camera: number; region: string; markers: EventMarker[]; workerMs?: number }
-  | { t: number; kind: 'pose'; instrument: string; source: string; position: number[] };
+  | { t: number; kind: 'pose'; instrument: string; source: string; position: number[] }
+  /** One stereo fit (0.520): `pairAt` is the image time the two views were paired at; on success the fit error (px) and the IDs per camera, otherwise the rejection reason. */
+  | { t: number; kind: 'stereo'; instrument: string; pairAt: number; ok: boolean; errorPx?: number; ids?: [number[], number[]]; reason?: string; stray?: number[] };
 
 /** Cap on events per recording (about 20 minutes at ~150 events/s; a recording stops sooner). */
 export const MAX_TRACKING_EVENTS = 200_000;
@@ -74,7 +76,10 @@ export function takeTrackingEvents(startedAt: number): { events: TrackingEvent[]
   const lost = dropped;
   events = null;
   dropped = 0;
-  return { events: taken.filter((event) => event.t >= startedAt).map((event) => ({ ...event, t: round1(event.t - startedAt) })), dropped: lost };
+  const relative = (event: TrackingEvent): TrackingEvent => event.kind === 'stereo'
+    ? { ...event, t: round1(event.t - startedAt), pairAt: round1(event.pairAt - startedAt) }
+    : { ...event, t: round1(event.t - startedAt) };
+  return { events: taken.filter((event) => event.t >= startedAt).map(relative), dropped: lost };
 }
 
 /** Imported recordings: keep a well-formed event list, else none. */
@@ -86,6 +91,7 @@ export function validTrackingEvents(value: unknown): TrackingEvent[] | undefined
     if (!event || typeof event !== 'object' || !Number.isFinite(event.t)) return false;
     if (event.kind === 'flow') return Number.isInteger(event.camera) && markersOk(event.markers);
     if (event.kind === 'decode') return Number.isInteger(event.camera) && typeof event.region === 'string' && markersOk(event.markers);
+    if (event.kind === 'stereo') return typeof event.instrument === 'string' && Number.isFinite(event.pairAt) && typeof event.ok === 'boolean';
     if (event.kind === 'pose') return typeof event.instrument === 'string' && typeof event.source === 'string' && Array.isArray(event.position) && event.position.every((n: unknown) => Number.isFinite(n));
     return false;
   });

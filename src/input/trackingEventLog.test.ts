@@ -40,3 +40,16 @@ it('caps the log and counts what it left out', () => {
 it('compacts marker centres to 0.1 px', () => {
   expect(eventMarkers([square(7, 1.234, 2.267)])).toEqual([[7, 6.2, 7.3]]);
 });
+
+it('records stereo fits with their pairing time relative to the recording start (0.520)', async () => {
+  const { validTrackingEvents } = await import('./trackingEventLog');
+  startTrackingEventCapture();
+  logTrackingEvent({ t: 150, kind: 'stereo', instrument: 'needleDriver', pairAt: 130, ok: false, reason: 'fit error 14 px' });
+  logTrackingEvent({ t: 160, kind: 'stereo', instrument: 'forceps', pairAt: 140, ok: true, errorPx: 1.2, ids: [[11], [12, 13]] });
+  const { events } = takeTrackingEvents(100);
+  expect(events).toEqual([
+    { t: 50, kind: 'stereo', instrument: 'needleDriver', pairAt: 30, ok: false, reason: 'fit error 14 px' },
+    { t: 60, kind: 'stereo', instrument: 'forceps', pairAt: 40, ok: true, errorPx: 1.2, ids: [[11], [12, 13]] },
+  ]);
+  expect(validTrackingEvents(events)).toEqual(events);
+});

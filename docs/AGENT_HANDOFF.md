@@ -87,6 +87,12 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-19 — Claude — 0.520 stereo fits in the event log; driver fit-error findings
+- `trackingEventLog` gains `kind:'stereo'` events (instrument, pairAt, ok, errorPx, ids per camera, reason, stray), logged by `stereoPoseSources.rigRotation` for each fresh solve while recording.
+- Findings from the 1:13 PM recording (0.518): driver stereo fits fail in 13% of frames when still and ~30% when moving (flow speed > 60 px/s). Not camera timing as far as can be measured: the recorded capture-to-page delay is 5.8 ms median (sd ~2.5) on both cameras. Flow and decode marker centres differ by 0.4 flow px when still and 1.0–1.4 flow px (~3 native px) at 100–400 flow px/s, after choosing the best flow latency (~20 ms). So flow corner accuracy during motion is a candidate but not proven. The next recording's stereo events will show which markers and cameras drive the failed fits.
+- Note for analysis: in camera-track mode stereo pairs frames by read time (`pairingTime` has no capture time there); the measured arrival jitter is small, so this is not changed.
+- Checks: trackingEventLog test, stereoPoseSources and trackingLab tests, tsc; check-stereo-motion, check-tracking-lab (single and stereo) pass.
+
 ### 2026-12-19 — Claude — 0.519 decode recovery places 3 → 8; 1:13 PM recording findings
 - Lance's 1:13 PM recording (build 0.518, full-quality export, 22.7 s). The needle driver was stereo in 438 of 569 drawn frames. Rejections were 143 fit errors (median 17.5 px) and 43 "camera 2 sees no marker" (down from the main cause in the 12:53 recording). Live decodes missed flow-tracked driver markers very often on both cameras (camera 1 marker 3: 99 of 141).
 - Offline method (scratchpad harness): the real `arucoWorker.ts` in Chromium on the recording's 1280×800 camera images, one fresh worker per frame, seeded like the live app. A fresh worker decodes the driver in 50/50 camera 1 frames and 33–36/50 camera 2 frames. Note: an earlier run on the 12:53 *compact* export (800 px) suggested region size mattered; that was an artifact of the downscaled images.

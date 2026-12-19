@@ -10,6 +10,7 @@ import {StereoPoseMemory} from './stereoPoseMemory';
 import {solveStereoRigPose,type StereoRigDiagnostics,type StereoRigPose} from './stereoRigPose';
 import type {createStereoFrames} from './delayCorrectedStereoFrames';
 import {STRAY_MARKER_COUNTER} from '../diagnostics/automaticTrackingDiagnosis';
+import {logTrackingEvent,trackingEventCaptureActive} from './trackingEventLog';
 
 type Size={width:number;height:number};
 export type StereoCameraMarkers={at:number;size:Size;markers:MarkerObservation[]};
@@ -60,6 +61,7 @@ export function createStereoPoseSources<Name extends string>(deps:StereoPoseSour
   const [firstSize,secondSize]=deps.sizes();
   const pose=solveStereoRigPose(calibration,synchronized.first,synchronized.second,firstSize,secondSize,deps.markerGroups()[name][0],trackerType,poseCache.seed(name,synchronized.at),diagnostics,poseCache.seedAge(name,synchronized.at));
   for(const id of diagnostics.strayMarkers??[])deps.count(`${STRAY_MARKER_COUNTER}${id}`);
+  if(trackingEventCaptureActive())logTrackingEvent(pose?{t:performance.now(),kind:'stereo',instrument:name,pairAt:synchronized.at,ok:true,errorPx:Math.round(pose.errorPx*100)/100,ids:[pose.firstIds,pose.secondIds],stray:diagnostics.strayMarkers}:{t:performance.now(),kind:'stereo',instrument:name,pairAt:synchronized.at,ok:false,reason:diagnostics.reason??'rejected',stray:diagnostics.strayMarkers});
   if(pose)deps.rejections.delete(name);
   else noteRejection(name,diagnostics.reason??'rejected');
   // Keep the last accepted pose through rejected frames so the next fit stays continuous.

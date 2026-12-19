@@ -5,6 +5,8 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+- **0.520** — Tracking Lab recordings also log every stereo fit: whether it was used, the fit error and marker IDs, or why it was rejected. This is for diagnosing the needle driver's stereo fit errors during movement.
+
 - **0.519** — The marker decoder re-checks up to 8 recently seen but unread markers each decode, instead of 3. Optical flow kept hinting misreads (IDs 37, 42) and old forceps faces, which took all 3 places, so the needle driver's markers were rarely re-checked. Tested offline on camera 1 frames from the 1:13 PM recording: with those hints present, the driver was decoded in 50 of 50 frames instead of 35. `?decodeRecoverySlots=3` restores the old number.
 
 - **0.518** — A misread marker ID that belongs to no instrument (37 in the 12:53 recording) no longer makes the decoder hunt for it. Flow kept tracking it and the decoder never read it again, so every decode counted it as a missing instrument and fell back to slow full-frame scans. Covered by `?decodeMiss=strict` too.
