@@ -87,6 +87,10 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-19 — Claude — camera 2 decode misses, 30 Hz page (findings only)
+- Camera 2 decode misses: in the 11:45 recording, camera 2 sees the needle-driver markers at about the same size as camera 1 (native side 20–33 px against 27–39 px) and similarly square. Size and angle do not explain the misses. The recording cannot show which IDs a decode itself read (the snapshot's `decode.ids` comes from the newest worker, which may be the flow worker). The 0.515 event log records decode results separately, so this needs a new recording on 0.515+. After 0.514 the remaining gap is 23 "repeated region misses" on camera 2 against 8 on camera 1 in Lance's report.
+- 30 Hz: the app has no frame cap. The practice scene and tracking loop both run on requestAnimationFrame, and Lance's profile shows 33.3 ms between frames with almost no spread (p95 33.4) and only ~4 ms of CPU per frame. The browser is delivering 30 frames a second. Likely causes, for Lance to check: Chrome Energy Saver (it caps pages at 30 fps), the display running at 30 Hz (Windows display settings, refresh rate), or the GPU needing more than 16.7 ms per frame (try Graphics → "Fast · no shadows"). Tracking results still arrive at 45–52 per second; only drawing is at 30.
+
 ### 2026-12-19 — Claude — 0.516 header Connect/Disconnect
 - New `src/ui/deviceConnectButton.ts` (`mountDeviceConnectButton`, `toggleDevices`, `chooseDistinctSecondCamera`), wired in tracking.ts on the `#devices-toggle` header button (practicePageMarkup.ts; WorkspaceLayout places it after Camera). The label follows connections made elsewhere every 500 ms.
 - `mountHallSensorPanel` now returns `{panel, active, disconnectAll, reconnectAll}`. Reconnect works only for boards the browser remembers; a new board still needs that sensor's own Connect button (Chrome's chooser).
