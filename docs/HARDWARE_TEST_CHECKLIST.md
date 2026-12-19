@@ -9,6 +9,7 @@ Last updated: 2026-12-12 (section 0 is newest; older sections from builds 0.205�
 first (`BUILD 0.2xx`).
 
 ## 0. Newest — try these first (added 2026-12-12, builds 0.393–0.455)
+- [ ] 0.501: with a stereo calibration saved, refresh: both cameras should start with metric 3D on, without pressing the button. Without a saved calibration nothing should start by itself.
 - [ ] 0.500: with the jaw sensor connected once, refresh the page with the board on: it should show "Looking for …" then connect within ~10 s. With the board off it should keep showing "Waiting for …" and connect when switched on.
 - [ ] 0.499: do two free passes in a row: while taking the second bite, the thread in the first stitch should not move; it should only slide when the thread between the stitches is pulled tight.
 - [ ] 0.498: on a generated wound, take a bite whose tip comes up in the open wound: the pass should finish (no stuck needle). Push the tip into the gap: a "Tip in the open wound" note should appear. Move the driver about after a pass: the thread at the entry should stay put. Entries at shallow angles should no longer be refused.

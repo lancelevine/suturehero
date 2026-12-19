@@ -5,6 +5,8 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+- **0.501 (Claude, 2026-12-19):** With a stereo calibration saved, the page starts both cameras with metric 3D by itself when it opens, the same as pressing "Start 2 cameras + metric 3D" (Lance). Chrome may still ask for camera permission the first time. `?autoStartCameras=0` turns it off.
+
 - **0.500 (Claude, 2026-12-19):** Jaw sensor reconnect after a refresh no longer sits at "Reconnecting…" (Lance). Chrome can leave a connection to a remembered board waiting forever until it has heard the board again, so the page now listens for the board first ("Looking for …", up to 10 s) and gives each connection attempt 8 s before trying again.
 
 - **0.499 (Claude, 2026-12-19):** Thread no longer slides backwards through a stitch (Lance: "the thread shouldn't really move backwards in the tissue"). Starting the next bite used to pull the first stitch's thread back through it and then shove it forward again as the needle came out; earlier stitches now keep their thread, which only moves on when it is pulled tight. The guided exercise's thread also keeps its slack outside, like free play since 0.498. `?threadSlack=return` restores the old behaviour.

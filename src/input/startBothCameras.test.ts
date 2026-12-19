@@ -1,5 +1,5 @@
 import { expect, it, vi } from 'vitest';
-import { startBothCameras, type StartBothCamerasDeps } from './startBothCameras';
+import { autoStartCameras, mountStartBothCamerasButton, startBothCameras, type StartBothCamerasDeps } from './startBothCameras';
 
 const control = () => Object.assign(new EventTarget(), { value: '', checked: false });
 
@@ -41,4 +41,21 @@ it('reports a failed start', async () => {
   const { d, status } = deps({ startSecondary: async () => { throw new Error('busy'); } });
   await startBothCameras(d);
   expect(status.at(-1)).toBe('Stereo start failed: Error: busy');
+});
+
+it('starts both cameras on page load only with a saved calibration, for people, unless ?autoStartCameras=0 (0.501)', () => {
+  expect(autoStartCameras(true, '', false)).toBe(true);
+  expect(autoStartCameras(false, '', false)).toBe(false);
+  expect(autoStartCameras(true, '', true)).toBe(false);
+  expect(autoStartCameras(true, '?autoStartCameras=0', false)).toBe(false);
+});
+
+it('runs the start sequence at mount when asked, and again on click', async () => {
+  const { d } = deps({ calibrated: () => true });
+  const button = Object.assign(new EventTarget(), { disabled: false }) as unknown as HTMLButtonElement;
+  mountStartBothCamerasButton(button, d, true);
+  await vi.waitFor(() => expect(d.startSecondary).toHaveBeenCalledTimes(1));
+  const idle = deps();
+  mountStartBothCamerasButton(button, idle.d, false);
+  expect(idle.d.startPrimary).not.toHaveBeenCalled();
 });

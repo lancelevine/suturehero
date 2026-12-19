@@ -87,6 +87,13 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-19 — Claude: start both cameras on page load (0.501)
+
+Lance: "start 2 cameras + metric 3D by default on refresh, assuming a calibration is saved". `mountStartBothCamerasButton`
+runs the existing start sequence once at mount when `autoStartCameras(calibrated)` (saved calibration is restored
+earlier, tracking.ts line 142); off for `navigator.webdriver` and `?autoStartCameras=0`. No tracking.ts change.
+Checked: tsc, startBothCameras tests (new), check-camera-controls.
+
 ### 2026-12-19 — Claude: jaw sensor reconnect that hung (0.500)
 
 Lance: after a refresh the panel said "Reconnecting…" and never connected. `gatt.connect()` on a device from

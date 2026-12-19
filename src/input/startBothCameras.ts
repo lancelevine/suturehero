@@ -43,14 +43,25 @@ export async function startBothCameras(deps: StartBothCamerasDeps) {
   }
 }
 
+/**
+ * Start both cameras by themselves when the page opens with a stereo calibration saved (0.501, Lance: "start 2
+ * cameras + metric 3D by default on refresh"). Off for automated checks (they start their own synthetic cameras) and
+ * with `?autoStartCameras=0`.
+ */
+export function autoStartCameras(calibrated: boolean, search: string = (globalThis as { location?: { search?: string } }).location?.search ?? '', automated = typeof navigator !== 'undefined' && navigator.webdriver === true): boolean {
+  return calibrated && !automated && new URLSearchParams(search).get('autoStartCameras') !== '0';
+}
+
 /** Wires the "start both cameras" button: disabled while the start sequence runs (moved out of tracking.ts 2026-12-12). */
-export function mountStartBothCamerasButton(button: HTMLButtonElement, deps: StartBothCamerasDeps) {
-  button.addEventListener('click', async () => {
+export function mountStartBothCamerasButton(button: HTMLButtonElement, deps: StartBothCamerasDeps, autoStart = autoStartCameras(deps.calibrated())) {
+  const run = async () => {
     button.disabled = true;
     try {
       await startBothCameras(deps);
     } finally {
       button.disabled = false;
     }
-  });
+  };
+  button.addEventListener('click', () => void run());
+  if (autoStart) void run();
 }
