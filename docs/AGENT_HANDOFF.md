@@ -88,6 +88,10 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-19 — Claude: next thread-physics item, knot strands on the forceps arms (docs only)
+- With `knotForcepsShaft` on by default, 5 gameplay tests fail (Demo passes): FreeKnotApproaches "2-turn throw near the jaws" (1 wrap counted, not 2), FreeKnotTechniques double surgeon (held-path strain 0.048 > 0.034) and sliding start (no lock), FreeSlipSeating, FreeTensionTissue (unequal bites: false).
+- Likely causes: (a) the scripted pickups in those tests (e.g. FreeKnotTechniques lines 18–21) reach low and straight, like the Demo's old regrasp, and sweep the forceps' arms through the strands; (b) the lost wrap happens during circling, so it is a separate cause. Plan: give the test fixtures an above-then-down reach (choreography only, no threshold changes), then investigate the wrap case. Estimated more than 10 minutes.
+
 ### 2026-12-19 — Claude: code review fixes for the driver handle contact
 - Review of 322d20d..cc7aaf3 found 3 real issues, all fixed:
   1. `InstrumentThreadContact.configure` matched each part to last frame's part by array position. When the handle capsules switch on or off (free tying starts or ends), a jaw took its sweep start from a box-lock capsule and could push nearby thread. Parts are now matched by tool, kind and order. New test (fails on the old code).
