@@ -16,6 +16,7 @@ import type {MonoView,StereoFallback} from './StereoFallback';
 import type {StereoPositions} from './stereoPositions';
 import {latestStereoTips,stereoTipCalibration} from './stereoTipCalibration';
 import {stereoTipPose} from './stereoTipPose';
+import {fixedShaftRoll,fixedShaftRollEnabled} from './shaftRollFrame';
 import {practiceUnitsPerMm,workspacePracticePosition} from './stereoWorkspace';
 import {tableHeight} from './tableHeight';
 import {publishTrackingMessage,TRACKING_MESSAGE} from './trackingMessages';
@@ -47,6 +48,9 @@ export function workspaceInstrument(name:string,now:number,lastDriverStereoAt:nu
 
 export function createInstrumentPoses(deps:InstrumentPoseDeps){
  let lastPoseMessage=0,lastDriverStereoAt=-Infinity;
+ // Fixed shaft roll (0.490): taken again after Set neutral or a calibration change.
+ const fixedRoll=fixedShaftRollEnabled()?fixedShaftRoll:undefined;
+ instrumentCalibration.subscribe(name=>fixedShaftRoll.reset(name));
  return function placeInstruments(now:number){
   const {meshes:{driver,forceps,scissors},liveTargets,stereoActive,stereoPositions,renderedPoses,stereoMonoViews,stereoFallbackStatus,stereoSetup,embeddedTracking}=deps;
   const trackerType=deps.trackerType();
@@ -71,7 +75,7 @@ export function createInstrumentPoses(deps:InstrumentPoseDeps){
    // tip, place the instrument at its real tip in the shared workspace (src/input/sharedTipFrame.ts).
    if(fallback?.source==='stereo')stereoTipCalibration.feed(name,{position:fallback.position,quaternion:fallback.quaternion},now);
    // Shared practice frame at the calibrated tip (src/input/stereoTipPose.ts).
-   const shared=stereoPose?stereoTipPose(name,stereoPose,trackerType,stereoTipCalibration,stereoSetup.workspace,tableHeight.points(),calibrated.quaternion):null;
+   const shared=stereoPose?stereoTipPose(name,stereoPose,trackerType,stereoTipCalibration,stereoSetup.workspace,tableHeight.points(),calibrated.quaternion,fixedRoll):null;
    // Without a stereo workspace the tip is in camera-centred units (often 300 mm+ from the pad), which the
    // practice page clamps to its pad bounds, freezing depth; send it as relative motion instead (0.477).
    const sharedFrame=!!shared&&!!stereoSetup.workspace;

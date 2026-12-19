@@ -5,6 +5,8 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+- **0.490 (Claude, 2026-12-19):** No more sudden spins of the needle driver about its shaft in stereo. With a calibrated tip but no saved jaw orientation, the instrument's roll was recomputed every frame from the calibration panel's mapped rotation; in Lance's 12/18 9 PM recordings that made the driver spin 10–27° in one frame while the stereo pose moved 1–2° (26 of 27 and 26 of 29 jumps over 10° were spins about the shaft; the forceps, with a saved jaw orientation, had none). The roll is now taken once (at start, Set neutral or a calibration change) and then the instrument turns rigidly with the ring (`src/input/shaftRollFrame.ts`; `?shaftRoll=panel` restores the old way).
+
 - **0.489 (Claude, 2026-12-19):** Tracking Lab recordings store each frame's camera capture time (`captureAt`, ms after the start) when the browser reports it. Both cameras' frames were stamped in the same rendering step, so a recording could not show how far apart the two unsynchronised cameras took their pictures; that gap is the likely cause of the remaining stereo rejections during fast moves (`src/trackingLab/recorder.ts`).
 
 - **0.488 (Claude, 2026-12-19):** Stereo ignores a marker reading that lies too far from the rest of its ring (more than 6 marker sides from the others; needs 3+ markers in that camera). In Lance's 12/18 9:06 PM recording a misread "marker 7" ~170 px from the needle-driver ring broke stereo fits. Offline replay: driver 415 → 419 of 446 pairs (9:06 PM), forceps 709 → 713 of 738 (9:01 PM), other recordings unchanged (`src/input/ringMarkerCluster.ts`).

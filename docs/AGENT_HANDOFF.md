@@ -87,6 +87,19 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-19 — Claude: fixed shaft roll for stereo instruments without a jaw orientation (0.490)
+
+Lance asked for a flip guard. Finding: the flips are not from the solver (replayed solver p99 step 7–9°, 0 unexplained
+jumps in 9:01/9:06 PM) but from `stereoTipPose`'s fallback `alignShaft(calibrated.quaternion, shaft)`: rendered driver
+jumps were spins about the shaft (shaft 2–4°, roll 10–27°) at moments the solver moved 1–2°. New `FixedShaftRoll`: first
+pose taken the old way, its tracker→model rotation held (like a saved jaw orientation, not stored), re-taken on
+InstrumentCalibration events (neutral/profile/reset) or a new tip. `?shaftRoll=panel` = old. Note: with a workspace and
+tip, the driver's roll now follows the ring rigidly, so the panel's rotation inverts only affect the starting roll.
+Offline pipeline replay (solver → sceneRotation → panel mapping → tip pose): fixed roll output steps equal the
+solver's (p99 7.2/9.1°); old roll 8.9/10.8° with 6/8 steps ≥10° vs 5/4. The replay does not reproduce all the app's
+jumps (no live filter/neutral presses), so Lance should confirm by hand. Checked: src/input (417), tsc, fileSize,
+check-stereo-motion.
+
 ### 2026-12-19 — Claude: rendered-pose analysis of 9:01/9:06 PM; correction to 0.487 (no code change)
 
 Rendered poses stored in the recordings (pre-0.487): stereo ↔ single-camera switches are small (median <2°, <3 mm).

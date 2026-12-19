@@ -2,6 +2,7 @@ import { Quaternion, Vector3 } from 'three';
 import { bodyToModel, levelJawPose, modelPose } from './jawRoll';
 import { tipPosition } from './pivotCalibration';
 import { alignShaft } from './sharedTipFrame';
+import type { FixedShaftRoll } from './shaftRollFrame';
 import type { StereoTipCalibration } from './stereoTipCalibration';
 import { workspacePracticePosition, type StereoWorkspace } from './stereoWorkspace';
 import { tableOffsetUnits } from './tableHeight';
@@ -18,7 +19,8 @@ export interface RingPose {
  * with a calibrated tip, the instrument sits at its real tip, shifted so the table is the skin
  * surface (src/input/tableHeight.ts). Its orientation follows the saved jaw orientation
  * (src/input/jawRoll.ts) when there is one, else `fallbackQuaternion` with the shaft turned to
- * point from the tip toward the ring. A pending "capture jaw orientation" request is saved here.
+ * point from the tip toward the ring (with `fixedRoll`, only for the first pose; afterwards it turns
+ * rigidly with the ring). A pending "capture jaw orientation" request is saved here.
  * Returns null without a calibrated tip.
  */
 export function stereoTipPose(
@@ -29,6 +31,7 @@ export function stereoTipPose(
   workspace: StereoWorkspace | null,
   tablePoints: Parameters<typeof tableOffsetUnits>[0],
   fallbackQuaternion: Quaternion,
+  fixedRoll?: Pick<FixedShaftRoll, 'pose'>,
 ): { position: Vector3; quaternion: Quaternion; tipMm: Vector3 } | null {
   const tipInBody = calibration.tip(name, trackerType);
   if (!tipInBody) return null;
@@ -43,6 +46,12 @@ export function stereoTipPose(
     calibration.saveJawOrientation(name, jawRequest, level ? bodyToModel(ring.quaternion, workspace, level) : null);
   }
   const jawOrientation = calibration.jawOrientation(name, trackerType);
-  const quaternion = jawOrientation ? modelPose(ring.quaternion, workspace, jawOrientation) : alignShaft(fallbackQuaternion, shaftScene);
+  const aligned = () => alignShaft(fallbackQuaternion, shaftScene);
+  // Without a saved jaw orientation, hold the roll taken from the first pose (src/input/shaftRollFrame.ts, 0.490).
+  const quaternion = jawOrientation
+    ? modelPose(ring.quaternion, workspace, jawOrientation)
+    : fixedRoll
+      ? fixedRoll.pose(name, ring.quaternion, workspace, tipInBody.toArray().join(','), aligned)
+      : aligned();
   return { position: tipScene, quaternion, tipMm };
 }

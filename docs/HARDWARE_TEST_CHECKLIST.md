@@ -10,6 +10,10 @@ first (`BUILD 0.2xx`).
 
 ## 0. Newest — try these first (added 2026-12-12, builds 0.393–0.455)
 
+- **0.490 Driver roll:** with the stereo workspace set, slowly roll the needle driver in your fingers and hold it still:
+  the 3D driver should roll the same way and amount, without sudden spins. If its starting roll looks wrong, press
+  Set neutral while holding it in the neutral pose (or "Set jaw orientation"). `?shaftRoll=panel` gives the old roll.
+
 - **0.489 Recording timing:** record a short two-camera clip with some quick hand moves and send it; nothing to check
   by eye (it now stores each camera's capture time for analysis).
 
