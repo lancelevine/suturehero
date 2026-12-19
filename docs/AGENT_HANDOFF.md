@@ -87,6 +87,9 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-19 — Claude — code review of 0.514–0.521
+- Automated review (low) of a768708..2134d1e found two items. (1) StereoFrames per-marker pairing might use a stale earlier sighting: not a bug, because the per-marker check requires the two sightings to be ≤120 ms apart *and* on either side of the pairing time. (2) Connect could choose camera 1's device for camera 2 when camera 1 runs on the browser default: fixed. It now uses camera 1's live track deviceId when running (tracking.ts). Playwright Connect/Disconnect check re-run: passes.
+
 ### 2026-12-19 — Claude — 0.521 static stray markers left out of stereo fits
 - New `src/input/staticStrayMarkers.ts` (`StaticStrayFilter`, one per camera in `stereoPoseSources`). A marker still within 3 px for ≥2 s while another marker of its group moved ≥30 px is dropped from the rig fit until it moves; flags survive dropouts up to 5 s. `?staticStray=off`.
 - Evidence: 1:13 PM recording, camera 1. The microwave 17 sat at one spot (655/746 sightings) and was in 65 of 83 failed forceps fits (worst marker in 44). Replaying the recording's flow events through the filter: 17 removed in 534/746 camera-1 sightings (the rest before the forceps first moved, or elsewhere); nothing removed in camera 2, where 17 is the real forceps face.
