@@ -177,7 +177,7 @@ export class FreeThreadGuide {
             if (needed > this.exteriorCount || distance < (this.exteriorCount - SHRINK_MARGIN) * rest) this.exteriorCount = needed;
             const tract = layout.reduce((sum, p) => sum + p.insideEnd * p.tract.start.length(), 0);
             const speed = MAX_SLIDE_SPEED / ((1 + tract / DRAG_TRACT_UNITS) * this.materialFriction);
-            this.dragged = needed <= this.dragged ? needed : Math.min(needed, this.dragged + (speed * dt) / rest);
+            this.dragged = needed <= this.dragged ? needed : Math.min(needed, this.dragged + (speed * Math.max(0, dt)) / rest);
           } else if (needed > this.exteriorCount) {
             // Drag: with a time step, the thread can only slide so fast through the tissue.
             if (dt === undefined) this.exteriorCount = needed;
