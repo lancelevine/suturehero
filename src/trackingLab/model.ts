@@ -50,6 +50,8 @@ export interface Frame {
     index: number;
     camera: number;
     at: number;
+    /** Camera capture time, ms after the recording started, when the browser reported one (build 0.489). */
+    captureAt?: number;
     width: number;
     height: number;
     image: Blob;
@@ -144,7 +146,7 @@ export async function importRecording(file: Blob): Promise<{
         const image = file.slice(offset, offset + f.length, f.type);
         offset += f.length;
         // Stored diagnostics are observations only. They are never trusted as replay results.
-        frames.push({ session: id, index: f.index, camera: f.camera, at: f.at, width: f.width, height: f.height, image, diagnostics: validDiagnostics(f.diagnostics) ? f.diagnostics : undefined });
+        frames.push({ session: id, index: f.index, camera: f.camera, at: f.at, captureAt: Number.isFinite(f.captureAt) ? f.captureAt : undefined, width: f.width, height: f.height, image, diagnostics: validDiagnostics(f.diagnostics) ? f.diagnostics : undefined });
     }
     if (offset !== file.size)
         throw new Error('Unexpected recording data');

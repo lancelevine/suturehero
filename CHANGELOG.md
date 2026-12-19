@@ -5,6 +5,8 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+- **0.489 (Claude, 2026-12-19):** Tracking Lab recordings store each frame's camera capture time (`captureAt`, ms after the start) when the browser reports it. Both cameras' frames were stamped in the same rendering step, so a recording could not show how far apart the two unsynchronised cameras took their pictures; that gap is the likely cause of the remaining stereo rejections during fast moves (`src/trackingLab/recorder.ts`).
+
 - **0.488 (Claude, 2026-12-19):** Stereo ignores a marker reading that lies too far from the rest of its ring (more than 6 marker sides from the others; needs 3+ markers in that camera). In Lance's 12/18 9:06 PM recording a misread "marker 7" ~170 px from the needle-driver ring broke stereo fits. Offline replay: driver 415 → 419 of 446 pairs (9:06 PM), forceps 709 → 713 of 738 (9:01 PM), other recordings unchanged (`src/input/ringMarkerCluster.ts`).
 
 - **0.487 (Claude, 2026-12-19):** Easier handling.

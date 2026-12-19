@@ -10,6 +10,7 @@ describe('Tracking Lab portable recordings', () => {
     it('rejects incompatible versions, truncation and invalid timestamps', async () => { await expect(importRecording(new Blob(['SUTUREHERO-TRACKING-LAB\n2\n']))).rejects.toThrow(); const blob = exportRecording(session, frames); await expect(importRecording(blob.slice(0, blob.size - 1))).rejects.toThrow(); await expect(importRecording(exportRecording(session, [frame(0, 0, -1)]))).rejects.toThrow(); });
     it('rejects duplicate frame IDs, unknown cameras and invalid dimensions', async () => { for (const bad of [[frame(0, 0, 0), frame(0, 1, 1)], [frame(0, 2, 0)], [{ ...frame(0, 0, 0), width: 0 }]])
         await expect(importRecording(exportRecording(session, bad))).rejects.toThrow(); });
+    it('keeps each frame\'s camera capture time when present (0.489)', async () => { const timed = frames.map((f, i) => i === 0 ? { ...f, captureAt: 0.1 } : f); const restored = await importRecording(exportRecording(session, timed)); expect(restored.frames.find(f => f.index === timed[0].index)?.captureAt).toBe(0.1); expect(restored.frames.filter(f => f.captureAt === undefined)).toHaveLength(2); });
     it('supports empty and partial interrupted recordings', async () => { const result = await importRecording(exportRecording({ ...session, status: 'partial' }, [])); expect(result.session.status).toBe('partial'); expect(result.frames).toEqual([]); });
 });
 describe('Recorded-frame processing', () => {

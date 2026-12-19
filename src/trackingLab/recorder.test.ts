@@ -1,5 +1,5 @@
 import { afterEach, describe, it, expect, vi } from 'vitest';
-import { Recorder } from './recorder';
+import { Recorder, recordedCaptureAt } from './recorder';
 import type { RecordingStore } from './store';
 import type { Session, Diagnostics } from './model';
 afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
@@ -31,4 +31,16 @@ describe('Asynchronous bounded frame recording', () => {
     it('automatically stops at the requested duration and permits early manual stopping', async () => { const s = setup(); await s.recorder.start(100); await vi.advanceTimersByTimeAsync(101); expect(s.session.status).toBe('complete'); const t = setup(); await t.recorder.start(30000); await t.recorder.stop(); expect(t.session.status).toBe('complete'); });
     it('keeps a usable partial session when a storage write fails', async () => { const s = setup(); s.store.append.mockRejectedValueOnce(new Error('Quota exceeded')); await s.recorder.start(); s.frame(); await vi.advanceTimersByTimeAsync(20); await s.recorder.stop(); expect(s.session.status).toBe('partial'); expect(s.session.note).toContain('Quota exceeded'); });
     it('refuses to begin if insufficient browser storage remains', async () => { const s = setup(); vi.stubGlobal('navigator', { storage: { estimate: async () => ({ quota: 100, usage: 99 }) } }); await expect(s.recorder.start()).rejects.toThrow('Not enough'); expect(s.store.append).not.toHaveBeenCalled(); });
+});
+
+describe('recordedCaptureAt', () => {
+  it('stores the camera capture time relative to the recording start', () => {
+    expect(recordedCaptureAt(1015, 1000, 1030)).toBe(15);
+  });
+  it('ignores missing, future or implausibly old capture times', () => {
+    expect(recordedCaptureAt(undefined, 1000, 1030)).toBeUndefined();
+    expect(recordedCaptureAt(0, 1000, 1030)).toBeUndefined();
+    expect(recordedCaptureAt(1040, 1000, 1030)).toBeUndefined();
+    expect(recordedCaptureAt(500, 0, 1030)).toBeUndefined();
+  });
 });

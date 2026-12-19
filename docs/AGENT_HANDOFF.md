@@ -87,6 +87,13 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-19 — Claude: camera capture time in recordings (0.489)
+
+Follow-up to the 0.488 analysis (reversible, decided without asking): recorded frames get `captureAt` from
+requestVideoFrameCallback `captureTime` (ignored if missing or more than `MAX_CAPTURE_TO_READ_MS` old). Import keeps it;
+older files load unchanged. Checked: src/trackingLab tests (36), tsc, check-tracking-lab. Next stereo recording from Lance
+will show the real camera-to-camera offset during fast moves.
+
 ### 2026-12-19 — Claude: stray ring marker filter (0.488)
 
 Lance: "make other improvements based on the recordings". Driver stereo rejections in 9:01/9:06 PM: mostly one or

@@ -1,5 +1,6 @@
 import { MAX_BYTES, MAX_FRAMES, type Session, type Diagnostics } from './model';
 import { RecordingStore } from './store';
+import { MAX_CAPTURE_TO_READ_MS } from '../input/CameraFrameClock';
 /** One in-flight encode/write per camera, independent asynchronous workers. */
 export class Recorder {
     private stopped = false;
@@ -31,7 +32,7 @@ export class Recorder {
             const worker = new Worker(new URL('./encodeWorker.ts', import.meta.url), { type: 'module' });
             this.workers.push(worker);
             let busy = false, lastTime = -1;
-            const capture = () => {
+            const capture = (captureTime?: number) => {
                 if (this.stopped)
                     return;
                 const at = performance.now() - this.started;
@@ -50,6 +51,7 @@ export class Recorder {
                 }
                 busy = true;
                 const index = this.sequence++, width = video.videoWidth, height = video.videoHeight, diagnostics = this.diagnostics(camera);
+                const captureAt = recordedCaptureAt(captureTime, this.started);
                 const job = (async () => { try {
                     const bitmap = await createImageBitmap(video);
                     const image = await new Promise<Blob>((resolve, reject) => { const timer = setTimeout(() => reject(new Error('Frame encoder timed out')), 10000); worker.onmessage = e => { clearTimeout(timer); e.data.error ? reject(new Error(e.data.error)) : resolve(e.data.image); }; worker.onerror = () => { clearTimeout(timer); reject(new Error('Frame encoder failed')); }; worker.postMessage({ id: index, bitmap }, [bitmap]); });
@@ -59,7 +61,7 @@ export class Recorder {
                         return;
                     }
                     this.reservedBytes += image.size;
-                    await this.store.append({ session: this.session.id, index, camera, at, width, height, image, diagnostics });
+                    await this.store.append({ session: this.session.id, index, camera, at, captureAt, width, height, image, diagnostics });
                     this.session.frames++;
                     this.session.bytes += image.size;
                 }
@@ -74,7 +76,7 @@ export class Recorder {
                 void job.finally(() => this.jobs.delete(job));
             };
             if (video.requestVideoFrameCallback) {
-                const next: VideoFrameRequestCallback = () => { capture(); if (!this.stopped)
+                const next: VideoFrameRequestCallback = (_now, metadata) => { capture((metadata as { captureTime?: number }).captureTime); if (!this.stopped)
                     this.callbacks.set(video, video.requestVideoFrameCallback(next)); };
                 this.callbacks.set(video, video.requestVideoFrameCallback(next));
             }
@@ -100,4 +102,16 @@ export class Recorder {
         this.session.status = 'partial';
         this.session.note = 'Images saved, but recording metadata could not be finalized: ' + String(error);
     } this.update(this.session); return this.session; }
+}
+
+/**
+ * The camera's own capture time for a recorded frame, ms after the recording started (build 0.489),
+ * when the browser reports one (requestVideoFrameCallback `captureTime`). Both cameras' frame
+ * callbacks run in the same rendering step, so `at` is nearly equal for a pair; the capture times show
+ * how far apart the unsynchronised cameras really took their pictures.
+ */
+export function recordedCaptureAt(captureTime: number | undefined, started: number, now = performance.now()): number | undefined {
+    if (captureTime === undefined || !Number.isFinite(captureTime) || captureTime <= 0) return undefined;
+    if (captureTime > now || now - captureTime > MAX_CAPTURE_TO_READ_MS) return undefined;
+    return captureTime - started;
 }
