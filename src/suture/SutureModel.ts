@@ -9,6 +9,7 @@ import type { FreeThreadGuide, ThreadedPass } from './FreeThreadGuide';
 import * as THREE from 'three';
 import { taperedNeedleGeometry } from '../scene/needleMesh';
 import { SHORT_NEEDLE_THREAD, needleThread } from './needleThreadLength';
+import { threadSelfContactRequested } from './threadSelfContact';
 /** Tip marker (an indicator): small enough not to hide the needle's point (was 0.035 before 0.487). */
 const TIP_MARKER_RADIUS=0.012;
 /**
@@ -30,7 +31,7 @@ export class SutureModel {
     return new THREE.Vector3(Math.cos(a)*NEEDLE_RADIUS,0,Math.sin(a)*NEEDLE_RADIUS);
   });
   /** Needle thread: 5.7 units since 0.496, 3.8 with `?threadLength=short` (suture/needleThreadLength.ts). */
-  readonly strand=Object.assign(new ThreadStrand(needleThread().length,needleThread().points),{smoothShallowBends:threadStiffRequested()});
+  readonly strand=Object.assign(new ThreadStrand(needleThread().length,needleThread().points),{smoothShallowBends:threadStiffRequested(),selfContact:threadSelfContactRequested()});
   readonly threadGuide=new TissueThreadGuide();
   private thread: StrandMesh;
   private material = new THREE.MeshStandardMaterial({color:0xe0e9ed,metalness:0.95,roughness:0.2});

@@ -87,6 +87,12 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-19 — Claude — 0.502 needle thread skips self-contact
+- New `src/suture/threadSelfContact.ts` with `ThreadStrand.selfContact` (default true). `SutureModel` turns it off for the needle thread unless `?threadSelfContact=1`. Knot strands (FreeKnotPractice/KnotSlack) are unchanged; tying never uses the needle strand.
+- Why: Lance's 9:19 recording showed resting thread loops twitching. In the synthetic unpinned resting harness, the largest per-frame motion went from 0.0081 to 0.0041.
+- Checks: suture/tissue/gameplay/knot/demo suites (652 passed), tsc, check-sandbox, check-guided-thread, check-free-tying.
+- Lance to test: resting thread pile should be still. Thread may now pass through itself visually where loops cross.
+
 ### 2026-12-19 — Claude: start both cameras on page load (0.501)
 
 Lance: "start 2 cameras + metric 3D by default on refresh, assuming a calibration is saved". `mountStartBothCamerasButton`

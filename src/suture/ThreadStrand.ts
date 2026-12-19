@@ -24,6 +24,8 @@ export class ThreadStrand {
    */
   solverIterations=24;
   selfContactEvery=6;
+  /** Off for the needle thread by default (0.502, suture/threadSelfContact.ts): only the knot strands, which tie, need it. */
+  selfContact=true;
   toolContactEvery=1;
   get count(){return this.points.length;}
   /** Zeroes the momentum of these points (sleeping knot throws, knot/frozenThrows.ts): constraints can still move them. */
@@ -126,7 +128,7 @@ export class ThreadStrand {
         if(iteration>0 && contactStart)this.points.forEach((p,i)=>contactStart[i].copy(p));
         this.projectDistances(anchors,iteration%2!==0);
         this.projectBends(anchors);
-        if(iteration%this.selfContactEvery===this.selfContactEvery-1)this.contact.resolve(this.points,this.previous,this.pinned);
+        if(this.selfContact&&iteration%this.selfContactEvery===this.selfContactEvery-1)this.contact.resolve(this.points,this.previous,this.pinned);
         if(iteration%this.toolContactEvery===this.toolContactEvery-1||iteration===this.solverIterations-1)toolContact?.(this.points,this.previous,this.pinned,{from:iteration===0?(substep-1)/steps:substep/steps,to:substep/steps,start:contactStart});
         this.tissueContact?.(this.points,this.previous,this.pinned);
         for(let i=0;i<this.count;i++)if(!anchors.has(i))this.points[i].y=Math.max(this.points[i].y,surfaceAt(this.points[i]));
