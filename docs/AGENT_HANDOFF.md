@@ -87,6 +87,17 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-19 — Claude: earlier stitches keep their thread (0.499)
+
+Lance: 0.498 "much better"; "the thread shouldn't really move backwards in the tissue". Offline (scratch harness, two
+passes): when the eye entered the second tract the first exit's strand index went 31 → 14 and then to 55 as the eye
+came out, i.e. thread slid back then forward through stitch 1 on every new pass (the old exteriorCount was carried
+over to the new pass). `FreeThreadGuide.exitIndex` remembers each exit's index; older passes keep at least that
+(loose span absorbs the new bite), and a new pass starts its exterior at `needed` (unless `slackReturns`). Index now
+stays 31 throughout. `TissueThreadGuide` (guided pass) no longer hands slack back either (`slackReturns`, same switch).
+Checked: tsc, FreeThreadGuide (new test), GuidedThreadSettling, suture/tissue/gameplay/demo/knot/scene/ui/docs suites,
+check-sandbox, check-free-tying, check-guided-thread.
+
 ### 2026-12-19 — Claude: stuck needle, thread at the entry, skid and swage off (0.498)
 
 From Lance's 9:09 and 9:16 AM recordings (both 0.497, back-of-hand site, generated wound).

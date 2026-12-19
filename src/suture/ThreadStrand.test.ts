@@ -66,8 +66,9 @@ it('damps internal motion without slowing uniform free fall or changing material
  expect(a.length).toBe(1);expect(a.points.every((p,i)=>p.distanceTo(b.points[i])<1e-9)).toBe(true);
 });
 
-it('does not pack spare exterior folds between an emerged eye and the tissue portal',()=>{
+it('with ?threadSlack=return: does not pack spare exterior folds between an emerged eye and the tissue portal',()=>{
  const s=new ThreadStrand(),guide=new TissueThreadGuide(),center=new THREE.Vector3(0,TRACT_CENTER_Y,0),exit=tractExit();
+ guide.slackReturns=true;
  const tipAngle=NEEDLE_ARC+TRACT_SWEEP+.06;
  const near=exit.clone().add(new THREE.Vector3(0,.02,0));
  let pins=guide.anchors(s,near,tipAngle,center);
@@ -77,4 +78,14 @@ it('does not pack spare exterior folds between an emerged eye and the tissue por
  expect(exitIndex).toBe(Math.ceil(.4/s.restLength));
  pins=guide.anchors(s,near,tipAngle,center);
  expect(pins.get(1)!.distanceTo(exit)).toBeLessThan(1e-9);
+});
+
+it('keeps thread that has come out of the guided tract outside when the needle comes back (0.499)',()=>{
+ const s=new ThreadStrand(),guide=new TissueThreadGuide(),center=new THREE.Vector3(0,TRACT_CENTER_Y,0),exit=tractExit();
+ guide.slackReturns=false;
+ const tipAngle=NEEDLE_ARC+TRACT_SWEEP+.06;
+ const exitIndexAt=(eye:THREE.Vector3)=>[...guide.anchors(s,eye,tipAngle,center)].find(([i,p])=>i>0&&p.distanceTo(exit)<1e-9)![0];
+ const out=exitIndexAt(exit.clone().add(new THREE.Vector3(0,.4,0)));
+ expect(out).toBe(Math.ceil(.4/s.restLength));
+ expect(exitIndexAt(exit.clone().add(new THREE.Vector3(0,.02,0)))).toBe(out);
 });

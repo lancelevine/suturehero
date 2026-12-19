@@ -104,6 +104,12 @@ export class FreeThreadGuide {
   private readonly loopSlack = new Map<FreeTract, number>();
   private restLength = 0;
   private olderTracts: FreeTract[] = [];
+  /**
+   * Strand index of each completed pass's exit last frame (0.499). Unless `slackReturns`, an earlier pass keeps at
+   * least that index, so starting the next bite takes thread from the loose span instead of sliding it back through
+   * the earlier stitch (offline: the first stitch's thread jumped 17 segments back, then 31 forward, per new pass).
+   */
+  private readonly exitIndex = new Map<FreeTract, number>();
 
   reset() {
     this.newestTract = null;
@@ -113,6 +119,7 @@ export class FreeThreadGuide {
     this.tension = 0;
     this.loopSlack.clear();
     this.olderTracts = [];
+    this.exitIndex.clear();
   }
 
   /** Extra thread in each earlier loop of a running stitch (scene units), oldest loop first. */
@@ -151,6 +158,7 @@ export class FreeThreadGuide {
     this.olderTracts = layout.slice(1).map((pass) => pass.tract);
     for (const tract of this.loopSlack.keys()) if (!this.olderTracts.includes(tract)) this.loopSlack.delete(tract);
     for (const tract of this.olderTracts) if (!this.loopSlack.has(tract)) this.loopSlack.set(tract, 0);
+    for (const tract of this.exitIndex.keys()) if (!layout.some((pass) => pass.tract === tract)) this.exitIndex.delete(tract);
     // Older passes get their thread first: their path plus the loose span from the newer pass's entry.
     // Pulling the needle further takes thread from the free tail, never out of earlier passes (2026-11-15:
     // the needle-side thread used the whole strand first, so the thread jumped to the latest pass).
@@ -181,7 +189,8 @@ export class FreeThreadGuide {
           // once, so it jumped through the stitch (Lance's 12/18 10:42 PM recording). Resets clear the guide.
           if (this.newestTract !== pass.tract) {
             this.newestTract = pass.tract;
-            this.exteriorCount = Math.max(this.exteriorCount, needed);
+            // A new stitch starts its own outside thread; the earlier stitch keeps its thread (exitIndex).
+            this.exteriorCount = this.slackReturns ? Math.max(this.exteriorCount, needed) : needed;
             this.slid = this.exteriorCount;
             this.dragged = this.exteriorCount;
           } else if (!this.dragStretches && dt !== undefined) {
@@ -208,10 +217,15 @@ export class FreeThreadGuide {
           // Only drag counts: thread running out at the tail end slides on out instead of cutting.
           const throughDrag = !this.dragStretches && dt !== undefined ? this.dragged : this.exteriorCount;
           this.tension = distance / Math.max(rest, throughDrag * rest);
-        } else segments = olderCost(k) - pass.arcCount;
+        } else {
+          segments = olderCost(k) - pass.arcCount;
+          const kept = this.exitIndex.get(pass.tract);
+          if (!this.slackReturns && kept !== undefined) segments = Math.max(segments, kept - index);
+        }
         start = index + segments;
         if (start + pass.arcCount > last) break;
         pins.set(start, pass.exit);
+        this.exitIndex.set(pass.tract, start);
         // Locked: the loose span leaves this exit through the loop lying just above it.
         const exit = pass.exit;
         if (k > 0 && segments >= 2 && this.lockedExits.some((p) => p.distanceTo(exit) < LOCKED_EXIT_MATCH)) pins.set(start - 1, exit.clone().setY(exit.y + LOCK_LOOP_LIFT));

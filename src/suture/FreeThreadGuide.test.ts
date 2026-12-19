@@ -178,6 +178,25 @@ describe('slack stays outside (0.498)', () => {
   });
 });
 
+describe('earlier stitches keep their thread (0.499)', () => {
+  it('does not slide thread back or forth through the first stitch while the next bite is taken', async () => {
+    const { tractPoint } = await import('../tissue/FreeNeedlePass');
+    const tractAt = (z: number) => ({ centre: new THREE.Vector3(0, 0.61, z), axis: new THREE.Vector3(0, 0, 1), start: new THREE.Vector3(-0.2, -0.2, 0).normalize().multiplyScalar(0.3), exitAngle: 1.6 });
+    const first = tractAt(0.2), second = tractAt(0.6);
+    const firstExit = tractPoint(first, 1.6);
+    const strand = new ThreadStrand(5.7, 120);
+    const guide = new FreeThreadGuide();
+    guide.slackReturns = false;
+    const exitIndex = (pins: Map<number, THREE.Vector3>) => [...pins].find(([, p]) => p.distanceTo(firstExit) < 1e-9)![0];
+    let pulledOut = 0;
+    for (let frame = 0; frame < 120; frame++) pulledOut = exitIndex(guide.anchors(strand, firstExit.clone().add(new THREE.Vector3(1.4, 0.4, 0)), [{ tract: first, eyeAngle: Infinity }], 1 / 60));
+    for (const eyeAngle of [0.01, 0.4, 0.8, 1.2, 1.6, 1.7]) {
+      const pins = guide.anchors(strand, tractPoint(second, Math.min(eyeAngle, 1.6)), [{ tract: second, eyeAngle }, { tract: first, eyeAngle: Infinity }], 1 / 60);
+      expect(exitIndex(pins)).toBe(pulledOut);
+    }
+  });
+});
+
 describe('tension hold on running stitches', () => {
   it('lets earlier loops go slack while the thread is not held taut, and tightens them when pulled', () => {
     const strand = new ThreadStrand();

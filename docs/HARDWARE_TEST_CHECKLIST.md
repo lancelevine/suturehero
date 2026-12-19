@@ -9,6 +9,7 @@ Last updated: 2026-12-12 (section 0 is newest; older sections from builds 0.205�
 first (`BUILD 0.2xx`).
 
 ## 0. Newest — try these first (added 2026-12-12, builds 0.393–0.455)
+- [ ] 0.499: do two free passes in a row: while taking the second bite, the thread in the first stitch should not move; it should only slide when the thread between the stitches is pulled tight.
 - [ ] 0.498: on a generated wound, take a bite whose tip comes up in the open wound: the pass should finish (no stuck needle). Push the tip into the gap: a "Tip in the open wound" note should appear. Move the driver about after a pass: the thread at the entry should stay put. Entries at shallow angles should no longer be refused.
 - [ ] 0.497: with stereo running and the profiler on, hold a spare printed copy of one ring marker in view for ~30 s: the automatic diagnosis should ask about a second copy of that marker; without the copy it should not appear.
 - [ ] 0.496: the needle thread is longer (≈ 15 cm). Sweep the needle far from the stitch: no stretching until well out. In microsurgery, check the thread resting against the vessel for jitter (smoothing is now on there; `?threadStiff=0` to compare).
