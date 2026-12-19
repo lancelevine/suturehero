@@ -1,4 +1,5 @@
 import {Matrix4,Quaternion,Vector3} from 'three';
+import {dropMarkersOutsideRing} from './ringMarkerCluster';
 import {undistort,type StereoCalibration} from './stereoGeometry';
 import {bodyPoseFromMarker,linearSolve,localCorners,trackerGeometry,type TrackerType} from './prismPose';
 import {estimateMarkerPose} from './markerPose';
@@ -140,6 +141,8 @@ export function fitStereoRigPose(cal:StereoCalibration,first:MarkerObservation[]
  * constraints. Every accepted candidate still satisfies both cameras and the
  * unchanged reprojection limits; different-face fits keep the normal path. */
 export function solveStereoRigPose(cal:StereoCalibration,first:MarkerObservation[],second:MarkerObservation[],size1:Size,size2:Size,firstId:number,type:TrackerType,previous?:Pose,diagnostics?:StereoRigDiagnostics):StereoRigPose|null {
+ const own=(marker:MarkerObservation)=>marker.id>=firstId&&marker.id<firstId+trackerGeometry(type).faceCount;
+ first=dropMarkersOutsideRing(first.filter(own));second=dropMarkersOutsideRing(second.filter(own));
  const joint=fitStereoRigPose(cal,first,second,size1,size2,firstId,type,previous,diagnostics);
  if(joint)return joint;
  // While tracking: accept a somewhat looser fit that stays near the previous pose.

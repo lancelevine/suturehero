@@ -87,6 +87,15 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-19 — Claude: stray ring marker filter (0.488)
+
+Lance: "make other improvements based on the recordings". Driver stereo rejections in 9:01/9:06 PM: mostly one or
+two misread markers. One kind (a "marker 7" ~170 px from the ring, cam 1) now dropped before the fit
+(`dropMarkersOutsideRing`, called at the start of `solveStereoRigPose`). Replayed all five 12/18 recordings: +4 accepted
+pairs in two, no losses. Remaining driver rejections (runs of 15–25 frames in 9:01 PM) have two bad faces at once
+(e.g. cam2 1:19.8 px and 6:9.5 px); leave-one-out handles only one. Possible follow-up: leave-two-out, if it is cheap.
+Checked: src/input (411 tests), tsc.
+
 ### 2026-12-19 — Claude: duplicate-marker filter dropped (no code change)
 
 8:37 PM recording: overlapping outlines on one square (cam0 13/14 ×127, 6/5 ×60; cam1 16/11 ×26), almost all

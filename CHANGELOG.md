@@ -5,6 +5,8 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+- **0.488 (Claude, 2026-12-19):** Stereo ignores a marker reading that lies too far from the rest of its ring (more than 6 marker sides from the others; needs 3+ markers in that camera). In Lance's 12/18 9:06 PM recording a misread "marker 7" ~170 px from the needle-driver ring broke stereo fits. Offline replay: driver 415 → 419 of 446 pairs (9:06 PM), forceps 709 → 713 of 738 (9:01 PM), other recordings unchanged (`src/input/ringMarkerCluster.ts`).
+
 - **0.487 (Claude, 2026-12-19):** Easier handling.
   - Smoother stereo instruments once the workspace is set: with a calibrated tip and a stereo workspace the instrument pose went to the screen unfiltered, so it jerked with every small-marker fit (15–20° one-frame turns in Lance's 12/18 9 PM recordings). It now goes through the same smoothing as other poses (`RenderedPoseState.filterShared`, `src/input/instrumentPoses.ts`).
   - The needle no longer gets held up mid-pass: in the skin it advances as far as either the driver's turn or the hand's grip position along the curve says (`FreeNeedlePass.advanceFromGrip`, `src/tissue/needleAdvance.ts`; `?needleAdvance=rotation` restores turn-only).
