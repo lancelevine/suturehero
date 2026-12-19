@@ -87,6 +87,12 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-19 — Claude — 0.509 flow search skips repeated offsets
+- Lance's 16:32 profile (build 0.507): cameras present ~80 fps each, but flow runs ~35/s per camera. The flow worker takes 15 ms (readback 3 ms) and the round trip 20 ms, one request in flight per camera. Decode runs ~12/s with a 45–68 ms worker (grayscale 17–26 ms?!). Tracking loop and render are at 30 Hz.
+- `src/input/markerFlow.ts` trackMarker: the coarse integer search over the second (zero-motion) window skips offsets already scored in the predicted window. A CPU profile put that search at ~70% of trackMarker. Identical outputs on 120 random cases (scratch comparison against HEAD); 1.44 → 0.56 ms per marker in a slow-motion benchmark.
+- Checks: src/input suite plus a new markerFlow test, tsc, check-tracking-motion, check-ring-handoffs.
+- Next candidates: decode grayscale timing (suspicious), a second in-flight flow request, the 80 fps camera rate (auto exposure 15.6 ms; suggest manual exposure).
+
 ### 2026-12-19 — Claude — 0.508 forceps shaft collides with the needle thread
 - `InstrumentThreadContact.configure(tools, preserveSweep, forcepsShaft)`: with `forcepsShaft`, 4 more capsules per prong follow the prong's bow from t=0.15 to the end. Only `NeedleThreadContact` (looseNeedle.ts) turns it on; FreeKnotPractice still uses the tip section only, which may be worth extending later.
 - Why: in the 11:04 recording the thread passed through the forceps. A scratch drape test (thread pulled over a closed forceps) stayed on top 0.2 units from the tip but fell through at 1.5 units; with the change it drapes at 0.2, 1.5 and 2.6.

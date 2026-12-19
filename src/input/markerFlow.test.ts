@@ -72,3 +72,12 @@ it('half-scale pyramid from a 2×2-averaged frame matches the full-size pyramid'
  expect(b.length).toBe(a.length);
  for(let level=0;level<a.length;level++){expect(b[level].width).toBe(a[level].width);let worst=0;for(let i=0;i<a[level].pixels.length;i++)worst=Math.max(worst,Math.abs(a[level].pixels[i]-b[level].pixels[i]));expect(worst).toBeLessThanOrEqual(1);}
 });
+it('finds the marker in either search window, overlapping or not (0.509 skips repeated offsets)',()=>{
+ const source=scene(170,140,0,36);
+ // Predicted motion small (windows overlap), predicted far the wrong way (reversal: found in the zero-motion window), and a real move near the prediction.
+ for(const [x,y,motion] of [[174,142,{x:3,y:1}],[168,141,{x:60,y:0}],[200,150,{x:28,y:10}]] as const){
+  const next=scene(x,y,0,36),result=trackMarker(source.frame,next.frame,source.marker,motion);
+  expect(result,`moved to ${x},${y}`).not.toBeNull();
+  result!.corners.forEach((p,i)=>expect(Math.hypot(p.x-next.marker.corners[i].x,p.y-next.marker.corners[i].y)).toBeLessThan(2));
+ }
+});

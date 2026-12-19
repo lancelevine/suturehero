@@ -5,6 +5,8 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+- **0.509** — Faster marker following between frames. Each marker's search no longer scores the same image offsets twice when the predicted and zero-motion windows overlap. Results are identical (120/120 random cases); per marker it took 1.44 ms before and 0.56 ms after in a benchmark of slow motion. Your profile showed this step limiting each camera to about 35 updates per second.
+
 - **0.508** — The needle thread no longer passes through the forceps' arms. The forceps only collided with the thread over their tip section; they now collide along their whole length, so the thread drapes over and wraps around them. The knot-tying strands are unchanged.
 
 - **0.507** — Fixes the cameras not starting by themselves after a refresh (0.501's auto-start). The start ran before the tracking page had finished loading and stopped with "Cannot access 'refreshCameras' before initialization". It now waits until loading is done.

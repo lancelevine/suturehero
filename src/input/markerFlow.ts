@@ -195,9 +195,15 @@ export function trackMarker(a:GrayFrame[],b:GrayFrame[],marker:MarkerObservation
   // (this search was ~73% of flow-worker time). Same offsets, formula and
   // validity rule as score(); only the repeated work is removed.
   const integerScore=integerOffsetScorer(B,samples);
+  // The two windows overlap almost entirely when the predicted motion is small: an offset already scored in the
+  // first window is skipped in the second (0.509). Same result, since only a strictly lower error replaces the best.
+  const first={x:Math.round(predicted.x/2),y:Math.round(predicted.y/2)};
   for(const origin of [predicted,{x:0,y:0}]){
-   const cx=Math.round(origin.x/2),cy=Math.round(origin.y/2);
-   for(let y=cy-24;y<=cy+24;y+=2)for(let x=cx-24;x<=cx+24;x+=2){const error=integerScore(x,y);if(error<bestError){bestError=error;best={x:x*2,y:y*2};}}
+   const cx=Math.round(origin.x/2),cy=Math.round(origin.y/2),second=origin!==predicted;
+   for(let y=cy-24;y<=cy+24;y+=2)for(let x=cx-24;x<=cx+24;x+=2){
+    if(second&&Math.abs(x-first.x)<=24&&Math.abs(y-first.y)<=24&&((x-first.x)&1)===0&&((y-first.y)&1)===0)continue;
+    const error=integerScore(x,y);if(error<bestError){bestError=error;best={x:x*2,y:y*2};}
+   }
   }
   const bx=best.x/2,by=best.y/2;
   for(let y=by-2;y<=by+2;y+=.5)for(let x=bx-2;x<=bx+2;x+=.5){const error=score(x,y);if(error<bestError){bestError=error;best={x:x*2,y:y*2};}}
