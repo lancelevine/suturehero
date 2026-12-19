@@ -87,6 +87,11 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-19 — Claude: Demo robustness, what is left (docs only)
+- With the pickup at 0.72 s, the forceps miss the third regrasp: the whole last part of the long tail lies on the table beyond the pad (y 0.06). Instruments stop at `Instrument.minimumHeight` 0.15 by design: the table is outside the sterile field and `sterileField.ts` scores touching it.
+- Tried: grab the nearest point still on the pad. 0.75 s and handle-on pass, but 0.66 s and 0.72 s fail (too little working thread left for the throw). Reverted. The committed rule (highest of the last 8 points) passes baseline, 0.66 s and handle-on.
+- Root problem: in the Demo the long tail slides off the pad during "Pull the ends apart" (forceps pull 2.3 units to −x). Next idea: shorten that pull, or stop it when the tail end nears the pad edge, so the tail stays on the sterile field, as a person would. That also needs the 12-minute `check-demo`.
+
 ### 2026-12-19 — Claude: Demo regrasp survives a fallen thread end
 - Why the Demo knot broke under small changes: in the failing runs the long strand's end fell off the pad onto the lower floor (y ≈ 0.055). The forceps stop at about y 0.15, so the regrasp never closed, and the opposing throw ran with the long strand loose (no lock).
 - `src/demo/freeKnotDemo.ts`: if the end lies more than 0.1 below the highest of the last 8 points, the forceps take that highest point instead. Otherwise the end is taken as before, so the normal Demo path is unchanged.
