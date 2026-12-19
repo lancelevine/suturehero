@@ -3,6 +3,10 @@ name: Deploy Suture Hero to GitHub Pages
 on:
   push:
     branches: [main]
+    # Documentation-only pushes (handoff log, changelog, checklists) change nothing on the site.
+    paths-ignore:
+      - 'docs/**'
+      - '**/*.md'
   workflow_dispatch:
 
 permissions:
@@ -69,7 +73,8 @@ jobs:
   # Browser checks (scripts/ci-browser-checks.mjs): the app in a real, software-rendered
   # Chrome. A push that breaks layout, Sandbox, Production mode, jaw sensors, the iPhone
   # start or the Tracking Lab does not deploy.
-  # Split into balanced shards that run on separate machines at the same time.
+  # Split into balanced shards that run on separate machines at the same time (8 since 2026-12-19:
+  # free for a public repository; the slowest shard is then about one check-running-lock, ~4.5 min).
   browser-checks:
     runs-on: ubuntu-latest
     permissions:
@@ -78,7 +83,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8]
     steps:
       - name: Check out source
         uses: actions/checkout@v4
@@ -100,7 +105,7 @@ jobs:
       - name: Run browser checks
         env:
           CHROMIUM_PATH: /usr/bin/google-chrome
-          CI_SHARD: ${{ matrix.shard }}/4
+          CI_SHARD: ${{ matrix.shard }}/8
         run: ARUCO_LIBRARY_DIR="$RUNNER_TEMP/aruco/package/src" node scripts/ci-browser-checks.mjs
 
   deploy:

@@ -87,6 +87,16 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-19 — Claude: faster deploys (workflow only)
+
+Lance: deploys take long; do all browser checks need to run every time? Last run (dc64a19): 8 min, critical path the
+slowest of 4 browser shards (7 min of checks; unit tests 3 min run alongside). Changes in `.github/workflows/deploy.yml`:
+docs/Markdown-only pushes no longer run the workflow (`paths-ignore`), and browser checks run in 8 shards (public repo,
+so no cost; estimated slowest shard 442 s → 261 s, the floor being `check-running-lock` alone). Expected total ≈ 6 min.
+AGENTS.md updated. Not done (Lance to decide): letting browser checks run after deploy instead of gating it, or
+selecting checks by changed files; both trade safety for speed. Scene data in recordings (0.491) adds about 2% to a
+compact .suturetrack (≈1.7 MB of 90 MB for 25 s), so it stays in the same file.
+
 ### 2026-12-19 — Claude: 3D scene in Tracking Lab recordings (0.491)
 
 Lance sent a 10:23 PM recording to "look into this suture behavior", but recordings held only camera images and

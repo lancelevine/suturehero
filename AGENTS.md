@@ -101,9 +101,10 @@ local Chromium (Playwright). Run them one at a time when a change touches the
 area they cover. Since 2026-11-26 the deploy workflow also runs a fast, reliable
 set through `scripts/ci-browser-checks.mjs` (its own dev server; list in
 `DEFAULT_CHECKS`) and does not deploy if one fails. Run the same locally with
-`node scripts/ci-browser-checks.mjs [check-name ...]`. CI splits the list into 4
-shards on separate machines (`CI_SHARD=k/4`, balanced by `CHECK_SECONDS`; add a
-slow new check's time there). Add a check to that list
+`node scripts/ci-browser-checks.mjs [check-name ...]`. CI splits the list into 8
+shards on separate machines (`CI_SHARD=k/8`, balanced by `CHECK_SECONDS`; add a
+slow new check's time there). Pushes that change only `docs/**` or Markdown files
+do not run the deploy workflow (since 2026-12-19). Add a check to that list
 only if it passes reliably in a software-rendered browser.
 
 - `CHROMIUM_PATH` sets the browser binary (default `/usr/bin/chromium`);
