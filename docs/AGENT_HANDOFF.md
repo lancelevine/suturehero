@@ -87,6 +87,13 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-19 — Claude: Demo regrasp survives a fallen thread end
+- Why the Demo knot broke under small changes: in the failing runs the long strand's end fell off the pad onto the lower floor (y ≈ 0.055). The forceps stop at about y 0.15, so the regrasp never closed, and the opposing throw ran with the long strand loose (no lock).
+- `src/demo/freeKnotDemo.ts`: if the end lies more than 0.1 below the highest of the last 8 points, the forceps take that highest point instead. Otherwise the end is taken as before, so the normal Demo path is unchanged.
+- Result: Demo unit test passes as before, with the pickup at 0.66 s, and with `driverHandleContact` on (both failed before). Pickup at 0.72 s now locks, but the third throw does not seat in time ("1 throw not seated"). That is the next weakness: `lowerAndPull` has no retry.
+- Checks: `src/demo/freeKnotDemo.test.ts` (3 variants), `check-demo` pass (325 s; baseline main also passed, 330 s).
+- Step back: the Demo test gates every thread-physics change and is chaotic (open-loop choreography). Proposal: keep making its steps closed-loop (retry until the knot state confirms, as `gripEnd` does) instead of tuning timings. Next up: seating retry, then make `driverHandleContact` the default.
+
 ### 2026-12-19 — Claude: driver handle thread contact, opt-in (0.522)
 - Recordings: checked recorded thread points against the realistic driver's visible meshes (11 recordings). Most hits are inside closed jaws mid-thread (driver holding the thread: expected) or at the held needle's swage. Real penetration: shanks/rings in 12:53 PM (7 frames) and 1:13 PM (13 frames); more in the older 9:16/9:19 recordings.
 - New `src/suture/driverHandleCapsules.ts`: box-lock, shank and ring capsules (32) that follow `realisticInstruments.ts` (now exports the ring and thickness constants). `InstrumentThreadContact.configure` takes a `handleContact` argument. Handle capsules are thread-only: the driver's own skin/obstacle limits and `supportAt` skip them. During free tying the needle thread uses the knot strands' setting (`PracticeSession`).

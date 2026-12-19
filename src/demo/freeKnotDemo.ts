@@ -65,6 +65,10 @@ const CLOSE_WITHIN = 0.03;
 const REOPEN_FRAMES = 3;
 /** Frames to wait after closing before judging the grip (a knot engine in a worker reports it late). */
 const GRIP_CONFIRM_FRAMES = 8;
+/** Points at the long strand's end the forceps choose from when regrasping (the highest is taken). */
+const LONG_REGRASP_POINTS = 8;
+/** How far (scene units, ≈ 2.7 mm) the end must lie below that thread to count as fallen off the pad. */
+const FALLEN_END_DROP = 0.1;
 
 /**
  * Reaches for a thread end that may be moving, closes on it, and retries
@@ -111,16 +115,25 @@ function gripEnd(tool: Instrument, end: () => THREE.Vector3, gripped: () => bool
 function regraspEnds(model: KnotEngine, { left, right }: Tools): Segment[] {
   // Look the strands up each frame: FreeKnotPractice.begin replaces them when tying starts.
   const end = (strand: () => { points: THREE.Vector3[] }) => () => strand().points.at(-1)!.clone();
+  // The long strand's end can fall off the pad onto the lower floor, out of the forceps' reach:
+  // then take it a little way up from the end, where it rests highest, as a person would (0.522).
+  // An end lying on the pad is taken as before.
+  const reachableLongEnd = () => {
+    const points = model.long.points;
+    const end = points.at(-1)!;
+    const highest = points.slice(-LONG_REGRASP_POINTS).reduce((best, point) => (point.y > best.y ? point : best));
+    return (highest.y - end.y > FALLEN_END_DROP ? highest : end).clone();
+  };
   return [
     jaws(left, OPEN),
     jaws(right, OPEN, 0.4),
     // Let the released thread settle before reaching for its ends.
     pause(0.5),
-    { ...moveTo(left, () => end(() => model.long)().sub(TIP), 1.2), caption: 'Regrasp both ends of the thread' },
+    { ...moveTo(left, () => reachableLongEnd().sub(TIP), 1.2), caption: 'Regrasp both ends of the thread' },
     // Close as soon as each jaw arrives: a loose end drifts while the other hand moves.
     jaws(left, CLOSED),
     // If a grip did not take (frame timing), reach again and retry.
-    gripEnd(left, end(() => model.long), () => model.gripLabel('left') === 'long strand'),
+    gripEnd(left, reachableLongEnd, () => model.gripLabel('left') === 'long strand'),
     moveTo(right, () => end(() => model.short)().sub(TIP), 1.2),
     jaws(right, CLOSED, 0.4),
     gripEnd(right, end(() => model.short), () => model.gripLabel('right') === 'short tail'),
