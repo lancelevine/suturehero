@@ -1,8 +1,9 @@
 import {Matrix4,Quaternion,Vector3} from 'three';
 import {undistort,type StereoCalibration} from './stereoGeometry';
-import {bodyPoseFromMarker,linearSolve,localCorners,trackerGeometry,type TrackerType} from './prismPose';
+import {bodyPoseFromMarker,linearSolve,trackerGeometry,type TrackerType} from './prismPose';
 import {estimateMarkerPose} from './markerPose';
 import type {MarkerObservation} from './arucoTracking';
+import {ringFaceCorrections,type CornerSource} from './ringFaceCorrections';
 type Pose={quaternion:Quaternion;translation:Vector3};
 type Size={width:number;height:number};
 type Point={local:Vector3;x:number;y:number;fx:number;fy:number;camera:0|1;id:number};
@@ -23,12 +24,12 @@ const FACE_OUTLIER_MARGIN_PX=.5;
 const OUTLIER_MARKER_MIN_PX=12;
 const TRACKING_MAX_TURN_RADIANS=10*Math.PI/180,TRACKING_MAX_MOVE_MM=15;
 type Limits={rms:number;corner:number};
-const STRICT:Limits={rms:RMS_LIMIT_PX,corner:CORNER_LIMIT_PX};
+export const STRICT:Limits={rms:RMS_LIMIT_PX,corner:CORNER_LIMIT_PX};
 /** A single-marker fallback fit may turn at most this far from the previous pose per update. */
 const FALLBACK_MAX_TURN_RADIANS=25*Math.PI/180;
 /** Joint calibrated reprojection fit. Different cameras need not see the same
  * face: localCorners supplies the known rigid relationship between every ID. */
-export function fitStereoRigPose(cal:StereoCalibration,first:MarkerObservation[],second:MarkerObservation[],size1:Size,size2:Size,firstId:number,type:TrackerType,previous?:Pose,diagnostics?:StereoRigDiagnostics,limits:Limits=STRICT,singleCamera?:0|1):StereoRigPose|null{
+export function fitStereoRigPose(cal:StereoCalibration,first:MarkerObservation[],second:MarkerObservation[],size1:Size,size2:Size,firstId:number,type:TrackerType,previous?:Pose,diagnostics?:StereoRigDiagnostics,limits:Limits=STRICT,singleCamera?:0|1,corners:CornerSource=ringFaceCorrections.corners,onlyPreviousSeed=false):StereoRigPose|null{
  const reject=(reason:string)=>{if(diagnostics)diagnostics.reason=reason;return null;};
  if(diagnostics)delete diagnostics.reason;
  if(![size1.width,size1.height,size2.width,size2.height].every(v=>Number.isFinite(v)&&v>0))return reject('camera image size unknown');
@@ -46,7 +47,8 @@ export function fitStereoRigPose(cal:StereoCalibration,first:MarkerObservation[]
    const area=Math.abs(marker.corners.reduce((s,p,i)=>{const n=marker.corners[(i+1)%4];return s+p.x*n.y-n.x*p.y;},0))/2;
    if(area<16)continue;seen.add(marker.id);
    const normalized=marker.corners.map(p=>undistort(p,k,intrinsic.distortionCoefficients,source,size));
-   const local=localCorners(face,type);
+   // Nominal ring geometry, or the learned marker position when that switch is on (ringFaceCorrections.ts).
+   const local=corners(marker.id,face,type);
    normalized.forEach((p,i)=>points.push({local:local[i],x:p[0],y:p[1],fx,fy,camera,id:marker.id}));
    const mono=estimateMarkerPose({id:marker.id,corners:normalized.map(p=>({x:1000+p[0]*1000,y:1000+p[1]*1000}))},2000,2000,trackerGeometry(type).markerSizeMm,1000);
    if(!mono)continue;
@@ -103,7 +105,9 @@ export function fitStereoRigPose(cal:StereoCalibration,first:MarkerObservation[]
   const value=evaluate(pose,list);return value?{pose,...value}:null;
  }
  let best:NonNullable<ReturnType<typeof optimize>>|null=null;
- for(const seed of seeds.slice(0,7)){
+ // Learning a marker's position (ringFaceLearner.ts) refines from the known body pose only, so a tiny
+ // marker's single-camera pose cannot flip to its mirror solution.
+ for(const seed of onlyPreviousSeed&&previous?seeds.slice(0,1):seeds.slice(0,7)){
   const fit=optimize(seed,points);if(fit&&(!best||fit.cost<best.cost))best=fit;
  }
  if(!best)return reject('fit failed (pose went behind a camera)');
@@ -212,10 +216,10 @@ export function leaveOneMarkerOut<T extends {errorPx:number}>(first:MarkerObserv
 }
 
 /** RMS reprojection error (px) of one marker's corners at a body pose (camera 1 frame, mm). */
-export function markerReprojectionPx(cal:StereoCalibration,marker:MarkerObservation,camera:0|1,size:Size,firstId:number,type:TrackerType,pose:Pose):number{
+export function markerReprojectionPx(cal:StereoCalibration,marker:MarkerObservation,camera:0|1,size:Size,firstId:number,type:TrackerType,pose:Pose,corners:CornerSource=ringFaceCorrections.corners):number{
  const intrinsic=camera?cal.camera2:cal.camera1,k=intrinsic.cameraMatrix,source=intrinsic.imageSize??cal.imageSize;
  const fx=k[0][0]*size.width/source.width,fy=k[1][1]*size.height/source.height;
- const R=cal.stereo.rotation,T=cal.stereo.translationMm,local=localCorners(marker.id-firstId,type);
+ const R=cal.stereo.rotation,T=cal.stereo.translationMm,local=corners(marker.id,marker.id-firstId,type);
  let sum=0;
  marker.corners.forEach((corner,i)=>{
   const [nx,ny]=undistort(corner,k,intrinsic.distortionCoefficients,source,size);
