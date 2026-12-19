@@ -87,6 +87,12 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-19 — Claude: Demo regrasp comes in from above
+- Found why the long tail left the pad: the forceps' low, straight reach to regrasp swept their arms through the released strand lying on the pad (one segment briefly 1.87× its rest length) and knocked the end away. There was no release recoil: stretch during the pull was at most about 8%.
+- `src/demo/freeKnotDemo.ts`: the forceps move 0.3 above the end (0.8 s), then down to it (0.4 s); the total time is unchanged.
+- Robustness (Demo unit test, 10 variants): baseline; pickup 0.6/0.66/0.68/0.72/0.75 s; handle contact on; handle on + 0.72 s all pass. Pickup 0.8 s and handle on + 0.66 s still fail (lock or seating). Before today only the exact baseline passed.
+- `check-demo` passes (327 s).
+
 ### 2026-12-19 — Claude: Demo robustness, what is left (docs only)
 - With the pickup at 0.72 s, the forceps miss the third regrasp: the whole last part of the long tail lies on the table beyond the pad (y 0.06). Instruments stop at `Instrument.minimumHeight` 0.15 by design: the table is outside the sterile field and `sterileField.ts` scores touching it.
 - Tried: grab the nearest point still on the pad. 0.75 s and handle-on pass, but 0.66 s and 0.72 s fail (too little working thread left for the throw). Reverted. The committed rule (highest of the last 8 points) passes baseline, 0.66 s and handle-on.

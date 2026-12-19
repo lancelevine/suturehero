@@ -69,6 +69,8 @@ const GRIP_CONFIRM_FRAMES = 8;
 const LONG_REGRASP_POINTS = 8;
 /** How far (scene units, ≈ 2.7 mm) the end must lie below that thread to count as fallen off the pad. */
 const FALLEN_END_DROP = 0.1;
+/** Where the forceps pause above a thread end before closing in on it (scene units, ≈ 8 mm up). */
+const REGRASP_ABOVE = new THREE.Vector3(0, 0.3, 0);
 
 /**
  * Reaches for a thread end that may be moving, closes on it, and retries
@@ -129,7 +131,10 @@ function regraspEnds(model: KnotEngine, { left, right }: Tools): Segment[] {
     jaws(right, OPEN, 0.4),
     // Let the released thread settle before reaching for its ends.
     pause(0.5),
-    { ...moveTo(left, () => reachableLongEnd().sub(TIP), 1.2), caption: 'Regrasp both ends of the thread' },
+    // Come in from above and then down, as a person would: a low, straight reach sweeps the forceps'
+    // arms through the released strand on the pad and can knock its end off the pad (0.522).
+    { ...moveTo(left, () => reachableLongEnd().sub(TIP).add(REGRASP_ABOVE), 0.8), caption: 'Regrasp both ends of the thread' },
+    moveTo(left, () => reachableLongEnd().sub(TIP), 0.4),
     // Close as soon as each jaw arrives: a loose end drifts while the other hand moves.
     jaws(left, CLOSED),
     // If a grip did not take (frame timing), reach again and retry.
