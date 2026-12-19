@@ -87,6 +87,10 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-19 — Claude — why camera 2 misreads the needle driver (findings)
+- Offline with the real worker on 50 camera-2 frames of the 1:13 PM recording (full quality): driver decoded in 36/50. Looking at the 14 failures: the driver faces are seen steeply side-on (a 12 mm marker foreshortened to ~30×12 px, so ~2 px per code cell) or motion-blurred, and the image is dark (the thin white label margin reads grey against the black ring). The frames camera 2 decodes show the same faces more square-on. This is mostly a viewing-angle and resolution limit, not a decoder bug. Flow keeps tracking these markers, and since 0.517 stereo uses the flow positions.
+- Options for Lance: aim camera 2 so it sees the driver faces less side-on; more light or gain on camera 2 (a shorter exposure would also cut blur); a wider white margin around each black square would give the decoder a cleaner edge.
+
 ### 2026-12-19 — Claude — code review of 0.514–0.521
 - Automated review (low) of a768708..2134d1e found two items. (1) StereoFrames per-marker pairing might use a stale earlier sighting: not a bug, because the per-marker check requires the two sightings to be ≤120 ms apart *and* on either side of the pairing time. (2) Connect could choose camera 1's device for camera 2 when camera 1 runs on the browser default: fixed. It now uses camera 1's live track deviceId when running (tracking.ts). Playwright Connect/Disconnect check re-run: passes.
 
