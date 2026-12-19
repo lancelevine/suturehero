@@ -10,3 +10,7 @@ body.tracking-camera-enlarged .tracking-layout{display:block;max-width:1500px}
 body.tracking-camera-enlarged #primary-camera-preview{width:100%;max-width:1450px;aspect-ratio:16/9}
 body.tracking-camera-enlarged #primary-camera-preview video,
 body.tracking-camera-enlarged #primary-camera-preview canvas{object-fit:contain}
+
+/* Live stereo status lines change many times a second; a fixed height stops them resizing the page (0.483). */
+#stereo-3d-points{height:calc(4 * 1.7em);overflow-y:auto;overflow-anchor:none;margin:6px 0}
+.stereo-workspace [data-workspace-status]{height:calc(2 * 1.7em);overflow-y:auto;overflow-anchor:none;margin:6px 0}

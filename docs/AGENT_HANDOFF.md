@@ -87,6 +87,12 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-19 — Claude: stop stereo status text resizing the page (0.483)
+
+Lance: the text above and below the workspace resizes the page and flickers. `#stereo-3d-points` (rewritten every
+stereo frame, 2–4 lines) and the workspace status now have fixed heights (4 and 2 lines) with inner scrolling
+(`src/tracking.css`). Checked in Chromium: both keep their height with short and long text. CSS only.
+
 ### 2026-12-19 — Claude: workspace setup takes visible effect, can be redone (0.482)
 
 Lance: "when I do tracking setup and set the workspace nothing changes?" Causes in code: (1) applying a workspace

@@ -5,6 +5,8 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+- **0.483 (Claude, 2026-12-19):** The stereo status lines above and below the workspace buttons (live triangulation status; workspace capture status) have a fixed height and scroll inside, so their changing text no longer resizes the page and makes it flicker (`src/tracking.css`).
+
 - **0.482 (Claude, 2026-12-19):** Stereo workspace setup now visibly takes effect.
   - Finishing steps 1–4 moves every instrument to the middle of the work area (same homes as Set neutral, 0.481) and says so (`WORKSPACE_SET_EVENT`, `alignAllOnNeutral` in `src/input/cameraPoseStore.ts`; `src/ui/StereoWorkspacePanel.ts` + `StereoWorkspacePanel.dom.test.ts`). Before, the practice view kept each instrument where it was, so only the movement directions changed.
   - Redoing steps 1–4 replaces an existing workspace; before, a second setup was silently ignored until Reset workspace.
