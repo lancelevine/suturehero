@@ -322,7 +322,6 @@ export class FreeNeedlePass {
     return { from, to };
   }
 
-  /** Needle pose after advancing `angle` along the curve from the entry pose. */
   /** The arc angle whose grip point is nearest the hand's grip point (unwrapped near `near`), radians. */
   private gripAngle(e: Engagement, wanted: { position: THREE.Vector3; quaternion: THREE.Quaternion }, near: number): number | null {
     const gripLocal = new THREE.Vector3(Math.cos(this.arc * GRIP_ARC_SHARE) * this.radius, 0, Math.sin(this.arc * GRIP_ARC_SHARE) * this.radius);
@@ -336,6 +335,7 @@ export class FreeNeedlePass {
     return wrapped + 2 * Math.PI * Math.round((near - wrapped) / (2 * Math.PI));
   }
 
+  /** Needle pose after advancing `angle` along the curve from the entry pose. */
   private poseAt(e: Engagement, angle: number) {
     const turn = new THREE.Quaternion().setFromAxisAngle(e.axis, angle);
     const position = e.basePosition.clone().sub(e.centre).applyQuaternion(turn).add(e.centre);
