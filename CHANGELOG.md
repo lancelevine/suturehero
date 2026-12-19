@@ -5,6 +5,8 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+- **0.505** — The forceps take the skin edge for eversion when the jaws reach down beside it, anywhere from just above the skin to the bottom of the dermis. Before, the jaws had to close within about 2.4 mm of a point in the top skin layer; in the 10:09 recording every closing was about 5 mm too deep. The sideways reach is unchanged. `?edgeGrasp=point` brings back the old rule.
+
 - **0.504** — Fewer stereo cut-outs during fast moves. While tracking, stereo keeps a slightly noisier two-camera fit if the instrument stays within reach of its last pose. That reach was a fixed 15 mm; it now grows with the time since that pose, by up to 400 mm/s. In the 10:13 recording this covers about a third of the needle driver's drops to single-camera depth. `?stereoMoveGate=fixed` keeps the old 15 mm.
 
 - **0.503** — In the Sandbox, a needle no instrument is holding now hangs from the thread. Picking up the thread lifts the needle, which swings below it, so you can tie with it. Before, the needle stayed on the pad and the thread stretched. The needle thread now also collides with the instruments, so it can wrap around the forceps and no longer runs through an instrument's shaft. `?looseNeedle=0` brings back the old behaviour.

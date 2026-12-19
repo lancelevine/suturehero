@@ -1,6 +1,7 @@
 import {expect,it} from 'vitest';
 import * as THREE from 'three';
-import {EdgeEversion} from './EdgeEversion';
+import {EdgeEversion,edgeGraspDepthRequested,withinEdgeReach} from './EdgeEversion';
+import {TISSUE_LAYERS} from './anatomy';
 const pose=(jaw:THREE.Vector3,openness:number)=>({jaw,openness,rotation:new THREE.Quaternion()});
 it('grips only near the epidermal edge on closure, follows lift and rolls the skin outward',()=>{
   const e=new EdgeEversion();e.begin();
@@ -69,4 +70,22 @@ it('grasps an edge far along a generated wound once the along-wound limit is lif
  expect(limited.held).toBe(false);
  const open=new EdgeEversion();open.zLimit=Infinity;open.update(pose(point.clone(),0.7),0.01);open.update(pose(point.clone(),0.1),0.01);
  expect(open.held).toBe(true);
+});
+
+it('takes the edge with the jaw down beside the dermis, not only at the epidermis (0.505)',()=>{
+  const deep=(e:EdgeEversion)=>{
+    e.begin();
+    const jaw=new THREE.Vector3(e.anchor.x+.03,TISSUE_LAYERS.dermis.bottom,e.anchor.z);
+    e.update(pose(jaw,0.7),0.01);e.update(pose(jaw,0.1),0.01);
+    return e.held;
+  };
+  expect(deep(new EdgeEversion())).toBe(true);
+  const point=new EdgeEversion();point.graspThroughDepth=false;
+  expect(deep(point)).toBe(false);
+  const edge=new THREE.Vector3(.05,.395,0);
+  expect(withinEdgeReach(new THREE.Vector3(.2,.395,0),edge,true)).toBe(false);
+  expect(withinEdgeReach(new THREE.Vector3(.05,.6,0),edge,true)).toBe(false);
+  expect(withinEdgeReach(new THREE.Vector3(.05,TISSUE_LAYERS.dermis.bottom-.12,0),edge,true)).toBe(false);
+  expect(edgeGraspDepthRequested('?edgeGrasp=point')).toBe(false);
+  expect(edgeGraspDepthRequested('')).toBe(true);
 });

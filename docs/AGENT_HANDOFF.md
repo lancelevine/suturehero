@@ -87,6 +87,11 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-19 — Claude — 0.505 forceps take the edge through the skin's depth
+- `src/tissue/EdgeEversion.ts`: `withinEdgeReach` gives the same 0.09 sideways reach and a height band from the dermis bottom minus 0.09 to the epidermis top plus 0.09. `?edgeGrasp=point` restores the old 0.09 sphere.
+- Why: in the 10:09 recording all closings had the jaw at y≈0.19 against an edge point at 0.395, so no grab was possible. The sideways offset could not be checked: the recording does not store the generated wound's layout or seed (follow-up: record it in scene diagnostics).
+- Checks: tissue/gameplay suites (451), new EdgeEversion test, tsc, guided-eversion, check-sandbox.
+
 ### 2026-12-19 — Claude — 0.504 stereo move gate grows with elapsed time
 - `src/input/stereoRigPose.ts`: `trackingAllowance(elapsedMs)` gives the looser tracking fit (5/10 px) a move allowance of 15 mm + 400 mm/s (turn 10° + 180°/s), counting at most 150 ms. `StereoPoseMemory.seedAge` supplies the age. `?stereoMoveGate=fixed` keeps the old allowance.
 - Why: in the 10:13 recording 64 driver frames fell back to Camera 1. All of them happened at about 2.5× the driver's normal speed, and 22 of them fitted within the 5/10 px tracking limits.

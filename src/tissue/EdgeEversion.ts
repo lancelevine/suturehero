@@ -3,12 +3,29 @@ import { TISSUE_LAYERS } from './anatomy';
 import * as THREE from 'three';
 /** A new edge grasp is placed at most this far along the wound (scene units; the straight pad's length). */
 export const EDGE_GRASP_Z_LIMIT=1.55;
+/** Sideways reach of a closing forceps to the skin edge (scene units, ≈ 2.4 mm at 27 mm per unit). */
+export const EDGE_GRASP_REACH=0.09;
+/**
+ * Closing forceps take the edge from anywhere between just above the skin and the bottom of the
+ * dermis beside it (build 0.505): real forceps reach down beside the cut edge to take it. Before,
+ * the jaw had to be within EDGE_GRASP_REACH of a point in the epidermis, and in Lance's 12/19 10:09
+ * recording every closing was about 0.2 units (≈ 5 mm) too deep. `?edgeGrasp=point` restores that.
+ */
+export function edgeGraspDepthRequested(search=typeof location==='undefined'?'':location.search){return new URLSearchParams(search).get('edgeGrasp')!=='point';}
+/** Whether a jaw at `jaw` can take the edge at `edge` (both in wound coordinates). */
+export function withinEdgeReach(jaw:THREE.Vector3,edge:THREE.Vector3,throughDepth=edgeGraspDepthRequested()){
+  if(!throughDepth)return jaw.distanceTo(edge)<EDGE_GRASP_REACH;
+  const sideways=Math.hypot(jaw.x-edge.x,jaw.z-edge.z);
+  return sideways<EDGE_GRASP_REACH&&jaw.y>=TISSUE_LAYERS.dermis.bottom-EDGE_GRASP_REACH&&jaw.y<=TISSUE_LAYERS.epidermis.top+EDGE_GRASP_REACH;
+}
 export interface TissueGripPose {jaw:THREE.Vector3;rotation:THREE.Quaternion;openness:number}
 /** Local upper skin-edge tissue grip and visual roll, independent of input devices.
  * Prescribed deformation, not an elastic tissue or tissue-damage solver. */
 export class EdgeEversion {
   readonly traction=new TissueTraction();
   tractionEnabled=true;
+  /** withinEdgeReach: take the edge through the skin's depth (default), or only near the epidermis (`?edgeGrasp=point`). */
+  graspThroughDepth=edgeGraspDepthRequested();
   private slipCount=0;
   // Monotonic event identity; the session owns per-stitch counts.
   get slipSerial(){return this.slipCount;}
@@ -35,7 +52,7 @@ export class EdgeEversion {
     if(!this.held && allowGrasp && pose.openness<=0.2 && this.previousOpen>0.2){
       const resting=this.target.distanceTo(this.anchor)<0.01 && this.angle<0.02;
       const candidate=guidedSite || !resting?this.target.clone():new THREE.Vector3(pose.jaw.x<0?-this.edgeX:this.edgeX,(TISSUE_LAYERS.epidermis.bottom+TISSUE_LAYERS.epidermis.top)/2,THREE.MathUtils.clamp(pose.jaw.z,-this.zLimit-this.padOffsetZ,this.zLimit-this.padOffsetZ));
-      if(pose.jaw.distanceTo(candidate)<0.09){
+      if(withinEdgeReach(pose.jaw,candidate,this.graspThroughDepth)){
         if(resting && !guidedSite){this.anchor.copy(candidate);this.target.copy(candidate);this.angle=0;this.revision++;}
         this.held=true;this.active=true;this.traction.beginGrip();this.local.copy(this.target).sub(pose.jaw).applyQuaternion(pose.rotation.clone().invert());this.initialRotation.copy(pose.rotation);
       }
