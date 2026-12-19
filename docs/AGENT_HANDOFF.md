@@ -87,6 +87,23 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-19 — Claude: daily summary and step-back (no code change)
+
+Since the last summary: builds 0.481–0.496, all deployed green, driven by Lance's eight 12/18 recordings.
+Handling: Set neutral moves to the work-area middle, workspace setup visible, tearing off, flash on skin contact,
+needle advance and pointed needle. Stereo: stray ring-marker filter (0.488), capture time in recordings (0.489), fixed
+shaft roll (0.490, removed the driver flips; Lance: "a lot better"). Recordings now hold the 3D scene (0.491). UI:
+calibration panel scrolls as one page, Bluetooth reconnect hint, view tools separate from Hide UI. Thread: no jump on
+fast pulls (0.493), drag sets tension instead of stretching (0.495), longer thread by default (0.496).
+Deploys: docs-only pushes skip the workflow, browser checks in 8 shards (first run 5m42s). Tried and not shipped:
+duplicate-marker filter, ring marker learner, guided turn capture UI, adaptive marker distrust. Forceps "17" detections
+look like a second ID-17 square in view (hardware checklist).
+Step back: (1) Slowing us down: each tracking fix needs a new real recording to confirm, and four ideas tested offline
+gave no gain. Recordings with the 3D scene (0.491) now let one recording answer both tracking and suture questions.
+(2) Simpler way: check the physical setup first (stray marker 17, marker flatness) before more solver changes.
+(3) Right problem: yes. Handling and thread behaviour were what Lance felt; next confirm 0.490–0.496 on a fresh
+recording. Open: whether browser checks should keep blocking deploys (Lance's question, still unanswered).
+
 ### 2026-12-19 — Claude: longer needle thread by default (0.496)
 
 Follow-up to 0.495. The 5.7-unit / 120-point thread failed GuidedThreadSettling in microsurgery only because
