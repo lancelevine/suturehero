@@ -95,6 +95,10 @@ two misread markers. One kind (a "marker 7" ~170 px from the ring, cam 1) now dr
 pairs in two, no losses. Remaining driver rejections (runs of 15–25 frames in 9:01 PM) have two bad faces at once
 (e.g. cam2 1:19.8 px and 6:9.5 px); leave-one-out handles only one. Possible follow-up: leave-two-out, if it is cheap.
 Checked: src/input (411 tests), tsc.
+Follow-up measured, not shipped: leave-two-out recovers only 7 pairs across four recordings at ~5 ms per retry.
+Remaining driver rejections come with 2–5× faster hand motion (median 82–223 px/s rejected vs 37–63 accepted), with
+one camera's markers all off together: likely the unsynchronised cameras or motion blur. Recordings store one time per
+pair, so the real capture offset is not visible; recording each camera's own frame time would show it.
 
 ### 2026-12-19 — Claude: duplicate-marker filter dropped (no code change)
 
