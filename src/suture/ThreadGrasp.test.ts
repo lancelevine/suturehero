@@ -34,3 +34,27 @@ describe('thread grasp', () => {
     expect(grasp.holds('left')).toBe(false);
   });
 });
+
+describe('thread grasp along the jaws (0.512)', () => {
+  it('grips thread anywhere along the jaws, holds it where it was taken, and keeps the tip-only rule without a base', async () => {
+    const { threadGraspAlongJawRequested } = await import('./ThreadGrasp');
+    // Jaws along z from the tip (z 0) to the base (z 0.3), 0.05 above thread that lies only behind the tip (z ≥ 0.15).
+    const behindTip = Array.from({ length: 6 }, (_, i) => new THREE.Vector3(0, 0.45, 0.15 + i * 0.1));
+    const along = (openness: number, dx = 0): JawState => ({ id: 'right', openness, tip: new THREE.Vector3(dx, 0.5, 0), base: new THREE.Vector3(dx, 0.5, 0.3), busy: false });
+    const grasp = new ThreadGrasp();
+    grasp.update([along(0.6)], behindTip, new Set());
+    grasp.update([along(0.1)], behindTip, new Set());
+    const index = grasp.grips.get('right');
+    expect(index).toBeDefined();
+    // Held at the same place along the jaw when the jaw moves.
+    expect(grasp.pins([along(0.1, 0.4)]).get(index!)!.distanceTo(new THREE.Vector3(0.4, 0.5, behindTip[index!].z))).toBeLessThan(1e-9);
+    // The tip alone (no base) cannot reach it: the nearest point is 0.16 away.
+    const tipOnly = new ThreadGrasp();
+    const tip = (openness: number): JawState => ({ id: 'right', openness, tip: new THREE.Vector3(0, 0.5, 0), busy: false });
+    tipOnly.update([tip(0.6)], behindTip, new Set());
+    tipOnly.update([tip(0.1)], behindTip, new Set());
+    expect(tipOnly.holds('right')).toBe(false);
+    expect(threadGraspAlongJawRequested('')).toBe(true);
+    expect(threadGraspAlongJawRequested('?threadGrasp=tip')).toBe(false);
+  });
+});

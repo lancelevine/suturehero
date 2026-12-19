@@ -21,6 +21,23 @@ describe('realistic instruments', () => {
     expect(extent.max.z).toBeGreaterThan(3.4);
     expect(extent.max.z).toBeLessThan(3.6);
   });
+  it('closes the driver jaws fully: the serrated faces meet at openness 0 (0.512)', () => {
+    const material = new THREE.MeshStandardMaterial();
+    const { body, jaws } = buildRealisticDriver(material, material);
+    body.updateMatrixWorld(true);
+    // Innermost x of each jaw's parts (jaw 0 is on −x, jaw 1 on +x).
+    const inner = jaws.map((jaw, i) => {
+      let edge = i === 0 ? -Infinity : Infinity;
+      jaw.traverse((o) => {
+        if (!(o instanceof THREE.Mesh)) return;
+        const box = new THREE.Box3().setFromObject(o);
+        edge = i === 0 ? Math.max(edge, box.max.x) : Math.min(edge, box.min.x);
+      });
+      return edge;
+    });
+    expect(inner[1] - inner[0]).toBeLessThan(0.005);
+    expect(inner[1] - inner[0]).toBeGreaterThan(-0.005);
+  });
   it('keeps the forceps tip gap and length, with a narrow tip and a broad grip', () => {
     const arms = new RealisticForcepsArms(new THREE.MeshStandardMaterial());
     arms.update(1);

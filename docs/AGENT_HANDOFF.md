@@ -87,6 +87,13 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-19 — Claude — 0.512 driver jaws meet; thread grabbed along the jaws
+- Lance (11:45 recording): hard to grab the suture; the driver did not look fully closed; the action was not at the tips. The recording shows the driver sensor at openness 0 for most frames (reading fine). Two causes:
+  - `buildRealisticDriver`: closed jaws had a 0.044 gap between the serrated faces. Each jaw's parts are now inset by `DRIVER_JAW_INSET` (0.022), measured to meet within 0.005. Test added.
+  - `ThreadGrasp` got `JawState.base`: grabbing measures distance to the tip–base segment and pins at the same place along it. `JAW_GRIP_SPAN`: driver local z −0.03…0.25, forceps 0.01…0.4 (was a single point at z 0.05, reach 0.07). `?threadGrasp=tip` gives the old rule. Reach unchanged at 0.07.
+- Lance's 16:50 report (build 0.510, with 0.509's flow change): flow worker 15 → 12.7/9.9 ms, flow rate 34/35 → 40/43 per second per camera. 0.511 (local contrast) is not in it yet.
+- Checks: suture/gameplay/instruments/knot/demo/scene/ui suites, tsc, check-sandbox, check-running-lock, check-layout.
+
 ### 2026-12-19 — Claude — 0.511 local contrast with sliding sums
 - `src/input/localContrast.ts` and the classic-worker copy in `src/input/arucoWorker.ts`: column sums over the window rows plus a running row sum replace the two Float64 summed-area tables, with branch-free bounds in the inner loop. The worker no longer copies the grey image before the call. Bit-identical on random images (sizes 1×1 to 1280×800, radius 1/8/20; scratch comparison, worker copy compared too); 21 → 14 ms at 1280×800 in Node.
 - "Camera N decode grayscale" in the performance report includes this step (on by default since 0.473).

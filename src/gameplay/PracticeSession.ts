@@ -6,7 +6,7 @@ import {knotSurfaceAt,type KnotTissue} from '../knot/knotTissue';
 import {createKnotEngine,knotEngineEntry,type KnotEngine} from '../knot/engines';
 import {knotSummary,SessionClock} from './sessionRecord';
 import {assessEdges,assessKnot,SLIP_CLOSURE_LOSS} from './stitchOutcome';
-import {ThreadGrasp,type JawState} from '../suture/ThreadGrasp';
+import {JAW_GRIP_SPAN,LEGACY_GRIP_Z,ThreadGrasp,threadGraspAlongJawRequested,type JawState} from '../suture/ThreadGrasp';
 import {PRACTICE_SETUP} from '../setup/PracticeSetup';
 import {shapedSkinSurface} from '../tissue/freeSkinSurface';
 import {tearingEnabled} from '../tissue/tearingSwitch';
@@ -224,9 +224,12 @@ export class PracticeSession {
   /** Share of the intact cut-through tension left at the newest stitch. */
   get holeStrength(){return holeStrength(this.nearbyHoles);}
   static readonly CUT_SECONDS=0.5;
+  private readonly threadGraspAlongJaw=threadGraspAlongJawRequested();
   private threadJaws():JawState[]{
     return this.instruments.map(tool=>{tool.root.updateWorldMatrix(true,false);
-      return {id:tool.id,openness:tool.openness,tip:tool.root.localToWorld(new THREE.Vector3(0,0,0.05)),busy:this.grasp?.holder===tool||(tool.kind==='forceps'&&this.eversion.held)};});
+      // Thread anywhere along the jaws' gripping face (suture/ThreadGrasp.ts, 0.512; `?threadGrasp=tip`: one point near the tip).
+      const span=this.threadGraspAlongJaw?JAW_GRIP_SPAN[tool.kind]:undefined;
+      return {id:tool.id,openness:tool.openness,tip:tool.root.localToWorld(new THREE.Vector3(0,0,span?.tipZ??LEGACY_GRIP_Z)),base:span?tool.root.localToWorld(new THREE.Vector3(0,0,span.baseZ)):undefined,busy:this.grasp?.holder===tool||(tool.kind==='forceps'&&this.eversion.held)};});
   }
   get sandbox(){return !this.guidedEdge&&this.pass.phase==='idle'&&!this.freeKnot.active&&!this.knot.active&&!this.knotSlack.trimmed&&!this.course.finished;}
   get preparingEdge(){return this.guidedEdge && (this.pass.phase==='idle' || this.pass.phase==='interrupted');}

@@ -18,6 +18,8 @@ export function realisticInstrumentsRequested(search: string = (globalThis as { 
 
 /** Where the driver's jaws pivot (box lock screw), as in the simple model. */
 export const DRIVER_PIVOT_Z = 0.35;
+/** Shift of each driver jaw's parts towards the centre so the serrated faces meet when closed (scene units). */
+export const DRIVER_JAW_INSET = 0.022;
 /** Jaw length from the pivot to the tip (the simple model's blade reaches z ≈ −0.07). */
 const DRIVER_JAW_LENGTH = 0.4;
 /** Plate thickness of the driver (y). */
@@ -70,18 +72,23 @@ export function buildRealisticDriver(steel: THREE.Material, gold: THREE.Material
     // Jaw: tapered blunt jaw with a gold serrated insert on its gripping face.
     const jaw = new THREE.Group();
     jaw.position.set(side * 0.035, 0, DRIVER_PIVOT_Z);
+    // The jaw's parts sit DRIVER_JAW_INSET towards the centre of its pivot, so the two serrated faces meet when
+    // fully closed (0.512: they stopped 0.044 apart, and the driver never looked shut).
+    const parts = new THREE.Group();
+    parts.position.x = -side * DRIVER_JAW_INSET;
+    jaw.add(parts);
     const tipZ = -DRIVER_JAW_LENGTH;
     const outer = (z: number) => side * (0.02 + 0.035 * ((z - tipZ) / DRIVER_JAW_LENGTH));
     const jawOutline: [number, number][] = [[0, tipZ + 0.01], [outer(tipZ) * 0.8, tipZ], [outer(tipZ + 0.1), tipZ + 0.1], [outer(-0.02), -0.02], [side * 0.03, 0.04], [0, 0.04]];
-    jaw.add(plate(jawOutline, DRIVER_THICKNESS, steel));
+    parts.add(plate(jawOutline, DRIVER_THICKNESS, steel));
     const insert = new THREE.Mesh(new THREE.BoxGeometry(0.012, DRIVER_THICKNESS * 0.9, DRIVER_JAW_LENGTH * 0.8), gold);
     insert.position.set(-side * 0.004, 0, tipZ + DRIVER_JAW_LENGTH * 0.42);
-    jaw.add(insert);
+    parts.add(insert);
     // Cross-hatched serrations on the insert.
     for (let z = tipZ + 0.03; z < -0.03; z += 0.025) {
       const ridge = new THREE.Mesh(new THREE.BoxGeometry(0.016, DRIVER_THICKNESS * 0.92, 0.008), gold);
       ridge.position.set(-side * 0.005, 0, z);
-      jaw.add(ridge);
+      parts.add(ridge);
     }
     body.add(jaw);
     jaws.push(jaw);
