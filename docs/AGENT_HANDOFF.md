@@ -88,6 +88,12 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-20 — Claude — stereo replay re-check (no code change)
+
+- Replayed 12:53 / 1:13 PM recordings on 0.532: driver 867/1163, forceps 1003/1172 fits; 0 flips. The replay's "turn rate" p90 of ~1800°/s was a script artefact (dividing by sub-millisecond gaps between the two cameras' frames); per frame the driver's p90 is 5° and p99 12°.
+- Rejected fits are genuinely inconsistent: median fit error 10 px (driver) / 16 px (forceps), mostly with 1–2 markers in camera 2. Loosening limits would admit bad poses. Further stereo gains need Lance's new camera-2 placement + recalibration + a fresh recording.
+- Thread: no recording contains knot tying, so recording-driven thread tuning is also blocked; please record a few throws (both instruments' wraps) after recalibrating.
+
 ### 2026-12-20 — Claude — 0.532 forceps-arm contact on by default
 
 - Root causes of the two shaft-on FreeKnotTechniques failures (found by switching arm contact off per strand): double surgeon = long strand pressed by the arms of the forceps holding it (plus the 0.530 forceps tip snap pulling a long-strand regrasp to the gold tip); sliding start = taut short post pressed by the arms.
