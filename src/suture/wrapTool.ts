@@ -2,7 +2,7 @@
  * Which instrument the long strand is being wrapped around during free tying (0.529).
  * Wraps may go around either the needle driver or the forceps; the other instrument
  * holds the long strand while the wrapped one takes the short tail. The forceps qualifies only when its whole prongs collide
- * with the thread (`?knotForcepsShaft=1`), since otherwise the strand passes through it.
+ * with the thread (default since 0.532; not with `?knotForcepsShaft=0`), since otherwise the strand passes through it.
  * `?wrapTool=driver` restores the old driver-only rule.
  */
 

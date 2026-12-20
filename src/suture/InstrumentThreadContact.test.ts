@@ -90,8 +90,20 @@ it('with forcepsShaft, the forceps prongs collide along their length, not only a
   expect(run(false)).toBe(0);
   expect(run(true)).toBeGreaterThan(.02);
 });
-it('keeps the knot strands on tip-only forceps contact unless ?knotForcepsShaft=1 (0.514)',async()=>{
+it('lets an arm exemption pass thread through the forceps arms only, not its tip (0.532)',async()=>{
+  const {forcepsArmExemptionKey}=await import('./InstrumentThreadContact');
+  const forceps=new Instrument('left',0);forceps.root.position.set(0,1,0);forceps.root.quaternion.identity();forceps.openness=0;forceps.root.updateWorldMatrix(true,false);
+  const t=.5,x=.085*Math.sin(Math.PI*t)+(.045+.05*Math.sin(Math.PI*t))/2;
+  const onProng=new THREE.Vector3(x,1,t*3.1),onTip=new THREE.Vector3(.03,1,.2);
+  const contact=new InstrumentThreadContact();contact.configure([forceps],false,true);
+  const exemptions=new Map([[forcepsArmExemptionKey('left'),new Set([0])]]);
+  const moved=(point:THREE.Vector3)=>{const p=point.clone();contact.resolve([p],[p.clone()],new Set(),{from:0,to:1},exemptions);return p.distanceTo(point);};
+  expect(moved(onProng)).toBe(0);
+  expect(moved(onTip)).toBeGreaterThan(.005);
+});
+it('gives the knot strands whole-arm forceps contact unless ?knotForcepsShaft=0 (default since 0.532)',async()=>{
   const {knotForcepsShaftRequested}=await import('./InstrumentThreadContact');
-  expect(knotForcepsShaftRequested('')).toBe(false);
+  expect(knotForcepsShaftRequested('')).toBe(true);
   expect(knotForcepsShaftRequested('?knotForcepsShaft=1')).toBe(true);
+  expect(knotForcepsShaftRequested('?knotForcepsShaft=0')).toBe(false);
 });

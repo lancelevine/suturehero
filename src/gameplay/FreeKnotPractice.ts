@@ -16,7 +16,7 @@ import * as THREE from 'three';
 import type { Instrument } from '../instruments/Instrument';
 import { ThreadStrand,type StrandObstacle } from '../suture/ThreadStrand';
 import { threadSurfaceAt,threadBaseAt } from '../suture/TissueThreadGuide';
-import { InstrumentThreadContact,knotForcepsShaftRequested,shaftWinding } from '../suture/InstrumentThreadContact';
+import { InstrumentThreadContact,forcepsArmExemptionKey,knotForcepsShaftRequested,shaftWinding } from '../suture/InstrumentThreadContact';
 import { chooseWrapTool,wrapEitherToolRequested,type WrapToolId } from '../suture/wrapTool';
 import { knotDriverHandleRequested } from '../suture/driverHandleCapsules';
 interface Grip {strand:ThreadStrand;index:number;local:THREE.Vector3}
@@ -146,7 +146,7 @@ export class FreeKnotPractice {
   private gripRequests=new Map<string,{strand:ThreadStrand;index:number;request:THREE.Vector3;limiting:boolean}>();
   private lastOpen=new Map<string,number>();
   private contact=new InstrumentThreadContact();
-  /** With `?knotForcepsShaft=1` (0.514) the forceps collide with the knot strands along their whole arms, as with the needle thread since 0.508; default: tip section only. */
+  /** The forceps collide with the knot strands along their whole arms, as with the needle thread (default since 0.532; `?knotForcepsShaft=0`: tip section only). */
   forcepsShaft=knotForcepsShaftRequested();
   wrapEither=wrapEitherToolRequested();
   /** Instrument the long strand is wrapped around ('right' driver, 'left' forceps). */
@@ -186,7 +186,16 @@ export class FreeKnotPractice {
   /** The driver's jaw reach and gold-tip pickup; the forceps gets them too when it can be the wrapped instrument (0.530). */
   /** Passage messages name the driver; say the wrapped instrument instead when either can be wrapped. */
   wrapText(text:string) {return this.wrapEither&&this.forcepsShaft?text.replace('around the driver',`around the ${this.wrapToolName}`):text;}
-  tipPickupAid(tool:Instrument) {return tool.kind==='needle-driver'||this.wrapEither&&this.forcepsShaft;}
+  /**
+   * The driver's jaw reach and gold-tip pickup. The forceps gets them too when it can be the wrapped
+   * instrument and the driver holds the long strand (0.530; narrowed 0.532 so an ordinary forceps
+   * regrasp of the long strand is not pulled to the gold tip).
+   */
+  tipPickupAid(tool:Instrument) {
+    if(tool.kind==='needle-driver')return true;
+    const otherHoldsLong=[...this.grips].some(([id,grip])=>id!==tool.id&&grip.strand===this.long);
+    return this.wrapEither&&this.forcepsShaft&&otherHoldsLong;
+  }
   protected grasp(tool:Instrument) {
     const jaw=tool.root.localToWorld(new THREE.Vector3(0,0,0.05));
     let best:{strand:ThreadStrand;index:number;distance:number}|undefined;
@@ -387,6 +396,8 @@ export class FreeKnotPractice {
         const halfWidth=Math.max(2,Math.ceil(.36/strand.restLength));
         own.set(id,new Set(Array.from({length:2*halfWidth+1},(_,i)=>grip.index-halfWidth+i)));
       }
+      // Thread held in the forceps jaws runs out between its own prongs; those arms do not bend it (0.532).
+      if(this.forcepsShaft)for(const tool of tools)if(tool.kind==='forceps'&&(this.grips.get(tool.id)?.strand===strand||strand===this.short&&this.postTaut))own.set(forcepsArmExemptionKey(tool.id),new Set(Array.from({length:strand.count},(_,k)=>k)));
       exemptions.set(strand,own);
     }
     for(let n=0;n<steps;n++) {

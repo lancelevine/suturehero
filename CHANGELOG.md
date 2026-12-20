@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## 0.532 — forceps arms touch the knot thread by default
+
+The knot strands now collide with the forceps' whole arms by default, so you can wrap the thread around the forceps without adding anything to the address. Two rules keep the arms from wrecking knots: thread held in the forceps' jaws runs out between its own prongs instead of bending around them, and the short post slides past the arms while it is held taut. The forceps only snap to the gold tip when the driver holds the long strand. `?knotForcepsShaft=0` restores tip-only contact.
+
 ## 0.531 — forceps holding the long strand is never the wrapped instrument
 
 With `?knotForcepsShaft=1`, 0.529 could count the long strand leaving the forceps' own jaws as a wrap around the forceps, which broke ordinary driver wraps in two simulated ties. The forceps now qualifies as the wrapped instrument only when it is not holding the long strand.

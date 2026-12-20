@@ -22,16 +22,18 @@ function spanHits(spans:Float64Array,at:number,box:THREE.Box3){
   return !(spans[at+3]<box.min.x||spans[at]>box.max.x||spans[at+4]<box.min.y||spans[at+1]>box.max.y||spans[at+5]<box.min.z||spans[at+2]>box.max.z);
 }
 /**
- * `?knotForcepsShaft=1` (0.514): the knot strands also collide with the forceps' whole arms. Opt-in: on by default it
- * broke 5 scripted tying tests (their moves pass the thread through the arms), so the tip-only contact stays the default.
+ * Knot strands collide with the forceps' whole arms (0.514 opt-in; default since 0.532, once closed-loop tying
+ * scripts and the arm exemptions let every tying test pass). `?knotForcepsShaft=0` restores tip-only contact.
  */
-export function knotForcepsShaftRequested(search=typeof location==='undefined'?'':location.search){return new URLSearchParams(search).get('knotForcepsShaft')==='1';}
+/** Exemption key for one forceps' arm capsules only (beyond the tip section), used by free tying (0.532). */
+export function forcepsArmExemptionKey(toolId:string){return `${toolId}:arm`;}
+export function knotForcepsShaftRequested(search=typeof location==='undefined'?'':location.search){return new URLSearchParams(search).get('knotForcepsShaft')!=='0';}
 /** Capsules per forceps prong beyond the tip section with `forcepsShaft` (each follows the prong's bow). */
 export const FORCEPS_SHAFT_SEGMENTS=4;
 /** Read once: the realistic driver's handle capsules (driverHandleCapsules.ts, 0.522) unless `?driverHandleContact=off`. */
 const DRIVER_HANDLE_CONTACT=driverHandleContactRequested();
 /** `handle`: thread-only part (the realistic driver's box lock, shanks and rings); the driver's own skin/obstacle limits skip it. */
-interface Capsule {key:string;toolId:string;driver:boolean;handle?:boolean;a:THREE.Vector3;b:THREE.Vector3;oldA:THREE.Vector3;oldB:THREE.Vector3;radius:number;bounds:THREE.Box3}
+interface Capsule {key:string;toolId:string;driver:boolean;handle?:boolean;forcepsArm?:boolean;a:THREE.Vector3;b:THREE.Vector3;oldA:THREE.Vector3;oldB:THREE.Vector3;radius:number;bounds:THREE.Box3}
 /** Substep-interpolated, conservatively sampled swept segment/capsule contact. Instrument bodies remain kinematic. */
 export class InstrumentThreadContact {
   private capsules:Capsule[]=[];
@@ -43,7 +45,7 @@ export class InstrumentThreadContact {
     return this.capsules.some(c=>c.toolId===toolId&&opening.intersectsCapsule(c.a,c.b,c.radius));
   }
   /**
-   * `forcepsShaft` (needle thread since 0.508; knot strands with `?knotForcepsShaft=1`, 0.514): the forceps prongs collide along their whole
+   * `forcepsShaft` (needle thread since 0.508; knot strands since 0.532, `?knotForcepsShaft=0` turns it off): the forceps prongs collide along their whole
    * length, not only the tip section, so thread can be wrapped around the forceps' arms.
    */
   configure(tools:readonly Instrument[],preserveSweep=false,forcepsShaft=false,handleContact=DRIVER_HANDLE_CONTACT) {
@@ -53,12 +55,12 @@ export class InstrumentThreadContact {
     for(const tool of tools) {
       tool.root.updateWorldMatrix(true,false);
       let parts=0,handles=0;
-      const add=(a:THREE.Vector3,b:THREE.Vector3,radius:number,handle=false)=>{
+      const add=(a:THREE.Vector3,b:THREE.Vector3,radius:number,handle=false,forcepsArm=false)=>{
         a.applyMatrix4(tool.root.matrixWorld);b.applyMatrix4(tool.root.matrixWorld);
         const key=`${tool.id}:${handle?'h'+handles++:'p'+parts++}`;
         const prior=last.get(key);
         const oldA=prior?(preserveSweep?prior.oldA:prior.a).clone():a.clone(),oldB=prior?(preserveSweep?prior.oldB:prior.b).clone():b.clone();
-        this.capsules.push({key,toolId:tool.id,driver:tool.kind==='needle-driver',a,b,oldA,oldB,radius:radius+THREAD_RADIUS,bounds:new THREE.Box3().setFromPoints([a,b,oldA,oldB]).expandByScalar(radius+THREAD_RADIUS),...(handle?{handle}:{})});
+        this.capsules.push({key,toolId:tool.id,driver:tool.kind==='needle-driver',a,b,oldA,oldB,radius:radius+THREAD_RADIUS,bounds:new THREE.Box3().setFromPoints([a,b,oldA,oldB]).expandByScalar(radius+THREAD_RADIUS),...(handle?{handle}:{}),...(forcepsArm?{forcepsArm}:{})});
       };
       if(tool.kind==='needle-driver'){
         add(new THREE.Vector3(0,0,.3),new THREE.Vector3(0,0,tool.driverStyle==='castro'?1.35:2.9),tool.driverStyle==='castro'?.055:.077);
@@ -69,7 +71,7 @@ export class InstrumentThreadContact {
         if(tool.kind==='forceps') {
           const at=(t:number)=>new THREE.Vector3(side*(tool.openness*0.18*(1-t)+0.085*Math.sin(Math.PI*t)+(0.045+0.05*Math.sin(Math.PI*t))/2),0,t*3.1);
           add(at(0),at(0.15),0.045);
-          if(forcepsShaft)for(let k=0;k<FORCEPS_SHAFT_SEGMENTS;k++){const from=.15+.85*k/FORCEPS_SHAFT_SEGMENTS,to=.15+.85*(k+1)/FORCEPS_SHAFT_SEGMENTS;add(at(from),at(to),0.045);}
+          if(forcepsShaft)for(let k=0;k<FORCEPS_SHAFT_SEGMENTS;k++){const from=.15+.85*k/FORCEPS_SHAFT_SEGMENTS,to=.15+.85*(k+1)/FORCEPS_SHAFT_SEGMENTS;add(at(from),at(to),0.045,false,true);}
           continue;
         }
         const pivot=new THREE.Vector3(side*(tool.driverStyle==='castro'?.025:.035),0,0.35);
@@ -177,7 +179,8 @@ export class InstrumentThreadContact {
       if(maxX<box.min.x||minX>box.max.x||maxY<box.min.y||minY>box.max.y||maxZ<box.min.z||minZ>box.max.z)continue;
       const a=capsule.oldA.clone().lerp(capsule.a,time.to),b=capsule.oldB.clone().lerp(capsule.b,time.to);
       const oldA=capsule.oldA.clone().lerp(capsule.a,time.from),oldB=capsule.oldB.clone().lerp(capsule.b,time.from);
-      const exempt=gripExemptions?.get(capsule.toolId),axis=b.clone().sub(a);
+      const armKey=forcepsArmExemptionKey(capsule.toolId);
+      const exempt=gripExemptions?.get(capsule.forcepsArm&&gripExemptions.has(armKey)?armKey:capsule.toolId),axis=b.clone().sub(a);
       // Per-part constants and scratch vectors for the point loop (same arithmetic as before, fewer allocations).
       const axisLengthSq=Math.max(1e-10,axis.lengthSq()),oldAxis=oldB.clone().sub(oldA),oldAxisLengthSq=Math.max(1e-10,oldAxis.lengthSq());
       const scratch=new THREE.Vector3(),c=new THREE.Vector3(),oldNormal=new THREE.Vector3();

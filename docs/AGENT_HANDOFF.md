@@ -88,6 +88,14 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-20 — Claude — 0.532 forceps-arm contact on by default
+
+- Root causes of the two shaft-on FreeKnotTechniques failures (found by switching arm contact off per strand): double surgeon = long strand pressed by the arms of the forceps holding it (plus the 0.530 forceps tip snap pulling a long-strand regrasp to the gold tip); sliding start = taut short post pressed by the arms.
+- Fix: `forcepsArmExemptionKey` in InstrumentThreadContact (arm capsules only, tip section still collides). FreeKnotPractice exempts a strand from a forceps' arms when that forceps holds it, and the short strand while `postTaut`. Forceps tip aid only when the other tool holds the long strand. Unit test for the arm exemption.
+- `knotForcepsShaftRequested` now defaults on; `?knotForcepsShaft=0` = old tip-only contact.
+- Checked: gameplay/suture/knot/demo suites (524 pass), check-free-tying, check-sandbox, tsc, fileSize.
+- Lance to test: wrap around both instruments; tie surgeon's and sliding knots; report anything that snags on the forceps.
+
 ### 2026-12-20 — Claude — 0.531 wrapped-tool fix; contact-stretch diagnosis was wrong
 
 - Bug in 0.529 (only with `?knotForcepsShaft=1`): the forceps could be chosen as the wrapped tool while holding the long strand. Broke FreeKnotSettling (regrasp) and FreeKnotApproaches (steep pull) with the shaft on. Fixed: forceps ineligible while it holds the long strand; test added.
