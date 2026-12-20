@@ -88,6 +88,19 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-20 — Claude: closed-loop tying test scripts (step 1)
+- Lance: rebuild the tying test scripts so fuller instrument contact can go on; tying "feels very clumsy". None of the 11 scene recordings contains knot tying (0 frames with knot strands), so they cannot show the clumsiness; asked Lance for a tying recording.
+- `src/gameplay/test-support/freeTying.ts`:
+  - wrapping is closed-loop: after the planned turns, keep circling (up to half a turn) until `TailPassage.observedWraps` (new read-only getter) shows the planned wraps;
+  - `lowerAndPull` keeps pulling gently apart, up to 3 s more, until every throw is seated on the knot;
+  - new `regraspEnds()` approaches each end from above, like the Demo. `FreeKnotTechniques` uses it.
+- **Effect with `knotForcepsShaft` on:** 5 failing tying tests → 2 (both in FreeKnotTechniques).
+  - Double surgeon: the first throw moves 0.086 > 0.034 while the forceps circle at radius 0.25 for the opposing throw. Its arms push the retained throw.
+  - Sliding start: not detected.
+- Tried and dropped: aiming the forceps at the driver while circling (fixed some, broke 2 others).
+- Default (`knotForcepsShaft` off): gameplay/suture/knot/demo suites 518 pass; tsc clean.
+- **Next:** the two FreeKnotTechniques cases, then make `knotForcepsShaft` the default.
+
 ### 2026-12-20 — Claude: knot strands on the forceps arms, 2-turn wrap count (investigation, no code change)
 - Lance: back to knots while he moves camera 2 and recalibrates stereo.
 - With `knotForcepsShaft` on, the same 5 tying tests fail.

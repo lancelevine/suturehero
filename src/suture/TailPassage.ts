@@ -46,6 +46,8 @@ export class TailPassage {
   get lastFailure(){return this.notice;}
   get passage(){return this.crossing;}
   get hasOpening(){return this.indices.length>0;}
+  /** Wraps of the current opening seen so far (0 before one forms). */
+  get observedWraps(){return this.wraps;}
   reset(){this.indices=[];this.previous=undefined;this.crossed=false;this.crossing=undefined;this.notice='';this.missHint='';this.state='Form a wrap around the driver';}
   update(points:readonly THREE.Vector3[],tip:THREE.Vector3,driver:THREE.Matrix4,holdingTail:boolean,minimumIndex=0,requiredWraps=1,shortPoints?:readonly THREE.Vector3[],maximumIndex=points.length-1){
     if(!this.crossed&&this.indices.some(i=>i<minimumIndex||i>maximumIndex))this.reset();
