@@ -85,6 +85,13 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-20 — Claude — 0.540 Stereo single-camera fallback ignores stray markers
+
+- `fitSingleCameraRigPose` (`stereoRigPose.ts`): when the fit of all faces fails and ≥3 faces are seen, refit leaving out each face, keep the best that passes STRICT limits (+test; fails without the fix).
+- Measured on rec1313/rec1253 (fallback run per camera on frames where full stereo fits, compared with the stereo pose): forceps camera 0 fitted 32/395 and 30/252 frames because face 17 sat ~100 px off (the stray marker 17 Lance saw on the microwave); now 364/395 and 249/252, position median 2.5–3.7 mm, rotation ~3° from stereo. Driver: fallback 2–5 mm / 2–3°; frames where only one camera sees the driver fit 10/25 (was 5/25) and 5/13.
+- Still: full stereo fits only ~45–50 % of driver frames where both cameras see it (calibration/placement; waiting on Lance's recalibration). Script: scratch `stereo/fallback.ts`.
+- Checks: src/input 471 tests; check-stereo-rig-faces, check-stereo-motion, check-ring-handoffs pass.
+
 ### 2026-12-20 — Claude: calibrated single-camera depth matches stereo within ~3 mm (Lance's recordings)
 - Correction to the earlier entry: recordings number cameras 0/1 (not 1/2) and store corners at 960×600 (the app's working size), not the calibration's 1280×800. Redone with camera 0, corners scaled ×4/3, undistorted with camera 1's calibration.
 - App today (assumed 35° field of view at 960 px): driver 501–537 mm, forceps 652–705 mm. Calibrated: driver 177–191 mm, forceps 216–228 mm.

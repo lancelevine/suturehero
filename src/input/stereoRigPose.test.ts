@@ -153,6 +153,16 @@ it('fits one camera\'s view of two faces jointly, in camera 1 coordinates',()=>{
  expect(fitSingleCameraRigPose(cal,0,[observation(0,0,0,q,t)],sizes[0],0,'ring6')).toBeNull();
 });
 
+it('single-camera fallback leaves out a stray marker with one of the ring\'s IDs (2026-12-20)',()=>{
+ const q=new Quaternion().setFromEuler(new Euler(.15,Math.PI+.1,.08,'YXZ')),t=new Vector3(10,-15,620);
+ // Something in the background read as face 3, far from where face 3 would be.
+ const stray=observation(0,0,0,q,t,'ring6',.3);stray.id=3;stray.corners.forEach(p=>{p.x+=90;p.y+=40;});
+ const pose=fitSingleCameraRigPose(cal,0,[observation(0,0,0,q,t,'ring6',.3),observation(0,0,1,q,t,'ring6',.3),stray],sizes[0],0,'ring6');
+ expect(pose).not.toBeNull();
+ expect(pose!.firstIds).not.toContain(3);
+ expect(pose!.quaternion.angleTo(q)).toBeLessThan(.035);
+});
+
 it('loose leave-one-out is on unless ?stereoLeaveOut=strict', async () => {
   const { looseLeaveOutRequested } = await import('./stereoRigPose');
   expect(looseLeaveOutRequested('')).toBe(true);

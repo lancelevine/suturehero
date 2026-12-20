@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## 0.540 — Stereo single-camera fallback ignores stray markers
+
+When only one camera can see an instrument, the fallback now ignores a stray marker with one of the instrument's numbers (like the microwave read as marker 17) instead of failing. On your recordings the forceps fallback on camera 1 now works on 92–99 % of frames instead of 8–12 %, about 2.5–4 mm from the stereo position.
+
 ## 0.539 — Solid cut end on the arm
 
 The cut end of the forearm is now a solid surface. Before, looking straight down the arm showed through it and out of the wound opening.

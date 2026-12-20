@@ -274,6 +274,18 @@ export function markerReprojectionPx(cal:StereoCalibration,marker:MarkerObservat
 export function fitSingleCameraRigPose(cal:StereoCalibration,camera:0|1,markers:MarkerObservation[],size:Size,firstId:number,type:TrackerType):StereoRigPose|null{
  const own=markers.filter(marker=>marker.id>=firstId&&marker.id<firstId+trackerGeometry(type).faceCount);
  if(new Set(own.map(marker=>marker.id)).size<2)return null;
- const first=camera===0?own:[],second=camera===1?own:[];
- return fitStereoRigPose(cal,first,second,size,size,firstId,type,undefined,undefined,STRICT,camera);
+ const fit=(markers:MarkerObservation[])=>fitStereoRigPose(cal,camera===0?markers:[],camera===1?markers:[],size,size,firstId,type,undefined,undefined,STRICT,camera);
+ const all=fit(own);
+ if(all)return all;
+ // A stray marker with one of this ring's IDs (Lance's microwave read as marker 17) spoils the whole fit
+ // (2026-12-20: forceps fallback on camera 0 fitted 8 % of frames, stray face 100 px off). Leave out each
+ // face in turn and keep the best fit that passes, if at least two faces remain.
+ const faceIds=[...new Set(own.map(marker=>marker.id))];
+ if(faceIds.length<3)return null;
+ let best:StereoRigPose|null=null;
+ for(const left of faceIds){
+  const candidate=fit(own.filter(marker=>marker.id!==left));
+  if(candidate&&(!best||candidate.errorPx<best.errorPx))best=candidate;
+ }
+ return best;
 }

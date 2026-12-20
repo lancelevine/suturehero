@@ -10,6 +10,8 @@ first (`BUILD 0.2xx`).
 
 ## 0. Newest — try these first (added 2026-12-12, builds 0.393–0.455)
 
+- [ ] 0.540 stereo: cover one camera while moving each instrument; the instrument should keep tracking from the other camera without jumping, also with the microwave (marker 17) in view.
+
 - [ ] 0.539: turn the view to look at the cut end of the forearm; it should be a solid red face with no hole.
 
 - [ ] 0.538 iPhone: on the full layout, swipe up and down on the 3D view and elsewhere; the page should scroll to the camera panels, and a sideways drag should still turn the view.
