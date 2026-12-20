@@ -88,6 +88,18 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-20 — Claude: why fast driver moves still fail stereo (investigation, no code change)
+- 0.524 deploy passed. Self-review of 0.524: one minor note (a wrong recent pose could hide correcting faces for up to 250 ms; not seen in replay), no fix.
+- **Pairing time is not the cause.** A scratch fit that lets camera 2 shift ±4–16 ms per pair rescues about 4% of failures. Above 600 px/s it rescues none (driver 9 → 10 of 36).
+- **Corners are not bent at speed.** Single-camera fits stay at 1–2 px in failing fast frames.
+- **The move/turn gate is not the limit.** Of 322 strict-fit failures, 52 have no recent pose. Of the 270 seeded ones, 182 fail even the looser 5/10 px fit; only 4 are blocked by the gate.
+- **The cause is bad markers.** In these frames one or two markers miss by 7–35 px while the rest fit at about 2 px. The worst is camera 2 marker 6 in the 1:13 PM recording (median 26 px over 47 *slow* frames; 1.3 px in the 12:53 PM one), a lasting flow ghost. The rig fit drops a marker only at 12 px or more, so at 7–12 px it spoils the fit.
+- **Tried and not shipped** (replay of both recordings, driver fits, baseline 851/1163 and 607/759):
+  - leave-one-out under the tracking limits: 862 and 609;
+  - "suspect marker" memory (left out while it misses the accepted pose): 6/3 px gives 813 and 578 (worse); 12/3 px gives 862 and 605.
+  - Gains of about 1% are within noise.
+- **Simpler way:** stop ghosts in the flow tracker itself. Re-check a flow-tracked quad against its decode, its size and its neighbours on the ring, and drop it when it slides. That needs work on the recording's images (scratchpad `c4/`), likely more than an hour; it would also help single-camera tracking. Next up.
+
 ### 2026-12-20 — Claude: offline stereo replay; ghost markers left out of stereo fits (0.524)
 - **Offline stereo replay** (scratch, not committed: `stereo/replay.ts` run with `npx vite-node`): feeds each camera's recorded markers (`diagnostics.markers`, flow-image px, 960×600) through the real `DelayCorrectedStereoFrames` + `createStereoPoseSources` with the recording's own calibration. It reproduces live closely (1:13 PM driver 67% vs about 74% rendered live).
 - **Ruled out** on the 1:13 PM recording:
