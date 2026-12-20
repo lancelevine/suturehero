@@ -6,7 +6,7 @@ entry when finishing.
 
 ## Status
 
-- **In progress:** Claude — single-camera depth accuracy. Done: 0.535 edge corners + gamma, 0.536 all-faces depth + two-scale contrast, 0.537 review fixes (synthetic axial depth error 33 → ~1 mm). Next, in order: (1, done: was a synthetic-camera artefact) (2) the 35°/70° field-of-view guess vs a calibrated focal length; (3) table/pad height constraint; (4) re-check `check-depth-stability`.
+- **In progress:** Claude — suturing feel: speed-based pose smoothing, needle pickup grace, delayed forcing message (single-camera depth project paused; its next steps are in the 2026-12-20 entries).
 - **Plan:** *Work order* at the top of `ROADMAP.md` (revised with Lance 2026-12-07: wound model, scoring on any wound, hand-designed cases, dog-ears/suture memory, tracking). App serves both training and research. When working on its own, Claude posts a short daily summary in its session.
 - **Focus (Lance, 2026-12-18):** mostly stereo tracking from now on. Lance will send stereo `.suturetrack` recordings (still + slow depth sweep, workspace sweep, slow rotations, known-distance ruler check, ordinary needle passes); work from those first.
 - **Complex wounds (Lance, 2026-12-06):** stellate, jagged and curved first (flaps later); jagged edges interlock like a real tear, so matching them counts; randomly generated wounds (seeded) are the default, with hand-designed cases also supported; ~6 cm to start, bigger later. Built on the measured skin field; approach: wounds as data (cut polylines), real cuts in the pad, each stitch uses the local frame of its nearest edge pair.
