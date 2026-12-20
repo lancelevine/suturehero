@@ -8,6 +8,7 @@ import { frameClock, pairingTime } from './CameraFrameClock';
 import { captureDue } from './captureScheduling';
 import { FlowBudget } from './flowBudget';
 import { flowFrameSettings, type FlowSeedRef } from './flowFrames';
+import { flowPipelineDepth } from './flowPipeline';
 import { flowFrameScale } from './flowScale';
 import { copyFlowSeed } from './flowSeed';
 import { PredictiveDecodeSearch } from './PredictiveDecodeSearch';
@@ -78,7 +79,9 @@ function canvas2d() {
 export class CameraCapture {
   lastFlowAt = 0;
   lastDecodeAt = 0;
-  flowBusy = false;
+  /** Flow requests sent and not yet settled (src/input/flowPipeline.ts). */
+  flowInFlight = 0;
+  readonly flowDepth = flowPipelineDepth(typeof location === 'undefined' ? '' : location.search);
   decodeBusy = false;
   lastCaptureTime = -1;
   lastDecodeTime = -1;
@@ -105,7 +108,7 @@ export class CameraCapture {
 
   /** Camera stopped: forget the flow request and the flow/decode timing (an in-flight decode keeps `decodeBusy`). */
   stopRequests() {
-    this.flowBusy = false;
+    this.flowInFlight = 0;
     this.lastFlowAt = 0;
     this.lastDecodeAt = 0;
   }
@@ -119,7 +122,7 @@ export class CameraCapture {
     const label = this.label;
     const video = this.video;
     const clock = frameClock(video);
-    const { doFlow, doDecode, skippedDuplicate } = captureDue({ now, lastFlowAt: this.lastFlowAt, lastDecodeAt: this.lastDecodeAt, flowBusy: this.flowBusy, decodeBusy: this.decodeBusy, clock, flowIntervalMs: this.budget.intervalMs(this.env.flowMinIntervalMs()), fastDecode: recovering || decodeStale(now, this.lastDecodeFoundAt, this.decodeRecovery) || this.env.roiDecode() });
+    const { doFlow, doDecode, skippedDuplicate } = captureDue({ now, lastFlowAt: this.lastFlowAt, lastDecodeAt: this.lastDecodeAt, flowBusy: this.flowInFlight >= this.flowDepth, decodeBusy: this.decodeBusy, clock, flowIntervalMs: this.budget.intervalMs(this.env.flowMinIntervalMs()), fastDecode: recovering || decodeStale(now, this.lastDecodeFoundAt, this.decodeRecovery) || this.env.roiDecode() });
     if (skippedDuplicate) perf.count(label + ' duplicate flow requests skipped');
     if (this.decodeBusy) perf.count(label + ' decode busy checks');
     if (!doFlow && !doDecode) return null;
@@ -162,9 +165,19 @@ export class CameraCapture {
     }
   }
 
-  /** Send the frame to the flow worker (bitmap, else canvas readback). The caller clears `flowBusy` when it settles. */
+  /** Whether any flow request is still in flight. */
+  get flowBusy() {
+    return this.flowInFlight > 0;
+  }
+
+  /** A flow request settled (success or error). Never below zero: `stopRequests` may already have cleared it. */
+  flowSettled() {
+    this.flowInFlight = Math.max(0, this.flowInFlight - 1);
+  }
+
+  /** Send the frame to the flow worker (bitmap, else canvas readback). The caller calls `flowSettled` when it settles. */
   requestFlow(frame: CaptureFrame, now: number): Promise<MarkerObservation[]> {
-    this.flowBusy = true;
+    this.flowInFlight++;
     this.lastFlowAt = now;
     frame.clock?.consume();
     const result =

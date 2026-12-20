@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## 0.533 — two optical-flow requests in flight per camera
+
+Your 12/19 profiles showed flow tracking limited to 40–43 updates a second per camera: the flow worker needs 10–13 ms per frame, but the round trip is ~20 ms and only one request was in flight. Each camera may now have two in flight, so the worker starts the next frame while the previous result comes back. Expected: noticeably more flow updates per second with the 120 fps OV9281s (not yet measured on real cameras). `?flowDepth=1` restores one at a time.
+
 ## 0.532 — forceps arms touch the knot thread by default
 
 The knot strands now collide with the forceps' whole arms by default, so you can wrap the thread around the forceps without adding anything to the address. Two rules keep the arms from wrecking knots: thread held in the forceps' jaws runs out between its own prongs instead of bending around them, and the short post slides past the arms while it is held taut. The forceps only snap to the gold tip when the driver holds the long strand. `?knotForcepsShaft=0` restores tip-only contact.

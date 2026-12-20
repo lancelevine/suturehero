@@ -93,7 +93,7 @@ async function detectFrame(now:number){
     }
    const rates=rates1.take(stamp);
    if(rates)diag('detection-fps').textContent=(rates.flows/rates.seconds).toFixed(1)+' flow / '+(rates.decodes/rates.seconds).toFixed(1)+' decode';
-  }).catch(e=>{if(session===currentSession())diag('note').textContent='Flow error: '+String(e);}).finally(()=>{capture1.flowBusy=false;});
+  }).catch(e=>{if(session===currentSession())diag('note').textContent='Flow error: '+String(e);}).finally(()=>{capture1.flowSettled();});
  }
  if(doSlow){
   const {request:decodeRequest,region,flowSeedFrame}=capture1.requestDecode(frame,now,toNative(liveMarkers()),detectionPreviews);

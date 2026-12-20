@@ -88,6 +88,12 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-20 — Claude — 0.533 flow pipelining
+
+- `src/input/flowPipeline.ts` (+test): `flowPipelineDepth` (default 2, `?flowDepth=1` old, max 3). `CameraCapture` counts `flowInFlight`; flow is due while below the depth; `flowSettled()` replaces clearing `flowBusy` in camera1Frames/secondCameraFrames; `flowBusy` is now a getter (any in flight). Camera 1 already drops results older than the last applied frame; the worker answers in order.
+- Why: Lance's 16:32/16:50 profiles — flow worker 10–13 ms, round trip ~20 ms, flow 40–43/s per camera vs cameras at 80–120 fps.
+- Checks: src/input suite, tsc, fileSize, check-tracking-motion, check-ring-handoffs, check-profiler, check-stereo-rig-faces, check-marker-rest. Real-camera gain not measured: Lance, please export a performance report on 0.533 (compare `Camera N flow` rates and round trip with `?flowDepth=1`).
+
 ### 2026-12-20 — Claude — stereo replay re-check (no code change)
 
 - Replayed 12:53 / 1:13 PM recordings on 0.532: driver 867/1163, forceps 1003/1172 fits; 0 flips. The replay's "turn rate" p90 of ~1800°/s was a script artefact (dividing by sub-millisecond gaps between the two cameras' frames); per frame the driver's p90 is 5° and p99 12°.

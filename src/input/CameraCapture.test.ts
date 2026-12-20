@@ -57,10 +57,28 @@ it('falls back to canvas readback for flow when bitmaps are off', async () => {
 
 it('forgets flow state and timing when the camera stops', () => {
   const { capture } = setup(true);
-  capture.flowBusy = true;
+  capture.flowInFlight = 2;
   capture.decodeBusy = true;
   capture.lastFlowAt = 5;
   capture.lastDecodeAt = 6;
   capture.stopRequests();
   expect([capture.flowBusy, capture.decodeBusy, capture.lastFlowAt, capture.lastDecodeAt]).toEqual([false, true, 0, 0]);
+});
+
+it('keeps a second flow request in flight, and no third (0.533)', async () => {
+  const { capture } = setup(true);
+  capture.lastDecodeAt = 10_000;
+  expect(capture.flowDepth).toBe(2);
+  const first = capture.begin(10_000, false)!;
+  void capture.requestFlow(first, 10_000);
+  const second = capture.begin(10_040, false)!;
+  expect(second?.doFlow).toBe(true);
+  void capture.requestFlow(second, 10_040);
+  expect(capture.begin(10_080, false)?.doFlow ?? false).toBe(false);
+  capture.flowSettled();
+  expect(capture.begin(10_120, false)?.doFlow).toBe(true);
+  capture.flowSettled();
+  capture.flowSettled();
+  capture.flowSettled();
+  expect(capture.flowInFlight).toBe(0);
 });

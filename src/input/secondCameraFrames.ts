@@ -56,7 +56,7 @@ async function detectSecondFrame(now:number){
    else capture2.lastDecodeAt=Math.min(capture2.lastDecodeAt,stamp-DECODE_RECOVERY_INTERVAL_MS);
    render();
   }).catch(error=>{if(currentSession===cam2.session)status2.textContent='Camera 2 flow error: '+String(error);})
-   .finally(()=>{if(currentSession===cam2.session)capture2.flowBusy=false;});
+   .finally(()=>{if(currentSession===cam2.session)capture2.flowSettled();});
  }
  if(doSlow){
   const {request:decodeRequest2,region,flowSeedFrame}=capture2.requestDecode(frame,now,toNative(liveSecondMarkers()));
