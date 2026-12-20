@@ -86,9 +86,9 @@ entry when finishing.
 ## Log
 
 ### 2026-12-20 — Claude: Lance's real recordings show single-camera depth ~3× too far
-- Replayed camera-1 marker corners from rec1313 / rec1253 (OV9281, \`.suturetrack\` frames have corners, not images) through \`multiFaceDepth\`. With the app's assumed focal length (35°, ≈2030 px at 1280 wide) forceps depth reads 690–730 mm; with Lance's calibration (fx ≈ 693 px, k1 −0.36, undistorted corners) 224–237 mm (driver 281–283 mm). Fit error similar (1.4–1.6 px); all-faces fit accepted on 82–92 % of forceps frames with ≥2 faces, only 46–55 % for the driver (fits above 2 px; to look at).
-- \`solvePrismPose\` and \`multiFaceDepth\` take an optional \`focalPx\` (default unchanged), with a test. No behaviour change yet.
-- Next: use the camera's calibrated intrinsics (focal length + undistortion) in single-camera mode when a calibration for that camera and resolution exists; cross-check depth against stereo triangulation on the same recordings first. Script: scratch \`stereo/mono.ts\` (not committed).
+- Replayed camera-1 marker corners from rec1313 / rec1253 (OV9281, `.suturetrack` frames have corners, not images) through `multiFaceDepth`. With the app's assumed focal length (35°, ≈2030 px at 1280 wide) forceps depth reads 690–730 mm; with Lance's calibration (fx ≈ 693 px, k1 −0.36, undistorted corners) 224–237 mm (driver 281–283 mm). Fit error similar (1.4–1.6 px); all-faces fit accepted on 82–92 % of forceps frames with ≥2 faces, only 46–55 % for the driver (fits above 2 px; to look at).
+- `solvePrismPose` and `multiFaceDepth` take an optional `focalPx` (default unchanged), with a test. No behaviour change yet.
+- Next: use the camera's calibrated intrinsics (focal length + undistortion) in single-camera mode when a calibration for that camera and resolution exists; cross-check depth against stereo triangulation on the same recordings first. Script: scratch `stereo/mono.ts` (not committed).
 
 
 ### 2026-12-20 — Claude: synthetic ring camera drew back faces (not a tracking bug)
