@@ -6,7 +6,7 @@ entry when finishing.
 
 ## Status
 
-- **In progress:** Claude — single-camera depth accuracy. Done: 0.535 edge corners + gamma, 0.536 all-faces depth + two-scale contrast, 0.537 review fixes (synthetic axial depth error 33 → ~1 mm). Next, in order: (1) flow keeps hidden faces live on unrelated texture (chosen face, X/Y); (2) the 35°/70° field-of-view guess vs a calibrated focal length; (3) table/pad height constraint; (4) re-check `check-depth-stability`.
+- **In progress:** Claude — single-camera depth accuracy. Done: 0.535 edge corners + gamma, 0.536 all-faces depth + two-scale contrast, 0.537 review fixes (synthetic axial depth error 33 → ~1 mm). Next, in order: (1, done: was a synthetic-camera artefact) (2) the 35°/70° field-of-view guess vs a calibrated focal length; (3) table/pad height constraint; (4) re-check `check-depth-stability`.
 - **Plan:** *Work order* at the top of `ROADMAP.md` (revised with Lance 2026-12-07: wound model, scoring on any wound, hand-designed cases, dog-ears/suture memory, tracking). App serves both training and research. When working on its own, Claude posts a short daily summary in its session.
 - **Focus (Lance, 2026-12-18):** mostly stereo tracking from now on. Lance will send stereo `.suturetrack` recordings (still + slow depth sweep, workspace sweep, slow rotations, known-distance ruler check, ordinary needle passes); work from those first.
 - **Complex wounds (Lance, 2026-12-06):** stellate, jagged and curved first (flaps later); jagged edges interlock like a real tear, so matching them counts; randomly generated wounds (seeded) are the default, with hand-designed cases also supported; ~6 cm to start, bigger later. Built on the measured skin field; approach: wounds as data (cut polylines), real cuts in the pad, each stitch uses the local frame of its nearest edge pair.
@@ -84,6 +84,12 @@ entry when finishing.
      stereo with them. Needs real-camera testing by Lance.
 
 ## Log
+
+### 2026-12-20 — Claude: synthetic ring camera drew back faces (not a tracking bug)
+- The "hidden face kept live by optical flow" follow-up from 0.536 was a wrong diagnosis. `src/devtools/syntheticRing.ts` rendered pads double-sided, so a far-side face showed mirrored through the ring and decoded as a wrong ID (face 17, 35–75 px off). Pads are now drawn one-sided (`BackSide`, because the camera-frame flip reverses winding). Probe: phantom face gone; every face within ~1.5 px of the pinhole projection.
+- Tried and reverted first: dropping flow-only markers not decoded within 1 s (`camera1Frames.ts`); face 17 was being decoded, so it made no difference.
+- Benchmark after the fix (synthetic single camera): axial depth error mean abs 0.7–0.8 mm, unchanged. Only `benchmark-tracking.mjs` and `benchmark-stereo.mjs` use this camera; no CI check does. Dev tooling only, no build bump.
+
 
 ### 2026-12-20 — Claude — 0.537 Review fixes for single-camera depth
 

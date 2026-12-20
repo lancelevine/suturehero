@@ -85,7 +85,7 @@ export function createRingCamera(options: RingCameraOptions = {}) {
     geometry.setAttribute('position', new THREE.Float32BufferAttribute(corners.flatMap((c) => c.toArray()), 3));
     geometry.setAttribute('uv', new THREE.Float32BufferAttribute([0, 1, 1, 1, 1, 0, 0, 0], 2));
     geometry.setIndex([0, 1, 2, 0, 2, 3]);
-    tracker.add(new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({ map, side: THREE.DoubleSide })));
+    tracker.add(new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({ map, side: THREE.BackSide })));
   });
 
   /** Places the tracker centre at `position` (mm, camera frame) with orientation `quaternion`, and renders. */
