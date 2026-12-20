@@ -10,6 +10,8 @@ first (`BUILD 0.2xx`).
 
 ## 0. Newest — try these first (added 2026-12-12, builds 0.393–0.455)
 
+- [ ] **0.525 flow pattern fit:** with both cameras, move the needle driver back and forth quickly and roll it. Stereo should cut out less than on 0.524. Compare with `?flowPattern=off`. Also check single-camera tracking still looks steady, and that the Performance panel's flow worker time has not jumped (about 0.25 ms per tracked marker expected).
+
 - **0.524 (stereo):** roll the needle driver slowly through a full turn with both cameras. Stereo should drop out less often than on 0.523. Compare with `?stereoFacing=off`, and record a full-quality Tracking Lab session if it looks worse.
 
 - **0.522/0.523:** (default since 0.523; compare with `?driverHandleContact=off`) Drape the thread over the needle driver's shanks and finger rings: it should rest on the metal, not pass through. Report whether loading and handling the needle feel different.

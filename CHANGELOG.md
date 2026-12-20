@@ -5,6 +5,9 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## 0.525 — 2026-12-20
+- Optical-flow marker tracking re-anchors every tracked marker on its printed pattern each frame (new `src/input/markerPatternRefine.ts`), so its corners no longer drift between decodes. Offline on the 19 December 1:13 PM recording, camera 1's flow quads drifted a median 2.8 px after eight frames (21% over 5 px); with the fit, 1.1 px (none over 5 px). Stereo fits on paired decodes: median error 1.44 → 1.21 px. Approximate, one recording. `?flowPattern=off` turns it off.
+
 ## 0.524 — 2026-12-20
 - Stereo: a marker whose face is turned away from a camera in the instrument's recent pose is left out of the two-camera fit. Optical flow keeps tracking such "ghost" markers after they rotate out of view, and they made fits fail. Offline replay of the 19 December recordings: needle driver stereo fits 67% → 73% and 77% → 80% of frames (approximate; `?stereoFacing=off` turns it off).
 

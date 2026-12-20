@@ -2,6 +2,7 @@
 import {framePyramid,halfScalePyramid,trackMarker,type GrayFrame} from './markerFlow';
 import type {MarkerObservation} from './arucoTracking';
 import {KeptFrames} from './flowFrames';
+import {refineToPattern} from './markerPatternRefine';
 type Track={marker:MarkerObservation;reference:GrayFrame[];decodedAt:number;trackedAt:number;motion:{x:number;y:number};pending?:{marker:MarkerObservation;reference:GrayFrame[]}};
 const tracks=new Map<number,Track>();
 // Frames kept for seeding after a decode (src/input/flowFrames.ts), so the main thread never sends the same image twice.
@@ -16,8 +17,10 @@ function readBitmap(bitmap:ImageBitmap):ImageData{
  readContext!.drawImage(bitmap,0,0);bitmap.close();
  return readContext!.getImageData(0,0,readCanvas.width,readCanvas.height);
 }
-let accepted=0,rejected=0;
-self.onmessage=(event:MessageEvent<{type:string;at?:number;id?:number;frame?:ImageData;bitmap?:ImageBitmap;keep?:number;key?:number;markers?:MarkerObservation[];ids?:number[]}>)=>{
+let accepted=0,rejected=0,patternFits=0;
+/** Align each tracked quad to its printed pattern (markerPatternRefine.ts, 0.525); the page sends `flowPattern` in init. */
+let patternRefine=true;
+self.onmessage=(event:MessageEvent<{type:string;at?:number;id?:number;frame?:ImageData;bitmap?:ImageBitmap;keep?:number;key?:number;markers?:MarkerObservation[];ids?:number[];flowPattern?:boolean}>)=>{
  const {type,id,markers=[],ids=[],keep,key}=event.data;
  const received=performance.now();
  // A transferred bitmap is read here; its time is reported as "worker readback".
@@ -28,7 +31,7 @@ self.onmessage=(event:MessageEvent<{type:string;at?:number;id?:number;frame?:Ima
  const pyramidOf=(f:ImageData)=>fromBitmap?halfScalePyramid(f):framePyramid(f);
  const readbackMs=event.data.bitmap&&!storedBitmap?performance.now()-received:0;
  try{
-  if(type==='init'){self.postMessage({type:'ready'});return;}
+  if(type==='init'){patternRefine=event.data.flowPattern!==false;self.postMessage({type:'ready'});return;}
   const now=event.data.at??performance.now();
   if(type==='confirm'){for(const id of ids){const track=tracks.get(id);if(track)track.decodedAt=now;}return;}
   if(type==='store'){
@@ -58,12 +61,16 @@ self.onmessage=(event:MessageEvent<{type:string;at?:number;id?:number;frame?:Ima
    // it. A difficult delayed seed must not discard an already-good live track.
    const correction=track.pending?trackMarker(track.pending.reference,current,track.pending.marker):null;
    track.pending=undefined;
-   const moved=correction??trackMarker(track.reference,current,track.marker,track.motion);
-   if(!moved){rejected++;continue;}
+   const flowed=correction??trackMarker(track.reference,current,track.marker,track.motion);
+   if(!flowed){rejected++;continue;}
+   // Re-anchor on the printed pattern so flow error does not build up between decodes (0.525).
+   const fitted=patternRefine?refineToPattern(current[0],flowed):null;
+   if(fitted)patternFits++;
+   const moved=fitted?.marker??flowed;
    const motion={x:0,y:0};
    moved.corners.forEach((p,i)=>{motion.x+=(p.x-track.marker.corners[i].x)/4;motion.y+=(p.y-track.marker.corners[i].y)/4;});
    track.marker=moved;track.reference=current;track.trackedAt=now;track.motion=motion;accepted++;found.push(moved);
   }
-  self.postMessage({type:'result',id,found,candidates:[],diagnostics:{candidateCount:0,rawMarkerCount:0,recognizedCount:found.length,rejectedCount:0,durationMs:performance.now()-start,timings:readbackMs?{'worker readback':readbackMs}:undefined,note:(found.length?'Tracking':tracks.size?'Recovering marker':'Marker lost')+' · accepted '+accepted+' / rejected '+rejected,pass:'Optical flow',contrast:'Frame-aligned, forward/backward checked'}});
+  self.postMessage({type:'result',id,found,candidates:[],diagnostics:{candidateCount:0,rawMarkerCount:0,recognizedCount:found.length,rejectedCount:0,durationMs:performance.now()-start,timings:readbackMs?{'worker readback':readbackMs}:undefined,note:(found.length?'Tracking':tracks.size?'Recovering marker':'Marker lost')+' · accepted '+accepted+' / rejected '+rejected+(patternRefine?' · pattern fits '+patternFits:''),pass:'Optical flow',contrast:'Frame-aligned, forward/backward checked'}});
  }catch(error){self.postMessage({type:'error',id,message:String(error)});}
 };

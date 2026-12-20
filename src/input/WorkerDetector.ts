@@ -1,3 +1,4 @@
+import {flowPatternRefineRequested} from './markerPatternRefine';
 import {markerContrastMode} from './localContrast';
 import {decodeRecoverySlots} from './decodeRecovery';
 import {trackingPerformance as perf} from '../diagnostics/TrackingPerformance';
@@ -51,7 +52,7 @@ export class WorkerDetector {
    // Local contrast normalisation before thresholding (src/input/localContrast.ts): on by default since 0.473
    // (Lance's 12/13 recordings: stereo 69 % → 98 % of frames); ?markerContrast=off restores plain decoding.
    const markerContrast=markerContrastMode(location.search);
-   worker.postMessage({type:'init',flowOnly,libraries:ARUCO_LIBRARY_URLS,cornerRefine,markerContrast,recoverySlots:decodeRecoverySlots(location.search)});
+   worker.postMessage({type:'init',flowOnly,libraries:ARUCO_LIBRARY_URLS,cornerRefine,markerContrast,recoverySlots:decodeRecoverySlots(location.search),flowPattern:flowPatternRefineRequested(location.search)});
   });
  }
  confirm(markers:MarkerObservation[]){this.worker?.postMessage({type:'confirm',at:recordedInput()?performance.now():undefined,ids:markers.map(m=>m.id)});}

@@ -88,6 +88,17 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-20 — Claude: flow quads re-anchored on the printed marker pattern (0.525)
+- **Cause of the bad stereo markers:** offline flow-vs-decode check on the 1:13 PM recording's images (scratch `flow/drift.ts`: js-aruco2 full-frame decodes as reference, the real `trackMarker` between frames). Camera 1's flow quads drift from later decodes by a median 0.9 px after 1 frame and 2.8 px after 8 (p90 6.0, 21% over 5 px), and shrink. Camera 2: 1.1 / p90 2.2 px. That matches the 6–12 px misses in the stereo fits (shape error 6.6 px against a 2.9 px shift; quads 25% too small).
+- **Fix:** new `src/input/markerPatternRefine.ts`. After each flow step, the worker (`arucoFlowWorker.ts`) fits the ideal marker (border, code cells from `MARKER_CODES`, white margin) through a homography with brightness gain/offset (Gauss–Newton, 6 steps, analytic derivatives, about 0.25 ms per marker). It uses the fit only when correlation ≥ 0.6 and no corner moves more than 4 px.
+- **Results, same frames:** camera 1 after 8 frames: 1.1 px median, p90 1.4. Camera 2: 0.96 / 1.4. Slightly more flow losses (camera 1: 51 → 57 of about 600 over 8 frames). Stereo fit on paired decodes: 1.44 → 1.21 px.
+- `?flowPattern=off` (page URL, sent to the worker in `init`) restores plain flow. Default on: the change is reversible and its checks pass.
+- **Checks:**
+  - unit: `markerPatternRefine.test.ts` (synthetic render: a 2 px drift is pulled back to under 0.5 px; blank image refused; corner-move limit; cell layout; switch), plus the input suite;
+  - tsc clean;
+  - browser: tracking-motion, ring-handoffs, camera-controls, stereo-motion, stereo-rig-faces, driver-depth, calibration-preview, tracking-storage, profiler, tracking-lab (stereo).
+- **Not checkable offline:** the stereo replay uses recorded quads, so the stereo gain on live cameras needs Lance's test (checklist entry added).
+
 ### 2026-12-20 — Claude: why fast driver moves still fail stereo (investigation, no code change)
 - 0.524 deploy passed. Self-review of 0.524: one minor note (a wrong recent pose could hide correcting faces for up to 250 ms; not seen in replay), no fix.
 - **Pairing time is not the cause.** A scratch fit that lets camera 2 shift ±4–16 ms per pair rescues about 4% of failures. Above 600 px/s it rescues none (driver 9 → 10 of 36).
