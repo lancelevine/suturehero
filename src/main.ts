@@ -75,7 +75,7 @@ import {knotPoint,knotSide,type KnotSide} from './gameplay/knotPlacement';
 import {describeVesselCount} from './gameplay/vesselStitchCount';
 import {describeLandmark} from './gameplay/landmark';
 import {describeTensionHold} from './gameplay/tensionHold';
-import {BODY_SITES} from './environments/bodySites';
+import {mountPracticeSetupRestart} from './ui/practiceSetupRestart';
 import {StrandBreaks,resolveSize} from './gameplay/sutureStrength';
 import {createEnvironmentSwitch} from './ui/environmentSwitch';
 import {describeUnequalEdges} from './gameplay/unequalEdges';
@@ -194,21 +194,8 @@ try {
   needleSelect.value=PRACTICE_SETUP.needle.id;materialSelect.value=PRACTICE_SETUP.suture.id;
   techniqueSelect.value=params.get('technique')==='sliding'?'sliding':'surgeon';
   session.selectedTechnique=techniqueSelect.value==='sliding'?'sliding':'surgeon';
-  const restartSetup=()=>{
-    const url=new URL(location.href);url.searchParams.set('skin',skinSelect.value);url.searchParams.set('needle',needleSelect.value);url.searchParams.set('suture',materialSelect.value);url.searchParams.set('size',sizeSelect.value);
-    url.searchParams.set('environment',session.environment.id);url.searchParams.set('target',microSelect.value);url.searchParams.set('technique',techniqueSelect.value);url.searchParams.set('knot',knotEngineSelect.value);
-    // Body site and its sliders (src/environments/bodySites.ts).
-    if(siteSelect.value){url.searchParams.set('site',siteSelect.value);for(const key of ['thick','tough','tension'])url.searchParams.set(key,String(Number(siteSlider(key).value)/100));}
-    else for(const key of ['site','thick','tough','tension'])url.searchParams.delete(key);
-    location.assign(url.href);
-  };
-  // Body site presets and sliders: picking a site loads its preset values; a slider change restarts with the override.
-  const siteSelect=document.querySelector<HTMLSelectElement>('#body-site')!;mountCaseBuilder();mountFeatureFeedback(APP_BUILD);mountIndicatorToggle(view.scene,view.camera);
-  const siteSlider=(key:string)=>document.querySelector<HTMLInputElement>(`#site-${key}`)!;
-  {const current=PRACTICE_SETUP.skin.site;siteSelect.value=current?.id??'';document.querySelector<HTMLElement>('#site-sliders')!.hidden=!current;
-   for(const [key,field] of [['thick','thickness'],['tough','toughness'],['tension','tension']] as const){const input=siteSlider(key),value=current?current[field]:1;input.value=String(Math.round(value*100));document.querySelector(`#site-${key}-value`)!.textContent=`${value.toFixed(2)}×`;input.addEventListener('change',restartSetup);}
-   siteSelect.addEventListener('change',()=>{const site=BODY_SITES.find(s=>s.id===siteSelect.value);if(site){siteSlider('thick').value=String(Math.round(site.thickness*100));siteSlider('tough').value=String(Math.round(site.toughness*100));siteSlider('tension').value=String(Math.round(site.tension*100));}restartSetup();});}
-  techniqueSelect.addEventListener('change',restartSetup);knotEngineSelect.addEventListener('change',restartSetup);skinSelect.addEventListener('change',restartSetup);needleSelect.addEventListener('change',restartSetup);materialSelect.addEventListener('change',restartSetup);sizeSelect.addEventListener('change',restartSetup);
+  // Setup controls and body-site sliders restart the practice (src/ui/practiceSetupRestart.ts).
+  mountPracticeSetupRestart({skin:skinSelect,needle:needleSelect,material:materialSelect,size:sizeSelect,micro:microSelect,technique:techniqueSelect,knotEngine:knotEngineSelect},{environment:()=>session.environment.id,currentSite:PRACTICE_SETUP.skin.site});mountCaseBuilder();mountFeatureFeedback(APP_BUILD);mountIndicatorToggle(view.scene,view.camera);
   const switchEnvironment=createEnvironmentSwitch({input,scissors,frameState,session,microSelect,artery,tissue,view,aclandClamp,endTools,anastomosis,vesselChecks,closeUpButton,setCloseUp:(on)=>{closeUp=on;}});
   microSelect.addEventListener('change',()=>switchEnvironment('microsurgery'));
   document.querySelector('#stay-plan')!.addEventListener('change',()=>anastomosis.updateStays(session.environment.id==='microsurgery'));

@@ -88,6 +88,11 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-20 — Claude — main.ts: setup restart moved out (no behaviour change)
+
+- New `src/ui/practiceSetupRestart.ts` (+test): `setupRestartUrl` (pure) and `mountPracticeSetupRestart` (setup selects, body-site sliders). main.ts 409 → 396 lines; fileSize limit lowered to 396.
+- Checks: tsc, new test, fileSize, check-layout, check-practice-setup, check-sandbox.
+
 ### 2026-12-20 — Claude — 0.534 knot physics speed
 
 - Profile (scratch Demo runner at 30 fps): free-knot update ~85% of frame time; skin height (`knotSurfaceAt` → StitchField) ~22%, instrument contact ~20%, self/pair contact ~22%.
