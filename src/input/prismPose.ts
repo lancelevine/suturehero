@@ -66,10 +66,11 @@ export function linearSolve(A:number[][],b:number[]):number[]|null{
 }
 export function solvePrismPose(
  markers:MarkerObservation[],firstId:number,width:number,height:number,
- previous?:PrismPose, predicted?:PrismPose, trackerType:TrackerType='prism'
+ previous?:PrismPose, predicted?:PrismPose, trackerType:TrackerType='prism', focalPx?:number
 ):PrismPose|null{
  if(!markers.length||!width||!height)return null;
- const fx=width/(2*Math.tan(70*Math.PI/360/2)),cx=width/2,cy=height/2;
+ // focalPx: a calibrated focal length (px); default is the provisional 35° horizontal field of view.
+ const fx=focalPx??width/(2*Math.tan(70*Math.PI/360/2)),cx=width/2,cy=height/2;
  const points=markers.flatMap(marker=>{
   const index=marker.id-firstId;
   if(index<0||index>=trackerGeometry(trackerType).faceCount||marker.corners.length!==4)return [];
@@ -108,7 +109,7 @@ export function solvePrismPose(
  if(previous)seeds.push({q:previous.quaternion.clone(),t:previous.translation.clone()});
  for(const marker of markers){
   const index=marker.id-firstId;if(index<0||index>=trackerGeometry(trackerType).faceCount)continue;
-  const pose=estimateMarkerPose(marker,width,height,trackerGeometry(trackerType).markerSizeMm);
+  const pose=estimateMarkerPose(marker,width,height,trackerGeometry(trackerType).markerSizeMm,focalPx);
   if(!pose)continue;
   const body=bodyPoseFromMarker(pose,index,trackerType);
   seeds.push({q:body.quaternion,t:body.translation});

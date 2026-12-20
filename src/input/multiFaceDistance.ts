@@ -45,6 +45,7 @@ export function multiFaceDepth(
   width: number,
   height: number,
   previous?: PrismPose,
+  focalPx?: number,
 ): MultiFaceDepth | null {
   const faces = markers.flatMap((marker) => {
     const index = ids.indexOf(marker.id);
@@ -53,13 +54,13 @@ export function multiFaceDepth(
   if (faces.length < MULTI_FACE_MIN_FACES) return null;
   const meanSide = faces.reduce((sum, face) => sum + markerSidePx(face.corners), 0) / faces.length;
   const limit = Math.max(MULTI_FACE_MAX_ERROR_PX, MULTI_FACE_MAX_ERROR_SIDE_FRACTION * meanSide);
-  let pose = solvePrismPose(faces, 0, width, height, previous, undefined, trackerType);
+  let pose = solvePrismPose(faces, 0, width, height, previous, undefined, trackerType, focalPx);
   let used = faces;
   // One badly located face (oblique, blurred) spoils the fit: retry without the face that fits worst.
   if (pose && !(pose.error < limit) && faces.length > MULTI_FACE_MIN_FACES) {
-    const worst = worstFace(faces, pose, trackerType, width, height);
+    const worst = worstFace(faces, pose, trackerType, width, height, focalPx);
     const rest = faces.filter((_, i) => i !== worst);
-    const retry = solvePrismPose(rest, 0, width, height, previous, undefined, trackerType);
+    const retry = solvePrismPose(rest, 0, width, height, previous, undefined, trackerType, focalPx);
     if (retry && retry.error < pose.error) {
       pose = retry;
       used = rest;
@@ -71,9 +72,9 @@ export function multiFaceDepth(
 }
 
 /** Index of the face whose corners are furthest (RMS px) from where `pose` puts them. */
-function worstFace(faces: readonly MarkerObservation[], pose: PrismPose, trackerType: TrackerType, width: number, height: number): number {
+function worstFace(faces: readonly MarkerObservation[], pose: PrismPose, trackerType: TrackerType, width: number, height: number, focalPx?: number): number {
   // Same pinhole model as solvePrismPose.
-  const focal = width / (2 * Math.tan((70 * Math.PI) / 360 / 2));
+  const focal = focalPx ?? width / (2 * Math.tan((70 * Math.PI) / 360 / 2));
   let worst = 0;
   let worstError = -1;
   faces.forEach((face, i) => {

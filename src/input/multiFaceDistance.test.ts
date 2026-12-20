@@ -61,4 +61,18 @@ describe('multi-face tracker depth', () => {
     expect(result!.faces).toBe(faces.length - 1);
     expect(Math.abs(result!.depthMm - 300)).toBeLessThan(1);
   });
+
+  it('uses a calibrated focal length when given (OV9281: about 693 px at 1280 wide)', () => {
+    const focal = 693;
+    const width = 1280, height = 800;
+    const faces = [10, 11, 17].map((id, k) => {
+      const index = IDS.indexOf(id);
+      const corners = localCorners(index, 'ring8').map((p) => p.clone().add(new THREE.Vector3(0, 0, 250)));
+      return { id, corners: corners.map((p) => ({ x: (focal * p.x) / p.z + width / 2, y: (focal * p.y) / p.z + height / 2 })), k };
+    });
+    const visible = faces.filter((face) => face.corners.every((p) => Number.isFinite(p.x)));
+    const calibrated = multiFaceDepth(visible, IDS, 'ring8', width, height, undefined, focal);
+    expect(calibrated).not.toBeNull();
+    expect(Math.abs(calibrated!.depthMm - 250)).toBeLessThan(1);
+  });
 });
