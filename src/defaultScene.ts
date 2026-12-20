@@ -1,7 +1,8 @@
 /**
  * Default practice scene (Lance, 2026-12-06): with no settings in the address, the practice page opens on
- * the real hand model with the pad following the hand's skin. Runs before main.ts (index.html loads it
- * first), because many modules read the address when they load.
+ * the real hand model with the pad following the hand's skin. Many modules read the address when they load,
+ * so the rewrite also runs as an inline script in index.html, before any module: the production bundle runs
+ * shared modules before this file's code, which left phones on the flat pad (2026-12-20). The test keeps both in sync.
  *
  * Automated browser checks (navigator.webdriver) keep the old flat pad, so the existing checks keep testing
  * what they were written for; `scene=pad` also opens the flat pad.

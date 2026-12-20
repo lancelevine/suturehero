@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## 0.541 — Live site opens on the hand again
+
+The live site now opens on the hand model with the plain address. In the published build the hand settings were applied too late, so it opened on the old flat pad (on phones and computers alike).
+
 ## 0.540 — Stereo single-camera fallback ignores stray markers
 
 When only one camera can see an instrument, the fallback now ignores a stray marker with one of the instrument's numbers (like the microwave read as marker 17) instead of failing. On your recordings the forceps fallback on camera 1 now works on 92–99 % of frames instead of 8–12 %, about 2.5–4 mm from the stereo position.

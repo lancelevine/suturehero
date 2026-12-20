@@ -85,6 +85,12 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-20 — Claude — 0.541 Live site opens on the hand again
+
+- Lance's iPhone showed the flat pad with the plain address. Cause: `defaultScene.ts` was a separate module script, but the production bundle merges it into the main entry and evaluates shared chunks (e.g. MeshBodyPart, which reads `bodyModel` from the address at load) before the entry's own code; the dev server keeps the order, so it looked fine locally. Reproduced with a production build (`--base=/suturehero/`) in an emulated iPhone with `navigator.webdriver` hidden (Playwright sets it, which keeps the flat pad on purpose).
+- Fix: the rewrite runs as an inline script in `index.html` before any module; `defaultScene.ts` keeps the tested definition and `defaultScene.test.ts` runs the inline script against `defaultSceneSearch`. Production build now opens on the hand.
+- Unrelated, seen: `suturehero-emblem.svg` 404 under the /suturehero/ base (favicon path).
+
 ### 2026-12-20 — Claude — 0.540 Stereo single-camera fallback ignores stray markers
 
 - `fitSingleCameraRigPose` (`stereoRigPose.ts`): when the fit of all faces fails and ≥3 faces are seen, refit leaving out each face, keep the best that passes STRICT limits (+test; fails without the fix).
