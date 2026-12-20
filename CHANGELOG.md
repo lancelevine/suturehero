@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## 0.534 — faster knot physics
+
+Free tying spends about 15% less time per frame on thread physics (Demo at 30 fps: 12.5 → about 10.5 ms per knot frame, worst frame 36 → about 29 ms), with identical results. Thread points clearly above the skin skip the costly skin-height calculation, the tissue description is reused between lookups, and instrument contact runs its cheapest test first.
+
 ## 0.533 — two optical-flow requests in flight per camera
 
 Your 12/19 profiles showed flow tracking limited to 40–43 updates a second per camera: the flow worker needs 10–13 ms per frame, but the round trip is ~20 ms and only one request was in flight. Each camera may now have two in flight, so the worker starts the next frame while the previous result comes back. Expected: noticeably more flow updates per second with the 120 fps OV9281s (not yet measured on real cameras). `?flowDepth=1` restores one at a time.

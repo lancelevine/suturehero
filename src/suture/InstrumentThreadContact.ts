@@ -185,8 +185,8 @@ export class InstrumentThreadContact {
       const axisLengthSq=Math.max(1e-10,axis.lengthSq()),oldAxis=oldB.clone().sub(oldA),oldAxisLengthSq=Math.max(1e-10,oldAxis.lengthSq());
       const scratch=new THREE.Vector3(),c=new THREE.Vector3(),oldNormal=new THREE.Vector3();
       for(let i=0;i<points.length;i++) {
-        if(pinned.has(i) || exempt?.has(i))continue;
         if(!spanHits(pointSpans,i*6,capsule.bounds))continue;
+        if(pinned.has(i) || exempt?.has(i))continue;
         c.copy(a).addScaledVector(axis,THREE.MathUtils.clamp(scratch.copy(points[i]).sub(a).dot(axis)/axisLengthSq,0,1));
         let normal=points[i].clone().sub(c),distance=normal.length();
         const fraction=THREE.MathUtils.clamp(scratch.copy(start[i]).sub(oldA).dot(oldAxis)/oldAxisLengthSq,0,1);
@@ -209,8 +209,9 @@ export class InstrumentThreadContact {
       // Segment interiors matter for sparse/temporarily stretched edges. Fine
       // particles have enough radial clearance to keep their chords outside.
       for(let i=0;i<points.length-1;i++) {
-        if(exempt?.has(i) || exempt?.has(i+1) || points[i].distanceTo(points[i+1])<capsule.radius*0.5)continue;
+        // Cheapest test first (same result): the swept box, then exemptions and the segment length.
         if(!spanHits(segmentSpans,i*6,capsule.bounds))continue;
+        if(exempt?.has(i) || exempt?.has(i+1) || points[i].distanceToSquared(points[i+1])<(capsule.radius*0.5)**2)continue;
         let hit=closestSegments(points[i],points[i+1],a,b),normal=hit.p.clone().sub(hit.q),distance=normal.length();
         const old=closestSegments(start[i],start[i+1],oldA,oldB),oldNormal=old.p.clone().sub(old.q);
         if(oldNormal.length()>=capsule.radius && oldNormal.dot(normal)<capsule.radius*capsule.radius) {

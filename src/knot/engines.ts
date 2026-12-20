@@ -76,6 +76,8 @@ export interface KnotEngine {
   minimumCut(strand: ThreadStrand): number;
   cut(strand: ThreadStrand, coordinate: number): boolean;
   surfaceAt: (p: THREE.Vector3) => number;
+  /** Optional cheap value never below `surfaceAt` (lets contact skip far points). */
+  surfaceUpperBound?: (p: THREE.Vector3) => number;
   threadFloorAt?: (p: THREE.Vector3) => number;
   tissueContact?: StrandObstacle;
   driverObstacle?: (radius: number) => StrandObstacle;

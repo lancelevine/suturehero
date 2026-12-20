@@ -88,6 +88,13 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-20 — Claude — 0.534 knot physics speed
+
+- Profile (scratch Demo runner at 30 fps): free-knot update ~85% of frame time; skin height (`knotSurfaceAt` → StitchField) ~22%, instrument contact ~20%, self/pair contact ~22%.
+- Exact speed-ups: `knotSurfaceUpperBound` (knot/knotTissue.ts, + randomized test that it is never below the surface) lets `skinThreadContact` skip points above it (new optional `topBound`; FreeKnotPractice/KnotEngine `surfaceUpperBound`, set by PracticeSession); skin contact checks the pad footprint before the height; `PracticeSession.knotTissue` cached while unchanged; InstrumentThreadContact tests the swept box before exemptions and uses squared segment length.
+- Result: knot frames 12.5 → ~10.5 ms avg (±0.5 run to run), worst 36 → ~29 ms; Demo still ties a secure surgeon's knot. Self-contact (StrandContact) was already tuned; left alone.
+- Checks: gameplay/suture/knot/tissue suites + freeKnotDemo (670 pass), tsc, fileSize, check-free-tying, check-sandbox.
+
 ### 2026-12-20 — Claude — 0.533 flow pipelining
 
 - `src/input/flowPipeline.ts` (+test): `flowPipelineDepth` (default 2, `?flowDepth=1` old, max 3). `CameraCapture` counts `flowInFlight`; flow is due while below the depth; `flowSettled()` replaces clearing `flowBusy` in camera1Frames/secondCameraFrames; `flowBusy` is now a getter (any in flight). Camera 1 already drops results older than the last applied frame; the worker answers in order.

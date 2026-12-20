@@ -159,7 +159,9 @@ export class FreeKnotPractice {
   padOffsetZ=0;
   tractHalfWidth=TRACT_HALF_WIDTH;
   private skinTopAt=(p:THREE.Vector3)=>this.surfaceAt(p);
-  private skinContact=skinThreadContact(point=>this.contact.supportAt(point,this.skinTopAt),()=>this.padOffsetZ);
+  /** Optional cheap value never below `surfaceAt` (set by the session; knot/knotTissue.ts knotSurfaceUpperBound). */
+  surfaceUpperBound:((p:THREE.Vector3)=>number)|undefined;
+  private skinContact=skinThreadContact(point=>this.contact.supportAt(point,this.skinTopAt),()=>this.padOffsetZ,point=>this.surfaceUpperBound?.(point)??Infinity);
   private supportAt=(point:THREE.Vector3)=>(this.threadFloorAt??threadBaseAt)(point);
   begin(tools:readonly Instrument[],technique?:KnotTechnique|'auto') {
     this.reset();this.active=true;

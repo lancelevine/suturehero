@@ -2,7 +2,7 @@ import {buriedKnotAnchors,buriedStitchRequested} from './buriedDermal';
 import {cutThroughTension} from './cutThrough';
 import {holeStrength,holesNear} from '../tissue/punctureHoles';
 import {NeedleWear} from './needleWear';
-import {knotSurfaceAt,type KnotTissue} from '../knot/knotTissue';
+import {knotSurfaceAt,knotSurfaceUpperBound,type KnotTissue} from '../knot/knotTissue';
 import {createKnotEngine,knotEngineEntry,type KnotEngine} from '../knot/engines';
 import {knotSummary,SessionClock} from './sessionRecord';
 import {assessEdges,assessKnot,SLIP_CLOSURE_LOSS} from './stitchOutcome';
@@ -337,14 +337,18 @@ export class PracticeSession {
     return this.fieldCache;
   }
   /** The tissue under free tying as plain data (knot/knotTissue.ts), for knot engines that run elsewhere. */
+  private knotTissueCache:KnotTissue|undefined;
   get knotTissue():KnotTissue{
-    return {environment:this.environment.id,microTarget:this.environment.microTarget,siteZ:this.course.siteZ,field:this.tissueField};
+    // Reused while nothing changed: contact asks for it for every thread point (2026-12-20 profile).
+    const field=this.tissueField,cached=this.knotTissueCache;
+    if(cached&&cached.field===field&&cached.siteZ===this.course.siteZ&&cached.environment===this.environment.id&&cached.microTarget===this.environment.microTarget)return cached;
+    return this.knotTissueCache={environment:this.environment.id,microTarget:this.environment.microTarget,siteZ:this.course.siteZ,field};
   }
   private configureTissueResponse(){
     this.syncBitePlan();this.eversion.tractionEnabled=this.environment.id==='skin';
     this.wound.response=this.environment.id==='skin'?this.tissueResponse:undefined;
     this.freeKnot.padOffsetZ=this.course.siteZ;this.eversion.padOffsetZ=this.course.siteZ;
-    this.freeKnot.surfaceAt=p=>this.environment.id!=='skin'?this.environment.surfaceAt(p):knotSurfaceAt(this.knotTissue,p);
+    this.freeKnot.surfaceAt=p=>this.environment.id!=='skin'?this.environment.surfaceAt(p):knotSurfaceAt(this.knotTissue,p);this.freeKnot.surfaceUpperBound=p=>this.environment.id!=='skin'?Infinity:knotSurfaceUpperBound(this.knotTissue,p);
     this.knotSlack.surfaceAt=this.course.active?this.freeKnot.surfaceAt:this.environment.threadFloorAt??this.environment.surfaceAt;
   }
   startCourse(){
