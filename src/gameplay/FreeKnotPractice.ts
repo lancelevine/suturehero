@@ -483,7 +483,7 @@ export class FreeKnotPractice {
     const driverTurns=shaftWinding(this.long.points,driverTool.root.matrixWorld);
     const forcepsTurns=forcepsTool?shaftWinding(this.long.points,forcepsTool.root.matrixWorld):0;
     const previousWrapTool=this.wrapToolId;
-    this.wrapToolId=chooseWrapTool(this.wrapToolId,driverTurns,forcepsTurns,this.wrapEither&&this.forcepsShaft&&!!forcepsTool);
+    this.wrapToolId=chooseWrapTool(this.wrapToolId,driverTurns,forcepsTurns,this.wrapEither&&this.forcepsShaft&&!!forcepsTool&&this.grips.get(forcepsTool.id)?.strand!==this.long);
     if(this.wrapToolId!==previousWrapTool&&!this.passage.hasOpening)this.passage.reset();
     const driver=this.wrappedTool(tools);
     this.winding=driver===driverTool?driverTurns:forcepsTurns;

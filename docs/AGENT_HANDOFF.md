@@ -88,6 +88,12 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-20 — Claude — 0.531 wrapped-tool fix; contact-stretch diagnosis was wrong
+
+- Bug in 0.529 (only with `?knotForcepsShaft=1`): the forceps could be chosen as the wrapped tool while holding the long strand. Broke FreeKnotSettling (regrasp) and FreeKnotApproaches (steep pull) with the shaft on. Fixed: forceps ineligible while it holds the long strand; test added.
+- Contact-stretch investigation: with the forceps shaft on, the remaining two FreeKnotTechniques failures (double surgeon first throw moves 0.086; sliding opposing lock never seats) still fail with forceps-arm contact switched off entirely for both strands. So they are NOT caused by the arms overstretching the short strand, as logged earlier; something else in those scripts differs. Slip-off-the-prong change was tried and dropped (no effect).
+- Checked: FreeKnot* tests with shaft forced on (2 pre-existing Techniques failures only) and default; tsc.
+
 ### 2026-12-20 — Claude — 0.530 forceps tip pickup + forceps-wrap test
 
 - `FreeKnotPractice.tipPickupAid`: forceps get jaw-radius reach and gold-tip preference when `wrapEither && forcepsShaft` (default unchanged). `wrapText` renames "around the driver" prompts.

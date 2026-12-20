@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## 0.531 — forceps holding the long strand is never the wrapped instrument
+
+With `?knotForcepsShaft=1`, 0.529 could count the long strand leaving the forceps' own jaws as a wrap around the forceps, which broke ordinary driver wraps in two simulated ties. The forceps now qualifies as the wrapped instrument only when it is not holding the long strand.
+
 ## 0.530 — easier forceps pickup of the gold tip
 
 With `?knotForcepsShaft=1`, the forceps now get the driver's jaw reach and its snap to the gold short tip, so the forceps can take the tail after a wrap around them. Wrap prompts name the wrapped instrument. New simulated test: driver holds the long strand, wraps it around the forceps, forceps pulls the tail through and the throw forms.
