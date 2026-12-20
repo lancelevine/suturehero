@@ -85,6 +85,14 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-20 — Claude: single-camera fallback, remaining ideas checked (no code change)
+- (1) Frames where only one camera sees an instrument and the fallback still fails (rec1313+rec1253, after 0.540): almost all are 10–90 px fits of face sets that cannot be seen together (driver 3+7, 2+6, 1+5 are opposite faces; forceps with stray 17). Correct rejections, not limits to loosen; only ~3 frames were near the limit (3.3–4.6 px).
+- (2) and (3) already exist: `StereoFallback` moves the instrument by each camera's change since the last stereo pose (anchor), holds rotation unless a clear 4–30° turn, and catches up handoff motion over ~0.1 s (`HANDOFF_CATCH_UP_S`). So the fallback's 2–5 mm absolute offset from stereo is not a jump.
+- (4) Table height already applies to fallback poses (same `stereoTipPose` path) as an offset; a "tip never below the table" limit is possible but needs Lance's table-touch setup. Not built.
+- (5) Per-face ring calibration: tried earlier today, no gain (see the slow-motion entry). Not repeated.
+- Script: scratch `stereo/onlyone.ts`.
+
+
 ### 2026-12-20 — Claude — 0.541 Live site opens on the hand again
 
 - Lance's iPhone showed the flat pad with the plain address. Cause: `defaultScene.ts` was a separate module script, but the production bundle merges it into the main entry and evaluates shared chunks (e.g. MeshBodyPart, which reads `bodyModel` from the address at load) before the entry's own code; the dev server keeps the order, so it looked fine locally. Reproduced with a production build (`--base=/suturehero/`) in an emulated iPhone with `navigator.webdriver` hidden (Playwright sets it, which keeps the flat pad on purpose).
