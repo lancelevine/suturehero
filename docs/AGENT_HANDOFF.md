@@ -85,6 +85,14 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-20 — Claude: calibrated single-camera depth matches stereo within ~3 mm (Lance's recordings)
+- Correction to the earlier entry: recordings number cameras 0/1 (not 1/2) and store corners at 960×600 (the app's working size), not the calibration's 1280×800. Redone with camera 0, corners scaled ×4/3, undistorted with camera 1's calibration.
+- App today (assumed 35° field of view at 960 px): driver 501–537 mm, forceps 652–705 mm. Calibrated: driver 177–191 mm, forceps 216–228 mm.
+- Cross-check against stereo (\`fitStereoRigPose\`, frames paired within 10 ms): calibrated mono minus stereo, median +2.1/+3.0 mm (driver), +2.6/−0.3 mm (forceps); typical absolute difference 2–3 mm (n 24–110 per instrument and recording). So calibration, not the fit, is what single-camera depth is missing.
+- Open: with calibration the all-faces fit is accepted on only 6–40 % of frames with ≥2 faces (2 px limit; errors grow ×4/3 at 1280 scale). Next: use calibrated intrinsics (undistort + focal) in single-camera mode when a calibration matches the camera; asked Lance.
+- Scripts: scratch \`stereo/mono.ts\`, \`stereo/xcheck.ts\` (not committed).
+
+
 ### 2026-12-20 — Claude — 0.539 Solid cut end on the arm
 
 - `src/scene/cutCap.ts` (+test: cylinder, concave L outline, miss): slices the body mesh with its cut plane, joins crossing segments into closed loops (open chains dropped) and triangulates them; `MeshBodyPart.ts` adds it as `<mesh>-cap` (raw-muscle colour, double-sided, not clipped). The old back-face cut colouring stays. Lance's report: jagged hole when viewing the forearm end (rays left through the wound opening). Checked by screenshot in the dev page: hand site cap 46 triangles, solid from outside. CI checks use the flat pad, so they do not cover it.
