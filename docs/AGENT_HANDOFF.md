@@ -85,6 +85,11 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-20 — Claude — 0.538 Phones: page scrolls to the camera panels
+
+- Phone scrolling (Lance's iPhone report): `.camera-setup-active{overflow:hidden}` (workspace.css) set body overflow hidden, which on phones locks finger scrolling of the whole page (scripts could still scroll). Overridden at max-width 760 px. Also `#viewport>canvas{touch-action:pan-y!important}` for coarse pointers (OrbitControls sets touch-action:none inline). Checked computed styles in an emulated iPhone (body overflow auto, page 2436 px tall); headless Chromium cannot synthesize touch scrolling even on a plain page, so the swipe itself is untested. check-layout, camera-controls, iphone-start, practice-setup pass.
+- Lance's iPhone opened the full desktop layout with the old flat pad: the phone layout opens only with camera type iPhone (his phone has a remembered other type), and the flat pad means the address had scene settings. Asked Lance for the address.
+
 ### 2026-12-20 — Claude: Lance's real recordings show single-camera depth ~3× too far
 - Replayed camera-1 marker corners from rec1313 / rec1253 (OV9281, `.suturetrack` frames have corners, not images) through `multiFaceDepth`. With the app's assumed focal length (35°, ≈2030 px at 1280 wide) forceps depth reads 690–730 mm; with Lance's calibration (fx ≈ 693 px, k1 −0.36, undistorted corners) 224–237 mm (driver 281–283 mm). Fit error similar (1.4–1.6 px); all-faces fit accepted on 82–92 % of forceps frames with ≥2 faces, only 46–55 % for the driver (fits above 2 px; to look at).
 - `solvePrismPose` and `multiFaceDepth` take an optional `focalPx` (default unchanged), with a test. No behaviour change yet.

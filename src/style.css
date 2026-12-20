@@ -52,3 +52,5 @@ button:disabled{opacity:.45;cursor:default;background:transparent}.toolbar{flex-
 .feature-feedback-row { display: grid; gap: 4px; padding: 6px 0; border-top: 1px solid rgba(120, 180, 255, 0.15); }
 .feature-feedback-row a { color: #7cc4ff; }
 .feature-feedback-row textarea { width: 100%; resize: vertical; font: inherit; }
+/* Phones and tablets (2026-12-20): a vertical swipe on the 3D view scrolls the page (to the camera panels); sideways drags still rotate the view. !important beats the inline touch-action:none that three.js OrbitControls sets. */
+@media (pointer:coarse){#viewport>canvas{touch-action:pan-y!important}}

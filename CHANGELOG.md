@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## 0.538 — Phones: page scrolls to the camera panels
+
+On phones the page can be scrolled again to reach the camera and setup panels below the 3D view: the camera-setup layout no longer locks scrolling on narrow screens, and a vertical swipe on the 3D view scrolls the page (sideways drags still turn the view).
+
 ## 0.537 — Review fixes for single-camera depth
 
 Fixes from a code review of 0.535–0.536: edge corner refinement works again on dark camera frames (0.535 could leave dim markers unrefined); Near/Far depth calibration can be captured again with several faces visible; depth no longer switches estimator when a second face briefly drops out or while the instrument is still; the all-faces depth applies only with one camera; ?edgeGamma, ?monoDepth and ?flowDepth no longer switch the practice page away from the hand scene.
