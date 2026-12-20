@@ -93,7 +93,9 @@ Install dependencies with `npm ci` when needed, not for every edit. For code
 changes run relevant tests (`npx vitest run src/path/File.test.ts`),
 `npx tsc --noEmit`, and a production build when relevant (`npm run build`).
 The GitHub Pages deploy (`.github/workflows/deploy.yml`) runs the full unit
-suite and will not publish on failure. Reserve a local full suite for a
+suite, split over 4 machines (`vitest run --shard=k/4`, since 2026-12-20), and will not publish on
+failure. Locally, `--maxWorkers=4` runs a suite about twice as fast as the configured 2 workers
+(the config keeps 2 for CI's timing-sensitive physics tests). Reserve a local full suite for a
 specific risk or explicit request.
 
 Browser checks in `scripts/check-*.mjs` need `npm run dev` running and use
@@ -161,6 +163,8 @@ wrong, say why in the commit message and the handoff entry.
   `BUILD 0.xx` in the header, whose markup is in `src/ui/practicePageMarkup.ts`
   since 2026-11-26). Bump it for each user-visible change. Also update `build` in
   `performanceContext` in `src/tracking.ts` (shown in exported profiles).
+- `node scripts/release-notes.mjs --build 0.NNN --title "..." --changelog <text|file> --handoff <text|file> [--checklist <text|file>]`
+  does the bump in both files and inserts the CHANGELOG, handoff and checklist entries (`--dry-run` to preview).
 - Describe the change for Lance in the handoff entry. (The README currently
   also contains per-build notes; that history is planned to move to
   `CHANGELOG.md`.)

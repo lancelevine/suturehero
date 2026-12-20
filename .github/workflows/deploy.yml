@@ -32,19 +32,6 @@ jobs:
           cache: npm
       - name: Install locked dependencies
         run: npm ci
-      - name: Test
-        # Node 24 occasionally aborts a Vitest worker inside V8 ("Fatal error ... unreachable code",
-        # then "Channel closed"; twice on 2026-11-27). Retry once only for that crash; real test
-        # failures still fail the job.
-        run: |
-          set -o pipefail
-          if npm test 2>&1 | tee test-output.log; then exit 0; fi
-          if grep -qE "Fatal error in|ERR_IPC_CHANNEL_CLOSED" test-output.log; then
-            echo "::warning::Vitest worker crashed inside V8; retrying the unit tests once."
-            npm test
-          else
-            exit 1
-          fi
       # Cache the compiled WASM across workflow runs. The key changes only when
       # the OpenCV build scripts/config or pinned toolchain change.
       - name: Restore compiled OpenCV.js
@@ -69,6 +56,41 @@ jobs:
         uses: actions/upload-pages-artifact@v3
         with:
           path: dist
+
+  # Unit tests, split across 4 machines that run at the same time (2026-12-20: one machine took ~5 min
+  # and decided the deploy time). Vitest assigns test files to shards.
+  unit-tests:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Test
+        # Node 24 occasionally aborts a Vitest worker inside V8 ("Fatal error ... unreachable code",
+        # then "Channel closed"; twice on 2026-11-27). Retry once only for that crash; real test
+        # failures still fail the job.
+        run: |
+          set -o pipefail
+          if npx vitest run --shard=${{ matrix.shard }}/4 2>&1 | tee test-output.log; then exit 0; fi
+          if grep -qE "Fatal error in|ERR_IPC_CHANNEL_CLOSED" test-output.log; then
+            echo "::warning::Vitest worker crashed inside V8; retrying the unit tests once."
+            npx vitest run --shard=${{ matrix.shard }}/4
+          else
+            exit 1
+          fi
 
   # Browser checks (scripts/ci-browser-checks.mjs): the app in a real, software-rendered
   # Chrome. A push that breaks layout, Sandbox, Production mode, jaw sensors, the iPhone
@@ -109,7 +131,7 @@ jobs:
         run: ARUCO_LIBRARY_DIR="$RUNNER_TEMP/aruco/package/src" node scripts/ci-browser-checks.mjs
 
   deploy:
-    needs: [build, browser-checks]
+    needs: [build, unit-tests, browser-checks]
     runs-on: ubuntu-latest
     permissions:
       pages: write
