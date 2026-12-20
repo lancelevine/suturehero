@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## 0.543 — Forcing scores ignore brief spikes
+
+The rotate-don't-push scores (rotation share and per-bite rotation) now ignore forcing that lasts under 0.3 s, which is usually tracking jitter; forcing that lasts longer counts in full from its start. ?forcingScore=instant restores the old scoring. Scores are not comparable with sessions before 0.543.
+
 ## 0.542 — Steadier aiming, easier needle pickup
 
 Instruments are drawn steadier when moving slowly: smoothing now follows averaged speed, so tracking jitter no longer passes straight through (synthetic test: still jitter 2.0 to 1.0 mm, lag at 100 mm/s 2.5 to 1.3 mm). Closing the jaws within 250 ms of the needle being in reach now picks it up (within 1.5x reach). The forcing message waits 0.3 s, so brief tracking spikes no longer flash it; forcing scores are unchanged. Old behaviour: ?poseSmoothing=jump, ?graspGrace=off, ?forcingNotice=instant.

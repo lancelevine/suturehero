@@ -11,7 +11,6 @@ entry when finishing.
 - **Focus (Lance, 2026-12-18):** mostly stereo tracking from now on. Lance will send stereo `.suturetrack` recordings (still + slow depth sweep, workspace sweep, slow rotations, known-distance ruler check, ordinary needle passes); work from those first.
 - **Complex wounds (Lance, 2026-12-06):** stellate, jagged and curved first (flaps later); jagged edges interlock like a real tear, so matching them counts; randomly generated wounds (seeded) are the default, with hand-designed cases also supported; ~6 cm to start, bigger later. Built on the measured skin field; approach: wounds as data (cut polylines), real cuts in the pad, each stitch uses the local frame of its nearest edge pair.
 - **Questions for Lance:**
-  - Forcing scores (rotation score, bite rotation) still count every brief forcing spike, including tracking jitter; only the on-screen message waits 0.3 s since 0.542. Should the scores ignore spikes shorter than 0.3 s too? (Changes what the scores mean.)
   - (2026-12-19) Should thread caught on the needle driver's shanks or finger rings count toward the "thread caught on an instrument" score? Since 0.523 the thread collides with them, but the score still uses only the old shaft capsule (`skillChecks.ts` passes `handleContact=false`), so the score's meaning is unchanged.
   0. (2026-12-14) Locked running stitch: the thread model keeps no slack outside the tissue, so true loop topology needs a slack-thread rework (large). Do it, polish the current tip-zone detector, or park? (See 2026-12-14 log.)
   1. (2026-12-02) Should bone physically stop the needle? (Lance 2026-12-05: bone/tendon contact is NOT scored; stays a warning.)
@@ -85,6 +84,10 @@ entry when finishing.
      stereo with them. Needs real-camera testing by Lance.
 
 ## Log
+
+### 2026-12-20 — Claude — 0.543 Forcing scores ignore brief spikes
+
+Lance decided forcing scores should ignore short spikes. src/gameplay/rotationScore.ts: MIN_FORCING_S 0.3 (sustained forcing counts from its start; ?forcingScore=instant old). docs/METRICS.md regenerated. Checked: rotationScore tests, metricDefinitions test, src/ui tests, tsc. Note: rotation scores before 0.543 are not directly comparable.
 
 ### 2026-12-20 — Claude — 0.542 Steadier aiming, easier needle pickup
 

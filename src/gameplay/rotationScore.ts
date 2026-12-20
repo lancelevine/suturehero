@@ -1,19 +1,41 @@
+/** Forcing shorter than this (s) is ignored as a tracking spike (build 0.543, Lance's decision);
+ * a longer stretch counts in full from its start. `?forcingScore=instant` counts every frame again. */
+export const MIN_FORCING_S = 0.3;
+
+export function minForcingSeconds(search: string = typeof location === 'undefined' ? '' : location.search): number {
+  return new URLSearchParams(search).get('forcingScore') === 'instant' ? 0 : MIN_FORCING_S;
+}
+
 /** "Rotate, don't push" (roadmap). While the needle is in tissue, time spent following the
  * needle's curve (rotating the wrist) versus forcing it off the curve (pushing straight), which
- * widens the puncture. Uses the free pass's forcing warning, so it is approximate. */
+ * widens the puncture. Uses the free pass's forcing warning, so it is approximate. Forcing that
+ * lasts less than MIN_FORCING_S is treated as tracking jitter and not counted. */
 export class RotationScore {
   inTissueSeconds = 0;
   pushingSeconds = 0;
+  private forcingFor = 0;
+  constructor(private readonly minForcingS = minForcingSeconds()) {}
   update(inTissue: boolean, forcing: boolean, dt: number) {
-    if (!inTissue || dt <= 0) return;
+    if (!inTissue || dt <= 0) {
+      this.forcingFor = 0;
+      return;
+    }
     this.inTissueSeconds += dt;
-    if (forcing) this.pushingSeconds += dt;
+    if (!forcing) {
+      this.forcingFor = 0;
+      return;
+    }
+    const before = this.forcingFor;
+    this.forcingFor += dt;
+    if (this.forcingFor < this.minForcingS) return;
+    // The frame that confirms a sustained stretch also counts the stretch so far.
+    this.pushingSeconds += before < this.minForcingS ? this.forcingFor : dt;
   }
   /** Share of in-tissue time spent rotating along the curve (null before any time in tissue). */
   get rotatingShare(): number | null {
     return this.inTissueSeconds > 0 ? 1 - this.pushingSeconds / this.inTissueSeconds : null;
   }
-  reset() { this.inTissueSeconds = 0; this.pushingSeconds = 0; }
+  reset() { this.inTissueSeconds = 0; this.pushingSeconds = 0; this.forcingFor = 0; }
 }
 
 /** A bite rotated along the curve for at least this share of its time in tissue grades as rotated. */
@@ -23,22 +45,25 @@ export const ROTATED_BITE_SHARE = 0.8;
  * from entering the tissue to leaving it. */
 export class BiteRotation {
   readonly bites: number[] = [];
-  private current = new RotationScore();
+  private current: RotationScore;
   private wasInTissue = false;
+  constructor(private readonly minForcingS = minForcingSeconds()) {
+    this.current = new RotationScore(minForcingS);
+  }
 
   update(inTissue: boolean, forcing: boolean, dt: number) {
     if (inTissue) this.current.update(true, forcing, dt);
     if (!inTissue && this.wasInTissue) {
       const share = this.current.rotatingShare;
       if (share !== null) this.bites.push(share);
-      this.current = new RotationScore();
+      this.current = new RotationScore(this.minForcingS);
     }
     this.wasInTissue = inTissue;
   }
 
   reset() {
     this.bites.length = 0;
-    this.current = new RotationScore();
+    this.current = new RotationScore(this.minForcingS);
     this.wasInTissue = false;
   }
 }

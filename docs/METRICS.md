@@ -500,10 +500,11 @@ Tuning values (illustrative):
 
 Source: `src/gameplay/rotationScore.ts`
 
-"Rotate, don't push" (roadmap). While the needle is in tissue, time spent following the needle's curve (rotating the wrist) versus forcing it off the curve (pushing straight), which widens the puncture. Uses the free pass's forcing warning, so it is approximate.
+Forcing shorter than this (s) is ignored as a tracking spike (build 0.543, Lance's decision); a longer stretch counts in full from its start. `?forcingScore=instant` counts every frame again.
 
 Tuning values (illustrative):
 
+- `MIN_FORCING_S` = 0.3
 - `ROTATED_BITE_SHARE` = 0.8
 
 ## runningLock

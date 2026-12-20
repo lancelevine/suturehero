@@ -4,8 +4,8 @@
  * FreeNeedlePass.forcingWarning goes on as soon as the low-passed forcing crosses its limit, and a
  * tracking spike can do that for a frame or two, so the message flickered on during careful passes.
  * The message now waits until the warning has lasted NOTICE_ONSET_S and goes off as soon as the
- * warning does. Only the on-screen message changes: the forcing scores (rotation score, bite
- * rotation) still read FreeNeedlePass.forcingWarning directly. `?forcingNotice=instant` restores
+ * warning does. The forcing scores ignore the same short spikes since 0.543 (MIN_FORCING_S in
+ * src/gameplay/rotationScore.ts). `?forcingNotice=instant` restores
  * the old immediate message.
  */
 export const NOTICE_ONSET_S = 0.3;
