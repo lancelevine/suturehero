@@ -75,3 +75,22 @@ it('is on unless ?flowPattern=off', () => {
   expect(flowPatternRefineRequested('')).toBe(true);
   expect(flowPatternRefineRequested('?flowPattern=off')).toBe(false);
 });
+
+it('drops a track only after it matched its pattern and then stopped matching for a while', async () => {
+  const { patternLockLost, PATTERN_LOST_MS } = await import('./markerPatternRefine');
+  expect(patternLockLost(undefined, 10_000)).toBe(false);
+  expect(patternLockLost(1000, 1000 + PATTERN_LOST_MS)).toBe(false);
+  expect(patternLockLost(1000, 1001 + PATTERN_LOST_MS)).toBe(true);
+});
+
+it('keeps the decoder corner placement through later fits (anchored corners)', async () => {
+  const { anchoredCorners, patternAnchor } = await import('./markerPatternRefine');
+  const frame = render(3, truth);
+  // Decoded corners sit 0.8 px outside the true square, as a thresholded outline might.
+  const decoded = truth.map((p, i) => ({ x: p.x + [-0.8, 0.8, 0.8, -0.8][i], y: p.y + [-0.8, -0.8, 0.8, 0.8][i] }));
+  const seedFit = refineToPattern(frame, { id: 3, corners: decoded })!;
+  const anchor = patternAnchor(seedFit, decoded)!;
+  // A later frame of the same still marker, starting from a drifted flow quad.
+  const laterFit = refineToPattern(frame, { id: 3, corners: truth.map((p) => ({ x: p.x + 1.2, y: p.y - 0.9 })) })!;
+  expect(worst(anchoredCorners(laterFit, anchor), decoded)).toBeLessThan(0.3);
+});

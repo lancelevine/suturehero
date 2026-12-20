@@ -159,7 +159,9 @@ function solve8(A: Float64Array, b: Float64Array): Float64Array | null {
  * The marker's corners aligned to its printed pattern in `level0` (pyramid level 0, half flow resolution), or null
  * when the fit fails, matches the pattern poorly, or moves a corner too far. Corners in and out are flow pixels.
  */
-export function refineToPattern(level0: GrayFrame, marker: MarkerObservation): { marker: MarkerObservation; correlation: number } | null {
+export type PatternFit = { marker: MarkerObservation; correlation: number; homography: Homography };
+
+export function refineToPattern(level0: GrayFrame, marker: MarkerObservation): PatternFit | null {
   if (marker.corners.length !== 4 || !Number.isInteger(marker.id) || marker.id < 0 || marker.id >= MARKER_CODES.length) return null;
   const template = templateFor(marker.id);
   const start = squareToQuad(marker.corners.map((p) => ({ x: p.x / 2, y: p.y / 2 })));
@@ -216,7 +218,54 @@ export function refineToPattern(level0: GrayFrame, marker: MarkerObservation): {
   if (current.correlation < MIN_PATTERN_CORRELATION) return null;
   const corners = quadOf(H).map((p) => ({ x: p.x * 2, y: p.y * 2 }));
   if (corners.some((p, i) => Math.hypot(p.x - marker.corners[i].x, p.y - marker.corners[i].y) > MAX_CORNER_MOVE_PX)) return null;
-  return { marker: { id: marker.id, corners }, correlation: current.correlation };
+  return { marker: { id: marker.id, corners }, correlation: current.correlation, homography: H };
+}
+
+/**
+ * Where the decoder put the corners, in the fitted pattern's own coordinates (0.526).
+ *
+ * The decoder and the pattern fit place corners up to about 1 px apart (the decoder's corners come from a
+ * thresholded outline). Replacing decoded corners with fitted ones every frame made a marker that alternated
+ * between decoded and flow-tracked frames jump by that much, which moved a resting instrument
+ * (check-marker-rest failed on 0.525). The track stores the decoded corners in pattern coordinates once, at its
+ * decode, and maps them through each later fit (anchoredCorners): the corners keep the decoder's placement and
+ * still do not drift.
+ */
+export function patternAnchor(fit: PatternFit, decodedCorners: Point[]): Point[] | null {
+  const inverse = invertHomography(fit.homography);
+  if (!inverse || decodedCorners.length !== 4) return null;
+  return decodedCorners.map((p) => mapPoint(inverse, p.x / 2, p.y / 2));
+}
+
+/** The anchored corners (pattern coordinates from patternAnchor) placed through a later fit, in flow pixels. */
+export function anchoredCorners(fit: PatternFit, anchor: Point[]): Point[] {
+  return anchor.map((p) => {
+    const q = mapPoint(fit.homography, p.x, p.y);
+    return { x: q.x * 2, y: q.y * 2 };
+  });
+}
+
+function invertHomography(H: Homography): Homography | null {
+  const [a, b, c, d, e, f, g, h] = H;
+  const A = e - f * h, B = f * g - d, C = d * h - e * g;
+  const determinant = a * A + b * B + c * C;
+  if (Math.abs(determinant) < 1e-12) return null;
+  const m = [A, c * h - b, b * f - c * e, B, a - c * g, c * d - a * f, C, b * g - a * h, a * e - b * d].map((v) => v / determinant);
+  return [m[0] / m[8], m[1] / m[8], m[2] / m[8], m[3] / m[8], m[4] / m[8], m[5] / m[8], m[6] / m[8], m[7] / m[8]];
+}
+
+/**
+ * A track that matched its pattern and then has not matched for this long (ms) is dropped as a ghost: flow has
+ * most likely slid it onto the background. Tracks that never matched (markers too small or blurred for the fit)
+ * are left alone. Offline, 1:13 PM recording, 30 frames after a decode: camera 1 quads more than 5 px off
+ * 6% → 1% (p90 2.5 → 1.4 px), for 8% fewer good tracks; camera 2 had no such quads and kept 98% of its tracks.
+ * About 8 frames at the recording's 26 frames per second.
+ */
+export const PATTERN_LOST_MS = 300;
+
+/** Whether a track whose last pattern match was at `lastMatchAt` (undefined: never since its decode) should be dropped. */
+export function patternLockLost(lastMatchAt: number | undefined, now: number): boolean {
+  return lastMatchAt !== undefined && now - lastMatchAt > PATTERN_LOST_MS;
 }
 
 /** On unless the page has `?flowPattern=off` (read on the page and sent to the flow worker). */

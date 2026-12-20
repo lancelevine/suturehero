@@ -88,6 +88,15 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-20 — Claude: 0.525 deploy failed; fixed and ghost tracks dropped (0.526)
+- **0.525 deploy failed** in CI: check-marker-rest (resting pose moved), plus check-driver-depth on one shard. Reproduced locally: check-marker-rest failed 3/3 with the pattern fit and passed 2/2 with `?flowPattern=off`. The decoder and the fit place corners up to about 1 px apart, so alternating decoded and fitted quads jumped. My browser checks for 0.525 had not included check-marker-rest; it is in CI's list.
+- **Fix:** `patternAnchor` / `anchoredCorners` in `markerPatternRefine.ts`. At each decode seed, the worker stores the decoded corners in pattern coordinates and maps them through every later fit. With no anchor (the seed image doesn't fit), it uses plain flow.
+- **Ghosts:** `patternLockLost` drops a track that matched and then has not matched for `PATTERN_LOST_MS` = 300 ms. Tracks that never matched (small or blurred markers) are kept. Offline, 30 frames after a decode: camera 1 quads over 5 px off 6% → 1%, for 8% fewer good tracks; camera 2 98% kept.
+- **Checks:**
+  - unit: `markerPatternRefine.test.ts` (7 tests, including anchored placement and the lock rule); tsc clean;
+  - browser: check-marker-rest 3/3, check-driver-depth 3/3, `ci-browser-checks` (marker-rest, driver-depth, tracking-motion), tracking-motion, ring-handoffs, stereo-motion, stereo-rig-faces, calibration-preview, tracking-lab (stereo).
+- **Not measured:** how many fewer stereo drops the flow changes give. The stereo replay feeds recorded quads, so the flow fix cannot show there. A full offline re-run (flow over both cameras' images feeding the stereo replay) is possible: next item.
+
 ### 2026-12-20 — Claude: flow quads re-anchored on the printed marker pattern (0.525)
 - **Cause of the bad stereo markers:** offline flow-vs-decode check on the 1:13 PM recording's images (scratch `flow/drift.ts`: js-aruco2 full-frame decodes as reference, the real `trackMarker` between frames). Camera 1's flow quads drift from later decodes by a median 0.9 px after 1 frame and 2.8 px after 8 (p90 6.0, 21% over 5 px), and shrink. Camera 2: 1.1 / p90 2.2 px. That matches the 6–12 px misses in the stereo fits (shape error 6.6 px against a 2.9 px shift; quads 25% too small).
 - **Fix:** new `src/input/markerPatternRefine.ts`. After each flow step, the worker (`arucoFlowWorker.ts`) fits the ideal marker (border, code cells from `MARKER_CODES`, white margin) through a homography with brightness gain/offset (Gauss–Newton, 6 steps, analytic derivatives, about 0.25 ms per marker). It uses the fit only when correlation ≥ 0.6 and no corner moves more than 4 px.

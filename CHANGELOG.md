@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## 0.526 — 2026-12-20
+- Fixes 0.525, whose deploy failed: replacing decoded corners with pattern-fitted ones made a resting marker jump by about 1 px between decoded and flow-tracked frames (check-marker-rest, check-driver-depth). Each track now stores its decoded corners in the pattern's coordinates at decode and maps them through later fits, so corners keep the decoder's placement and still do not drift.
+- A flow track that matched its pattern and then stops matching for 300 ms is dropped as a ghost (offline: camera 1 quads more than 5 px off, 30 frames after a decode, 6% → 1%; 8% fewer good tracks). `?flowPattern=off` turns both off.
+
 ## 0.525 — 2026-12-20
 - Optical-flow marker tracking re-anchors every tracked marker on its printed pattern each frame (new `src/input/markerPatternRefine.ts`), so its corners no longer drift between decodes. Offline on the 19 December 1:13 PM recording, camera 1's flow quads drifted a median 2.8 px after eight frames (21% over 5 px); with the fit, 1.1 px (none over 5 px). Stereo fits on paired decodes: median error 1.44 → 1.21 px. Approximate, one recording. `?flowPattern=off` turns it off.
 
