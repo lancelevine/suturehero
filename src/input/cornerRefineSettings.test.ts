@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cornerRefineMode, edgeGamma, linearGreyTable, DEFAULT_EDGE_GAMMA } from './cornerRefineSettings';
+import { cornerRefineMode, edgeGamma, linearGreyFunction, linearGreyTable, DEFAULT_EDGE_GAMMA } from './cornerRefineSettings';
 import { refineCornersByEdges, type GreySampler } from './edgeLineCorners';
 
 describe('corner refinement settings', () => {
@@ -43,11 +43,19 @@ describe('gamma-encoded blurred edges', () => {
     expect(side(refineCornersByEdges(encoded, corners))).toBeLessThan(39.5);
   });
   it('reads the true size after linearization', () => {
-    const table = linearGreyTable(2.2);
-    const linear: GreySampler = (x, y) => {
+    expect(side(refineCornersByEdges(encoded, corners, linearGreyFunction(2.2)))).toBeCloseTo(40, 0);
+  });
+
+  it('still refines a dim edge (dark camera frame: black 10, white pad 89)', () => {
+    const dim: GreySampler = (x, y) => {
       const value = encoded(x, y);
-      return Number.isFinite(value) ? table[Math.round(value)] : value;
+      if (!Number.isFinite(value)) return value;
+      // Same scene, scaled into the dark range in encoded values.
+      return 10 + (value / 255) * 79;
     };
-    expect(side(refineCornersByEdges(linear, corners))).toBeCloseTo(40, 0);
+    // The test corners start 1.5 px off, so a refinement is visible.
+    const refined = refineCornersByEdges(dim, corners, linearGreyFunction(2.2));
+    expect(Math.abs(refined[0].x - 29.5)).toBeLessThan(0.6);
+    expect(Math.abs(refined[2].x - 69.5)).toBeLessThan(0.6);
   });
 });

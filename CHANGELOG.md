@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## 0.537 — Review fixes for single-camera depth
+
+Fixes from a code review of 0.535–0.536: edge corner refinement works again on dark camera frames (0.535 could leave dim markers unrefined); Near/Far depth calibration can be captured again with several faces visible; depth no longer switches estimator when a second face briefly drops out or while the instrument is still; the all-faces depth applies only with one camera; ?edgeGamma, ?monoDepth and ?flowDepth no longer switch the practice page away from the hand scene.
+
 ## 0.536 — Single-camera depth from all visible ring faces
 
 Single-camera depth now comes from all visible ring faces fitted together instead of one face, and close markers decode reliably again (the marker contrast step now also looks at a wider area, so large close markers no longer turn grey inside). Synthetic benchmark, depth along the camera axis: 33 mm average error with the old settings → about 1 mm. Synthetic only; to be checked with a real camera. Old behaviour: ?monoDepth=face and ?markerContrast=local.

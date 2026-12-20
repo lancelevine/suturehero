@@ -85,6 +85,16 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-20 — Claude — 0.537 Review fixes for single-camera depth
+
+- Code review of 0.535–0.536 (6 findings, all fixed):
+  - `edgeLineCorners.ts`: optional `toLinear`; edge presence judged on camera grey, position on linear light. 0.535 linearized before the 5-level gradient test, so dark OV9281-like edges (black 10, pad 89) were rejected and corners left unrefined (test reproduces: old 31.0 vs true 29.5; new 29.57). Worker copy updated.
+  - `trackerDistance.ts`: size estimator always fed in single-camera mode (Near/Far capture reads its frames); all-faces depth held for `MULTI_FACE_HOLD_MS` (400 ms) and while stationary, so the estimator does not flip. Tests added.
+  - `monoLiveTargets.ts`: all-faces depth only in mono mode.
+  - `defaultScene.ts`: `edgeGamma`, `monoDepth`, `flowDepth` added to TRACKING_ONLY_PARAMS (+test).
+  - Not changed: Near/Far anchors are captured from size-estimator frames while depth may come from all faces; both estimate axial depth, the size one ~3% far. Revisit if Lance's ruler check shows an offset.
+- Checks: src/input 474 tests; benchmark 0.8 mm mean abs axial depth (synthetic); browser checks tracking-motion, ring-handoffs, marker-rest, stereo-rig-faces, profiler, driver-depth, calibration-preview, layout pass.
+
 ### 2026-12-20 — Claude — 0.536 Single-camera depth from all visible ring faces
 
 - `src/input/multiFaceDistance.ts` (+test): tracker-centre depth from all recently decoded faces of the ring (`solvePrismPose`), one retry without the worst face, error limit max(2 px, 3% of marker side), faces must be decoded within 650 ms (as rotation). Used by `measureTrackerDistance` (new `multiFace` input) from `monoLiveTargets.ts`; `?monoDepth=face` restores the single-face distance. Offline: single face depth SD 1–45 mm vs 0.1–0.2 mm for all faces (0.2 px noise).

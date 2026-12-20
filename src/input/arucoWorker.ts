@@ -251,6 +251,12 @@ function edgeOffset(grey:GreySampler,point:{x:number;y:number},normal:{x:number;
  let best=-1,bestIndex=-1;
  for(let i=1;i<values.length-1;i++)if(gradient[i]>best){best=gradient[i];bestIndex=i;}
  if(best<20*step||bestIndex<=1||bestIndex>=values.length-2)return null;
+ // Presence judged on camera grey above, position on linear light (edgeLineCorners.ts toLinear; keep in sync).
+ if(edgeLinearTable){
+  const table=edgeLinearTable,lin=values.map(v=>{const c=Math.min(255,Math.max(0,v)),lo=Math.floor(c),hi=Math.min(255,lo+1);return table[lo]+(table[hi]-table[lo])*(c-lo);});
+  best=-1;for(let i=1;i<lin.length-1;i++){gradient[i]=Math.abs(lin[i+1]-lin[i-1]);if(gradient[i]>best){best=gradient[i];bestIndex=i;}}
+  if(!(best>0)||bestIndex<=1||bestIndex>=values.length-2)return null;
+ }
  let weight=0,sum=0;
  for(let i=1;i<values.length-1;i++){const g=gradient[i]-best/2;if(g<=0||Math.abs(steps[i]-steps[bestIndex])>1.5)continue;weight+=g;sum+=g*steps[i];}
  return weight>0?sum/weight:steps[bestIndex];
@@ -284,7 +290,7 @@ function refineCorners(frame:ImageData,markers:MarkerObservation[]):MarkerObserv
  if(!markers.length)return markers;
  const w=frame.width,h=frame.height,data=frame.data;
  if(cornerRefineMode==='edges'){
-  const grey:GreySampler=(x,y)=>{if(x<0||y<0||x>=w||y>=h)return NaN;const j=(y*w+x)*4;const v=.299*data[j]+.587*data[j+1]+.114*data[j+2];return edgeLinearTable?edgeLinearTable[Math.round(v)]:v;};
+  const grey:GreySampler=(x,y)=>{if(x<0||y<0||x>=w||y>=h)return NaN;const j=(y*w+x)*4;return .299*data[j]+.587*data[j+1]+.114*data[j+2];};
   return markers.map(marker=>({...marker,corners:refineCornersByEdges(grey,marker.corners)}));
  }
  let patch=new Uint8Array(0),patchX=0,patchY=0,patchW=0;

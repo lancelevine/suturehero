@@ -33,3 +33,14 @@ export function linearGreyTable(gamma: number): Float32Array {
   for (let value = 0; value < 256; value++) table[value] = 255 * Math.pow(value / 255, gamma);
   return table;
 }
+
+/** Encoded grey (0–255, may be fractional) → linear-light grey, interpolating the table. */
+export function linearGreyFunction(gamma: number): (value: number) => number {
+  const table = linearGreyTable(gamma);
+  return (value) => {
+    const clamped = Math.min(255, Math.max(0, value));
+    const low = Math.floor(clamped);
+    const high = Math.min(255, low + 1);
+    return table[low] + (table[high] - table[low]) * (clamped - low);
+  };
+}

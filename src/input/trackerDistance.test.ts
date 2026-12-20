@@ -54,4 +54,25 @@ describe('tracker distance', () => {
     expect(track.sizeEstimator).not.toBe(sizeEstimator);
     expect(track.lastDepthMm).toBe(lastDepthMm);
   });
+
+  it('with all faces fitted, uses that depth but keeps feeding the size estimator (Near/Far capture reads it)', () => {
+    const tracks = new DistanceTracks<string>();
+    const result = measureTrackerDistance(tracks.get('a'), input(400, 1, { singleCamera: true, multiFace: { depthMm: 402, faces: 3 } }))!;
+    expect(result.source).toBe('3D pose · 3 faces');
+    expect(result.depthDistance).toBeCloseTo(402, 0);
+    expect(result.valid).toBe(true);
+    expect(tracks.get('a').sizeEstimator.frames().length).toBeGreaterThan(0);
+  });
+
+  it('holds the all-faces depth through a short gap and while still, then falls back', () => {
+    const tracks = new DistanceTracks<string>();
+    measureTrackerDistance(tracks.get('a'), input(400, 1, { singleCamera: true, multiFace: { depthMm: 380, faces: 2 } }));
+    const gap = measureTrackerDistance(tracks.get('a'), input(400, 1, { singleCamera: true, now: 200 }))!;
+    expect(gap.source).toBe('3D pose · 2 faces (held)');
+    expect(gap.depthDistance).toBeCloseTo(380, 0);
+    const still = measureTrackerDistance(tracks.get('a'), input(400, 1, { singleCamera: true, now: 2000, stationary: true }))!;
+    expect(still.source).toContain('(held)');
+    const moved = measureTrackerDistance(tracks.get('a'), input(400, 1, { singleCamera: true, now: 4000 }))!;
+    expect(moved.source).toBe('tilt-corrected marker size');
+  });
 });

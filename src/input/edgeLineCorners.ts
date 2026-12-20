@@ -30,7 +30,7 @@ export function bilinear(grey: GreySampler, x: number, y: number) {
 }
 
 /** Sub-pixel offset of the strongest grey change along `normal` from `point`, or null when there is no clear edge. */
-function edgeOffset(grey: GreySampler, point: Point, normal: Point): number | null {
+function edgeOffset(grey: GreySampler, point: Point, normal: Point, toLinear?: (value: number) => number): number | null {
   const steps: number[] = [];
   const values: number[] = [];
   for (let t = -NORMAL_SEARCH_PX - 1; t <= NORMAL_SEARCH_PX + 1; t += NORMAL_STEP_PX) {
@@ -43,6 +43,16 @@ function edgeOffset(grey: GreySampler, point: Point, normal: Point): number | nu
   const gradient = values.map((_, i) => (i === 0 || i === values.length - 1 ? 0 : Math.abs(values[i + 1] - values[i - 1])));
   for (let i = 1; i < values.length - 1; i++) if (gradient[i] > best) { best = gradient[i]; bestIndex = i; }
   if (best < 20 * NORMAL_STEP_PX || bestIndex <= 1 || bestIndex >= values.length - 2) return null;
+  // Edge presence is judged on the camera's grey values above; the position on linear light (cornerRefineSettings.ts),
+  // so a dim edge whose linear values are tiny is still refined.
+  if (toLinear) {
+    const linear = values.map(toLinear);
+    const linearGradient = linear.map((_, i) => (i === 0 || i === linear.length - 1 ? 0 : Math.abs(linear[i + 1] - linear[i - 1])));
+    best = -1;
+    for (let i = 1; i < linear.length - 1; i++) if (linearGradient[i] > best) { best = linearGradient[i]; bestIndex = i; }
+    for (let i = 0; i < gradient.length; i++) gradient[i] = linearGradient[i];
+    if (!(best > 0) || bestIndex <= 1 || bestIndex >= values.length - 2) return null;
+  }
   // Gradient-weighted centroid around the peak (above half its height): steadier than a 3-point parabola on
   // diagonal edges, where bilinear sampling makes the gradient profile slightly lopsided.
   let weight = 0, sum = 0;
@@ -74,7 +84,8 @@ function intersect(a: ReturnType<typeof fitLine>, b: ReturnType<typeof fitLine>)
 }
 
 /** Refines the four corners of a marker quad (in order around the square). Keeps a corner when its fit fails. */
-export function refineCornersByEdges(grey: GreySampler, corners: readonly Point[]): Point[] {
+/** `toLinear` (optional) maps camera grey to linear light before locating each edge (cornerRefineSettings.ts). */
+export function refineCornersByEdges(grey: GreySampler, corners: readonly Point[], toLinear?: (value: number) => number): Point[] {
   if (corners.length !== 4) return [...corners];
   const lines = corners.map((from, side) => {
     const to = corners[(side + 1) % 4];
@@ -86,7 +97,7 @@ export function refineCornersByEdges(grey: GreySampler, corners: readonly Point[
     for (let i = 0; i < EDGE_SAMPLES; i++) {
       const t = CORNER_MARGIN + (1 - 2 * CORNER_MARGIN) * (i + 0.5) / EDGE_SAMPLES;
       const sample = { x: from.x + (to.x - from.x) * t, y: from.y + (to.y - from.y) * t };
-      const offset = edgeOffset(grey, sample, normal);
+      const offset = edgeOffset(grey, sample, normal, toLinear);
       if (offset !== null) points.push({ x: sample.x + normal.x * offset, y: sample.y + normal.y * offset });
     }
     return points.length >= MIN_EDGE_POINTS ? fitLine(points) : null;

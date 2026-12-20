@@ -14,4 +14,5 @@ it('keeps the realistic hand when only camera-tracking settings are given', () =
   expect(defaultSceneSearch('?markerContrast=local', false)).toBe('?caseBuilder=1&bodyModel=mesh&site=hand&skinShape=field&woundShape=random&markerContrast=local');
   expect(defaultSceneSearch('?monoFit=single&stereoFallback=classic', false)).toContain('bodyModel=mesh');
   expect(defaultSceneSearch('?markerContrast=local&scene=pad', false)).toBeNull();
+  expect(defaultSceneSearch('?monoDepth=face&edgeGamma=1', false)).toBe('?caseBuilder=1&bodyModel=mesh&site=hand&skinShape=field&woundShape=random&monoDepth=face&edgeGamma=1');
 });

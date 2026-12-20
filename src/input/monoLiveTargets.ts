@@ -88,7 +88,7 @@ function updateLiveTargets(){
   // Tracker-centre distance (3D pose or marker size) and, with one camera, tilt-corrected size depth.
   // All visible faces fitted together (multiFaceDistance.ts); ?monoDepth=face keeps the single-face distance.
   // Only faces decoded recently: optical flow can keep a hidden face 'live' on unrelated texture.
-  const multiFace=multiFaceRequested?multiFaceDepth(rotationContextFor(name,ids).recentlyDecoded(ids,MULTI_FACE_DECODE_MS),ids,trackerType,overlay.width,overlay.height,multiFacePoses.get(name)):null;
+  const multiFace=multiFaceRequested&&trackingMode.value==='mono'?multiFaceDepth(rotationContextFor(name,ids).recentlyDecoded(ids,MULTI_FACE_DECODE_MS),ids,trackerType,overlay.width,overlay.height,multiFacePoses.get(name)):null;
   if(multiFace)multiFacePoses.set(name,multiFace.pose);else multiFacePoses.delete(name);
   const distance=measureTrackerDistance(distanceTracks.get(name),{multiFace,chosen,candidates,faceIndex:id=>ids.indexOf(id),trackerType,width:overlay.width,height:overlay.height,focalPx,now,stationary,singleCamera:trackingMode.value==='mono',binding,instrument:name});
   if(!distance)continue;

@@ -24,6 +24,8 @@ type MarkerPose = Parameters<typeof bodyPoseFromMarker>[0] & { reprojectionError
 export const POSE_DEPTH_MAX_ERROR_PX = 2.5;
 /** Distances at or below this (mm) are treated as invalid. */
 export const MIN_VALID_DISTANCE_MM = 20;
+/** An all-faces depth is held this long (ms) when the second face briefly drops out, so depth does not switch estimators. */
+export const MULTI_FACE_HOLD_MS = 400;
 /** Faces smaller than this (px per side) are ignored for distance. */
 const MIN_MARKER_SIDE_PX = 2;
 
@@ -32,6 +34,8 @@ export interface DistanceTrack {
   sizeEstimator: SizeDepthEstimator;
   /** Last depth reported (mm), held when no face is measurable. Never cleared, as before. */
   lastDepthMm?: number;
+  /** Last all-faces depth (mm) and when it was measured, held through short gaps and while still. */
+  lastMultiFace?: { depthMm: number; faces: number; at: number };
 }
 
 /** Per-instrument distance state, with the same resets as the maps it replaced. */
@@ -105,26 +109,35 @@ export function measureTrackerDistance(track: DistanceTrack, input: DistanceInpu
   const { pose } = input.chosen;
   const bodyPose = bodyPoseFromMarker(pose, input.faceIndex(pose.id), input.trackerType);
   const poseDepthValid = Number.isFinite(bodyPose.translation.z) && bodyPose.translation.z > MIN_VALID_DISTANCE_MM && pose.reprojectionError < POSE_DEPTH_MAX_ERROR_PX;
-  const multiFace = input.multiFace && input.multiFace.depthMm > MIN_VALID_DISTANCE_MM ? input.multiFace : null;
+  const fresh = input.multiFace && input.multiFace.depthMm > MIN_VALID_DISTANCE_MM ? input.multiFace : null;
+  if (fresh) track.lastMultiFace = { depthMm: fresh.depthMm, faces: fresh.faces, at: input.now };
+  // Through a short gap, or while the instrument is still, keep the last all-faces depth instead of switching
+  // to another estimator with a different bias.
+  const held = !fresh && track.lastMultiFace && (input.stationary || input.now - track.lastMultiFace.at < MULTI_FACE_HOLD_MS) ? track.lastMultiFace : null;
+  const multiFace = fresh ?? held;
   const estimatedDistance = multiFace ? multiFace.depthMm : poseDepthValid ? bodyPose.translation.z : sizeDistance;
   // A poor planar fit does not invalidate the recognised square's size.
   let valid = Number.isFinite(estimatedDistance) && estimatedDistance > MIN_VALID_DISTANCE_MM;
-  let source = multiFace ? `3D pose · ${multiFace.faces} faces` : poseDepthValid ? '3D pose' : 'marker size';
+  let source = fresh ? `3D pose · ${fresh.faces} faces` : held ? `3D pose · ${held.faces} faces (held)` : poseDepthValid ? '3D pose' : 'marker size';
   const measuredDistance = track.history.update(estimatedDistance, input.now, input.stationary);
   let depthDistance = measuredDistance;
-  if (input.singleCamera && !multiFace) {
+  if (input.singleCamera) {
     const focalPerWidth = input.focalPx / input.width;
     const sizeCandidates = input.candidates.flatMap((c) => {
       const body = bodyPoseFromMarker(c.pose, input.faceIndex(c.pose.id), input.trackerType);
       const candidate = sizeDepthCandidate(c.marker.id, tiltCorrectedSize(c.marker, input.width, input.height, input.focalPx), markerSizeMm, c.pose.position.z - body.translation.z, focalPerWidth);
       return candidate ? [candidate] : [];
     });
+    // Always fed, also when all faces give the depth: Near/Far calibration captures from its frames.
     const median = track.sizeEstimator.update({ candidates: sizeCandidates, now: input.now, stationary: input.stationary, binding: input.binding, instrument: input.instrument, focalPerWidth });
-    valid = !!median;
-    if (median) {
+    if (multiFace) {
+      valid = true;
+    } else if (median) {
+      valid = true;
       depthDistance = median.distanceMm;
       source = 'tilt-corrected marker size';
     } else {
+      valid = false;
       depthDistance = track.lastDepthMm ?? measuredDistance;
       source = 'depth held · marker too tilted or small';
     }
