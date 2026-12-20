@@ -83,14 +83,16 @@ camera, which agents cannot test). Add those items to `docs/HARDWARE_TEST_CHECKL
 
 ## Checks appropriate to the change
 
-Use **Node 24** (see `.nvmrc`). Some physics tests are sensitive to tiny
+Use **Node 24** (see `.nvmrc`). Sessions on the `suturehero` cloud environment (since 2026-12-20) start with Node 24
+in `/opt/node24/bin`, `npm ci` done and js-aruco2 in `/opt/aruco/package/src` (use as `ARUCO_LIBRARY_DIR`). Some physics tests are sensitive to tiny
 floating-point differences between Node versions and fail on Node 22 (the
 Demo test does). Cloud sandboxes may only have Node 22: check `node -v`, and if
 needed download the latest v24 Linux tarball from nodejs.org/dist into a scratch
 folder and put its `bin` first on `PATH`.
 
 Install dependencies with `npm ci` when needed, not for every edit. For code
-changes run relevant tests (`npx vitest run src/path/File.test.ts`),
+changes run relevant tests (`npm run test:changed` runs only tests affected by uncommitted
+changes; or `npx vitest run src/path/File.test.ts`),
 `npx tsc --noEmit`, and a production build when relevant (`npm run build`).
 The GitHub Pages deploy (`.github/workflows/deploy.yml`) runs the full unit
 suite, split over 4 machines (`vitest run --shard=k/4`, since 2026-12-20), and will not publish on
@@ -122,7 +124,8 @@ only if it passes reliably in a software-rendered browser.
 - iPhone start-up (`src/ui/iphoneStart.ts`, iPhone camera mode): run
   `check-iphone-start`.
 - Demo button (`src/demo/`): run `src/demo/freeKnotDemo.test.ts` (about a
-  minute) and `check-demo` (about 12 minutes in a software-rendered sandbox;
+  minute) and `check-demo` (about 12 minutes in a software-rendered sandbox; `SUTURE_DEMO_SHORT=1` stops at the
+  first locked knot, about 3 minutes, enough for most edits;
   `SUTURE_DEMO_TRACE=1` prints the captions as it goes).
 - OV9281 recognition by camera name (`cameraModeForLabel`, `openCamera` in
   `src/input/cameraDevices.ts`): run `check-ov9281-detect`.

@@ -85,6 +85,13 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-20 — Claude: faster edits (environment, test:changed, short demo check)
+- New personal cloud environment `suturehero` (Lance approved): setup script installs Node 24, js-aruco2 and runs `npm ci`. Unproven until a fresh session starts on it.
+- `npm run test:changed`: runs only tests affected by uncommitted changes.
+- `SUTURE_DEMO_SHORT=1 node scripts/check-demo.mjs`: stops at the first locked knot (2m57s here vs ~12 min); passed.
+- Not done: coarser time step for slow physics tests. Measured: 674 knot/physics tests take ~95 s on 4 workers, slowest file 41 s; unit shards (≤2 min) already finish before browser shards (~3.5 min), so no deploy gain, and it would stop testing the 120 Hz physics the app runs.
+
+
 ### 2026-12-20 — Claude — development speed-ups (Lance approved)
 
 - Deploys took 5–6 min; the single-machine unit test step (~5 min, 2 workers) was the critical path. `deploy.yml`: new `unit-tests` job, 4 shards (`vitest run --shard=k/4`, same V8-crash retry); build job no longer runs tests; deploy needs build + unit-tests + browser-checks. Expected ~3 min; check the next run's job times.
