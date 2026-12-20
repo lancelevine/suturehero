@@ -118,3 +118,29 @@ describe('metric reach with measured stereo tips',()=>{
     grasp.update([left,right]);expect(grasp.candidate).toBe(left);
   });
 });
+describe('pickup grace',()=>{
+  it('picks up when the jaws close just after jitter carried the needle out of reach',()=>{
+    let now=0; const needle=new SutureModel(); const left=new Instrument('left',0); const right=new Instrument('right',0);
+    const scene=new THREE.Scene(); scene.add(needle.root,left.root,right.root);
+    needle.root.updateWorldMatrix(true,false);
+    const grasp=new NeedleGrasp(needle,()=>now,true); grasp.setMetricReach(1/27);
+    const point=needle.points[3].clone().applyMatrix4(needle.root.matrixWorld);
+    const place=(offsetMm:number)=>{left.root.position.copy(point).sub(new THREE.Vector3(0,0,JAW_POINT_MM/27)).add(new THREE.Vector3(0,offsetMm/27,0));left.root.updateWorldMatrix(true,false);};
+    place(2); grasp.update([left,right]); expect(grasp.candidate).toBe(left);
+    now=100; place(GRASP_REACH_MM+1); left.openness=0.1; grasp.update([left,right]);
+    expect(grasp.holder).toBe(left);
+  });
+  it('does not pick up after the grace time, nor with grace switched off',()=>{
+    for(const [enabled,closeAt] of [[true,400],[false,100]] as const){
+      let now=0; const needle=new SutureModel(); const left=new Instrument('left',0); const right=new Instrument('right',0);
+      const scene=new THREE.Scene(); scene.add(needle.root,left.root,right.root);
+      needle.root.updateWorldMatrix(true,false);
+      const grasp=new NeedleGrasp(needle,()=>now,enabled); grasp.setMetricReach(1/27);
+      const point=needle.points[3].clone().applyMatrix4(needle.root.matrixWorld);
+      const place=(offsetMm:number)=>{left.root.position.copy(point).sub(new THREE.Vector3(0,0,JAW_POINT_MM/27)).add(new THREE.Vector3(0,offsetMm/27,0));left.root.updateWorldMatrix(true,false);};
+      place(2); grasp.update([left,right]);
+      now=closeAt; place(GRASP_REACH_MM+1); left.openness=0.1; grasp.update([left,right]);
+      expect(grasp.holder).toBeNull();
+    }
+  });
+});

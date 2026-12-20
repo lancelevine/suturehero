@@ -7,6 +7,18 @@ export const GRASP_REACH_MM = 4;
 export const JAW_POINT_MM = 3;
 /** Real reach for a forceps hand-off from the needle driver (mm from the jaw point). */
 export const HANDOFF_REACH_MM = 6;
+/**
+ * Pickup grace (2026-12-20, build 0.542): a pickup used to count only if the needle was in reach on
+ * the very frame the jaws closed, so tracking jitter of a few mm (Lance's 1:13 PM recording) made
+ * closes miss and he had to reopen and try again. Now jaws that close within PICKUP_GRACE_MS of the
+ * needle being in reach still pick it up if it is within PICKUP_GRACE_REACH_SCALE times the reach.
+ * `?graspGrace=off` restores the old rule.
+ */
+export const PICKUP_GRACE_MS = 250;
+export const PICKUP_GRACE_REACH_SCALE = 1.5;
+export function pickupGraceEnabled(search: string = typeof location === 'undefined' ? '' : location.search): boolean {
+  return new URLSearchParams(search).get('graspGrace') !== 'off';
+}
 
 /** Assisted body grasps retain their local attachment point throughout motion. */
 export class NeedleGrasp {
@@ -18,9 +30,11 @@ export class NeedleGrasp {
   receiverPoint: THREE.Vector3 | null=null;
   private relative=new THREE.Matrix4();
   private previous=new Map<Instrument,number>();
+  /** When each tool last had the needle in normal reach (ms, from `clock`). */
+  private lastInReach=new Map<Instrument,number>();
   /** Scene units per real mm when instruments come from measured stereo tips, else null (scene-unit reach). */
   private unitsPerMm: number | null = null;
-  constructor(readonly needle: SutureModel) {}
+  constructor(readonly needle: SutureModel, private readonly clock: () => number = () => performance.now(), private readonly pickupGrace = pickupGraceEnabled()) {}
   /**
    * With measured stereo tips (2026-11-14) the reach is a fixed real distance
    * (GRASP_REACH_MM / HANDOFF_REACH_MM) instead of a box in scene units, whose
@@ -35,7 +49,7 @@ export class NeedleGrasp {
     const shaft = new THREE.Vector3(0,0,1).applyQuaternion(tool.root.getWorldQuaternion(new THREE.Quaternion()));
     return tool.root.getWorldPosition(new THREE.Vector3()).addScaledVector(shaft, JAW_POINT_MM*this.unitsPerMm);
   }
-  findGrip(tool: Instrument, exposedOnly=false): THREE.Vector3 | null {
+  findGrip(tool: Instrument, exposedOnly=false, reachScale=1): THREE.Vector3 | null {
     tool.root.updateWorldMatrix(true,false); this.needle.root.updateWorldMatrix(true,false);
     const jaw=this.jawPoint(tool);
     const inverse=this.needle.root.matrixWorld.clone().invert();
@@ -53,8 +67,8 @@ export class NeedleGrasp {
       const nearest=new THREE.Line3(a,b).closestPointToPoint(jaw,true,new THREE.Vector3());
       const local=nearest.clone().applyMatrix4(toTool);
       const eligible=this.unitsPerMm!==null
-        ? nearest.distanceTo(jaw)<=(exposedOnly?HANDOFF_REACH_MM:GRASP_REACH_MM)*this.unitsPerMm
-        : exposedOnly?nearest.distanceTo(jaw)<=0.24:Math.abs(local.x)<0.12 && Math.abs(local.y)<0.085 && Math.abs(local.z-0.05)<0.14;
+        ? nearest.distanceTo(jaw)<=(exposedOnly?HANDOFF_REACH_MM:GRASP_REACH_MM)*this.unitsPerMm*reachScale
+        : exposedOnly?nearest.distanceTo(jaw)<=0.24*reachScale:Math.abs(local.x)<0.12*reachScale && Math.abs(local.y)<0.085*reachScale && Math.abs(local.z-0.05)<0.14*reachScale;
       const d=nearest.distanceToSquared(jaw);
       if(eligible && d<distance) { closest=nearest.clone().applyMatrix4(inverse); distance=d; }
     }
@@ -106,8 +120,13 @@ export class NeedleGrasp {
       this.receiver=null; this.receiverPoint=null;
     }
     if(!this.holder) {
+      const now=this.clock();
       for(const tool of tools) {
-        const point=this.findGrip(tool,allowHandoff && tool.kind==='forceps'); if(!point) continue;
+        const exposedOnly=allowHandoff && tool.kind==='forceps';
+        let point=this.findGrip(tool,exposedOnly);
+        if(point) this.lastInReach.set(tool,now);
+        else if(this.pickupGrace && tool.openness<=0.2 && (this.previous.get(tool)??tool.openness)>0.2 && now-(this.lastInReach.get(tool)??-Infinity)<=PICKUP_GRACE_MS) point=this.findGrip(tool,exposedOnly,PICKUP_GRACE_REACH_SCALE);
+        if(!point) continue;
         if(tool.openness>0.2 && !this.candidate) { this.candidate=tool; this.candidatePoint=point; }
         const previous=this.previous.get(tool)??tool.openness;
         if(tool.openness<=0.2 && (previous>0.2 || (allowHandoff && tool.kind==='forceps'))) {
@@ -121,7 +140,7 @@ export class NeedleGrasp {
   release() {
     this.holder=null; this.candidate=null; this.receiver=null;
     this.heldPoint=null; this.candidatePoint=null; this.receiverPoint=null;
-    this.previous.clear(); this.needle.highlight(false);
+    this.previous.clear(); this.lastInReach.clear(); this.needle.highlight(false);
   }
   reset() {this.release(); this.needle.reset();}
   get status(): string {
