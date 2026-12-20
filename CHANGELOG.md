@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## 0.539 — Solid cut end on the arm
+
+The cut end of the forearm is now a solid surface. Before, looking straight down the arm showed through it and out of the wound opening.
+
 ## 0.538 — Phones: page scrolls to the camera panels
 
 On phones the page can be scrolled again to reach the camera and setup panels below the 3D view: the camera-setup layout no longer locks scrolling on narrow screens, and a vertical swipe on the 3D view scrolls the page (sideways drags still turn the view).

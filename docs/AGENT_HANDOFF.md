@@ -85,6 +85,10 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-20 — Claude — 0.539 Solid cut end on the arm
+
+- `src/scene/cutCap.ts` (+test: cylinder, concave L outline, miss): slices the body mesh with its cut plane, joins crossing segments into closed loops (open chains dropped) and triangulates them; `MeshBodyPart.ts` adds it as `<mesh>-cap` (raw-muscle colour, double-sided, not clipped). The old back-face cut colouring stays. Lance's report: jagged hole when viewing the forearm end (rays left through the wound opening). Checked by screenshot in the dev page: hand site cap 46 triangles, solid from outside. CI checks use the flat pad, so they do not cover it.
+
 ### 2026-12-20 — Claude — 0.538 Phones: page scrolls to the camera panels
 
 - Phone scrolling (Lance's iPhone report): `.camera-setup-active{overflow:hidden}` (workspace.css) set body overflow hidden, which on phones locks finger scrolling of the whole page (scripts could still scroll). Overridden at max-width 760 px. Also `#viewport>canvas{touch-action:pan-y!important}` for coarse pointers (OrbitControls sets touch-action:none inline). Checked computed styles in an emulated iPhone (body overflow auto, page 2436 px tall); headless Chromium cannot synthesize touch scrolling even on a plain page, so the swipe itself is untested. check-layout, camera-controls, iphone-start, practice-setup pass.

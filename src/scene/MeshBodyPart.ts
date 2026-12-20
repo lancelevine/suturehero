@@ -14,6 +14,7 @@
 import { nearestCut, woundLayoutRequested, type WoundLayout } from '../tissue/woundLayout';
 import { buildSkinField, skinShapeFieldRequested, type SkinField } from '../tissue/skinHeightField';
 import * as THREE from 'three';
+import { cutCapGeometry } from './cutCap';
 import { SCENE_MM_PER_UNIT } from '../setup/sceneScale';
 import { woundSpec } from '../gameplay/woundLength';
 import { beginSceneLoad } from './sceneReadiness';
@@ -438,9 +439,16 @@ export function mountMeshBody(root: THREE.Object3D, siteId: string, padTop: numb
     const interior = new THREE.Mesh(mesh.geometry, new THREE.MeshBasicMaterial({ color: INTERIOR_COLOR, side: THREE.BackSide, clippingPlanes: cut, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 }));
     interior.name = `${mesh.name}-inside`;
     root.add(cutFace, interior);
+    // A real cap over the cut (cutCap.ts): without it, looking straight down the limb showed through it.
+    const capGeometry = plane ? cutCapGeometry(mesh.geometry.getAttribute('position').array, mesh.geometry.getIndex()?.array ?? null, plane) : null;
+    if (capGeometry) {
+      const cap = new THREE.Mesh(capGeometry, new THREE.MeshBasicMaterial({ color: CUT_FACE_COLOR, side: THREE.DoubleSide }));
+      cap.name = `${mesh.name}-cap`;
+      root.add(cap);
+    }
     const planes = stripClippingPlanes(padTop);
     root.traverse(object => {
-      if (!(object instanceof THREE.Mesh) || object === mesh || object === cutFace || object === interior) return;
+      if (!(object instanceof THREE.Mesh) || object === mesh || object === cutFace || object === interior || object.name.endsWith('-cap')) return;
       // clipShadows: the hidden part of the pad must not cast a shadow on the body (it showed as a dark band beside the strip).
       for (const material of [object.material].flat() as THREE.Material[]) { material.clippingPlanes = planes; material.clipShadows = true; }
     });
