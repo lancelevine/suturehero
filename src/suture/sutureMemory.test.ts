@@ -21,5 +21,7 @@ describe('sutureMemory', () => {
   it('is off unless asked', () => {
     expect(sutureMemoryRequested('')).toBe(false);
     expect(sutureMemoryRequested('?sutureMemory=1')).toBe(true);
+    expect(sutureMemoryRequested('', true)).toBe(true);
+    expect(sutureMemoryRequested('?sutureMemory=0', true)).toBe(false);
   });
 });

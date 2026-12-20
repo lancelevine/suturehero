@@ -85,6 +85,10 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-20 — Claude — 0.544 Default suture: light black nylon with memory
+
+Lance asked for material-based suture mechanics with a light, high-memory black nylon default. src/setup/PracticeSetup.ts: SutureProfile.weight (nylon 0.3, monocryl 0.7, prolene and silk 1) scales gravity in ThreadStrand; BROWSER_DEFAULT_SUTURE nylon (unit tests keep Prolene, like the trainer needle). src/suture/sutureMemory.ts: memory on by default in the browser (?sutureMemory=0 off; unit tests still off unless ?sutureMemory=1). Checked: setup, suture and PracticeSession unit tests, tsc, browser checks sandbox, free-tying, layout, demo (short). Not yet tuned against recordings; values illustrative.
+
 ### 2026-12-20 — Claude — 0.543 Forcing scores ignore brief spikes
 
 Lance decided forcing scores should ignore short spikes. src/gameplay/rotationScore.ts: MIN_FORCING_S 0.3 (sustained forcing counts from its start; ?forcingScore=instant old). docs/METRICS.md regenerated. Checked: rotationScore tests, metricDefinitions test, src/ui tests, tsc. Note: rotation scores before 0.543 are not directly comparable.

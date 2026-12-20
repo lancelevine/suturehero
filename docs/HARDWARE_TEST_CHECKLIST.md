@@ -10,6 +10,8 @@ first (`BUILD 0.2xx`).
 
 ## 0. Newest — try these first (added 2026-12-12, builds 0.393–0.455)
 
+0.544: lift the thread with the forceps: black nylon should hang less and keep its curls; compare with ?suture=prolene&sutureMemory=0. Tie a knot to check it still feels workable.
+
 0.543: pass a needle carefully with cameras: the rotation score should stay near 100% unless you really push off the curve.
 
 0.542: with cameras, hold the driver still over the pad: it should look steadier than before; slow aiming should not lag. Close jaws on the needle a few times: misses should be rare. Pass a needle carefully: the forcing message should not flash. Compare with ?poseSmoothing=jump&graspGrace=off&forcingNotice=instant.

@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## 0.544 — Default suture: light black nylon with memory
+
+The default suture is now black nylon. Each material has a weight: nylon is about a third as heavy as before (Monocryl 0.7, Prolene and silk unchanged), so a lifted thread holds its shape instead of hanging straight. Suture memory (the packet curl, relaxing with each pass) is now on by default. Old behaviour: ?suture=prolene&sutureMemory=0. Illustrative values, not measured.
+
 ## 0.543 — Forcing scores ignore brief spikes
 
 The rotate-don't-push scores (rotation share and per-bite rotation) now ignore forcing that lasts under 0.3 s, which is usually tracking jitter; forcing that lasts longer counts in full from its start. ?forcingScore=instant restores the old scoring. Scores are not comparable with sessions before 0.543.

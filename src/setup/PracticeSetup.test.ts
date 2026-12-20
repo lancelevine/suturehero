@@ -1,4 +1,4 @@
-import {expect,it} from 'vitest';
+import {describe,expect,it} from 'vitest';
 import {GUIDED_NEEDLES,NEEDLES,SUTURES,resolveSetup} from './PracticeSetup';
 it('resolves common needle and material profiles and falls back on unknown values',()=>{
  expect(resolveSetup('?needle=sh&suture=nylon').needle.tip).toBe('taper');expect(resolveSetup('?needle=ct1').needle.arc).toBe(Math.PI);
@@ -16,4 +16,13 @@ it('undermining shrinks the wound gap', () => {
   const freed = resolveSetupFor('?site=back&undermined=1').skin;
   expect(freed.gap).toBeCloseTo(plain * UNDERMINED_GAP_FACTOR, 9);
   expect(freed.undermined).toBe(true);
+});
+describe('default suture',()=>{
+ it('is light black nylon in the browser and Prolene in tests',()=>{
+  const browser=resolveSetup('',{trainerDefault:true}).suture;
+  expect(browser.id).toBe('nylon');
+  expect(browser.weight).toBeLessThan(.5);
+  expect(resolveSetup('').suture.id).toBe('prolene');
+  expect(resolveSetup('?suture=prolene',{trainerDefault:true}).suture.weight).toBe(1);
+ });
 });

@@ -1,5 +1,5 @@
 /**
- * Suture memory (Lance, 2026-12-05; `?sutureMemory=1`). Monofilament keeps the coil it had in the
+ * Suture memory (Lance, 2026-12-05; on by default since 0.544, `?sutureMemory=0` turns it off). Monofilament keeps the coil it had in the
  * packet: at rest the needle's thread lies in loose curls (centimetre scale) instead of relaxing
  * straight. Prolene and nylon have high memory, Monocryl less, braided silk none. The curl relaxes
  * with use (each completed pass), as handling straightens real suture. Applied only to the needle's
@@ -12,8 +12,10 @@ export const PACKET_CURL_RADIUS = 0.55;
 /** Memory kept after each completed pass (handling straightens the thread). */
 export const MEMORY_KEPT_PER_PASS = 0.8;
 
-export function sutureMemoryRequested(search: string = (globalThis as { location?: { search?: string } }).location?.search ?? '') {
-  return new URLSearchParams(search).get('sutureMemory') === '1';
+/** On by default in the browser since 0.544 (`?sutureMemory=0` turns it off); off in unit tests unless `?sutureMemory=1`. */
+export function sutureMemoryRequested(search: string = (globalThis as { location?: { search?: string } }).location?.search ?? '', browserDefault = typeof window !== 'undefined') {
+  const value = new URLSearchParams(search).get('sutureMemory');
+  return value === '1' || (browserDefault && value !== '0');
 }
 
 /** Memory share left for a material after a number of completed passes. */

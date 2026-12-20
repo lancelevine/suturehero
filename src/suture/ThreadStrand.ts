@@ -121,7 +121,7 @@ export class ThreadStrand {
         const p=this.points[i],prev=this.previous[i],anchor=anchors.get(i);
         if(anchor) {p.copy(starts.get(i)!).lerp(anchor,substep/steps);prev.copy(p);continue;}
         const x=p.x,y=p.y,z=p.z;
-        p.addScaledVector(this.delta.subVectors(p,prev),PRACTICE_SETUP.suture.drag);p.y-=2.5*step*step;
+        p.addScaledVector(this.delta.subVectors(p,prev),PRACTICE_SETUP.suture.drag);p.y-=2.5*PRACTICE_SETUP.suture.weight*step*step;
         prev.set(x,y,z);
       }
       for(let iteration=0;iteration<this.solverIterations;iteration++) {
