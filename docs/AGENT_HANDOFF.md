@@ -88,6 +88,14 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-20 — Claude — 0.529 wraps around either instrument
+
+- New `src/suture/wrapTool.ts` (+test): picks the wrapped instrument per frame from `shaftWinding` on each tool, with 0.25-turn hysteresis; forceps eligible only with `?knotForcepsShaft=1`. `?wrapTool=driver` = old rule.
+- `FreeKnotPractice`: TailPassage, opening support and winding use the wrapped tool; the wrapped tool must take the short tail; instruction text generalised. Passage resets when the wrapped tool switches before an opening exists.
+- Checked: tsc, gameplay/suture/knot suites (518 pass), fileSize. Default behaviour unchanged (forceps shaft is still opt-in).
+- Not done: a full forceps-wrap fixture test (needs the driver to hold the long strand, i.e. a regrasp script). Lance's forceps-wrap recording is not in this session; please re-upload it.
+- Lance to test: `?knotForcepsShaft=1`, hold the long strand with the driver, wrap it around the forceps, grab the gold end with the forceps.
+
 ### 2026-12-20 — Claude: remaining forceps-arm tying failures are physics (investigation)
 - The FreeKnotTechniques sliding-start case with `knotForcepsShaft` on: the sliding start **is** detected. The opposing third throw is retained (radius 0.042, ends 0.023) but never seats. `FreeThrow` keeps hinting "Ease the short-side pull": the short post's chord from the tissue to the crossing exceeds its material length by more than 5%, so the thread is actually stretched.
 - Neither more pull nor following the hint (easing the short side 0.3 over 3 s) clears it. A forceps arm presses the short post and the contact solver overstretches the strand. Changes reverted.

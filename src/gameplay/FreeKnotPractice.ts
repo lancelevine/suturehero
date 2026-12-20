@@ -17,6 +17,7 @@ import type { Instrument } from '../instruments/Instrument';
 import { ThreadStrand,type StrandObstacle } from '../suture/ThreadStrand';
 import { threadSurfaceAt,threadBaseAt } from '../suture/TissueThreadGuide';
 import { InstrumentThreadContact,knotForcepsShaftRequested,shaftWinding } from '../suture/InstrumentThreadContact';
+import { chooseWrapTool,wrapEitherToolRequested,type WrapToolId } from '../suture/wrapTool';
 import { knotDriverHandleRequested } from '../suture/driverHandleCapsules';
 interface Grip {strand:ThreadStrand;index:number;local:THREE.Vector3}
 /** Free handling sandbox: no prescribed instrument poses, wrap path or completed-knot score. */
@@ -139,14 +140,17 @@ export class FreeKnotPractice {
       if(this.reachLimited)return 'Throw retained · Ease the pull; thread is at its reach limit';
     }
     if(knot.phase!=='idle'||knot.lastFailure)return knot.instruction;
-    if(this.passage.hasOpening&&this.gripLabel('right')==='short strand body')return 'Wrap detected · Move the driver grip to the gold short end';
-    return this.passage.hasOpening?this.passage.state:this.passage.lastFailure||'Make a complete wrap around the driver · Then pull the gold end through';
+    if(this.passage.hasOpening&&this.gripLabel(this.tailToolId)==='short strand body')return `Wrap detected · Move the ${this.wrapToolName} grip to the gold short end`;
+    return this.passage.hasOpening?this.passage.state:this.passage.lastFailure||(this.wrapEither&&this.forcepsShaft?'Make a complete wrap around either instrument':'Make a complete wrap around the driver')+' · Then pull the gold end through';
   }
   private gripRequests=new Map<string,{strand:ThreadStrand;index:number;request:THREE.Vector3;limiting:boolean}>();
   private lastOpen=new Map<string,number>();
   private contact=new InstrumentThreadContact();
   /** With `?knotForcepsShaft=1` (0.514) the forceps collide with the knot strands along their whole arms, as with the needle thread since 0.508; default: tip section only. */
   forcepsShaft=knotForcepsShaftRequested();
+  wrapEither=wrapEitherToolRequested();
+  /** Instrument the long strand is wrapped around ('right' driver, 'left' forceps). */
+  wrapToolId:WrapToolId='right';
   /** With `?knotDriverHandle=1` (0.522) the realistic driver's box lock, shanks and rings also meet the knot strands (needle thread: on by default). */
   driverHandle=knotDriverHandleRequested();
   private accumulator=0;
@@ -395,8 +399,8 @@ export class FreeKnotPractice {
         resolveStrandPair(this.long,fragment,subPins.get(this.long)!,subPins.get(fragment)!,this.long.points.map(p=>p.clone()),fragment.points.map(p=>p.clone()));
         resolveStrandPair(this.short,fragment,subPins.get(this.short)!,subPins.get(fragment)!,this.short.points.map(p=>p.clone()),fragment.points.map(p=>p.clone()));
       }
-      const driver=tools.find(t=>t.kind==='needle-driver')!;
-      this.passage.update(this.long.points,this.short.points.at(-1)!,driver.root.matrixWorld,this.gripLabel(driver.id)==='short tail',this.nextMaterialIndex,this.observationWraps,this.short.points,this.maximumOpeningIndex);
+      const driver=this.wrappedTool(tools);
+      this.passage.update(this.long.points,this.short.points.at(-1)!,driver.root.matrixWorld,this.gripLabel(this.tailToolId)==='short tail',this.nextMaterialIndex,this.observationWraps,this.short.points,this.maximumOpeningIndex);
       const longGrip=[...this.grips.values()].find(g=>g.strand===this.long)?.index;
       const shortGrip=[...this.grips.values()].find(g=>g.strand===this.short && g.index>=this.short.count-4)?.index;
       const postStart=this.retainedThrow.active?this.retainedThrow.shortMaterialCoordinate:0;
@@ -470,10 +474,22 @@ export class FreeKnotPractice {
       const arm=grip?this.heldArm(strand,grip.index):undefined;
       feedback.update(dt,grip&&arm?strand.points[grip.index].distanceTo(arm.anchor)/Math.max(arm.material,1e-9):0,demands.get(strand)??0,!!grip);
     }
-    const driver=tools.find(t=>t.kind==='needle-driver')!;
-    this.winding=shaftWinding(this.long.points,driver.root.matrixWorld);
-    this.passage.update(this.long.points,this.short.points.at(-1)!,driver.root.matrixWorld,this.gripLabel(driver.id)==='short tail',this.nextMaterialIndex,this.observationWraps,this.short.points,this.maximumOpeningIndex);
+    const driverTool=tools.find(t=>t.kind==='needle-driver')!;
+    const forcepsTool=tools.find(t=>t.kind==='forceps');
+    const driverTurns=shaftWinding(this.long.points,driverTool.root.matrixWorld);
+    const forcepsTurns=forcepsTool?shaftWinding(this.long.points,forcepsTool.root.matrixWorld):0;
+    const previousWrapTool=this.wrapToolId;
+    this.wrapToolId=chooseWrapTool(this.wrapToolId,driverTurns,forcepsTurns,this.wrapEither&&this.forcepsShaft&&!!forcepsTool);
+    if(this.wrapToolId!==previousWrapTool&&!this.passage.hasOpening)this.passage.reset();
+    const driver=this.wrappedTool(tools);
+    this.winding=driver===driverTool?driverTurns:forcepsTurns;
+    this.passage.update(this.long.points,this.short.points.at(-1)!,driver.root.matrixWorld,this.gripLabel(this.tailToolId)==='short tail',this.nextMaterialIndex,this.observationWraps,this.short.points,this.maximumOpeningIndex);
   }
+  /** The instrument the long strand is wrapped around (the driver unless wrapping the forceps). */
+  wrappedTool(tools:readonly Instrument[]) {return tools.find(t=>t.id===this.wrapToolId)??tools.find(t=>t.kind==='needle-driver')!;}
+  /** The wrapped instrument then grasps the short tail (instrument tie). */
+  get tailToolId() {return this.wrapToolId;}
+  get wrapToolName() {return this.wrapToolId==='right'?'driver':'forceps';}
   gripLabel(id:string) {
     const grip=this.grips.get(id);if(!grip)return 'free';
     if(grip.strand!==this.long&&grip.strand!==this.short)return 'cut-off strand';
@@ -488,5 +504,5 @@ export class FreeKnotPractice {
     }
     return false;
   }
-  reset() {this.frozenThrows.clear();this.short=new ThreadStrand(1.2,40);this.fragments.length=0;this.cutMessage='';this.trimmedTails.clear();this.earlierThrows.length=0;this.retainedThrow=new FreeThrow();this.tissueSeat.reset();this.sequence=undefined;this.recorded=false;this.seatingArmed=false;this.groundedThrows.clear();this.bearingTime=0;this.tension.long.reset();this.tension.short.reset();this.gripRequests.clear();this.postTaut=false;this.feedback='';this.passage.reset();this.contact=new InstrumentThreadContact();this.active=false;this.grips.clear();this.lastOpen.clear();this.winding=0;this.driverOnTissue=false;this.accumulator=0;this.lastJaw.clear();}
+  reset() {this.frozenThrows.clear();this.short=new ThreadStrand(1.2,40);this.fragments.length=0;this.cutMessage='';this.trimmedTails.clear();this.earlierThrows.length=0;this.retainedThrow=new FreeThrow();this.tissueSeat.reset();this.sequence=undefined;this.recorded=false;this.seatingArmed=false;this.groundedThrows.clear();this.bearingTime=0;this.tension.long.reset();this.tension.short.reset();this.gripRequests.clear();this.postTaut=false;this.feedback='';this.passage.reset();this.contact=new InstrumentThreadContact();this.active=false;this.grips.clear();this.lastOpen.clear();this.winding=0;this.wrapToolId='right';this.driverOnTissue=false;this.accumulator=0;this.lastJaw.clear();}
 }

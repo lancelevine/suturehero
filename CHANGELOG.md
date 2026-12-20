@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## 0.529 — wraps around either instrument
+
+With `?knotForcepsShaft=1` (forceps prongs collide with the thread), a wrap now counts around the forceps as well as the needle driver: the instrument the long strand winds around more (by 0.25 turns, to avoid flicker) is the wrapped one, and it then grasps the gold short end. Instructions name the right instrument. `?wrapTool=driver` restores the driver-only rule. Without the forceps shaft option nothing changes (the thread passes through the forceps arms there).
+
 ## 0.528 — 2026-12-20
 - Stereo: while an instrument is being tracked, one bad marker can be left out of the fit more easily. The fit without it may pass the looser tracking limits, and the left-out marker only has to miss by 8 px instead of 12. Offline (full decode + flow + stereo re-run of the 1:13 PM recording, fits of 1172): needle driver 871 → 887, forceps 910 → 952. 12:53 PM replay: driver 607 → 613. No added pose flips. Approximate. `?stereoLeaveOut=strict` keeps the old rule.
 
