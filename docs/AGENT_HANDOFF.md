@@ -6,11 +6,12 @@ entry when finishing.
 
 ## Status
 
-- **In progress:** Claude — suturing feel: speed-based pose smoothing, needle pickup grace, delayed forcing message (single-camera depth project paused; its next steps are in the 2026-12-20 entries).
+- **In progress:** Claude — single-camera depth accuracy (paused for 0.542 suturing feel). Next, in order: (2) the 35°/70° field-of-view guess vs a calibrated focal length; (3) table/pad height constraint; (4) re-check check-depth-stability.
 - **Plan:** *Work order* at the top of `ROADMAP.md` (revised with Lance 2026-12-07: wound model, scoring on any wound, hand-designed cases, dog-ears/suture memory, tracking). App serves both training and research. When working on its own, Claude posts a short daily summary in its session.
 - **Focus (Lance, 2026-12-18):** mostly stereo tracking from now on. Lance will send stereo `.suturetrack` recordings (still + slow depth sweep, workspace sweep, slow rotations, known-distance ruler check, ordinary needle passes); work from those first.
 - **Complex wounds (Lance, 2026-12-06):** stellate, jagged and curved first (flaps later); jagged edges interlock like a real tear, so matching them counts; randomly generated wounds (seeded) are the default, with hand-designed cases also supported; ~6 cm to start, bigger later. Built on the measured skin field; approach: wounds as data (cut polylines), real cuts in the pad, each stitch uses the local frame of its nearest edge pair.
 - **Questions for Lance:**
+  - Forcing scores (rotation score, bite rotation) still count every brief forcing spike, including tracking jitter; only the on-screen message waits 0.3 s since 0.542. Should the scores ignore spikes shorter than 0.3 s too? (Changes what the scores mean.)
   - (2026-12-19) Should thread caught on the needle driver's shanks or finger rings count toward the "thread caught on an instrument" score? Since 0.523 the thread collides with them, but the score still uses only the old shaft capsule (`skillChecks.ts` passes `handleContact=false`), so the score's meaning is unchanged.
   0. (2026-12-14) Locked running stitch: the thread model keeps no slack outside the tissue, so true loop topology needs a slack-thread rework (large). Do it, polish the current tip-zone detector, or park? (See 2026-12-14 log.)
   1. (2026-12-02) Should bone physically stop the needle? (Lance 2026-12-05: bone/tendon contact is NOT scored; stays a warning.)
@@ -84,6 +85,10 @@ entry when finishing.
      stereo with them. Needs real-camera testing by Lance.
 
 ## Log
+
+### 2026-12-20 — Claude — 0.542 Steadier aiming, easier needle pickup
+
+Suturing feel (Lance: placing a stitch is clunky). The 1:13 PM recording holds poses only (no needle events); the drawn driver jittered 1.8 mm median, 6.6 mm p90, about a third of its drawn path. Cause: TrackedPoseFilter chose its time constant by jump size, so jumps over about 5 mm passed unsmoothed. Changes: new src/input/positionSmoothing.ts (speed-based tau, big jumps still fast; ?poseSmoothing=jump old); NeedleGrasp pickup grace (PICKUP_GRACE_MS 250, 1.5x reach; ?graspGrace=off); new src/tissue/forcingNotice.ts delays only the on-screen forcing message by 0.3 s (?forcingNotice=instant). Checked: unit tests (suture, tissue pass, filters, fileSize), tsc, browser checks tracking-motion, sandbox, free-tying, ring-handoffs. Synthetic only; Lance should try a few stitches by hand.
 
 ### 2026-12-20 — Claude: single-camera fallback, remaining ideas checked (no code change)
 - (1) Frames where only one camera sees an instrument and the fallback still fails (rec1313+rec1253, after 0.540): almost all are 10–90 px fits of face sets that cannot be seen together (driver 3+7, 2+6, 1+5 are opposite faces; forceps with stray 17). Correct rejections, not limits to loosen; only ~3 frames were near the limit (3.3–4.6 px).

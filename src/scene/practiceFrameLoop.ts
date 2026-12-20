@@ -26,6 +26,7 @@ import {passSupportState} from '../ui/passSupport';
 import {cachedQuery} from '../ui/cachedQuery';
 import {updateSkinHandling} from '../ui/skinHandlingPanel';
 import {RecentEvents} from '../ui/recentEvents';
+import {ForcingNotice} from '../tissue/forcingNotice';
 import type {DemoControl} from '../ui/demoControl';
 import {ReplayController} from './ReplayController';
 import {TipMarkers} from './tipMarkers';
@@ -128,6 +129,8 @@ export type PracticeFrameDeps={
 
 export function createPracticeFrame(d:PracticeFrameDeps):(time:number)=>void{
   let lastTime=performance.now();
+  // Forcing message waits out brief tracking spikes (src/tissue/forcingNotice.ts).
+  const forcingNotice=new ForcingNotice();
   return (time:number)=>{
     const {applyCameraPose,artery,cameraPerformance,cameraPoses,canUseScissors,coursePanel,cutStitch,cutTails,edgeMarker,epidermalGuide,exam,examText,fragmentsView,frameQuery,freeView,freshNeedleButton,ghostReplay,grasp,graspGuide,guide,handoffGuide,heldDisplay,input,instructionNotes,jawReadings,knotView,leftHanded,microSelect,mistakeLog,movingWound,needle,noteMistakes,passGuide,passMarks,playCues,recentEvents,replay,replayTimeline,sampleSkill,saveVesselButton,scissors,session,showMoreFeedback,showNeedleGuide,simulatorFps,skinOverlays,strandBreaks,sutureSize,takeSnapshot,tipMarkers,tissue,tools,updateCrossSection,updateStitchStage,vesselChecks,view,frameState}=d;
 if(!view.renderingAvailable||devTestFlag('__pausePracticeScene')||(document.body.classList.contains('tracking-lab-active')&&!viewInLab())){lastTime=time;return;}const frameStarted=performance.now();perf.sample('Simulator frame interval',Math.max(0,time-lastTime));const dt=Math.min((time-lastTime)/1000,.05);frameState.dt=dt;heldDisplay.restore();if(!replay.step(dt)){if(d.demo?.running){/* The demo's knot physics is tuned at 1/60 s steps (src/demo/freeKnotDemo.test.ts): slice longer frames. */const slices=Math.max(1,Math.ceil(dt*60-1e-6));for(let i=0;i<slices;i++){d.demo.step(dt/slices);session.update(dt/slices);}}else session.update(dt);if(session.sandbox||session.freeKnot.active)replay.record(time/1000);} lastTime=time;
@@ -201,7 +204,7 @@ if(!view.renderingAvailable||devTestFlag('__pausePracticeScene')||(document.body
     // A pass that just tore out (forced off the curve): say so for a few seconds.
     const {tornMessageUntil,cutMessageUntil}=recentEvents.update(freePass.torn.length,session.cutThroughs,performance.now());
     // Trainee instructions (src/ui/practiceMessages.ts).
-    const sandboxMessage=sandboxTitle({now:performance.now(),cutMessageUntil,tornMessageUntil,rejection:freePass.rejection,inSkin,forcingWarning:freePass.forcingWarning,threadGripIds:[...session.threadGrasp.grips.keys()],holder:grasp.holder,heldPoint:grasp.heldPoint,candidate:grasp.candidate});
+    const sandboxMessage=sandboxTitle({now:performance.now(),cutMessageUntil,tornMessageUntil,rejection:freePass.rejection,inSkin,forcingWarning:forcingNotice.update(freePass.forcingWarning,dt),threadGripIds:[...session.threadGrasp.grips.keys()],holder:grasp.holder,heldPoint:grasp.heldPoint,candidate:grasp.candidate});
     const message=exerciseTitle({sandbox:session.sandbox,sandboxTitle:sandboxMessage,edge,tractionAlert,preparingEdge:session.preparingEdge,passPhase:pass.phase,pullPhase:pull.phase,oppositeEdgeRequired:session.oppositeEdgeRequired,oppositeEdgeInstruction:session.oppositeEdgeInstruction,tailsTrimmed:session.knotSlack.trimmed,trimmedTails:session.knotSlack.trimmedTails.size,stitchComplete:session.stitchAssessment.complete,freeKnotActive:session.freeKnot.active,knot,forcepsOpenness:tools[0].openness,loadTest:session.loadTest,releaseInstruction:session.releaseCheck.instruction,holderKind:grasp.holder?.kind??null,candidateKind:grasp.candidate?.kind??null,hasReceiver:!!grasp.receiver});
     if(title.textContent!==message) title.textContent=message;
     setData((frameQuery('#exercise-title') as HTMLElement),'passSupport',passSupportState(pass.phase==='passing',session.oppositeEdgeRequired,session.oppositeEdgeReady));

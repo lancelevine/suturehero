@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## 0.542 — Steadier aiming, easier needle pickup
+
+Instruments are drawn steadier when moving slowly: smoothing now follows averaged speed, so tracking jitter no longer passes straight through (synthetic test: still jitter 2.0 to 1.0 mm, lag at 100 mm/s 2.5 to 1.3 mm). Closing the jaws within 250 ms of the needle being in reach now picks it up (within 1.5x reach). The forcing message waits 0.3 s, so brief tracking spikes no longer flash it; forcing scores are unchanged. Old behaviour: ?poseSmoothing=jump, ?graspGrace=off, ?forcingNotice=instant.
+
 ## 0.541 — Live site opens on the hand again
 
 The live site now opens on the hand model with the plain address. In the published build the hand settings were applied too late, so it opened on the old flat pad (on phones and computers alike).
