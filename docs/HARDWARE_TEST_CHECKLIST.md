@@ -10,6 +10,8 @@ first (`BUILD 0.2xx`).
 
 ## 0. Newest — try these first (added 2026-12-12, builds 0.393–0.455)
 
+- [ ] 0.535 depth: put the forceps ring at a measured distance (ruler) and compare the shown distance with default settings, ?edgeGamma=1 and ?cornerRefine=harris. Default should be closest. Also check tracking is no less steady.
+
 - [ ] 0.533: performance report with both OV9281s: flow updates per second per camera should rise above the old 40–43 (compare with `?flowDepth=1`); outlines should follow markers at least as well.
 
 - [ ] 0.532: no address options needed — wrap around the forceps and around the driver; surgeon's and sliding knots should still seat. Note any thread snagging on the forceps arms (`?knotForcepsShaft=0` = old behaviour).

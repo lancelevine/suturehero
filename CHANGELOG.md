@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## 0.535 — Sharper single-camera depth: edge-fitted marker corners
+
+Marker corners are now found by fitting the edges of each black square, after undoing the camera's gamma, instead of the older corner refinement that pulled corners inward and made depth read too far. Synthetic single-camera benchmark: tracker-centre distance error 32 mm (old) → about 6 mm; at 300–500 mm within ±4 mm. Synthetic only. Old behaviour: ?cornerRefine=harris; no gamma step: ?edgeGamma=1.
+
 ## 0.534 — faster knot physics
 
 Free tying spends about 15% less time per frame on thread physics (Demo at 30 fps: 12.5 → about 10.5 ms per knot frame, worst frame 36 → about 29 ms), with identical results. Thread points clearly above the skin skip the costly skin-height calculation, the tissue description is reused between lookups, and instrument contact runs its cheapest test first.

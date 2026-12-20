@@ -1,5 +1,6 @@
 import {flowPatternRefineRequested} from './markerPatternRefine';
 import {markerContrastMode} from './localContrast';
+import {cornerRefineMode,edgeGamma} from './cornerRefineSettings';
 import {decodeRecoverySlots} from './decodeRecovery';
 import {trackingPerformance as perf} from '../diagnostics/TrackingPerformance';
 import {ReplayWorkQueue} from '../trackingLab/ReplayWorkQueue';
@@ -47,12 +48,13 @@ export class WorkerDetector {
     pending.resolve(data.found??[]);
    };
    worker.onerror=()=>{clearTimeout(timeout);reject(new Error('Detector worker failed to load'));};
-   // Corner refinement (src/input/edgeLineCorners.ts): ?cornerRefine=edges fits marker edges; default Harris.
-   const cornerRefine=new URLSearchParams(location.search).get('cornerRefine')==='edges'?'edges':'harris';
+   // Corner refinement (src/input/cornerRefineSettings.ts): edge fitting with gamma linearization by default since
+   // 0.535; ?cornerRefine=harris and ?edgeGamma=1 restore the older behaviour.
+   const cornerRefine=cornerRefineMode(location.search);
    // Local contrast normalisation before thresholding (src/input/localContrast.ts): on by default since 0.473
    // (Lance's 12/13 recordings: stereo 69 % → 98 % of frames); ?markerContrast=off restores plain decoding.
    const markerContrast=markerContrastMode(location.search);
-   worker.postMessage({type:'init',flowOnly,libraries:ARUCO_LIBRARY_URLS,cornerRefine,markerContrast,recoverySlots:decodeRecoverySlots(location.search),flowPattern:flowPatternRefineRequested(location.search)});
+   worker.postMessage({type:'init',flowOnly,libraries:ARUCO_LIBRARY_URLS,cornerRefine,edgeGamma:edgeGamma(location.search),markerContrast,recoverySlots:decodeRecoverySlots(location.search),flowPattern:flowPatternRefineRequested(location.search)});
   });
  }
  confirm(markers:MarkerObservation[]){this.worker?.postMessage({type:'confirm',at:recordedInput()?performance.now():undefined,ids:markers.map(m=>m.id)});}

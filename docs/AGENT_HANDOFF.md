@@ -85,6 +85,14 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-20 — Claude — 0.535 Sharper single-camera depth: edge-fitted marker corners
+
+- Edge-line corner refinement is now the default, with gamma linearization (new `src/input/cornerRefineSettings.ts` + test; worker copy in `arucoWorker.ts`). Benchmark (`scripts/benchmark-tracking.mjs`, synthetic single camera, 24 poses): centre distance mean abs error Harris 31.7 mm, edges 10.7 mm (consistent +3.5% scale bias), edges+gamma 5.3–7.0 mm across runs; 300–500 mm all within ±4 mm. Saved `docs/benchmarks/2026-12-20-single-synthetic-edges-gamma.json`.
+- Cause of the scale bias: blur happens in linear light; in gamma-encoded grey the gradient peak sits inside the black square. Unit test reproduces it with a Gaussian-blurred, gamma-encoded square.
+- Remaining: at 200 mm, off-centre poses read +13 to +25 mm too far and vary between runs. Next.
+- Checks: src/input 459 tests; browser checks tracking-motion, ring-handoffs, marker-rest, stereo-rig-faces, tracking-storage, camera-controls, profiler, driver-depth pass.
+- Real camera gamma is assumed (2.2), not measured; the OV9281 may differ. Compare with ?edgeGamma=1 on the ruler check.
+
 ### 2026-12-20 — Claude: faster edits (environment, test:changed, short demo check)
 - New personal cloud environment `suturehero` (Lance approved): setup script installs Node 24, js-aruco2 and runs `npm ci`. Unproven until a fresh session starts on it.
 - `npm run test:changed`: runs only tests affected by uncommitted changes.

@@ -3,7 +3,7 @@
 // pose is compared with the truth. Results are synthetic only (ideal pinhole camera, the app's default intrinsics):
 // they show the tracking algorithm's own error, not a real camera's.
 // Needs the dev server: SUTURE_TEST_URL=http://127.0.0.1:5173/ node scripts/benchmark-tracking.mjs [out.json]
-// BENCH_QUERY adds settings to the tracking page address, e.g. BENCH_QUERY=cornerRefine=edges.
+// BENCH_QUERY adds settings to the tracking page address, e.g. BENCH_QUERY=cornerRefine=harris or edgeGamma=1.
 import {chromium} from 'playwright-core';
 import {readFile,writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
