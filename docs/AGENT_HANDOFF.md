@@ -88,6 +88,13 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-20 — Claude: slow-motion stereo failures; ring calibration tried (no code change)
+- **Lance's report:** stereo flickers to single camera while moving slowly with every marker in view.
+- **Slow frames (<60 px/s):** the driver fails stereo in 18/139 (1:13 PM) and 11/122 (12:53 PM) frames. Most failures: camera 1 fits 3–4 faces at 1–2 px, camera 2 sees **one** face (often angled 6/7) 5–10 px off. With a single marker in camera 2, leave-one-out cannot help.
+- **Leave-one-face-out residuals:** camera 1 face 3 is worst in both recordings (median 3.5–5.5 px).
+- **Ring calibration tried** at Lance's request (scratch `stereo/ringcal.ts`): a per-face 6-DoF correction estimated on the 1:13 PM recording and checked on 12:53 PM. Corrections came out ≤1.4 mm / ≤3°. The check recording did not improve (fits <3 px 215 → 215 of 502, median 3.75 → 3.69 px). Face 3's error is observation noise, not geometry. Not shipped; the `prismPose` hook was reverted.
+- **Suggested to Lance:** (1) place camera 2 to see two or more driver faces; (2) redo the stereo calibration covering image corners, since the 2–4 px resting error is high for a good calibration. Awaiting his choice and a new recording.
+
 ### 2026-12-20 — Claude: looser leave-one-out while tracking (0.528)
 - `stereoRigPose.ts`: when the strict fit without one marker fails and a recent pose exists, the fit without it may pass the tracking limits (5/10 px plus the move/turn gate). The left-out marker then needs to miss by `OUTLIER_MARKER_MIN_PX_TRACKING` = 8 px (was 12). Switch: `?stereoLeaveOut=strict`.
 - **Measured** on the full offline pipeline (`flow/sim.ts` output of the 1:13 PM recording) and on recorded-quad replays:
