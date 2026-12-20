@@ -5,6 +5,9 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## 0.524 — 2026-12-20
+- Stereo: a marker whose face is turned away from a camera in the instrument's recent pose is left out of the two-camera fit. Optical flow keeps tracking such "ghost" markers after they rotate out of view, and they made fits fail. Offline replay of the 19 December recordings: needle driver stereo fits 67% → 73% and 77% → 80% of frames (approximate; `?stereoFacing=off` turns it off).
+
 ## 0.523 — 2026-12-19
 - The needle thread now rests on the needle driver's box lock, shanks and finger rings instead of passing through them (on by default; `?driverHandleContact=off` restores the old behaviour). Knot strands: `?knotDriverHandle=1`.
 - Demo: the forceps regrasp the thread from above instead of sweeping through it.

@@ -12,6 +12,10 @@ import type {createStereoFrames} from './delayCorrectedStereoFrames';
 import {STRAY_MARKER_COUNTER} from '../diagnostics/automaticTrackingDiagnosis';
 import {logTrackingEvent,trackingEventCaptureActive} from './trackingEventLog';
 import {StaticStrayFilter} from './staticStrayMarkers';
+import {dropBackFacingMarkers,stereoFacingFilterRequested} from './stereoFacingFilter';
+
+/** Read once: leave out markers facing away in the recent pose (stereoFacingFilter.ts, 0.524) unless `?stereoFacing=off`. */
+const FACING_FILTER=stereoFacingFilterRequested();
 
 type Size={width:number;height:number};
 export type StereoCameraMarkers={at:number;size:Size;markers:MarkerObservation[]};
@@ -63,7 +67,12 @@ export function createStereoPoseSources<Name extends string>(deps:StereoPoseSour
   const [firstSize,secondSize]=deps.sizes();
   // Markers that stay put while the rest of their instrument moves (a printed ID in the room) stay out of the fit (0.521).
   const groups=Object.values(deps.markerGroups()) as readonly (readonly number[])[];
-  const first=staticStrays[0].filter(synchronized.first,synchronized.at,groups),second=staticStrays[1].filter(synchronized.second,synchronized.at,groups);
+  let first=staticStrays[0].filter(synchronized.first,synchronized.at,groups),second=staticStrays[1].filter(synchronized.second,synchronized.at,groups);
+  // Faces turned away in the recent pose are flow "ghosts", not visible markers (0.524).
+  if(FACING_FILTER){
+   const firstId=deps.markerGroups()[name][0],recent=poseCache.seed(name,synchronized.at),age=poseCache.seedAge(name,synchronized.at);
+   first=dropBackFacingMarkers(calibration,first,0,firstId,trackerType,recent,age);second=dropBackFacingMarkers(calibration,second,1,firstId,trackerType,recent,age);
+  }
   const pose=solveStereoRigPose(calibration,first,second,firstSize,secondSize,deps.markerGroups()[name][0],trackerType,poseCache.seed(name,synchronized.at),diagnostics,poseCache.seedAge(name,synchronized.at));
   for(const id of diagnostics.strayMarkers??[])deps.count(`${STRAY_MARKER_COUNTER}${id}`);
   if(trackingEventCaptureActive())logTrackingEvent(pose?{t:performance.now(),kind:'stereo',instrument:name,pairAt:synchronized.at,ok:true,errorPx:Math.round(pose.errorPx*100)/100,ids:[pose.firstIds,pose.secondIds],stray:diagnostics.strayMarkers}:{t:performance.now(),kind:'stereo',instrument:name,pairAt:synchronized.at,ok:false,reason:diagnostics.reason??'rejected',stray:diagnostics.strayMarkers});

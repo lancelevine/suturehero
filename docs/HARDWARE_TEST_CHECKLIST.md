@@ -10,6 +10,8 @@ first (`BUILD 0.2xx`).
 
 ## 0. Newest — try these first (added 2026-12-12, builds 0.393–0.455)
 
+- **0.524 (stereo):** roll the needle driver slowly through a full turn with both cameras. Stereo should drop out less often than on 0.523. Compare with `?stereoFacing=off`, and record a full-quality Tracking Lab session if it looks worse.
+
 - **0.522/0.523:** (default since 0.523; compare with `?driverHandleContact=off`) Drape the thread over the needle driver's shanks and finger rings: it should rest on the metal, not pass through. Report whether loading and handling the needle feel different.
 
 - [ ] 0.521: with the microwave 17 in camera 1's view, move the forceps for a few seconds: the forceps stays on stereo (profiler "Stereo marker away from its ring: 17" stops climbing). Compare with `?staticStray=off`.

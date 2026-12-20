@@ -88,6 +88,19 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-20 — Claude: offline stereo replay; ghost markers left out of stereo fits (0.524)
+- **Offline stereo replay** (scratch, not committed: `stereo/replay.ts` run with `npx vite-node`): feeds each camera's recorded markers (`diagnostics.markers`, flow-image px, 960×600) through the real `DelayCorrectedStereoFrames` + `createStereoPoseSources` with the recording's own calibration. It reproduces live closely (1:13 PM driver 67% vs about 74% rendered live).
+- **Ruled out** on the 1:13 PM recording:
+  - camera timing: a camera-2 offset of ±8 ms or `stereoDelay=auto` changes nothing;
+  - marker size: 11.4–13 mm is flat, 12 mm is right;
+  - calibration drift: refining the extrinsics lowered epipolar error 1.27 → 1.02 px but did not improve held-out fits;
+  - corner noise: still-period jitter is 0.25 px (camera 1) and 0.40 px (camera 2).
+  The about 1.9 px baseline fit error is systematic but not from these.
+- **Found**: optical flow keeps "ghost" markers after their face turns away (seen on the images: camera 2's marker 6 as a tiny or skewed quad on no marker). Camera 1 often reports four neighbouring side faces at once, which a six-sided ring can't show. Shape and size-jump filters hurt, because they also drop real oblique markers. Leave-two-out and consensus refits rescue only about 10%.
+- **Fix** `src/input/stereoFacingFilter.ts`: drop the instrument's markers whose face cosine to the camera is below 0.2 in the last accepted pose (≤ 250 ms old), called in `stereoPoseSources.rigRotation` after the static-stray filter. `?stereoFacing=off` restores the old behaviour. Replay results: 1:13 PM driver 774 → 851 of 1163; 12:53 PM 587 → 607 of 759; forceps 995 → 1001 and 698 unchanged; no one-frame flips.
+- Checks: input suite + fileSize (444), tsc; check-stereo-motion, check-stereo-rig-faces, check-stereo-capture-quality, check-tracking-lab (stereo) pass.
+- Next: high-speed failures (above 600 px/s the driver fits only 33%); flow ghosts at the source (drop flow markers whose face turned away, also for mono).
+
 ### 2026-12-19 — Claude: next thread-physics item, knot strands on the forceps arms (docs only)
 - With `knotForcepsShaft` on by default, 5 gameplay tests fail (Demo passes): FreeKnotApproaches "2-turn throw near the jaws" (1 wrap counted, not 2), FreeKnotTechniques double surgeon (held-path strain 0.048 > 0.034) and sliding start (no lock), FreeSlipSeating, FreeTensionTissue (unequal bites: false).
 - Likely causes: (a) the scripted pickups in those tests (e.g. FreeKnotTechniques lines 18–21) reach low and straight, like the Demo's old regrasp, and sweep the forceps' arms through the strands; (b) the lost wrap happens during circling, so it is a separate cause. Plan: give the test fixtures an above-then-down reach (choreography only, no threshold changes), then investigate the wrap case. Estimated more than 10 minutes.
