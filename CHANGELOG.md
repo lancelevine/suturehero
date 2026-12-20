@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## 0.536 — Single-camera depth from all visible ring faces
+
+Single-camera depth now comes from all visible ring faces fitted together instead of one face, and close markers decode reliably again (the marker contrast step now also looks at a wider area, so large close markers no longer turn grey inside). Synthetic benchmark, depth along the camera axis: 33 mm average error with the old settings → about 1 mm. Synthetic only; to be checked with a real camera. Old behaviour: ?monoDepth=face and ?markerContrast=local.
+
 ## 0.535 — Sharper single-camera depth: edge-fitted marker corners
 
 Marker corners are now found by fitting the edges of each black square, after undoing the camera's gamma, instead of the older corner refinement that pulled corners inward and made depth read too far. Synthetic single-camera benchmark: tracker-centre distance error 32 mm (old) → about 6 mm; at 300–500 mm within ±4 mm. Synthetic only. Old behaviour: ?cornerRefine=harris; no gamma step: ?edgeGamma=1.

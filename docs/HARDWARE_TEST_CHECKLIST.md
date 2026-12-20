@@ -10,6 +10,8 @@ first (`BUILD 0.2xx`).
 
 ## 0. Newest — try these first (added 2026-12-12, builds 0.393–0.455)
 
+- [ ] 0.536 depth: with one camera, hold the forceps still at a measured distance (ruler), then move it slowly toward and away from the camera. Depth should be steady and follow; compare with ?monoDepth=face. Also check markers still decode in dim light (0.473's gain) and up close; if dim-light tracking is worse, compare ?markerContrast=local.
+
 - [ ] 0.535 depth: put the forceps ring at a measured distance (ruler) and compare the shown distance with default settings, ?edgeGamma=1 and ?cornerRefine=harris. Default should be closest. Also check tracking is no less steady.
 
 - [ ] 0.533: performance report with both OV9281s: flow updates per second per camera should rise above the old 40–43 (compare with `?flowDepth=1`); outlines should follow markers at least as well.

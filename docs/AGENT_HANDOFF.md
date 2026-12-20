@@ -85,6 +85,15 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-20 — Claude — 0.536 Single-camera depth from all visible ring faces
+
+- `src/input/multiFaceDistance.ts` (+test): tracker-centre depth from all recently decoded faces of the ring (`solvePrismPose`), one retry without the worst face, error limit max(2 px, 3% of marker side), faces must be decoded within 650 ms (as rotation). Used by `measureTrackerDistance` (new `multiFace` input) from `monoLiveTargets.ts`; `?monoDepth=face` restores the single-face distance. Offline: single face depth SD 1–45 mm vs 0.1–0.2 mm for all faces (0.2 px noise).
+- `localContrast.ts`: two-scale normalisation is the default (`?markerContrast=local` = 0.473–0.535 single window). The 8 px window turned the inside of close markers' code cells grey, so at 200 mm faces failed to decode and optical flow carried stale corners 4–12 px off. Wide window from 8 px blocks, interpolated; output equals the old one where the small window has contrast. Cost at 1280×800: 13.5 → 16.8 ms. Worker copy in `arucoWorker.ts`, checked by `arucoWorkerContrastSync.test.ts`.
+- Benchmark now also reports `centreDepthErrorMm` (axial depth; the old `centreDistanceErrorMm` compares axial depth with straight-line distance, -6 mm at 50 mm off-centre, 200 mm). Synthetic single camera: all today's changes off 33.4 mm; now 0.7–1.0 mm mean abs, all poses within ±3 mm. Saved in `docs/benchmarks/2026-12-20-*`.
+- Dev hook `__sutureHeroTracking` now includes `liveMarkers`.
+- Found, not fixed (follow-up): optical flow keeps a hidden face live on unrelated texture (face 17 held 75 px off for >1.5 s in the synthetic camera). Rotation and the new depth ignore flow-only faces; the chosen face and X/Y do not. Also corners sit ~0.5 px up-left of the pinhole model (pixel-centre convention), a small constant offset.
+- Checks: src/input 467+ tests; browser checks tracking-motion, ring-handoffs, marker-rest, stereo-rig-faces, tracking-storage, camera-controls, profiler, driver-depth, calibration-preview pass.
+
 ### 2026-12-20 — Claude — 0.535 Sharper single-camera depth: edge-fitted marker corners
 
 - Edge-line corner refinement is now the default, with gamma linearization (new `src/input/cornerRefineSettings.ts` + test; worker copy in `arucoWorker.ts`). Benchmark (`scripts/benchmark-tracking.mjs`, synthetic single camera, 24 poses): centre distance mean abs error Harris 31.7 mm, edges 10.7 mm (consistent +3.5% scale bias), edges+gamma 5.3–7.0 mm across runs; 300–500 mm all within ±4 mm. Saved `docs/benchmarks/2026-12-20-single-synthetic-edges-gamma.json`.

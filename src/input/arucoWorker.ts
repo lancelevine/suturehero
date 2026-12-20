@@ -93,7 +93,7 @@ async function initialize(libraries?:{cv:string;aruco:string}){
   // A local crop replaces d.grey, so only the most recent source can be reused.
   if(frame===grayscaleFrame&&image===detector!.grey)return;
   grayscale(frame,image);grayscaleFrame=image===detector!.grey?frame:null;
-  if(markerContrastMode==='local'){const data=image.data,normalised=normaliseLocalContrast(data,image.width,image.height);for(let i=0;i<normalised.length;i++)data[i]=normalised[i];}
+  if(markerContrastMode!=='off'){const data=image.data,normalised=markerContrastMode==='twoScale'?normaliseLocalContrastTwoScale(data,image.width,image.height):normaliseLocalContrast(data,image.width,image.height);for(let i=0;i<normalised.length;i++)data[i]=normalised[i];}
  };
  timedMethod(detector,'findCandidates','quadrilateral candidates');timedMethod(detector,'findMarkers','dictionary decoding');
  if(workerScope.CV){timedMethod(workerScope.CV,'grayscale','grayscale');timedMethod(workerScope.CV,'adaptiveThreshold','thresholding');timedMethod(workerScope.CV,'findContours','contour detection');}
@@ -177,9 +177,46 @@ function setEdgeGamma(gamma:number){if(!(gamma>1))return void(edgeLinearTable=nu
 setEdgeGamma(2.2);
 // Local contrast normalisation (?markerContrast=local). Classic worker copy of src/input/localContrast.ts
 // (tested there); keep the two in sync.
-let markerContrastMode:'off'|'local'='off';
+let markerContrastMode:'off'|'local'|'twoScale'='off';
 // Undecoded hinted markers re-checked per decode (src/input/decodeRecovery.ts DECODE_RECOVERY_SLOTS; set at init).
 let recoverySlots=8;
+// Two-scale copy of localContrast.ts normaliseLocalContrastTwoScale (0.536, tested there; keep in sync).
+function normaliseLocalContrastTwoScale(grey:ArrayLike<number>,width:number,height:number):Uint8ClampedArray{
+ const radius=8,gain=48,minStd=4,block=8,wideR=4,flatRatio=.5,cols=Math.ceil(width/block),rowsB=Math.ceil(height/block),W1=cols+1;
+ const sum=new Float64Array(W1*(rowsB+1)),sq=new Float64Array(W1*(rowsB+1)),cnt=new Float64Array(W1*(rowsB+1));
+ for(let by=0;by<rowsB;by++)for(let bx=0;bx<cols;bx++){
+  let s=0,q=0,n=0;const yEnd=Math.min(height,(by+1)*block),xEnd=Math.min(width,(bx+1)*block);
+  for(let y=by*block;y<yEnd;y++)for(let x=bx*block;x<xEnd;x++){const v=grey[y*width+x];s+=v;q+=v*v;n++;}
+  const at=(by+1)*W1+bx+1,up=by*W1+bx+1;sum[at]=s+sum[up]+sum[at-1]-sum[up-1];sq[at]=q+sq[up]+sq[at-1]-sq[up-1];cnt[at]=n+cnt[up]+cnt[at-1]-cnt[up-1];
+ }
+ const wMean=new Float32Array(cols*rowsB),wStd=new Float32Array(cols*rowsB),box=(t:Float64Array,x0:number,y0:number,x1:number,y1:number)=>t[y1*W1+x1]-t[y0*W1+x1]-t[y1*W1+x0]+t[y0*W1+x0];
+ for(let by=0;by<rowsB;by++)for(let bx=0;bx<cols;bx++){
+  const x0=Math.max(0,bx-wideR),y0=Math.max(0,by-wideR),x1=Math.min(cols,bx+wideR+1),y1=Math.min(rowsB,by+wideR+1),n=box(cnt,x0,y0,x1,y1),m=box(sum,x0,y0,x1,y1)/n,v=box(sq,x0,y0,x1,y1)/n-m*m;
+  wMean[by*cols+bx]=m;wStd[by*cols+bx]=Math.sqrt(v>0?v:0);
+ }
+ const out=new Uint8ClampedArray(width*height),columnSum=new Int32Array(width),columnSquares=new Int32Array(width),leftBlock=new Int32Array(width),rightWeight=new Float32Array(width),rowMean=new Float32Array(cols+1),rowStd=new Float32Array(cols+1);
+ for(let x=0;x<width;x++){const bX=Math.min(cols-1,Math.max(0,(x+.5)/block-.5));leftBlock[x]=Math.max(0,Math.min(cols-2,Math.floor(bX)));rightWeight[x]=bX-leftBlock[x];}
+ let rowsTop=0,rowsBottom=0;
+ for(let y=0;y<height;y++){
+  const top=Math.max(0,y-radius),bottom=Math.min(height,y+radius+1);
+  while(rowsBottom<bottom){const row=rowsBottom*width;for(let x=0;x<width;x++){const v=grey[row+x];columnSum[x]+=v;columnSquares[x]+=v*v;}rowsBottom++;}
+  while(rowsTop<top){const row=rowsTop*width;for(let x=0;x<width;x++){const v=grey[row+x];columnSum[x]-=v;columnSquares[x]-=v*v;}rowsTop++;}
+  const bY=Math.min(rowsB-1,Math.max(0,(y+.5)/block-.5)),by0=Math.floor(bY),by1=Math.min(rowsB-1,by0+1),fy=bY-by0;
+  for(let bx=0;bx<cols;bx++){rowMean[bx]=wMean[by0*cols+bx]*(1-fy)+wMean[by1*cols+bx]*fy;rowStd[bx]=wStd[by0*cols+bx]*(1-fy)+wStd[by1*cols+bx]*fy;}
+  rowMean[cols]=rowMean[cols-1];rowStd[cols]=rowStd[cols-1];
+  const rows=bottom-top,row=y*width;let boxSum=0,boxSquares=0;
+  for(let x=0;x<Math.min(width,radius+1);x++){boxSum+=columnSum[x];boxSquares+=columnSquares[x];}
+  for(let x=0;x<width;x++){
+   const left=x-radius>0?x-radius:0,right=x+radius+1<width?x+radius+1:width,count=rows*(right-left),mean=boxSum/count,variance=boxSquares/count-mean*mean,std=Math.sqrt(variance>0?variance:0),value=grey[row+x];
+   const small=128+(value-mean)*gain/(std>minStd?std:minStd),bx=leftBlock[x],fx=rightWeight[x],wideStd=rowStd[bx]+(rowStd[bx+1]-rowStd[bx])*fx,flatLimit=flatRatio*wideStd;
+   if(std>=flatLimit)out[row+x]=small;
+   else{const wideMean=rowMean[bx]+(rowMean[bx+1]-rowMean[bx])*fx,wideValue=128+(value-wideMean)*gain/(wideStd>minStd?wideStd:minStd),w=std/flatLimit;out[row+x]=w*small+(1-w)*wideValue;}
+   const entering=x+radius+1;if(entering<width){boxSum+=columnSum[entering];boxSquares+=columnSquares[entering];}
+   const leaving=x-radius;if(leaving>=0){boxSum-=columnSum[leaving];boxSquares-=columnSquares[leaving];}
+  }
+ }
+ return out;
+}
 function normaliseLocalContrast(grey:ArrayLike<number>,width:number,height:number,radius=8):Uint8ClampedArray{
  // Sliding-window sums (0.511), bit-identical to the summed-area version.
  const gain=48,minStd=4,out=new Uint8ClampedArray(width*height),columnSum=new Int32Array(width),columnSquares=new Int32Array(width);
@@ -412,7 +449,7 @@ function readCropBitmap(bitmap:ImageBitmap):ImageData{
 self.onmessage=async(e:MessageEvent<{type:string;at?:number;frame?:ImageData;bitmap?:ImageBitmap;id?:number;flowOnly?:boolean;libraries?:{cv:string;aruco:string};cornerRefine?:string;edgeGamma?:number;markerContrast?:string;recoverySlots?:number;markers?:MarkerObservation[];origin?:{x:number;y:number}}>)=>{
  try{
   sourceTimestamp=e.data.at;
-  if(e.data.type==='init'){cornerRefineMode=e.data.cornerRefine==='harris'?'harris':'edges';setEdgeGamma(Number(e.data.edgeGamma??2.2));markerContrastMode=e.data.markerContrast==='local'?'local':'off';if(Number.isInteger(e.data.recoverySlots)&&e.data.recoverySlots!>0)recoverySlots=e.data.recoverySlots!;await initialize(e.data.libraries);self.postMessage({type:'ready'});}
+  if(e.data.type==='init'){cornerRefineMode=e.data.cornerRefine==='harris'?'harris':'edges';setEdgeGamma(Number(e.data.edgeGamma??2.2));markerContrastMode=e.data.markerContrast==='local'?'local':e.data.markerContrast==='twoScale'?'twoScale':'off';if(Number.isInteger(e.data.recoverySlots)&&e.data.recoverySlots!>0)recoverySlots=e.data.recoverySlots!;await initialize(e.data.libraries);self.postMessage({type:'ready'});}
   else if(e.data.type==='seed'){
    const markers=(e.data.markers??[]).map(m=>({...m,corners:m.corners.map(p=>({x:p.x-frameOrigin.x,y:p.y-frameOrigin.y}))}));
    const merged=new Map(roiHints.map(m=>[m.id,m]));

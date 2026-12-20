@@ -52,7 +52,9 @@ try{
   const faceCenter=faceGeometry(face,'ring8').center.clone().applyQuaternion(q).add(center);
   const p=target.pose.position;
   return {face,markerError:Math.hypot(p.x-faceCenter.x,p.y-faceCenter.y,p.z-faceCenter.z),markerDepthError:p.z-faceCenter.z,lateralError:Math.hypot(p.x-faceCenter.x,p.y-faceCenter.y),
-   centreDistance:center.length(),distanceError:depth?depth.rawZ-center.length():null,reprojection:target.pose.reprojectionError};
+   centreDistance:center.length(),distanceError:depth?depth.rawZ-center.length():null,
+   // The app's depth is along the camera axis (z), not the straight-line distance (added 2026-12-20).
+   centreDepthError:depth?depth.rawZ-pose.z:null,depthSource:depth?.source,reprojection:target.pose.reprojectionError};
  },[pose,settleMs]);
 
  const rows=[];
@@ -91,6 +93,7 @@ try{
   markerDepthErrorMm:{mean:mean(tracked.map(r=>r.markerDepthError))},
   lateralErrorMm:{mean:mean(tracked.map(r=>r.lateralError))},
   centreDistanceErrorMm:{mean:mean(tracked.filter(r=>r.distanceError!==null).map(r=>r.distanceError)),meanAbs:mean(tracked.filter(r=>r.distanceError!==null).map(r=>Math.abs(r.distanceError)))},
+  centreDepthErrorMm:{mean:mean(tracked.filter(r=>r.centreDepthError!==null).map(r=>r.centreDepthError)),meanAbs:mean(tracked.filter(r=>r.centreDepthError!==null).map(r=>Math.abs(r.centreDepthError)))},
   centreDistanceErrorPct:{mean:mean(tracked.filter(r=>r.distanceError!==null).map(r=>100*r.distanceError/r.centreDistance))},
   latencyMs:{median:median(latencies.filter(v=>v!==null)),samples:latencies},
   errors,

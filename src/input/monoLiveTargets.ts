@@ -13,6 +13,8 @@ import {cameraPlaneXY,desiredDepthZ,filteredDepthZ,LOCKED_DEPTH_Z} from './monoc
 import {trackerGeometry,type TrackerType} from './prismPose';
 import type {RotationContext,RotationTracker} from './RotationTracker';
 import {chooseFace,faceCandidates} from './rotationTracking';
+import {multiFaceDepth,monoDepthMode,MULTI_FACE_DECODE_MS} from './multiFaceDistance';
+import type {PrismPose} from './prismPose';
 import {type DistanceTracks,markerSidePx,measureTrackerDistance} from './trackerDistance';
 import type {Camera1MarkerState} from './camera1Frames';
 import {getOrCreate} from '../util/getOrCreate';
@@ -57,6 +59,8 @@ export type MonoLiveTargetDeps={
 };
 
 export function createMonoLiveTargets(deps:MonoLiveTargetDeps){
+const multiFaceRequested=monoDepthMode(location.search)==='faces';
+const multiFacePoses=new Map<InstrumentName,PrismPose>();
 function updateLiveTargets(){
  const {overlay,cam1,markerGroups,liveMarkers,trackerType:currentTrackerType,liveTargets,stationaryStates,depthBinding,distanceTracks,trackingMode,markerSides,depthRangeState,workingDepthInput,depthStates,depthSensitivity,monoDepthFilters,stableDepth,filterMeasurements,rotationContextFor,rotationTracker,rotationStageStatus,rotationSolverStatus}=deps;
  const trackerType=currentTrackerType();
@@ -82,7 +86,11 @@ function updateLiveTargets(){
   const focalPx=overlay.width/(2*Math.tan(ASSUMED_FOV_SETTING_DEG*Math.PI/360/2));
   const binding=depthBinding();
   // Tracker-centre distance (3D pose or marker size) and, with one camera, tilt-corrected size depth.
-  const distance=measureTrackerDistance(distanceTracks.get(name),{chosen,candidates,faceIndex:id=>ids.indexOf(id),trackerType,width:overlay.width,height:overlay.height,focalPx,now,stationary,singleCamera:trackingMode.value==='mono',binding,instrument:name});
+  // All visible faces fitted together (multiFaceDistance.ts); ?monoDepth=face keeps the single-face distance.
+  // Only faces decoded recently: optical flow can keep a hidden face 'live' on unrelated texture.
+  const multiFace=multiFaceRequested?multiFaceDepth(rotationContextFor(name,ids).recentlyDecoded(ids,MULTI_FACE_DECODE_MS),ids,trackerType,overlay.width,overlay.height,multiFacePoses.get(name)):null;
+  if(multiFace)multiFacePoses.set(name,multiFace.pose);else multiFacePoses.delete(name);
+  const distance=measureTrackerDistance(distanceTracks.get(name),{multiFace,chosen,candidates,faceIndex:id=>ids.indexOf(id),trackerType,width:overlay.width,height:overlay.height,focalPx,now,stationary,singleCamera:trackingMode.value==='mono',binding,instrument:name});
   if(!distance)continue;
   const {measuredDistance,depthDistance,source:depthSource,valid:depthInputValid}=distance;
   markerSides.set(name,markerSidePx(chosen.marker.corners));

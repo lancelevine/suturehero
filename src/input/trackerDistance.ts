@@ -75,6 +75,8 @@ export interface DistanceInput {
   /** Depth calibration binding (camera + tracker setup). */
   binding: string;
   instrument: string;
+  /** All visible faces fitted together (multiFaceDistance.ts); when given, it replaces the single-face distance. */
+  multiFace?: { depthMm: number; faces: number } | null;
 }
 
 export interface DistanceResult {
@@ -103,13 +105,14 @@ export function measureTrackerDistance(track: DistanceTrack, input: DistanceInpu
   const { pose } = input.chosen;
   const bodyPose = bodyPoseFromMarker(pose, input.faceIndex(pose.id), input.trackerType);
   const poseDepthValid = Number.isFinite(bodyPose.translation.z) && bodyPose.translation.z > MIN_VALID_DISTANCE_MM && pose.reprojectionError < POSE_DEPTH_MAX_ERROR_PX;
-  const estimatedDistance = poseDepthValid ? bodyPose.translation.z : sizeDistance;
+  const multiFace = input.multiFace && input.multiFace.depthMm > MIN_VALID_DISTANCE_MM ? input.multiFace : null;
+  const estimatedDistance = multiFace ? multiFace.depthMm : poseDepthValid ? bodyPose.translation.z : sizeDistance;
   // A poor planar fit does not invalidate the recognised square's size.
   let valid = Number.isFinite(estimatedDistance) && estimatedDistance > MIN_VALID_DISTANCE_MM;
-  let source = poseDepthValid ? '3D pose' : 'marker size';
+  let source = multiFace ? `3D pose · ${multiFace.faces} faces` : poseDepthValid ? '3D pose' : 'marker size';
   const measuredDistance = track.history.update(estimatedDistance, input.now, input.stationary);
   let depthDistance = measuredDistance;
-  if (input.singleCamera) {
+  if (input.singleCamera && !multiFace) {
     const focalPerWidth = input.focalPx / input.width;
     const sizeCandidates = input.candidates.flatMap((c) => {
       const body = bodyPoseFromMarker(c.pose, input.faceIndex(c.pose.id), input.trackerType);
