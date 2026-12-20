@@ -1,4 +1,5 @@
 import {MathUtils,Quaternion,Vector3} from 'three';
+import {jumpPositionTau,poseSmoothingMode,speedPositionTau,VELOCITY_TAU_S as POSITION_VELOCITY_TAU_S,type PoseSmoothingMode} from './positionSmoothing';
 /** Render/input stabilization only; marker recognition and solver acceptance stay independent.
  * Small residuals get a light low-pass and sub-degree deadband. Deliberate moves
  * use a shorter time constant so filtering does not hide a new tilt or face.
@@ -18,12 +19,21 @@ export class TrackedPoseFilter {
  // longer trail behind by the 140 ms small-error time constant.
  private readonly rawQuaternion=new Quaternion();
  private readonly angularVelocity=new Vector3();
+ // Averaged position velocity (units/s) for speed-based position smoothing (src/input/positionSmoothing.ts).
+ private readonly velocity=new Vector3();
+ private readonly rawPosition=new Vector3();
+ constructor(private readonly positionMode:PoseSmoothingMode=poseSmoothingMode()){}
  update(position:Vector3,quaternion:Quaternion,now:number){
-  if(this.lastAt===undefined||now-this.lastAt>700){this.position.copy(position);this.quaternion.copy(quaternion);this.rawQuaternion.copy(quaternion);this.angularVelocity.set(0,0,0);this.lastAt=now;return;}
+  if(this.lastAt===undefined||now-this.lastAt>700){this.position.copy(position);this.quaternion.copy(quaternion);this.rawQuaternion.copy(quaternion);this.angularVelocity.set(0,0,0);this.rawPosition.copy(position);this.velocity.set(0,0,0);this.lastAt=now;return;}
   const dt=MathUtils.clamp((now-this.lastAt)/1000,0,.1);this.lastAt=now;
   const distance=this.position.distanceTo(position),angle=this.quaternion.angleTo(quaternion);
   const deadAngle=MathUtils.degToRad(.6),deadPosition=.002;
-  if(distance>deadPosition){const tau=MathUtils.lerp(.11,.025,MathUtils.smoothstep(distance,.03,.18));this.position.lerp(position,(1-Math.exp(-dt/tau))*(1-deadPosition/distance));}
+  if(dt>0){
+   const step=position.clone().sub(this.rawPosition).divideScalar(dt);
+   this.velocity.lerp(step,1-Math.exp(-dt/POSITION_VELOCITY_TAU_S));
+  }
+  this.rawPosition.copy(position);
+  if(distance>deadPosition){const tau=this.positionMode==='jump'?jumpPositionTau(distance):speedPositionTau(this.velocity.length(),distance);this.position.lerp(position,(1-Math.exp(-dt/tau))*(1-deadPosition/distance));}
   if(dt>0){
    const step=this.rawQuaternion.clone().invert().premultiply(quaternion);if(step.w<0){step.x=-step.x;step.y=-step.y;step.z=-step.z;step.w=-step.w;}
    const stepAngle=2*Math.acos(MathUtils.clamp(step.w,-1,1)),sin=Math.sqrt(Math.max(0,1-step.w*step.w));
