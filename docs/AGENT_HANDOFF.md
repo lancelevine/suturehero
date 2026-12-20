@@ -88,6 +88,15 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-20 — Claude: knot strands on the forceps arms, 2-turn wrap count (investigation, no code change)
+- Lance: back to knots while he moves camera 2 and recalibrates stereo.
+- With `knotForcepsShaft` on, the same 5 tying tests fail.
+- **The 2-turn tie** (FreeKnotApproaches) winds twice (winding 1.89), but `TailPassage` counts 1 wrap. The fixture holds the forceps parallel to the driver at radius 0.4, so between the coils the strand bulges over the forceps arm to 0.46 from the shaft. That breaks the coil run (0.4 search radius, then `splitAtExcursions`).
+- **Tried and reverted:**
+  - widening the grip exemption to 0.7 / 1.0 units: 3 / 4 failures, not monotonic;
+  - not splitting excursions that keep turning: the real bulge turns 0.5–0.85 rad, less than the existing test's synthetic out-and-back arm (0.9 rad), so turn cannot tell them apart.
+- **Conclusion:** the failures come from unrealistic fixture geometry (instruments side by side) and open-loop scripting. The real fix is the closed-loop fixture rework already proposed (several hours). Asked Lance whether to do that or to work on knot behaviour he sees in use.
+
 ### 2026-12-20 — Claude: slow-motion stereo failures; ring calibration tried (no code change)
 - **Lance's report:** stereo flickers to single camera while moving slowly with every marker in view.
 - **Slow frames (<60 px/s):** the driver fails stereo in 18/139 (1:13 PM) and 11/122 (12:53 PM) frames. Most failures: camera 1 fits 3–4 faces at 1–2 px, camera 2 sees **one** face (often angled 6/7) 5–10 px off. With a single marker in camera 2, leave-one-out cannot help.
