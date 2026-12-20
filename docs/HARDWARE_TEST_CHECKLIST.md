@@ -10,6 +10,8 @@ first (`BUILD 0.2xx`).
 
 ## 0. Newest — try these first (added 2026-12-12, builds 0.393–0.455)
 
+- [ ] **0.527 (replaces the 0.525/0.526 items):** live tracking is back to 0.524 behaviour plus the lock-in fix. Optional: compare stereo cut-outs with `?flowPattern=on`.
+
 - [ ] **0.526 (replaces the 0.525 item):** same test as 0.525. Also hold the driver still with markers half-turned: the 3D driver must stay still. The flow worker note in Tracking Lab shows "pattern fits" and "ghosts dropped" counts.
 
 - [ ] **0.525 flow pattern fit:** with both cameras, move the needle driver back and forth quickly and roll it. Stereo should cut out less than on 0.524. Compare with `?flowPattern=off`. Also check single-camera tracking still looks steady, and that the Performance panel's flow worker time has not jumped (about 0.25 ms per tracked marker expected).

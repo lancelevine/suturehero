@@ -71,16 +71,9 @@ it('draws black borders, a white margin and the code cells', () => {
   expect([1, 2, 3, 4].map((x) => patternCellWhite(0, x, 1))).toEqual([true, false, true, true]);
 });
 
-it('is on unless ?flowPattern=off', () => {
-  expect(flowPatternRefineRequested('')).toBe(true);
-  expect(flowPatternRefineRequested('?flowPattern=off')).toBe(false);
-});
-
-it('drops a track only after it matched its pattern and then stopped matching for a while', async () => {
-  const { patternLockLost, PATTERN_LOST_MS } = await import('./markerPatternRefine');
-  expect(patternLockLost(undefined, 10_000)).toBe(false);
-  expect(patternLockLost(1000, 1000 + PATTERN_LOST_MS)).toBe(false);
-  expect(patternLockLost(1000, 1001 + PATTERN_LOST_MS)).toBe(true);
+it('is off unless ?flowPattern=on', () => {
+  expect(flowPatternRefineRequested('')).toBe(false);
+  expect(flowPatternRefineRequested('?flowPattern=on')).toBe(true);
 });
 
 it('keeps the decoder corner placement through later fits (anchored corners)', async () => {

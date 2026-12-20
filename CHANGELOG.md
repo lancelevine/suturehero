@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## 0.527 — 2026-12-20
+- Fixes a stereo lock-in from 0.524 (also the cause of the failed 0.526 deploy): the facing filter no longer removes all of a camera's markers for an instrument. If every one looks hidden, the recent pose is wrong, and dropping them kept stereo off for up to 250 ms (check-stereo-rig-faces, about 1 run in 4). Recording replays unchanged.
+- The flow pattern fit (0.525/0.526) is now off by default (`?flowPattern=on` to try it), and the 0.526 ghost-track drop is removed. An offline re-run of the 1:13 PM recording through decode, flow and stereo (driver / forceps fits of 1172): plain flow 871 / 910; fit and drop 889 / 801; fit only 884 / 905. The drop cost forceps a lot, and the fit alone is about neutral.
+
 ## 0.526 — 2026-12-20
 - Fixes 0.525, whose deploy failed: replacing decoded corners with pattern-fitted ones made a resting marker jump by about 1 px between decoded and flow-tracked frames (check-marker-rest, check-driver-depth). Each track now stores its decoded corners in the pattern's coordinates at decode and maps them through later fits, so corners keep the decoder's placement and still do not drift.
 - A flow track that matched its pattern and then stops matching for 300 ms is dropped as a ghost (offline: camera 1 quads more than 5 px off, 30 frames after a decode, 6% → 1%; 8% fewer good tracks). `?flowPattern=off` turns both off.

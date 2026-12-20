@@ -88,6 +88,24 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-20 — Claude: full offline stereo re-run; flow pattern fit off by default; facing lock-in fixed (0.527)
+- **0.526 deploy failed** on check-stereo-rig-faces. Locally it is flaky with the facing filter (1/4 fail) and 4/4 pass with `?stereoFacing=off`. It is the lock-in noted in the 0.524 review: with one face per camera, a briefly wrong pose hid camera 1's only marker. Fix in `stereoFacingFilter.ts`: if every one of an instrument's markers in a camera looks hidden, keep them all. After the fix: 8/8 pass, and the recording replays are unchanged (851/1001, 607/698).
+- **Full offline pipeline** (scratch `flow/sim.ts`): full-frame js-aruco decode plus the real `trackMarker` on both cameras' images of the 1:13 PM recording, fed into the stereo replay. Driver / forceps fits of 1172:
+
+  | Variant | Driver | Forceps |
+  |---|---|---|
+  | Plain flow | 871 | 910 |
+  | Pattern fit + ghost drop | 889 | 801 |
+  | Pattern fit only | 884 | 905 |
+  | Ghost drop only | 881 | 798 |
+
+  The drop removes good forceps tracks. The fit alone is within noise.
+- **Decision (reversible):** the flow pattern fit is off by default (`?flowPattern=on`), and the ghost drop is removed. Lesson: the per-track drift metric looked strong but did not carry through to stereo fits. Next time, measure on the full pipeline before shipping.
+- **Checks:**
+  - unit: input suite 451 pass; tsc clean;
+  - browser, through `ci-browser-checks`: stereo-rig-faces, marker-rest, driver-depth, stereo-motion, tracking-motion, ring-handoffs all pass.
+- **Next:** use `flow/sim.ts` as the stereo benchmark. Remaining driver failures are mostly fit errors.
+
 ### 2026-12-20 — Claude: 0.525 deploy failed; fixed and ghost tracks dropped (0.526)
 - **0.525 deploy failed** in CI: check-marker-rest (resting pose moved), plus check-driver-depth on one shard. Reproduced locally: check-marker-rest failed 3/3 with the pattern fit and passed 2/2 with `?flowPattern=off`. The decoder and the fit place corners up to about 1 px apart, so alternating decoded and fitted quads jumped. My browser checks for 0.525 had not included check-marker-rest; it is in CI's list.
 - **Fix:** `patternAnchor` / `anchoredCorners` in `markerPatternRefine.ts`. At each decode seed, the worker stores the decoded corners in pattern coordinates and maps them through every later fit. With no anchor (the seed image doesn't fit), it uses plain flow.

@@ -67,9 +67,11 @@ export function dropBackFacingMarkers(
 ): MarkerObservation[] {
   if (!pose || poseAgeMs === undefined || poseAgeMs > MAX_POSE_AGE_MS) return markers;
   const faces = trackerGeometry(type).faceCount;
-  return markers.filter((marker) => {
-    const face = marker.id - firstId;
-    if (face < 0 || face >= faces) return true;
-    return faceFacingCos(calibration, face, type, pose, camera) >= MIN_FACING_COS;
-  });
+  const own = (marker: MarkerObservation) => marker.id - firstId >= 0 && marker.id - firstId < faces;
+  const kept = markers.filter((marker) => !own(marker) || faceFacingCos(calibration, marker.id - firstId, type, pose, camera) >= MIN_FACING_COS);
+  // Ghosts come alongside real faces. If every one of the instrument's markers in this camera looks hidden, the
+  // recent pose is wrong, not the markers: keep them, so a wrong pose cannot lock itself in (0.527; the 90° rig in
+  // check-stereo-rig-faces, one face per camera, otherwise lost stereo for up to MAX_POSE_AGE_MS).
+  if (markers.some(own) && !kept.some(own)) return markers;
+  return kept;
 }

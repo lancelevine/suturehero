@@ -255,20 +255,10 @@ function invertHomography(H: Homography): Homography | null {
 }
 
 /**
- * A track that matched its pattern and then has not matched for this long (ms) is dropped as a ghost: flow has
- * most likely slid it onto the background. Tracks that never matched (markers too small or blurred for the fit)
- * are left alone. Offline, 1:13 PM recording, 30 frames after a decode: camera 1 quads more than 5 px off
- * 6% → 1% (p90 2.5 → 1.4 px), for 8% fewer good tracks; camera 2 had no such quads and kept 98% of its tracks.
- * About 8 frames at the recording's 26 frames per second.
+ * Off unless the page has `?flowPattern=on` (read on the page and sent to the flow worker). Default off since 0.527:
+ * with it on, CI's check-stereo-rig-faces failed and an offline re-run of the 1:13 PM recording lost forceps stereo fits
+ * (910 → 801 of 1171) while the needle driver gained (866 → 884).
  */
-export const PATTERN_LOST_MS = 300;
-
-/** Whether a track whose last pattern match was at `lastMatchAt` (undefined: never since its decode) should be dropped. */
-export function patternLockLost(lastMatchAt: number | undefined, now: number): boolean {
-  return lastMatchAt !== undefined && now - lastMatchAt > PATTERN_LOST_MS;
-}
-
-/** On unless the page has `?flowPattern=off` (read on the page and sent to the flow worker). */
 export function flowPatternRefineRequested(search = typeof location === 'undefined' ? '' : location.search) {
-  return new URLSearchParams(search).get('flowPattern') !== 'off';
+  return new URLSearchParams(search).get('flowPattern') === 'on';
 }

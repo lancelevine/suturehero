@@ -40,3 +40,10 @@ it('is on unless ?stereoFacing=off', () => {
   expect(stereoFacingFilterRequested('')).toBe(true);
   expect(stereoFacingFilterRequested('?stereoFacing=off')).toBe(false);
 });
+
+it('keeps a camera\'s markers when the recent pose would hide every one of them', () => {
+  const cosines = Array.from({ length: 8 }, (_, face) => faceFacingCos(calibration, face, 'ring8', pose, 0));
+  const hidden = cosines.map((cos, face) => (cos < MIN_FACING_COS ? face : -1)).filter((face) => face >= 0);
+  const onlyHidden = hidden.map((id) => marker(id));
+  expect(dropBackFacingMarkers(calibration, onlyHidden, 0, 0, 'ring8', pose, 20)).toHaveLength(onlyHidden.length);
+});
