@@ -141,7 +141,7 @@ export class FreeKnotPractice {
     }
     if(knot.phase!=='idle'||knot.lastFailure)return knot.instruction;
     if(this.passage.hasOpening&&this.gripLabel(this.tailToolId)==='short strand body')return `Wrap detected · Move the ${this.wrapToolName} grip to the gold short end`;
-    return this.passage.hasOpening?this.passage.state:this.passage.lastFailure||(this.wrapEither&&this.forcepsShaft?'Make a complete wrap around either instrument':'Make a complete wrap around the driver')+' · Then pull the gold end through';
+    return this.passage.hasOpening?this.passage.state:this.wrapText(this.passage.lastFailure)||(this.wrapEither&&this.forcepsShaft?'Make a complete wrap around either instrument':'Make a complete wrap around the driver')+' · Then pull the gold end through';
   }
   private gripRequests=new Map<string,{strand:ThreadStrand;index:number;request:THREE.Vector3;limiting:boolean}>();
   private lastOpen=new Map<string,number>();
@@ -183,6 +183,10 @@ export class FreeKnotPractice {
     }
     this.contact.configure(tools,false,this.forcepsShaft,this.driverHandle);
   }
+  /** The driver's jaw reach and gold-tip pickup; the forceps gets them too when it can be the wrapped instrument (0.530). */
+  /** Passage messages name the driver; say the wrapped instrument instead when either can be wrapped. */
+  wrapText(text:string) {return this.wrapEither&&this.forcepsShaft?text.replace('around the driver',`around the ${this.wrapToolName}`):text;}
+  tipPickupAid(tool:Instrument) {return tool.kind==='needle-driver'||this.wrapEither&&this.forcepsShaft;}
   protected grasp(tool:Instrument) {
     const jaw=tool.root.localToWorld(new THREE.Vector3(0,0,0.05));
     let best:{strand:ThreadStrand;index:number;distance:number}|undefined;
@@ -191,14 +195,14 @@ export class FreeKnotPractice {
       const t=THREE.MathUtils.clamp(jaw.clone().sub(a).dot(delta)/Math.max(1e-10,delta.lengthSq()),0,1);
       // Measure from the jaw surface, rather than its center. The shaft's
       // skin clearance otherwise leaves a resting tail just out of reach.
-      const distance=Math.max(0,jaw.distanceTo(a.clone().addScaledVector(delta,t))-(tool.kind==='needle-driver'?tool.jawRadius:0)),index=i+(t>=0.5?1:0);
+      const distance=Math.max(0,jaw.distanceTo(a.clone().addScaledVector(delta,t))-(this.tipPickupAid(tool)?tool.jawRadius:0)),index=i+(t>=0.5?1:0);
       if(distance>0.085 || [...this.grips.values()].some(g=>g.strand===strand && g.index===index))continue;
       if(!best || distance<best.distance)best={strand,index,distance};
     }
     // The visible free end is the pickup target when it is within jaw reach.
     // A neighboring fold should not steal a tail pickup merely because it
     // sits slightly higher above the tissue.
-    if(tool.kind==='needle-driver' && best?.strand===this.short && best.index<this.short.count-4) {
+    if(this.tipPickupAid(tool) && best?.strand===this.short && best.index<this.short.count-4) {
       const index=this.short.count-1;
       const distance=Math.max(0,jaw.distanceTo(this.short.points[index])-tool.jawRadius);
       if(distance<=.085 && ![...this.grips.values()].some(g=>g.strand===this.short&&g.index===index))best={strand:this.short,index,distance};

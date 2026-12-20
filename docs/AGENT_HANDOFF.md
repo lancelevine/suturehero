@@ -88,6 +88,12 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-20 — Claude — 0.530 forceps tip pickup + forceps-wrap test
+
+- `FreeKnotPractice.tipPickupAid`: forceps get jaw-radius reach and gold-tip preference when `wrapEither && forcepsShaft` (default unchanged). `wrapText` renames "around the driver" prompts.
+- New `src/gameplay/FreeKnotForcepsWrap.test.ts`: a full throw wrapped around the forceps (driver holds the long strand). Found while writing it: the forceps previously had less reach and no tip snap — likely part of why forceps wraps felt hard.
+- Checked: tsc, gameplay/suture/knot suites, fileSize.
+
 ### 2026-12-20 — Claude — 0.529 wraps around either instrument
 
 - New `src/suture/wrapTool.ts` (+test): picks the wrapped instrument per frame from `shaftWinding` on each tool, with 0.25-turn hysteresis; forceps eligible only with `?knotForcepsShaft=1`. `?wrapTool=driver` = old rule.

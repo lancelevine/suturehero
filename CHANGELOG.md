@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## 0.530 — easier forceps pickup of the gold tip
+
+With `?knotForcepsShaft=1`, the forceps now get the driver's jaw reach and its snap to the gold short tip, so the forceps can take the tail after a wrap around them. Wrap prompts name the wrapped instrument. New simulated test: driver holds the long strand, wraps it around the forceps, forceps pulls the tail through and the throw forms.
+
 ## 0.529 — wraps around either instrument
 
 With `?knotForcepsShaft=1` (forceps prongs collide with the thread), a wrap now counts around the forceps as well as the needle driver: the instrument the long strand winds around more (by 0.25 turns, to avoid flicker) is the wrapped one, and it then grasps the gold short end. Instructions name the right instrument. `?wrapTool=driver` restores the driver-only rule. Without the forceps shaft option nothing changes (the thread passes through the forceps arms there).
