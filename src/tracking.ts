@@ -8,12 +8,12 @@ import {bindDepthLock,bindSliderReadouts,trackingModeDescription} from './ui/tra
 import {createTrackingLabBridge} from './trackingLab/bridge';
 import {RotationTracker} from './input/RotationTracker';
 import {mountTrackingStatusStrip} from './ui/trackingStatusStrip';
-import {moveSimulatedInstruments,resetSimulatedInstruments,simulatedReadout} from './input/simulatedInstruments';
+import {resetSimulatedInstruments} from './input/simulatedInstruments';
 import {CameraCapture} from './input/CameraCapture';
 import {RotationStageReadout} from './ui/rotationStageReadout';
 import {stereoMatchText} from './input/stereoIndicator';
 import {CameraMarkerState} from './input/CameraMarkerState';
-import {FpsCounter,FrameRates} from './diagnostics/FrameRates';
+import {FrameRates} from './diagnostics/FrameRates';
 import {DistanceTracks} from './input/trackerDistance';
 import {createTrackingPreviewScene} from './scene/trackingPreviewScene';
 import {mountDetectionPreviews} from './ui/detectionPreviews';
@@ -59,6 +59,7 @@ import {createMonoLiveTargets,type FilterMeasurement,type LiveTarget} from './in
 import {createInstrumentPoses} from './input/instrumentPoses';
 import {createCamera1Overlay} from './ui/camera1Overlay';
 import {createStereoLoop} from './input/stereoLoop';
+import {createTrackingLoop} from './input/trackingLoop';
 import {createCamera1MarkerViews} from './input/camera1MarkerViews';
 import {mountTrackerTypeSetting} from './input/trackerTypeSetting';
 import {createPrimaryCamera,primaryCameraState} from './input/primaryCamera';
@@ -212,8 +213,6 @@ const filterMeasurements=new Map<InstrumentName,FilterMeasurement>();
 const stationaryStates=new Map<InstrumentName,MarkerRestLatch>();
 const liveTargets=new Map<InstrumentName,LiveTarget>();
 if((import.meta as ImportMeta&{env?:{DEV?:boolean}}).env?.DEV)(window as unknown as {__sutureHeroTracking?:object}).__sutureHeroTracking={liveTargets,filterMeasurements,stereoPositions,stereoFrames};
-let skippedFrames=0;
-const renderFps=new FpsCounter(performance.now());
 
 const embeddedTracking=window.parent!==window||root.dataset.embedded==='true';
 // 3D instrument preview (src/scene/trackingPreviewScene.ts).
@@ -270,30 +269,9 @@ const renderedPoses=new RenderedPoseState<InstrumentName>();
 const stereoLoop=createStereoLoop({stereoSetup,stereoActive,trackingMode,simulation,calibrationMismatch:cameraCalibrationMismatch,stereoFrames,stereoPrismRotation,markerGroups,stereoRejections,cameraMovedMonitor,stereoPositions,stereoFallbackStatus,stereoViewDot,stereoViewLabel,monoStreaming:()=>!!primary.stream&&!simulation.checked,embeddedTracking,sameWindowEmbed:()=>root.dataset.embedded==='true'});
 // Per-frame instrument placement and pose messages (src/input/instrumentPoses.ts).
 const placeInstruments=createInstrumentPoses({meshes:{driver,forceps,scissors},liveTargets,stereoActive,stereoPositions,renderedPoses,stereoMonoViews,stereoFallbackStatus,stereoSetup,trackerType,embeddedTracking,sameWindowEmbed:()=>root.dataset.embedded==='true'});
-let last=performance.now();
-const embeddedFps=new FpsCounter(performance.now());
-function animate(now:number){const loopStarted=performance.now();perf.tick('Tracking loop');perf.sample('Tracking frame interval',Math.max(0,now-last));if(primary.stream&&cam1.lastAppliedFrameAt>0)perf.sample('Camera 1 applied image age',Math.max(0,performance.now()-cam1.lastAppliedFrameAt));if(cam2.stream&&cam1.observationsAt&&markers2.at)perf.sample('Camera accepted-update skew',Math.abs(cam1.observationsAt-markers2.at));const dt=Math.min((now-last)/1000,.05);last=now;
- updateRotationStageReadout();
- if(!simulation.checked)placeInstruments(now);
- if(simulation.checked){
-  moveSimulatedInstruments(keys,dt,{driver,forceps,scissors});
-  setText(driverReadout,simulatedReadout(driver.position));
-  setText(scissorsReadout,simulatedReadout(scissors.position));
-  setText(forcepsReadout,simulatedReadout(forceps.position));
- }
- {const fps=renderFps.tick(now);if(fps!==null){diag('note').title='Virtual FPS '+fps+' · detector frames skipped '+skippedFrames+' · mode '+(cam1.idleNoMarkers?'idle':'tracking');}}
- // Frame-driven capture starts from each camera's frame callback instead (see observeCameraFrames below).
- if(!recordedInput()&&!frameDriven()){void detectFrame(now);void detectSecondFrame(now);}
- stereoLoop.step(now);
- if(renderer)perf.measure('Tracking render submission',()=>preview.render());
- else{
-  const fps=embeddedFps.tick(now);
-  if(fps!==null)publishTrackingMessage({type:TRACKING_MESSAGE.fps,fps},root.dataset.embedded==='true');
- }
- perf.sample('Tracking CPU frame',performance.now()-loopStarted);
- if(!recordedInput())requestAnimationFrame(animate);
-}
-if(!recordedInput())requestAnimationFrame(animate);
+// Per-frame loop: timing samples, placement or simulation, capture, stereo step, preview render (src/input/trackingLoop.ts).
+const {animate,start:startTrackingLoop}=createTrackingLoop({timing:()=>({primaryRunning:!!primary.stream,secondRunning:!!cam2.stream,camera1AppliedAt:cam1.lastAppliedFrameAt,camera1ObservedAt:cam1.observationsAt,camera2ObservedAt:markers2.at}),simulated:()=>simulation.checked,keys,meshes:{driver,forceps,scissors},readouts:{driver:driverReadout,forceps:forcepsReadout,scissors:scissorsReadout},updateRotationStageReadout,placeInstruments,note:()=>diag('note'),idle:()=>cam1.idleNoMarkers,frameDriven,detectFrames:now=>{void detectFrame(now);void detectSecondFrame(now);},stepStereo:now=>stereoLoop.step(now),hasRenderer:()=>!!renderer,render:()=>preview.render(),embedded:()=>root.dataset.embedded==='true'});
+startTrackingLoop();
 window.addEventListener('pagehide',()=>{detector.dispose();detector2.dispose();void stopCamera();void stopSecondCamera();preview.resize.disconnect();orbit?.dispose();renderer?.dispose();});
 
 renderCameraSettings();

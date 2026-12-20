@@ -88,6 +88,12 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-20 — Claude — tracking.ts: per-frame loop moved out (no behaviour change)
+
+- New `src/input/trackingLoop.ts` (+test): `createTrackingLoop(deps)` holds the tracking page's `animate` (timing samples, placement or keyboard simulation, display-driven capture, stereo step, preview render or embedded FPS message). tracking.ts 336 → 314 lines; limit lowered to 314. Removed the never-incremented `skippedFrames` from the note tooltip.
+- Looked at the rest (second-camera block, performance context, Tracking Lab bridge): already thin wiring over modules; moving them would only relocate argument lists, so left as is.
+- Checks: tsc, src/input suite, fileSize, check-tracking-motion, check-ring-handoffs, check-profiler, check-tracking-storage, check-camera-controls, check-stereo-rig-faces, check-layout, check-free-tying.
+
 ### 2026-12-20 — Claude — main.ts: setup restart moved out (no behaviour change)
 
 - New `src/ui/practiceSetupRestart.ts` (+test): `setupRestartUrl` (pure) and `mountPracticeSetupRestart` (setup selects, body-site sliders). main.ts 409 → 396 lines; fileSize limit lowered to 396.
