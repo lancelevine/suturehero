@@ -23,6 +23,15 @@ const TRACKING_RMS_LIMIT_PX=5,TRACKING_CORNER_LIMIT_PX=10;
 const FACE_OUTLIER_MARGIN_PX=.5;
 /** A marker is left out of the joint fit only if it misses the fit made without it by at least this much (RMS px). */
 const OUTLIER_MARKER_MIN_PX=12;
+/**
+ * Build 0.528: while tracking, a fit without one marker may also pass the looser tracking limits (and the move/turn
+ * gate), and the left-out marker then only has to miss that fit by OUTLIER_MARKER_MIN_PX_TRACKING. Offline (decode +
+ * flow + stereo re-run of the 12/19 1:13 PM recording, fits of 1172): needle driver 871 → 887, forceps 910 → 952;
+ * 12:53 PM replay driver 607 → 613; no added pose flips. Approximate. `?stereoLeaveOut=strict` keeps the old rule.
+ */
+const OUTLIER_MARKER_MIN_PX_TRACKING=8;
+export function looseLeaveOutRequested(search=typeof location==='undefined'?'':location.search){return new URLSearchParams(search).get('stereoLeaveOut')!=='strict';}
+const LOOSE_LEAVE_OUT=looseLeaveOutRequested();
 const TRACKING_MAX_TURN_RADIANS=10*Math.PI/180,TRACKING_MAX_MOVE_MM=15;
 /**
  * The looser tracking fit's move and turn allowances also grow with the time since the previous
@@ -178,11 +187,17 @@ export function solveStereoRigPose(cal:StereoCalibration,first:MarkerObservation
  const a=first.filter(valid),b=second.filter(valid);
  const withoutOne=leaveOneMarkerOut(a,b,marker=>{
   const keptFirst=a.filter(m=>m!==marker),keptSecond=b.filter(m=>m!==marker);
-  const fit=fitStereoRigPose(cal,keptFirst,keptSecond,size1,size2,firstId,type,previous);
+  let fit=fitStereoRigPose(cal,keptFirst,keptSecond,size1,size2,firstId,type,previous),margin=OUTLIER_MARKER_MIN_PX;
+  if(!fit&&previous&&LOOSE_LEAVE_OUT){
+   const looser=fitStereoRigPose(cal,keptFirst,keptSecond,size1,size2,firstId,type,previous,undefined,{rms:TRACKING_RMS_LIMIT_PX,corner:TRACKING_CORNER_LIMIT_PX});
+   const allowance=trackingAllowance(previousAgeMs);
+   if(looser&&looser.quaternion.angleTo(previous.quaternion)<=allowance.turnRadians&&looser.translation.distanceTo(previous.translation)<=allowance.moveMm)fit=looser;
+  }
+  if(fit&&previous&&LOOSE_LEAVE_OUT)margin=OUTLIER_MARKER_MIN_PX_TRACKING;
   if(!fit)return null;
   const camera=first.includes(marker)?0:1;
   const leftOutError=markerReprojectionPx(cal,marker,camera,camera?size2:size1,firstId,type,fit);
-  return leftOutError>=OUTLIER_MARKER_MIN_PX?fit:null;
+  return leftOutError>=margin?fit:null;
  });
  if(withoutOne){
   if(diagnostics)delete diagnostics.reason;

@@ -5,6 +5,9 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## 0.528 — 2026-12-20
+- Stereo: while an instrument is being tracked, one bad marker can be left out of the fit more easily. The fit without it may pass the looser tracking limits, and the left-out marker only has to miss by 8 px instead of 12. Offline (full decode + flow + stereo re-run of the 1:13 PM recording, fits of 1172): needle driver 871 → 887, forceps 910 → 952. 12:53 PM replay: driver 607 → 613. No added pose flips. Approximate. `?stereoLeaveOut=strict` keeps the old rule.
+
 ## 0.527 — 2026-12-20
 - Fixes a stereo lock-in from 0.524 (also the cause of the failed 0.526 deploy): the facing filter no longer removes all of a camera's markers for an instrument. If every one looks hidden, the recent pose is wrong, and dropping them kept stereo off for up to 250 ms (check-stereo-rig-faces, about 1 run in 4). Recording replays unchanged.
 - The flow pattern fit (0.525/0.526) is now off by default (`?flowPattern=on` to try it), and the 0.526 ghost-track drop is removed. An offline re-run of the 1:13 PM recording through decode, flow and stereo (driver / forceps fits of 1172): plain flow 871 / 910; fit and drop 889 / 801; fit only 884 / 905. The drop cost forceps a lot, and the fit alone is about neutral.

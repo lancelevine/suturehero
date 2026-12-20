@@ -88,6 +88,23 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-20 — Claude: looser leave-one-out while tracking (0.528)
+- `stereoRigPose.ts`: when the strict fit without one marker fails and a recent pose exists, the fit without it may pass the tracking limits (5/10 px plus the move/turn gate). The left-out marker then needs to miss by `OUTLIER_MARKER_MIN_PX_TRACKING` = 8 px (was 12). Switch: `?stereoLeaveOut=strict`.
+- **Measured** on the full offline pipeline (`flow/sim.ts` output of the 1:13 PM recording) and on recorded-quad replays:
+
+  | Benchmark | Instrument | Before | After |
+  |---|---|---|---|
+  | Full pipeline, 1:13 PM (of 1172) | Driver | 871 | 887 |
+  | | Forceps | 910 | 952 |
+  | Recorded quads, 12:53 PM (of 759) | Driver | 607 | 613 |
+  | Recorded quads, 1:13 PM | Driver | 851 | 867 |
+  | | Forceps | 1001 | 1003 |
+
+  Zero one-frame flips everywhere. Lowering the margin to 6 px gained only 2 more.
+- **Checks:**
+  - unit: input suite 450 pass; tsc clean;
+  - browser, through `ci-browser-checks`: stereo-rig-faces, stereo-motion, stereo-capture-quality, marker-rest, driver-depth, tracking-lab all pass.
+
 ### 2026-12-20 — Claude: full offline stereo re-run; flow pattern fit off by default; facing lock-in fixed (0.527)
 - **0.526 deploy failed** on check-stereo-rig-faces. Locally it is flaky with the facing filter (1/4 fail) and 4/4 pass with `?stereoFacing=off`. It is the lock-in noted in the 0.524 review: with one face per camera, a briefly wrong pose hid camera 1's only marker. Fix in `stereoFacingFilter.ts`: if every one of an instrument's markers in a camera looks hidden, keep them all. After the fix: 8/8 pass, and the recording replays are unchanged (851/1001, 607/698).
 - **Full offline pipeline** (scratch `flow/sim.ts`): full-frame js-aruco decode plus the real `trackMarker` on both cameras' images of the 1:13 PM recording, fed into the stereo replay. Driver / forceps fits of 1172:

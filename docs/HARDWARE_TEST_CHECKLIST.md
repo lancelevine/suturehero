@@ -10,6 +10,8 @@ first (`BUILD 0.2xx`).
 
 ## 0. Newest — try these first (added 2026-12-12, builds 0.393–0.455)
 
+- [ ] **0.528 leave-out:** with both cameras, move the forceps and driver quickly. Stereo should cut out less than on 0.527, with no sudden pose jumps. Compare with `?stereoLeaveOut=strict`.
+
 - [ ] **0.527 (replaces the 0.525/0.526 items):** live tracking is back to 0.524 behaviour plus the lock-in fix. Optional: compare stereo cut-outs with `?flowPattern=on`.
 
 - [ ] **0.526 (replaces the 0.525 item):** same test as 0.525. Also hold the driver still with markers half-turned: the 3D driver must stay still. The flow worker note in Tracking Lab shows "pattern fits" and "ghosts dropped" counts.

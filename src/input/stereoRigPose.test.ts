@@ -152,3 +152,9 @@ it('fits one camera\'s view of two faces jointly, in camera 1 coordinates',()=>{
  }
  expect(fitSingleCameraRigPose(cal,0,[observation(0,0,0,q,t)],sizes[0],0,'ring6')).toBeNull();
 });
+
+it('loose leave-one-out is on unless ?stereoLeaveOut=strict', async () => {
+  const { looseLeaveOutRequested } = await import('./stereoRigPose');
+  expect(looseLeaveOutRequested('')).toBe(true);
+  expect(looseLeaveOutRequested('?stereoLeaveOut=strict')).toBe(false);
+});
