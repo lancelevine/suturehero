@@ -65,9 +65,6 @@ entry when finishing.
     distances in mono mode are scaled by this guess. Don't change it without
     re-checking depth calibration; new code must use the same model
     (`defaultIntrinsics` in `src/input/bodyGeometry.ts`).
-  - `src/tracking.ts` (336 lines after the 2026-12-12 split, was ~840) and `src/main.ts` (430 lines after the 2026-12-12 split) are the largest files and the most likely place for merge
-    conflicts. `main.ts` should be split again: move each feature's wiring into its module's own
-    mount function.
   - Stereo rest locks are not cleared by `resetTrackerPose` (kept as before in
     `RenderedPoseState`); camera 1 does not clear `decodeBusy` on stop, camera 2 does. Both
     unchanged; check with real cameras before changing.
