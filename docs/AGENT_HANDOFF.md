@@ -88,6 +88,11 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-20 — Claude: remaining forceps-arm tying failures are physics (investigation)
+- The FreeKnotTechniques sliding-start case with `knotForcepsShaft` on: the sliding start **is** detected. The opposing third throw is retained (radius 0.042, ends 0.023) but never seats. `FreeThrow` keeps hinting "Ease the short-side pull": the short post's chord from the tissue to the crossing exceeds its material length by more than 5%, so the thread is actually stretched.
+- Neither more pull nor following the hint (easing the short side 0.3 over 3 s) clears it. A forceps arm presses the short post and the contact solver overstretches the strand. Changes reverted.
+- **Next:** in `InstrumentThreadContact.resolve` / strand projection, keep arm contact from stretching a strand pinned at both ends (let the arm yield or slide the strand along it). The double surgeon case (first throw pushed 0.086) is likely the same arm-pressure effect.
+
 ### 2026-12-20 — Claude: closed-loop tying test scripts (step 1)
 - Lance: rebuild the tying test scripts so fuller instrument contact can go on; tying "feels very clumsy". None of the 11 scene recordings contains knot tying (0 frames with knot strands), so they cannot show the clumsiness; asked Lance for a tying recording.
 - `src/gameplay/test-support/freeTying.ts`:
