@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { MICRO_TARGETS } from '../environments/MicroTargets';
-import { describeFreeVesselBite, gradeFreeVesselBite, vesselPassReadout } from './freeVesselBite';
+import { describeFreeVesselBite, gradeFreeVesselBite, vesselPassReadout, vesselStitchBite } from './freeVesselBite';
 
 const artery = MICRO_TARGETS.artery;
 const top = artery.centerY + artery.outerRadius;
@@ -50,5 +50,20 @@ describe('free vessel bite readout', () => {
     const text = describeFreeVesselBite({ tract: tract(artery.centerY + artery.innerRadius * 0.5), entryAngleDeg: 45 }, artery);
     expect(text).toContain('entered at 45°');
     expect(text).toContain('aim nearer 90°');
+  });
+});
+
+describe('saving a vessel stitch', () => {
+  const guided = { entry: new THREE.Vector3(0.3, 0.4, 0), exit: new THREE.Vector3(-0.3, 0.4, 0) };
+  it('keeps the guided bite for a guided stitch', () => {
+    expect(vesselStitchBite(guided, null, undefined, artery)).toEqual({ entry: guided.entry, exit: guided.exit, backWall: null });
+  });
+  it('uses the free pass and its back-wall grade for a knot tied on a free pass', () => {
+    const anchors = { entry: new THREE.Vector3(-0.26, 0.42, 0), exit: new THREE.Vector3(0.26, 0.42, 0) };
+    const shallow = vesselStitchBite(guided, anchors, { tract: tract(artery.centerY + artery.innerRadius * 0.5) }, artery);
+    expect(shallow.entry).toBe(anchors.entry);
+    expect(shallow.backWall).toBe(false);
+    const deep = vesselStitchBite(guided, anchors, { tract: tract(artery.centerY - artery.innerRadius - 0.01, 0, 0.6) }, artery);
+    expect(deep.backWall).toBe(true);
   });
 });

@@ -86,6 +86,10 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-21 — Claude — 0.551 Free vessel passes, stage 4: save and patency
+
+Free vessel passes stage 4. vesselStitchBite (gameplay/freeVesselBite.ts) picks the free pass's anchors and back-wall grade when the knot was tied on a free pass (PracticeSession.freeStitchAnchors getter), else the guided pass as before; vesselAnastomosis save uses it and calls patency.markCaught for a back-walled free bite. Checked: freeVesselBite tests, vesselAnastomosis DOM test (stub gained freePass/freeStitchAnchors), docs, tsc; browser: free vessel pass, then tieFreePass starts the knot with anchors, no page errors. Not checked end to end: tying the knot to completion and saving in the browser. Next: stage (e) continuous anastomosis.
+
 ### 2026-12-21 — Claude — 0.550 Free vessel passes, stage 3: entry angle
 
 Free vessel passes stage 3. describeFreeVesselBite adds the entry angle (FreeNeedlePass entryAngleDeg, measured against the vessel surface normal) via describeEntryAngle. Direction not graded: entry only through an end's outer wall, exit only through the other end's outer wall, so it is always outside-in/inside-out; grading needs lumen-side entry (not modelled). Roadmap updated. Checked: freeVesselBite tests, docs, tsc. Next: stage (d) save stitch and patency test with free passes.

@@ -13,6 +13,8 @@ it('turns, saves a stitch, runs the patency test and resets', () => {
   let resets = 0;
   const session = {
     pass: { phase: 'idle', entry: new THREE.Vector3(-0.2, 0, 0), exit: new THREE.Vector3(0.2, 0, 0) },
+    freePass: { passes: [] },
+    freeStitchAnchors: null,
     eversion: { held: false },
     canSaveVesselStitch: true,
     freeKnot: { active: false },

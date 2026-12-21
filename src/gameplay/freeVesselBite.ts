@@ -61,3 +61,19 @@ export function vesselPassReadout(environment: { id: string; microTarget?: Micro
   const vessel = microProfile(environment.microTarget);
   return (record: { tract: FreeTract }) => describeFreeVesselBite(record, vessel);
 }
+
+/**
+ * Stage 4 (0.551): which bite a saved vessel stitch used. A knot tied on a free pass uses that pass's
+ * entry and exit and its own back-wall grade; a guided stitch keeps the guided pass's points, and its
+ * back-wall catch is recorded during the pass as before (backWall null).
+ */
+export function vesselStitchBite(
+  guided: { entry: THREE.Vector3; exit: THREE.Vector3 },
+  freeAnchors: { entry: THREE.Vector3; exit: THREE.Vector3 } | null,
+  lastFreePass: { tract: FreeTract } | undefined,
+  vessel: VesselShape,
+): { entry: THREE.Vector3; exit: THREE.Vector3; backWall: boolean | null } {
+  if (!freeAnchors) return { entry: guided.entry, exit: guided.exit, backWall: null };
+  const backWall = lastFreePass ? gradeFreeVesselBite(lastFreePass.tract, Math.PI, vessel).backWall : false;
+  return { entry: freeAnchors.entry, exit: freeAnchors.exit, backWall };
+}

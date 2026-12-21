@@ -112,6 +112,8 @@ export class PracticeSession {
    * free pass's entry and exit (kept each frame instead of the guided pass's).
    */
   private freeKnotAnchors:{entry:THREE.Vector3;exit:THREE.Vector3}|null=null;
+  /** Entry and exit of the free pass the current Sandbox knot is tied on (null for a guided stitch); read when saving a free vessel stitch (0.551). */
+  get freeStitchAnchors(){return this.freeKnotAnchors;}
   /** Position along the wound (z) of the Sandbox stitch being tied: its closure is centred here. */
   private sandboxStitchZ:number|null=null;
   /** The tissue field (several closure sites) applies in a guided course or once there are Sandbox stitches. */

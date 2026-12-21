@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## 0.551 — Free vessel passes, stage 4: save and patency
+
+With ?freeVesselPass=1, a knot tied on a free vessel pass can be saved with Save stitch & turn: the saved bite uses that pass's entry and exit, and a pass that caught the back wall counts in the patency test.
+
 ## 0.550 — Free vessel passes, stage 3: entry angle
 
 Free vessel passes (?freeVesselPass=1) now also report the needle's entry angle against the curved vessel wall, with a hint when it is far from perpendicular. Needle direction is not graded: in this model a free pass can only go outside-in then inside-out, so a wrong-way bite cannot happen yet.

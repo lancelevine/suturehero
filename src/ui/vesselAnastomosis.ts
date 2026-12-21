@@ -4,6 +4,7 @@ import { endProfile, vesselMismatchRequested } from '../gameplay/vesselMismatch'
 import type * as THREE from 'three';
 import type { MicroTargetProfile } from '../environments/MicroTargets';
 import { flipBlocker, FLIP_WARNING_SECONDS } from '../gameplay/flipCheck';
+import { vesselStitchBite } from '../gameplay/freeVesselBite';
 import { knotPoint } from '../gameplay/knotPlacement';
 import { PatencyLog, patencyTest } from '../gameplay/patencyTest';
 import type { PracticeSession } from '../gameplay/PracticeSession';
@@ -107,10 +108,13 @@ export function mountVesselAnastomosis(deps: VesselAnastomosisDeps) {
     // Vessel size mismatch (gameplay/vesselMismatch.ts): each side in its own end's wall thickness.
     const mismatch = vesselMismatchRequested();
     const wallAt = (x: number) => { const end = endProfile(profile, x, mismatch); return end.outerRadius - end.innerRadius; };
-    const recipientFirst = session.pass.entry.x > session.pass.exit.x;
-    const [donorSidePoint, recipientSidePoint] = recipientFirst ? [session.pass.exit, session.pass.entry] : [session.pass.entry, session.pass.exit];
+    // Free vessel passes (gameplay/freeVesselBite.ts): a knot tied on a free pass saves that pass's bite and back-wall grade.
+    const bite = vesselStitchBite(session.pass, session.freeStitchAnchors, session.freePass.passes.at(-1), profile);
+    if (bite.backWall) patency.markCaught();
+    const recipientFirst = bite.entry.x > bite.exit.x;
+    const [donorSidePoint, recipientSidePoint] = recipientFirst ? [bite.exit, bite.entry] : [bite.entry, bite.exit];
     // End-to-side: the recipient side is measured from the arteriotomy edge, not across the end-to-end gap.
-    bites.push(endToSideRequested() ? endToSideBite(donorSidePoint, recipientSidePoint, profile) : vesselBite(session.pass.entry.x, session.pass.exit.x, profile.gap, profile.outerRadius - profile.innerRadius, wallAt));
+    bites.push(endToSideRequested() ? endToSideBite(donorSidePoint, recipientSidePoint, profile) : vesselBite(bite.entry.x, bite.exit.x, profile.gap, profile.outerRadius - profile.innerRadius, wallAt));
     const free = session.freeKnot.active;
     const point = knotPoint((free ? session.freeKnot.long : session.knotSlack.long).points, (free ? session.freeKnot.short : session.knotSlack.short).points);
     if (point) knotSides.push(vesselKnotSide(point, profile));

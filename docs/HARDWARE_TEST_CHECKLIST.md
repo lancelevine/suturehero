@@ -10,6 +10,8 @@ first (`BUILD 0.2xx`).
 
 ## 0. Newest — try these first (added 2026-12-12, builds 0.393–0.455)
 
+0.551: in microsurgery with ?freeVesselPass=1, pass the needle freely across the vessel, tie, Save stitch & turn, repeat, then run the patency test; a deliberately deep bite should show as back-walled.
+
 0.547: open Skill Analysis after a few stitches with a regrasp: 'Pull-through follows curve' and 'Shafts crossed' should look plausible. Tick the cross-section view after a pass: a gold path should show the bite.
 
 0.546: hold the needle just above the skin with cameras: a ring should sit under the tip, green when the tip points steeply down, amber when flat. Say if it helps or distracts.
