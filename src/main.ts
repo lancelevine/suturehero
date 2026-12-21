@@ -322,18 +322,18 @@ try {
     micro:session.environment.id==='microsurgery'?{alignmentMm:(session.wound.initialGap*(1-session.wound.closure)+Math.abs(session.wound.edgeMismatch))*MICRO_MM_PER_UNIT,closure:session.wound.closure,goal:vesselGoal()}:undefined,bestSeconds:challengeBest()};
   });
   // Skill Analysis checks, per-frame sampling, scorecard findings, panel and export (ui/skillChecks.ts).
-  const {sampleSkill,exportSkillReport,skillRecorder,tipCollisions,regraspCheck,blindBites,biteRotation}=mountSkillChecks({getSession:()=>session,tools,needle,grasp,camera:view.camera,scissorsRoot:scissors.root,onRestart:()=>{cutTails.length=0;tyingNotes.checks.driverGrip.episodes=0;}});
+  const {sampleSkill,exportSkillReport,skillRecorder,tipCollisions,shaftCrossings,regraspCheck,blindBites,biteRotation}=mountSkillChecks({getSession:()=>session,tools,needle,grasp,camera:view.camera,scissorsRoot:scissors.root,onRestart:()=>{cutTails.length=0;tyingNotes.checks.driverGrip.episodes=0;}});
   // Mistakes for the replay timeline (src/ui/replayTimeline.ts), on the replay's clock (s).
   const mistakeLog=new MistakeLog();
   const replayTimeline=mountReplayTimeline(document.querySelector<HTMLElement>('#viewport')!);
-  let seen={torn:0,collisions:0,blind:0,tipGrabs:0,air:false};
+  let seen={torn:0,collisions:0,crossings:0,blind:0,tipGrabs:0,air:false};
   const noteMistakes=(now:number)=>{
    const torn=session.freePass.torn.length;if(torn>seen.torn)mistakeLog.add(now,'tear');
-   if(tipCollisions.count>seen.collisions)mistakeLog.add(now,'tip collision');
+   if(tipCollisions.count>seen.collisions)mistakeLog.add(now,'tip collision');if(shaftCrossings.count>seen.crossings)mistakeLog.add(now,'shafts crossed');
    if(blindBites.hidden>seen.blind)mistakeLog.add(now,'blind exit');
    if(regraspCheck.tipGrabs>seen.tipGrabs)mistakeLog.add(now,'regrasp on the tip');
    if(airKnot.flagged&&!seen.air)mistakeLog.add(now,'air knot');
-   seen={torn,collisions:tipCollisions.count,blind:blindBites.hidden,tipGrabs:regraspCheck.tipGrabs,air:airKnot.flagged};
+   seen={torn,collisions:tipCollisions.count,crossings:shaftCrossings.count,blind:blindBites.hidden,tipGrabs:regraspCheck.tipGrabs,air:airKnot.flagged};
   };
   const frameQuery=cachedQuery();
   const coursePanel=mountCoursePanel({getSession:()=>session,knotSides,completedView,courseStatus,courseReview,frameQuery});

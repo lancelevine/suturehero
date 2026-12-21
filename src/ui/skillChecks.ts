@@ -12,7 +12,7 @@ import { SterileFieldCheck } from '../gameplay/sterileField';
 import { ThreadCatchCheck } from '../gameplay/threadCatch';
 import { ThreadDragCheck } from '../gameplay/threadDrag';
 import { ThreadTangleCheck, threadTangleRequested } from '../gameplay/threadTangle';
-import { TipCollisionCounter } from '../gameplay/tipCollisions';
+import { SHAFT_MM, ShaftCrossingCounter, TipCollisionCounter } from '../gameplay/tipCollisions';
 import { HARD_DEMAND } from '../gameplay/unevenPull';
 import type { Instrument } from '../instruments/Instrument';
 import { BlindBiteCheck } from '../scene/blindBite';
@@ -26,6 +26,8 @@ import { mountSkillAnalysisPanel } from './SkillAnalysisPanel';
 
 /** Needle-driver tip in its local frame (scene units). */
 const DRIVER_TIP_LOCAL = new THREE.Vector3(0, 0, 0.05);
+/** Shaft end, SHAFT_MM back from the tip along the instrument (local +z), for shaft crossings. */
+const SHAFT_END_LOCAL = new THREE.Vector3(0, 0, 0.05 + SHAFT_MM / SCENE_MM_PER_UNIT);
 /** The needle within this distance of both tips (mm) means a handoff, not a collision. */
 const NEEDLE_HANDOFF_MM = 15;
 
@@ -54,6 +56,7 @@ export function mountSkillChecks(deps: SkillCheckDeps) {
   const needleSkillPoint = new THREE.Vector3();
   const sterileTip = new THREE.Vector3();
   const tipCollisions = new TipCollisionCounter();
+  const shaftCrossings = new ShaftCrossingCounter();
   const regraspCheck = new RegraspCheck();
   const loadingCheck = new LoadingCheck();
   const blindBites = new BlindBiteCheck();
@@ -98,6 +101,7 @@ export function mountSkillChecks(deps: SkillCheckDeps) {
       deps.onRestart();
       tipCollisions.reset();
       regraspCheck.reset();
+      shaftCrossings.reset();
       loadingCheck.reset();
       blindBites.reset();
       edgePresentation.reset();
@@ -150,6 +154,12 @@ export function mountSkillChecks(deps: SkillCheckDeps) {
     edgePresentation.update(session.freePass.inTissue, { held: hold.held, ready: hold.ready, lift: hold.lift, traction: hold.traction.state });
     blindBites.update(session.freePass.passes.map((p) => p.exit), deps.camera, [tools[0].root, tools[1].root, deps.scissorsRoot]);
     tipCollisions.update(tip.distanceTo(forcepsTip), needleMm.distanceTo(tip) < NEEDLE_HANDOFF_MM && needleMm.distanceTo(forcepsTip) < NEEDLE_HANDOFF_MM);
+    // Shafts crossing away from the tips (src/gameplay/tipCollisions.ts), in mm.
+    const shaftOf = (root: THREE.Object3D) => ({
+      from: root.localToWorld(DRIVER_TIP_LOCAL.clone()).multiplyScalar(SCENE_MM_PER_UNIT),
+      to: root.localToWorld(SHAFT_END_LOCAL.clone()).multiplyScalar(SCENE_MM_PER_UNIT),
+    });
+    shaftCrossings.update(shaftOf(tools[1].root), shaftOf(tools[0].root));
   };
 
   const passSymmetries = () =>
@@ -164,6 +174,7 @@ export function mountSkillChecks(deps: SkillCheckDeps) {
         viewMagnification: session.environment.id === 'microsurgery' ? MICROSCOPE_MAGNIFICATION : 1,
         ...skillRecorder.report(session.clock.secondsSoFar, passSymmetries(), session.scoredPasses.map((p) => ({ x: p.entry.x * SCENE_MM_PER_UNIT, z: p.entry.z * SCENE_MM_PER_UNIT }))),
         tipCollisions: tipCollisions.count,
+        shaftCrossings: shaftCrossings.count,
         sawingPulls: sawingPulls.count,
         rotatingShare: rotationScore.rotatingShare,
         crushShare: crushScore.crushShare,
@@ -185,11 +196,12 @@ export function mountSkillChecks(deps: SkillCheckDeps) {
       ideal: undefined,
       speed: undefined,
       tipCollisions: tipCollisions.count,
+      shaftCrossings: shaftCrossings.count,
       sawingPulls: sawingPulls.count,
       rotatingShare: rotationScore.rotatingShare,
       regrasps: { total: regraspCheck.regrasps, onTip: regraspCheck.tipGrabs, pulls: pullThrough.pulls.length, followedCurve: pullThrough.followed },
       needleHandling: { drops: needleHandling.drops, regrabs: needleHandling.regrabs, loads: needleHandling.loads },
     };
   };
-  return { sampleSkill, exportSkillReport, skillRecorder, tipCollisions, regraspCheck, blindBites, biteRotation };
+  return { sampleSkill, exportSkillReport, skillRecorder, tipCollisions, shaftCrossings, regraspCheck, blindBites, biteRotation };
 }

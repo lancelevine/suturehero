@@ -62,6 +62,8 @@ export interface SkillReport {
   /** Instrument tip touchdowns outside the sterile field (sterileField.ts). */
   sterileBreaks?: number;
   /** In-tissue needle regrasps, and how many landed on the tip (src/suture/gripPosition.ts), when counted. */
+  /** Instrument shafts crossing away from the tips (src/gameplay/tipCollisions.ts), when counted. */
+  shaftCrossings?: number;
   /** pulls / followedCurve (0.547): pull-throughs after an in-tissue regrasp and how many followed the needle's curve (src/gameplay/rotationScore.ts). */
   regrasps?: { total: number; onTip: number; pulls?: number; followedCurve?: number };
   /** Completed passes, and how many exited behind an instrument from the view camera (src/scene/blindBite.ts). */

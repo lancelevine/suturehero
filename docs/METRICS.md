@@ -827,6 +827,10 @@ Tuning values (illustrative):
 
 - `CONTACT_MM` = 3
 - `RELEASE_MM` = 5
+- `SHAFT_MM` = 60
+- `CROSS_MM` = 4
+- `CROSS_RELEASE_MM` = 8
+- `TIP_ZONE_MM` = 10
 
 ## unequalEdges
 
