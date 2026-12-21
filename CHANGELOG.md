@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## 0.547 — Pull-through, shaft crossings, bite cutaway
+
+Skill Analysis now grades whether each pull-through after an in-tissue regrasp follows the needle's curve, and counts the instrument shafts crossing away from the tips (also marked on the replay timeline). The cross-section view draws the last free pass's path through the skin layers in gold, with its depth. All approximate; the scorecard is unchanged.
+
 ## 0.546 — Needle aim marker
 
 While the needle driver holds the needle with its tip within about 15 mm above the skin, a ring on the skin marks the point directly below the tip, with a thin line up to it. Green: the tip points down at 70 degrees or steeper; amber: flatter. Visual aid only; no physics or score changes. ?aimMarker=0 hides it.

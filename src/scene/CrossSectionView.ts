@@ -5,6 +5,10 @@ import {fieldShift,fieldLift,DEEP_DERMIS_Y,type TissueSite} from '../tissue/Stit
 import type {NeedlePass} from '../tissue/NeedlePass';
 import type {EdgeEversion} from '../tissue/EdgeEversion';
 import {biteShape} from '../gameplay/biteShape';
+import type {FreePassRecord} from '../tissue/FreeNeedlePass';
+import {tractPoints} from '../tissue/tractSlice';
+/** Colour of the last free pass's path in the cutaway (0.547). */
+const LAST_PASS_COLOR='#ffd166';
 /** Shape of the planned bite (src/gameplay/biteShape.ts): depth below the skin vs half the surface chord. */
 function plannedShapeText(pass:NeedlePass){
  const surface=TISSUE_LAYERS.epidermis.top,above=surface-pass.center.y;
@@ -17,8 +21,8 @@ function plannedShapeText(pass:NeedlePass){
 export class CrossSectionView {
  private sites?:readonly TissueSite[];private revision=-1;private plan='';
  constructor(private canvas:HTMLCanvasElement,private readout:HTMLElement){}
- update(sites:readonly TissueSite[],siteZ:number,pass:NeedlePass,edge:EdgeEversion){
-  const key=[siteZ,pass.center.x,pass.center.y,pass.radius,pass.startAngle].join('/');
+ update(sites:readonly TissueSite[],siteZ:number,pass:NeedlePass,edge:EdgeEversion,lastPass:FreePassRecord|null=null){
+  const key=[siteZ,pass.center.x,pass.center.y,pass.radius,pass.startAngle,lastPass?.order??-1,lastPass?.depth??-1].join('/');
   if(this.sites===sites&&this.revision===edge.revision&&this.plan===key)return;
   this.sites=sites;this.revision=edge.revision;this.plan=key;
   const ctx=this.canvas.getContext('2d');if(!ctx)return;
@@ -44,7 +48,15 @@ export class CrossSectionView {
    i?ctx.lineTo(x,y):ctx.moveTo(x,y);
   }
   ctx.stroke();ctx.setLineDash([]);
+  // Bite depth cutaway (roadmap "Bite depth gauge", 0.547): the last free pass's needle path, seen along the
+  // wound. Drawn undeformed in the pad's x/height plane, so on curved wounds it is approximate.
+  if(lastPass){
+   const end=lastPass.tract.exitAngle??Math.PI;
+   ctx.beginPath();ctx.strokeStyle=LAST_PASS_COLOR;ctx.lineWidth=2.5;
+   tractPoints(lastPass.tract,end).forEach((p,i)=>{const x=300+p.x*480,y=245-p.y*470;i?ctx.lineTo(x,y):ctx.moveTo(x,y);});
+   ctx.stroke();
+  }
   const surface=.1-2*fieldShift(.05,siteZ,sites),deep=.1-2*fieldShift(.05,siteZ,sites,DEEP_DERMIS_Y);
-  this.readout.textContent=`Surface gap ${formatMm(surface,2)} · Deep dermal gap ${formatMm(deep,2)}. ${deep-surface>.01?'Surface closure can hide a deeper opening.':'Compare the dermal edges beneath the surface.'}${plannedShapeText(pass)}`;
+  this.readout.textContent=`Surface gap ${formatMm(surface,2)} · Deep dermal gap ${formatMm(deep,2)}. ${deep-surface>.01?'Surface closure can hide a deeper opening.':'Compare the dermal edges beneath the surface.'}${plannedShapeText(pass)}${lastPass?` Last pass (gold): ${formatMm(lastPass.depth)} deep, into the ${lastPass.deepestLayer}.`:''}`;
  }
 }

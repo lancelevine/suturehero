@@ -11,6 +11,7 @@ entry when finishing.
 - **Focus (Lance, 2026-12-18):** mostly stereo tracking from now on. Lance will send stereo `.suturetrack` recordings (still + slow depth sweep, workspace sweep, slow rotations, known-distance ruler check, ordinary needle passes); work from those first.
 - **Complex wounds (Lance, 2026-12-06):** stellate, jagged and curved first (flaps later); jagged edges interlock like a real tear, so matching them counts; randomly generated wounds (seeded) are the default, with hand-designed cases also supported; ~6 cm to start, bigger later. Built on the measured skin field; approach: wounds as data (cut polylines), real cuts in the pad, each stitch uses the local frame of its nearest edge pair.
 - **Questions for Lance:**
+  - (2026-12-21) Shaft crossings (0.547) show in Skill Analysis and the replay timeline but not the scorecard. Add them to the scorecard's Efficiency group? (Changes the score.)
   - (2026-12-19) Should thread caught on the needle driver's shanks or finger rings count toward the "thread caught on an instrument" score? Since 0.523 the thread collides with them, but the score still uses only the old shaft capsule (`skillChecks.ts` passes `handleContact=false`), so the score's meaning is unchanged.
   0. (2026-12-14) Locked running stitch: the thread model keeps no slack outside the tissue, so true loop topology needs a slack-thread rework (large). Do it, polish the current tip-zone detector, or park? (See 2026-12-14 log.)
   1. (2026-12-02) Should bone physically stop the needle? (Lance 2026-12-05: bone/tendon contact is NOT scored; stays a warning.)
@@ -84,6 +85,10 @@ entry when finishing.
      stereo with them. Needs real-camera testing by Lance.
 
 ## Log
+
+### 2026-12-21 — Claude — 0.547 Pull-through, shaft crossings, bite cutaway
+
+Roadmap item 4 (Lance's picks): PullThroughRotation in src/gameplay/rotationScore.ts (per pull from an in-tissue regrasp, 80% curve share counts as followed); ShaftCrossingCounter + segmentGap in src/gameplay/tipCollisions.ts (shafts 60 mm, cross within 4 mm, >10 mm from both tips), Skill Analysis + replay mistake, not in the scorecard (question added); new src/tissue/tractSlice.ts and CrossSectionView draws the last free pass in gold with depth text. Vessel flip tear check: reviewed, already covered (refused while threaded, saved stitches frozen); roadmap updated. Checked: rotationScore, tipCollisions, tractSlice, src/gameplay, src/ui, docs, fileSize tests; tsc; screenshot of the cutaway after a driven pass (2.3 mm, dermis). Next: vessel wall layers (item 3).
 
 ### 2026-12-21 — Claude — 0.546 Needle aim marker
 

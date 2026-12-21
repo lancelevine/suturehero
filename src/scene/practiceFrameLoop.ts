@@ -172,7 +172,7 @@ if(!view.renderingAvailable||devTestFlag('__pausePracticeScene')||(document.body
     if(strandBreaks.update(session.freeKnot,dt,sutureSize)){frameState.cutFeedback=`Suture snapped (${sutureSize.label}) · pulled too hard`;mistakeLog.add(time/1000,'suture snapped');}
     fragmentsView.update(session.freeKnot.active?session.freeKnot.fragments:session.knotSlack.fragments);
     setText(frameQuery('#right-tool-name'),rightToolName(input.scissorsActive,session.environment.id==='microsurgery',leftHanded)); if(session.environment.id==='skin'){tissue.setTargets(session.pass.entry,session.pass.exit);{const tip=session.sandbox&&!session.freePass.inTissue&&grasp.holder?.kind==='needle-driver'?needle.getTipPose().position:null;tissue.setTent(tip?{x:tip.x,y:tip.y,z:tip.z+session.course.siteZ}:null);}tissue.update(session.wound,session.eversion,session.course.tissueSites,session.course.siteZ,session.tissueField);}else artery.update(session.wound,session.eversion);
-    updateCrossSection(session.environment.id==='skin',()=>[session.tissueField,session.course.siteZ,session.pass,session.eversion]);
+    updateCrossSection(session.environment.id==='skin',()=>[session.tissueField,session.course.siteZ,session.pass,session.eversion,session.freePass.passes.at(-1)??null]);
     epidermalGuide.show(session.environment.id==='skin'&&session.pass.phase==='passing'&&session.oppositeEdgeRequired,()=>({...session.epidermalAlignment,aligned:session.oppositeEdgeReady}));
     setHidden((frameQuery('#guided-technique-field') as HTMLElement),session.freeKnot.active);
     const knot=session.knot;
