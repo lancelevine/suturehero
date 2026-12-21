@@ -86,6 +86,10 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-21 — Claude — 0.548 Free vessel passes, stage 1 (switch)
+
+Free vessel passes stage 1. New src/tissue/vesselFreeSurface.ts (freeVesselPassRequested, vesselTopAt, overVessel, vesselArea); FreeNeedlePass gains withinTissueArea (default padArea, exported) and gapeMessage (null turns the open-wound check off); PracticeSession.shapeFreePass uses them in microsurgery with ?freeVesselPass=1. Checked: vesselFreeSurface tests (incl. a full pass across the gap), src/tissue, PracticeSession, environments, fileSize; tsc; browser: a driven pass completes across the vessel gap with the switch, no page errors; check-sandbox. Next: stage (b), grade the deepest point by wall layer and lumen and detect back-wall catches from the tract.
+
 ### 2026-12-21 — Claude — 0.547 Pull-through, shaft crossings, bite cutaway
 
 Roadmap item 4 (Lance's picks): PullThroughRotation in src/gameplay/rotationScore.ts (per pull from an in-tissue regrasp, 80% curve share counts as followed); ShaftCrossingCounter + segmentGap in src/gameplay/tipCollisions.ts (shafts 60 mm, cross within 4 mm, >10 mm from both tips), Skill Analysis + replay mistake, not in the scorecard (question added); new src/tissue/tractSlice.ts and CrossSectionView draws the last free pass in gold with depth text. Vessel flip tear check: reviewed, already covered (refused while threaded, saved stitches frozen); roadmap updated. Checked: rotationScore, tipCollisions, tractSlice, src/gameplay, src/ui, docs, fileSize tests; tsc; screenshot of the cutaway after a driven pass (2.3 mm, dermis). Next: vessel wall layers (item 3).

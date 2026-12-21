@@ -27,7 +27,7 @@ import {NeedleThreadContact,looseNeedleRequested} from '../suture/looseNeedle';
 import {knotDriverHandleRequested} from '../suture/driverHandleCapsules';
 /** Tear limits are this much higher while the forceps hold the skin edge (counter-traction; approximate). */
 const COUNTER_TRACTION_TEAR_FACTOR=1.3;
-import {SKIN_SURFACE_Y} from '../tissue/FreeNeedlePass';
+import {GAPE_MESSAGE,padArea,SKIN_SURFACE_Y} from '../tissue/FreeNeedlePass';
 import {freePassBites} from '../tissue/freePassKnot';
 import {FreeThreadGuide} from '../suture/FreeThreadGuide';
 import {NEEDLE_ARC,NEEDLE_RADIUS} from '../suture/needleGeometry';
@@ -40,6 +40,7 @@ import {DEEP_DERMIS_Y,retainedSurfaceLift,fieldShift,fieldLift,type TissueSite} 
 import {StitchTissueResponse} from '../tissue/StitchTissueResponse';
 import {assessStitch} from './StitchAssessment';
 import {MICRO_FLOOR_Y,microProfile} from '../environments/MicroTargets';
+import {freeVesselPassRequested,vesselArea,vesselTopAt} from '../tissue/vesselFreeSurface';
 import type {MicroTarget} from '../environments/MicroTargets';
 import {environments,createMicroEnvironment,type EnvironmentId} from '../environments/PracticeEnvironment';
 import type {KnotTechnique} from '../suture/KnotTechnique';
@@ -260,6 +261,7 @@ export class PracticeSession {
   tearing=tearingEnabled();
   /** Needle advance also follows the hand's grip position (tissue/needleAdvance.ts), 0.487. */
   advanceFromGrip=gripAdvanceEnabled();
+  private readonly freeVesselPass=freeVesselPassRequested();
   /** Free passes meet the live skin (tissue/freeSkinSurface.ts) and tear at the skin type's limits. */
   private shapeFreePass(){
     const pass=this.freePass;
@@ -276,7 +278,12 @@ export class PracticeSession {
     pass.advanceFromGrip=this.advanceFromGrip;
     // Buried stitch (gameplay/buriedDermal.ts, ?buriedStitch=1): bites from inside the open wound, skin only.
     pass.wallBites=this.environment.id==='skin'&&buriedStitchRequested();
-    if(this.environment.id!=='skin'){pass.surfaceAt=()=>SKIN_SURFACE_Y;pass.halfGapAt=()=>0;return;}
+    pass.withinTissueArea=padArea;pass.gapeMessage=GAPE_MESSAGE;
+    if(this.environment.id!=='skin'){
+     // Free vessel passes (tissue/vesselFreeSurface.ts, ?freeVesselPass=1): the needle meets the vessel wall; the gap is empty space.
+     if(this.freeVesselPass&&this.environment.microTarget){const shape=microProfile(this.environment.microTarget);pass.surfaceAt=(x,z)=>vesselTopAt(shape,x,z);pass.halfGapAt=()=>shape.gap/2;pass.withinTissueArea=vesselArea(shape);pass.gapeMessage=null;return;}
+     pass.surfaceAt=()=>SKIN_SURFACE_Y;pass.halfGapAt=()=>0;return;
+    }
     const top=TISSUE_LAYERS.epidermis.top,edge=this.wound.initialGap/2;
     const halfGapAt=(z:number)=>Math.max(0,this.straightTissuePoint(new THREE.Vector3(edge,top,z)).x);
     // Edges of different thickness (gameplay/edgeThickness.ts): the thin left side sits lower.

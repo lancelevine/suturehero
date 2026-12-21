@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## 0.548 — Free vessel passes, stage 1 (switch)
+
+With ?environment=microsurgery&freeVesselPass=1, a free needle pass meets the real vessel: it enters only through the outer wall of either vessel end, the gap between the ends is empty space, and the tray beside the vessel is no longer treated as tissue. Off by default; the guided vessel stitch is unchanged. Pass feedback still uses skin wording until the next stages.
+
 ## 0.547 — Pull-through, shaft crossings, bite cutaway
 
 Skill Analysis now grades whether each pull-through after an in-tissue regrasp follows the needle's curve, and counts the instrument shafts crossing away from the tips (also marked on the replay timeline). The cross-section view draws the last free pass's path through the skin layers in gold, with its depth. All approximate; the scorecard is unchanged.

@@ -142,7 +142,8 @@ export function layerAtDepth(depth: number): PassLayer {
 
 /** A wall bite starts at least this far below the skin (scene units, ≈ 0.5 mm), so a skin entry is never taken for one. */
 const WALL_MIN_DEPTH = 0.02;
-const overPad = (p: THREE.Vector3) => Math.abs(p.x) <= PAD_HALF_X && Math.abs(p.z) <= PAD_HALF_Z;
+/** Over the skin pad (the default free-pass tissue area). */
+export const padArea = (p: THREE.Vector3) => Math.abs(p.x) <= PAD_HALF_X && Math.abs(p.z) <= PAD_HALF_Z;
 
 interface Engagement {
   centre: THREE.Vector3;
@@ -178,6 +179,10 @@ export class FreeNeedlePass {
    * Set by the session from the live tissue (edge eversion, stitch closure); flat by default.
    */
   surfaceAt: (x: number, z: number) => number | null = () => SKIN_SURFACE_Y;
+  /** Where surfaceAt applies (the pad by default; the vessel in free vessel passes, 0.548). */
+  withinTissueArea: (p: THREE.Vector3) => boolean = padArea;
+  /** Note for a tip in the open wound gap; null turns that check off (free vessel passes, where the gap is empty space). */
+  gapeMessage: string | null = GAPE_MESSAGE;
   /** Half the wound gap at z (scene units), for distances from the wound edge. */
   halfGapAt: (z: number) => number = () => 0;
   /** A generated wound's geometry (tissue/woundGeometry.ts); null for the standard straight wound at x = 0. */
@@ -238,7 +243,7 @@ export class FreeNeedlePass {
 
   /** Skin height under `p`, or null in the wound gap / off the pad. */
   private surface(p: THREE.Vector3): number | null {
-    return overPad(p) ? this.surfaceAt(p.x, p.z) : null;
+    return this.withinTissueArea(p) ? this.surfaceAt(p.x, p.z) : null;
   }
 
   /** Needle tip (world) for a needle root pose. */
@@ -264,7 +269,7 @@ export class FreeNeedlePass {
       const surfaceAbove = previous ? this.surface(previous) ?? surfaceBelow : null;
       // The "no purchase" note lasts until the needle is lifted clear of the skin.
       if (surfaceBelow === null || tip.y > surfaceBelow + REJECTION_CLEAR_HEIGHT) this.rejection = null;
-      if (driverHolds && !this.wallBites && this.inOpenWound(tip)) this.rejection = GAPE_MESSAGE;
+      if (driverHolds && !this.wallBites && this.gapeMessage !== null && this.inOpenWound(tip)) this.rejection = this.gapeMessage;
       if (driverHolds && previous && surfaceBelow !== null && surfaceAbove !== null && previous.y >= surfaceAbove && tip.y < surfaceBelow) {
         if (this.rents.some((rent) => !rent.wall && horizontalSegmentDistance(tip, rent.from, rent.to) < RENT_CLEARANCE)) this.rejection = 'torn skin holds no stitch';
         else {
@@ -407,7 +412,7 @@ export class FreeNeedlePass {
 
   /** Over the open wound: over the pad where there is no skin (the gape). */
   private overGape(p: THREE.Vector3) {
-    return overPad(p) && this.surface(p) === null;
+    return this.withinTissueArea(p) && this.surface(p) === null;
   }
 
   /** Buried bite: the tip pushed from the open wound into its wall, below the skin. */
