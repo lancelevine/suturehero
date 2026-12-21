@@ -231,6 +231,11 @@ export class FreeNeedlePass {
     return this.inTissue && (this.forcing.degrees > FORCING_DEGREES || this.forcing.units > FORCING_UNITS);
   }
 
+  /** Skin height under `p`, or null in the wound gap / off the pad (public for the aim marker, src/scene/aimMarker.ts). */
+  skinBelow(p: THREE.Vector3): number | null {
+    return this.surface(p);
+  }
+
   /** Skin height under `p`, or null in the wound gap / off the pad. */
   private surface(p: THREE.Vector3): number | null {
     return overPad(p) ? this.surfaceAt(p.x, p.z) : null;

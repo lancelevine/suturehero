@@ -85,6 +85,10 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-21 — Claude — 0.546 Needle aim marker
+
+Aim marker: new src/scene/aimMarker.ts (aimState + AimMarker, SHOW_HEIGHT 15 mm, GOOD_ANGLE_DEG 70 from ENTRY_ANGLE_TOLERANCE_DEG, ring 3 mm), wired in practiceFrameLoop; FreeNeedlePass.skinBelow() made public for it. ?aimMarker=0 off. Checked: aimMarker tests, FreeNeedlePass tests, tsc, fileSize; browser checks sandbox, layout, free-tying; screenshot shows the amber ring under a held flat needle. Code review of 0.542-0.545 found nothing.
+
 ### 2026-12-21 — Claude — 0.545 Easier forceps handoff, stitch steps in recordings
 
 Handoff grace + stitch events. src/suture/NeedleGrasp.ts: forceps handoff uses PICKUP_GRACE_MS / PICKUP_GRACE_REACH_SCALE, and a staged receiver keeps the 1.5x reach (?graspGrace=off old). New src/gameplay/stitchEvents.ts (StitchEventWatcher, called from practiceFrameLoop) logs kind 'stitch' events (pickup, release, handoff, entry, pass, tear, refused) into tracking recordings; validTrackingEvents accepts them. trackingPageMarkup.ts: emblem src ./ (was a 404 under /suturehero/). Checked: NeedleGrasp, stitchEvents, trackingEventLog, suture and trackingLab unit tests, tsc, fileSize; browser checks sandbox, free-tying, tracking-storage, layout. Next: analyse stitch timing once Lance records a few stitches.

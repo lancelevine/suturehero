@@ -28,6 +28,7 @@ import {updateSkinHandling} from '../ui/skinHandlingPanel';
 import {RecentEvents} from '../ui/recentEvents';
 import {ForcingNotice} from '../tissue/forcingNotice';
 import {StitchEventWatcher} from '../gameplay/stitchEvents';
+import {AimMarker,aimState} from './aimMarker';
 import type {DemoControl} from '../ui/demoControl';
 import {ReplayController} from './ReplayController';
 import {TipMarkers} from './tipMarkers';
@@ -134,6 +135,9 @@ export function createPracticeFrame(d:PracticeFrameDeps):(time:number)=>void{
   const forcingNotice=new ForcingNotice();
   // Stitch steps for tracking recordings (src/gameplay/stitchEvents.ts).
   const stitchEvents=new StitchEventWatcher();
+  // Ring on the skin below a held needle tip (src/scene/aimMarker.ts).
+  const aimMarker=new AimMarker();
+  d.view.scene.add(aimMarker.root);
   return (time:number)=>{
     const {applyCameraPose,artery,cameraPerformance,cameraPoses,canUseScissors,coursePanel,cutStitch,cutTails,edgeMarker,epidermalGuide,exam,examText,fragmentsView,frameQuery,freeView,freshNeedleButton,ghostReplay,grasp,graspGuide,guide,handoffGuide,heldDisplay,input,instructionNotes,jawReadings,knotView,leftHanded,microSelect,mistakeLog,movingWound,needle,noteMistakes,passGuide,passMarks,playCues,recentEvents,replay,replayTimeline,sampleSkill,saveVesselButton,scissors,session,showMoreFeedback,showNeedleGuide,simulatorFps,skinOverlays,strandBreaks,sutureSize,takeSnapshot,tipMarkers,tissue,tools,updateCrossSection,updateStitchStage,vesselChecks,view,frameState}=d;
 if(!view.renderingAvailable||devTestFlag('__pausePracticeScene')||(document.body.classList.contains('tracking-lab-active')&&!viewInLab())){lastTime=time;return;}const frameStarted=performance.now();perf.sample('Simulator frame interval',Math.max(0,time-lastTime));const dt=Math.min((time-lastTime)/1000,.05);frameState.dt=dt;heldDisplay.restore();if(!replay.step(dt)){if(d.demo?.running){/* The demo's knot physics is tuned at 1/60 s steps (src/demo/freeKnotDemo.test.ts): slice longer frames. */const slices=Math.max(1,Math.ceil(dt*60-1e-6));for(let i=0;i<slices;i++){d.demo.step(dt/slices);session.update(dt/slices);}}else session.update(dt);if(session.sandbox||session.freeKnot.active)replay.record(time/1000);} lastTime=time;
@@ -205,6 +209,7 @@ if(!view.renderingAvailable||devTestFlag('__pausePracticeScene')||(document.body
     // Sandbox (PracticeSession.sandbox): free play until a guided exercise starts.
     const freePass=session.freePass,inSkin=freePass.current;
     stitchEvents.update({holder:grasp.holder?.id??null,inTissue:freePass.inTissue,passes:freePass.passes.length,tears:freePass.torn.length,rejection:freePass.rejection},performance.now());
+    {const tipPose=needle.getTipPose();aimMarker.update(aimState(tipPose.position,tipPose.tangent,session.environment.id==='skin'?freePass.skinBelow(tipPose.position):null,grasp.holder?.kind==='needle-driver'&&!freePass.inTissue),tipPose.position);}
     // A pass that just tore out (forced off the curve): say so for a few seconds.
     const {tornMessageUntil,cutMessageUntil}=recentEvents.update(freePass.torn.length,session.cutThroughs,performance.now());
     // Trainee instructions (src/ui/practiceMessages.ts).

@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## 0.546 — Needle aim marker
+
+While the needle driver holds the needle with its tip within about 15 mm above the skin, a ring on the skin marks the point directly below the tip, with a thin line up to it. Green: the tip points down at 70 degrees or steeper; amber: flatter. Visual aid only; no physics or score changes. ?aimMarker=0 hides it.
+
 ## 0.545 — Easier forceps handoff, stitch steps in recordings
 
 Taking the needle with the forceps now has the same 0.25 s grace as picking it up, and a staged forceps grip is no longer cancelled by a few mm of jitter. Tracking recordings now include stitch steps (needle pickup, release, handoff, skin entry, completed pass, tear, refused entry), so a recording shows where a stitch loses time. The Tracking page logo loads on the live site again. ?graspGrace=off restores the old grasp rules.
