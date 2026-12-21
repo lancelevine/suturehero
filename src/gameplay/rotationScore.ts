@@ -75,3 +75,42 @@ export function describeLastBiteRotation(bites: readonly number[]) {
   const verdict = last >= ROTATED_BITE_SHARE ? 'rotated along the curve ✓' : 'pushed off the curve · turn the wrist to follow the needle';
   return `Last bite ${Math.round(last * 100)}% ${verdict} · ${rotated}/${bites.length} bites rotated`;
 }
+
+/** Pull-through after a regrasp (roadmap "Needle regrasp check", 2026-12-21, build 0.547): from an
+ * in-tissue regrasp until the needle leaves the tissue, the share of time spent following the
+ * needle's curve (same forcing signal and short-spike rule as RotationScore). A pull counts as
+ * following the curve at ROTATED_BITE_SHARE or more. Approximate, like RotationScore. */
+export class PullThroughRotation {
+  readonly pulls: number[] = [];
+  private current: RotationScore | null = null;
+  constructor(private readonly minForcingS = minForcingSeconds()) {}
+
+  update(inTissue: boolean, regrasped: boolean, forcing: boolean, dt: number) {
+    if (inTissue && regrasped) {
+      this.finish();
+      this.current = new RotationScore(this.minForcingS);
+    }
+    if (!this.current) return;
+    if (!inTissue) {
+      this.finish();
+      return;
+    }
+    this.current.update(true, forcing, dt);
+  }
+
+  /** Pulls that followed the curve. */
+  get followed(): number {
+    return this.pulls.filter((share) => share >= ROTATED_BITE_SHARE).length;
+  }
+
+  private finish() {
+    const share = this.current?.rotatingShare;
+    if (share !== null && share !== undefined) this.pulls.push(share);
+    this.current = null;
+  }
+
+  reset() {
+    this.pulls.length = 0;
+    this.current = null;
+  }
+}

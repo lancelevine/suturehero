@@ -4,7 +4,7 @@ import { EdgePresentationCheck } from '../gameplay/edgePresentation';
 import { pageFindings } from '../gameplay/findingRegistry';
 import { NeedleHandlingCheck } from '../gameplay/needleHandling';
 import type { PracticeSession } from '../gameplay/PracticeSession';
-import { BiteRotation, RotationScore } from '../gameplay/rotationScore';
+import { BiteRotation, PullThroughRotation, RotationScore } from '../gameplay/rotationScore';
 import { SawingPullCheck } from '../gameplay/sawingPulls';
 import { countFinding, crushFinding, edgePresentationFinding, rotationFinding } from '../gameplay/scorecardFindings';
 import { MICROSCOPE_MAGNIFICATION, SkillRecorder } from '../gameplay/skillAnalysis';
@@ -62,6 +62,8 @@ export function mountSkillChecks(deps: SkillCheckDeps) {
   const sawingPulls = new SawingPullCheck();
   const rotationScore = new RotationScore();
   const biteRotation = new BiteRotation();
+  const pullThrough = new PullThroughRotation();
+  let regraspsSeen = 0;
   const crushScore = new CrushScore();
   const threadDrag = new ThreadDragCheck();
   const threadCatch = new ThreadCatchCheck();
@@ -90,6 +92,8 @@ export function mountSkillChecks(deps: SkillCheckDeps) {
     if (t < skillClock) {
       skillRecorder.clear();
       biteRotation.reset();
+      pullThrough.reset();
+      regraspsSeen = 0;
       threadDrag.reset();
       deps.onRestart();
       tipCollisions.reset();
@@ -134,6 +138,9 @@ export function mountSkillChecks(deps: SkillCheckDeps) {
     }
     rotationScore.update(session.freePass.inTissue, session.freePass.forcingWarning, dt);
     biteRotation.update(session.freePass.inTissue, session.freePass.forcingWarning, dt);
+    const regrasped = regraspCheck.regrasps > regraspsSeen;
+    regraspsSeen = regraspCheck.regrasps;
+    pullThrough.update(session.freePass.inTissue, regrasped, session.freePass.forcingWarning, dt);
     crushScore.update(hold.held && tools[0].jawSensed, tools[0].openness, dt);
     for (const tool of tools) {
       tool.root.updateWorldMatrix(true, false);
@@ -161,7 +168,7 @@ export function mountSkillChecks(deps: SkillCheckDeps) {
         rotatingShare: rotationScore.rotatingShare,
         crushShare: crushScore.crushShare,
         sterileBreaks: sterileField.touches,
-        regrasps: { total: regraspCheck.regrasps, onTip: regraspCheck.tipGrabs },
+        regrasps: { total: regraspCheck.regrasps, onTip: regraspCheck.tipGrabs, pulls: pullThrough.pulls.length, followedCurve: pullThrough.followed },
         needleLoading: { total: loadingCheck.loads, good: loadingCheck.good },
         blindExits: { total: blindBites.exits, hidden: blindBites.hidden },
         edgePresentation: { total: edgePresentation.total, everted: edgePresentation.counts.everted },
@@ -180,7 +187,7 @@ export function mountSkillChecks(deps: SkillCheckDeps) {
       tipCollisions: tipCollisions.count,
       sawingPulls: sawingPulls.count,
       rotatingShare: rotationScore.rotatingShare,
-      regrasps: { total: regraspCheck.regrasps, onTip: regraspCheck.tipGrabs },
+      regrasps: { total: regraspCheck.regrasps, onTip: regraspCheck.tipGrabs, pulls: pullThrough.pulls.length, followedCurve: pullThrough.followed },
       needleHandling: { drops: needleHandling.drops, regrabs: needleHandling.regrabs, loads: needleHandling.loads },
     };
   };

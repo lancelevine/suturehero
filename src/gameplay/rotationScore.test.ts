@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MIN_FORCING_S, minForcingSeconds, RotationScore } from './rotationScore';
+import { MIN_FORCING_S, minForcingSeconds, PullThroughRotation, RotationScore } from './rotationScore';
 
 describe('rotate, do not push', () => {
   it('scores the share of in-tissue time without forcing', () => {
@@ -44,5 +44,21 @@ describe('short forcing spikes', () => {
     expect(score.pushingSeconds).toBeCloseTo(0.02);
     expect(minForcingSeconds('?forcingScore=instant')).toBe(0);
     expect(minForcingSeconds('')).toBe(MIN_FORCING_S);
+  });
+});
+
+describe('pull-through after a regrasp', () => {
+  it('grades each pull from the regrasp until the needle leaves the tissue', () => {
+    const pull = new PullThroughRotation(MIN_FORCING_S);
+    for (let i = 0; i < 20; i++) pull.update(true, false, true, 0.05);
+    expect(pull.pulls).toEqual([]);
+    pull.update(true, true, false, 0.05);
+    for (let i = 0; i < 19; i++) pull.update(true, false, false, 0.05);
+    pull.update(false, false, false, 0.05);
+    pull.update(true, true, false, 0.05);
+    for (let i = 0; i < 19; i++) pull.update(true, false, true, 0.05);
+    pull.update(false, false, false, 0.05);
+    expect(pull.pulls).toHaveLength(2);
+    expect(pull.followed).toBe(1);
   });
 });
