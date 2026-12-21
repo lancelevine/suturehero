@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## 0.550 — Free vessel passes, stage 3: entry angle
+
+Free vessel passes (?freeVesselPass=1) now also report the needle's entry angle against the curved vessel wall, with a hint when it is far from perpendicular. Needle direction is not graded: in this model a free pass can only go outside-in then inside-out, so a wrong-way bite cannot happen yet.
+
 ## 0.549 — Free vessel passes, stage 2: bite grading
 
 With ?environment=microsurgery&freeVesselPass=1, each free vessel pass is graded from the deepest point of its actual path: adventitia only, intima missed, full thickness, or back wall caught, using the same layer shares and notes as the guided vessel stitch. Works for tilted and off-centre bites. Shown as the last-pass line. Approximate, illustrative values.

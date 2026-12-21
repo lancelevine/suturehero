@@ -86,6 +86,10 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-21 — Claude — 0.550 Free vessel passes, stage 3: entry angle
+
+Free vessel passes stage 3. describeFreeVesselBite adds the entry angle (FreeNeedlePass entryAngleDeg, measured against the vessel surface normal) via describeEntryAngle. Direction not graded: entry only through an end's outer wall, exit only through the other end's outer wall, so it is always outside-in/inside-out; grading needs lumen-side entry (not modelled). Roadmap updated. Checked: freeVesselBite tests, docs, tsc. Next: stage (d) save stitch and patency test with free passes.
+
 ### 2026-12-21 — Claude — 0.549 Free vessel passes, stage 2: bite grading
 
 Free vessel passes stage 2. New src/gameplay/freeVesselBite.ts: deepestTractPoint, gradeFreeVesselBite (radial distance of the deepest path point from the vessel axis, layers via vesselLayers.ts, back wall as backWallCatch.ts), describeFreeVesselBite, vesselPassReadout; practiceMessages exerciseReadout takes describeLastPass. Checked: freeVesselBite tests (layers, back wall, off-centre, readout), practiceMessages, docs, fileSize; tsc; browser: driven vessel pass reads 'Vessel bite: full thickness, intima caught'. Next: stage (c) needle direction (outside-in, inside-out) and angle to the wall.

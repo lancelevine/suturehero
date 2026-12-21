@@ -14,6 +14,7 @@ import { BACK_WALL_WARNING } from './backWallCatch';
 import { LAYER_NOTES, vesselLayers, type LayerVerdict } from './vesselLayers';
 import { microProfile, type MicroTarget } from '../environments/MicroTargets';
 import { freeVesselPassRequested } from '../tissue/vesselFreeSurface';
+import { describeEntryAngle } from '../tissue/freePassFeedback';
 
 export interface VesselShape {
   centerY: number;
@@ -45,12 +46,13 @@ export function gradeFreeVesselBite(tract: FreeTract, endAngle: number, vessel: 
   return { backWall: false, verdict, radialDepth, text: LAYER_NOTES[verdict] };
 }
 
-/** Readout text for a finished free vessel pass, e.g. "Vessel bite: full thickness ✓". */
-export function describeFreeVesselBite(record: { tract: FreeTract }, vessel: VesselShape): string {
+/** Readout text for a finished free vessel pass, e.g. "Vessel bite: full thickness, intima caught ✓ · entered at 82° (near perpendicular)".
+ * The entry angle is measured against the curved vessel surface (FreeNeedlePass entryAngleDeg; 90 = perpendicular to the wall). */
+export function describeFreeVesselBite(record: { tract: FreeTract; entryAngleDeg?: number }, vessel: VesselShape): string {
   const bite = gradeFreeVesselBite(record.tract, Math.PI, vessel);
-  if (bite.backWall) return `Vessel bite: ${bite.text}`;
-  if (bite.verdict === 'no purchase') return 'Vessel bite: no purchase on the wall';
-  return bite.text ? `Vessel bite: ${bite.text}` : 'Vessel bite: full thickness, intima caught ✓';
+  const layers = bite.backWall ? bite.text : bite.verdict === 'no purchase' ? 'no purchase on the wall' : bite.text || 'full thickness, intima caught ✓';
+  const angle = record.entryAngleDeg === undefined ? '' : ` · ${describeEntryAngle(record.entryAngleDeg)}`;
+  return `Vessel bite: ${layers}${angle}`;
 }
 
 /** The readout describer for free vessel passes in microsurgery with `?freeVesselPass=1`, otherwise undefined (skin wording). */

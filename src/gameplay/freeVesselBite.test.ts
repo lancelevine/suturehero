@@ -31,6 +31,11 @@ describe('free vessel bite grading', () => {
     expect(bite.radialDepth).toBeGreaterThan(artery.innerRadius);
     expect(bite.verdict).toBe('adventitia only');
   });
+  it('adds the entry angle against the vessel wall', () => {
+    const text = describeFreeVesselBite({ tract: tract(artery.centerY + artery.innerRadius * 0.5), entryAngleDeg: 45 }, artery);
+    expect(text).toContain('entered at 45°');
+    expect(text).toContain('aim nearer 90°');
+  });
 });
 
 describe('free vessel bite readout', () => {
@@ -40,5 +45,10 @@ describe('free vessel bite readout', () => {
     expect(vesselPassReadout({ id: 'microsurgery', microTarget: 'artery' }, true)).toBeTypeOf('function');
     expect(vesselPassReadout({ id: 'microsurgery', microTarget: 'artery' }, false)).toBeUndefined();
     expect(vesselPassReadout({ id: 'skin' }, true)).toBeUndefined();
+  });
+  it('adds the entry angle against the vessel wall', () => {
+    const text = describeFreeVesselBite({ tract: tract(artery.centerY + artery.innerRadius * 0.5), entryAngleDeg: 45 }, artery);
+    expect(text).toContain('entered at 45°');
+    expect(text).toContain('aim nearer 90°');
   });
 });
