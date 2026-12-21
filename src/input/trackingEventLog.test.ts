@@ -1,5 +1,5 @@
-import { afterEach, expect, it } from 'vitest';
-import { eventMarkers, logMarkerResult, logTrackingEvent, MAX_TRACKING_EVENTS, startTrackingEventCapture, takeTrackingEvents, trackingEventCaptureActive } from './trackingEventLog';
+import { afterEach, describe, expect, it } from 'vitest';
+import { eventMarkers, logMarkerResult, logTrackingEvent, MAX_TRACKING_EVENTS, startTrackingEventCapture, takeTrackingEvents, trackingEventCaptureActive, validTrackingEvents } from './trackingEventLog';
 import { clearRenderedPoseLog, recordRenderedPose } from './renderedPoseLog';
 
 const square = (id: number, x: number, y: number) => ({ id, corners: [{ x, y }, { x: x + 10, y }, { x: x + 10, y: y + 10 }, { x, y: y + 10 }] });
@@ -52,4 +52,12 @@ it('records stereo fits with their pairing time relative to the recording start 
     { t: 60, kind: 'stereo', instrument: 'forceps', pairAt: 40, ok: true, errorPx: 1.2, ids: [[11], [12, 13]] },
   ]);
   expect(validTrackingEvents(events)).toEqual(events);
+});
+
+describe('stitch events in recordings', () => {
+  it('imports recordings that contain stitch events', () => {
+    const events = [{ t: 1, kind: 'stitch', event: 'pickup', holder: 'right' }, { t: 2, kind: 'stitch', event: 'release', holder: null }];
+    expect(validTrackingEvents(events)).toHaveLength(2);
+    expect(validTrackingEvents([{ t: 1, kind: 'stitch', holder: 'right' }])).toBeUndefined();
+  });
 });

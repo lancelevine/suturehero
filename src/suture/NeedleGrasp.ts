@@ -12,6 +12,7 @@ export const HANDOFF_REACH_MM = 6;
  * the very frame the jaws closed, so tracking jitter of a few mm (Lance's 1:13 PM recording) made
  * closes miss and he had to reopen and try again. Now jaws that close within PICKUP_GRACE_MS of the
  * needle being in reach still pick it up if it is within PICKUP_GRACE_REACH_SCALE times the reach.
+ * Since 0.545 the forceps handoff (taking the exposed needle from the driver) uses the same grace.
  * `?graspGrace=off` restores the old rule.
  */
 export const PICKUP_GRACE_MS = 250;
@@ -103,11 +104,18 @@ export class NeedleGrasp {
       if(this.needle.root.parent) { this.needle.root.parent.updateWorldMatrix(true,false); world.premultiply(this.needle.root.parent.matrixWorld.clone().invert()); }
       world.decompose(this.needle.root.position,this.needle.root.quaternion,this.needle.root.scale);
     }
-    if(!allowHandoff || (this.receiver && (this.receiver.openness>0.2 || !this.findGrip(this.receiver,true)))) { this.receiver=null; this.receiverPoint=null; }
+    // A staged forceps grip keeps the grace reach, so jitter does not cancel it the next frame.
+    const keepReach=this.pickupGrace?PICKUP_GRACE_REACH_SCALE:1;
+    if(!allowHandoff || (this.receiver && (this.receiver.openness>0.2 || !this.findGrip(this.receiver,true,keepReach)))) { this.receiver=null; this.receiverPoint=null; }
     if(allowHandoff && this.holder?.kind==='needle-driver') {
       for(const tool of tools) {
         if(tool.kind!=='forceps') continue;
-        const point=this.findGrip(tool,true); if(!point) continue;
+        const now=this.clock();
+        let point=this.findGrip(tool,true);
+        if(point) this.lastInReach.set(tool,now);
+        // Same grace as pickup: forceps that close just after jitter moved the exposed needle out of reach still take it.
+        else if(this.pickupGrace && tool.openness<=0.2 && !this.receiver && (this.previous.get(tool)??tool.openness)>0.2 && now-(this.lastInReach.get(tool)??-Infinity)<=PICKUP_GRACE_MS) point=this.findGrip(tool,true,PICKUP_GRACE_REACH_SCALE);
+        if(!point) continue;
         if(tool.openness>0.2) { this.candidate=tool; this.candidatePoint=point; }
         if(tool.openness<=0.2 && !this.receiver) {
           this.alignJaws(tool,point); this.receiver=tool; this.receiverPoint=point.clone();
@@ -116,7 +124,7 @@ export class NeedleGrasp {
     }
     if(this.holder && this.holder.openness>=0.45) {
       this.holder=null; this.heldPoint=null;
-      if(this.receiver && this.receiverPoint && this.findGrip(this.receiver,true)) this.attach(this.receiver,this.receiverPoint);
+      if(this.receiver && this.receiverPoint && this.findGrip(this.receiver,true,keepReach)) this.attach(this.receiver,this.receiverPoint);
       this.receiver=null; this.receiverPoint=null;
     }
     if(!this.holder) {

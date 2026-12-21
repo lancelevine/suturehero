@@ -85,6 +85,10 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-21 — Claude — 0.545 Easier forceps handoff, stitch steps in recordings
+
+Handoff grace + stitch events. src/suture/NeedleGrasp.ts: forceps handoff uses PICKUP_GRACE_MS / PICKUP_GRACE_REACH_SCALE, and a staged receiver keeps the 1.5x reach (?graspGrace=off old). New src/gameplay/stitchEvents.ts (StitchEventWatcher, called from practiceFrameLoop) logs kind 'stitch' events (pickup, release, handoff, entry, pass, tear, refused) into tracking recordings; validTrackingEvents accepts them. trackingPageMarkup.ts: emblem src ./ (was a 404 under /suturehero/). Checked: NeedleGrasp, stitchEvents, trackingEventLog, suture and trackingLab unit tests, tsc, fileSize; browser checks sandbox, free-tying, tracking-storage, layout. Next: analyse stitch timing once Lance records a few stitches.
+
 ### 2026-12-20 — Claude — 0.544 Default suture: light black nylon with memory
 
 Lance asked for material-based suture mechanics with a light, high-memory black nylon default. src/setup/PracticeSetup.ts: SutureProfile.weight (nylon 0.3, monocryl 0.7, prolene and silk 1) scales gravity in ThreadStrand; BROWSER_DEFAULT_SUTURE nylon (unit tests keep Prolene, like the trainer needle). src/suture/sutureMemory.ts: memory on by default in the browser (?sutureMemory=0 off; unit tests still off unless ?sutureMemory=1). Checked: setup, suture and PracticeSession unit tests, tsc, browser checks sandbox, free-tying, layout, demo (short). Not yet tuned against recordings; values illustrative.

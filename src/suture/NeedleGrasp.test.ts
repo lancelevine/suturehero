@@ -144,3 +144,17 @@ describe('pickup grace',()=>{
     }
   });
 });
+it('gives the forceps handoff the same short grace as pickup',()=>{
+  for(const enabled of [true,false]){
+    let now=0; const needle=new SutureModel(); const left=new Instrument('left',0); const right=new Instrument('right',0);
+    const scene=new THREE.Scene(); scene.add(needle.root,left.root,right.root);
+    const tip=needle.getTipPose().position;
+    right.root.quaternion.identity(); right.root.position.copy(tip).add(new THREE.Vector3(0,0,-0.05));
+    const grasp=new NeedleGrasp(needle,()=>now,enabled); grasp.update([right,left]); right.openness=0.1; grasp.update([right,left]);
+    const place=(offset:number)=>{left.root.position.copy(tip).add(new THREE.Vector3(offset,0,0)).sub(new THREE.Vector3(0,0,0.05).applyQuaternion(left.root.quaternion));};
+    left.openness=0.7; place(0.1); grasp.update([left,right],true); expect(grasp.candidate).toBe(left);
+    now=100; place(0.3); left.openness=0.1; grasp.update([left,right],true);
+    expect(grasp.receiver).toBe(enabled?left:null);
+    if(enabled){ place(0.32); grasp.update([left,right],true); expect(grasp.receiver).toBe(left); right.openness=0.7; grasp.update([left,right],true); expect(grasp.holder).toBe(left); }
+  }
+});

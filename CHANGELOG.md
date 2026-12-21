@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## 0.545 — Easier forceps handoff, stitch steps in recordings
+
+Taking the needle with the forceps now has the same 0.25 s grace as picking it up, and a staged forceps grip is no longer cancelled by a few mm of jitter. Tracking recordings now include stitch steps (needle pickup, release, handoff, skin entry, completed pass, tear, refused entry), so a recording shows where a stitch loses time. The Tracking page logo loads on the live site again. ?graspGrace=off restores the old grasp rules.
+
 ## 0.544 — Default suture: light black nylon with memory
 
 The default suture is now black nylon. Each material has a weight: nylon is about a third as heavy as before (Monocryl 0.7, Prolene and silk unchanged), so a lifted thread holds its shape instead of hanging straight. Suture memory (the packet curl, relaxing with each pass) is now on by default. Old behaviour: ?suture=prolene&sutureMemory=0. Illustrative values, not measured.

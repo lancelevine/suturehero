@@ -17,6 +17,8 @@ export type TrackingEvent =
   | { t: number; kind: 'decode'; camera: number; region: string; markers: EventMarker[]; workerMs?: number }
   | { t: number; kind: 'pose'; instrument: string; source: string; position: number[] }
   /** One stereo fit (0.520): `pairAt` is the image time the two views were paired at; on success the fit error (px) and the IDs per camera, otherwise the rejection reason. */
+  /** A needle/stitch step from the practice scene (0.545, src/gameplay/stitchEvents.ts). */
+  | { t: number; kind: 'stitch'; event: string; holder: string | null; reason?: string }
   | { t: number; kind: 'stereo'; instrument: string; pairAt: number; ok: boolean; errorPx?: number; ids?: [number[], number[]]; reason?: string; stray?: number[] };
 
 /** Cap on events per recording (about 20 minutes at ~150 events/s; a recording stops sooner). */
@@ -92,6 +94,7 @@ export function validTrackingEvents(value: unknown): TrackingEvent[] | undefined
     if (event.kind === 'flow') return Number.isInteger(event.camera) && markersOk(event.markers);
     if (event.kind === 'decode') return Number.isInteger(event.camera) && typeof event.region === 'string' && markersOk(event.markers);
     if (event.kind === 'stereo') return typeof event.instrument === 'string' && Number.isFinite(event.pairAt) && typeof event.ok === 'boolean';
+    if (event.kind === 'stitch') return typeof event.event === 'string' && (event.holder === null || typeof event.holder === 'string');
     if (event.kind === 'pose') return typeof event.instrument === 'string' && typeof event.source === 'string' && Array.isArray(event.position) && event.position.every((n: unknown) => Number.isFinite(n));
     return false;
   });
