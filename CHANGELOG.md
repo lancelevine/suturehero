@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## 0.549 — Free vessel passes, stage 2: bite grading
+
+With ?environment=microsurgery&freeVesselPass=1, each free vessel pass is graded from the deepest point of its actual path: adventitia only, intima missed, full thickness, or back wall caught, using the same layer shares and notes as the guided vessel stitch. Works for tilted and off-centre bites. Shown as the last-pass line. Approximate, illustrative values.
+
 ## 0.548 — Free vessel passes, stage 1 (switch)
 
 With ?environment=microsurgery&freeVesselPass=1, a free needle pass meets the real vessel: it enters only through the outer wall of either vessel end, the gap between the ends is empty space, and the tray beside the vessel is no longer treated as tissue. Off by default; the guided vessel stitch is unchanged. Pass feedback still uses skin wording until the next stages.

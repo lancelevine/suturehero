@@ -215,6 +215,8 @@ export interface ReadoutInput {
   oppositeEdgeInstruction: string;
   /** Completed Sandbox passes, and the skin type's tear limits. */
   freePasses: readonly FreePassRecord[];
+  /** Text for the last free pass; the skin wording when absent (free vessel passes give their own, 0.549). */
+  describeLastPass?: (record: FreePassRecord) => string;
   skin: { label: string; tearDegrees: number; tearText: string; tearing?: boolean };
   pass: { phase: string; progress: number };
   wound: { dermalBiteCount: number; closure: number };
@@ -261,7 +263,7 @@ export function exerciseReadout(s: ReadoutInput): string {
   if (s.sandbox && !edge.held) {
     const count = s.freePasses.length;
     text = count
-      ? `Last pass: ${describeFreePass(s.freePasses[count - 1])} · ${count} pass${count > 1 ? 'es' : ''} · Reset practice clears them`
+      ? `Last pass: ${(s.describeLastPass ?? describeFreePass)(s.freePasses[count - 1])} · ${count} pass${count > 1 ? 'es' : ''} · Reset practice clears them`
       : `Free play · ${s.skin.label}: ${s.skin.tearing === false ? 'tearing off' : `tears if forced over ${s.skin.tearDegrees}° or ${s.skin.tearText} off the curve`} · Push the needle tip into the skin anywhere, then rotate along its curve · Needle driver: comma closes, period opens · Forceps: Z closes, X opens`;
   } else if (s.preparingEdge || (pass.phase === 'passing' && edge.active)) {
     const prompt = s.oppositeEdgeRequired && pass.phase === 'passing' ? s.oppositeEdgeInstruction

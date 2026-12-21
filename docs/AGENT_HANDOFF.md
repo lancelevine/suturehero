@@ -86,6 +86,10 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-21 — Claude — 0.549 Free vessel passes, stage 2: bite grading
+
+Free vessel passes stage 2. New src/gameplay/freeVesselBite.ts: deepestTractPoint, gradeFreeVesselBite (radial distance of the deepest path point from the vessel axis, layers via vesselLayers.ts, back wall as backWallCatch.ts), describeFreeVesselBite, vesselPassReadout; practiceMessages exerciseReadout takes describeLastPass. Checked: freeVesselBite tests (layers, back wall, off-centre, readout), practiceMessages, docs, fileSize; tsc; browser: driven vessel pass reads 'Vessel bite: full thickness, intima caught'. Next: stage (c) needle direction (outside-in, inside-out) and angle to the wall.
+
 ### 2026-12-21 — Claude — 0.548 Free vessel passes, stage 1 (switch)
 
 Free vessel passes stage 1. New src/tissue/vesselFreeSurface.ts (freeVesselPassRequested, vesselTopAt, overVessel, vesselArea); FreeNeedlePass gains withinTissueArea (default padArea, exported) and gapeMessage (null turns the open-wound check off); PracticeSession.shapeFreePass uses them in microsurgery with ?freeVesselPass=1. Checked: vesselFreeSurface tests (incl. a full pass across the gap), src/tissue, PracticeSession, environments, fileSize; tsc; browser: a driven pass completes across the vessel gap with the switch, no page errors; check-sandbox. Next: stage (b), grade the deepest point by wall layer and lumen and detect back-wall catches from the tract.

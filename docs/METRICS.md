@@ -8,7 +8,7 @@ simulator, not a validated benchmark, unless a line says otherwise. Distances ar
 millimetres in the simulator (27 mm per scene unit for skin; ~2.5 mm per unit under the microscope).
 Never treat these numbers as clinical assessments.
 
-94 metrics.
+95 metrics.
 
 ## airKnot
 
@@ -236,6 +236,12 @@ Checks before turning or flipping the microsurgery vessel (roadmap: "Flip the ve
 Tuning values (illustrative):
 
 - `FLIP_WARNING_SECONDS` = 4
+
+## freeVesselBite
+
+Source: `src/gameplay/freeVesselBite.ts`
+
+Free vessel bite grading, stage 2 of free vessel passes (2026-12-21, build 0.549; `?freeVesselPass=1`). The guided vessel pass is a circle in the vessel's cross-section, so vesselLayers.ts and backWallCatch.ts grade it from its centre height and radius. A free pass can be tilted or taken off the vessel's top line, so this takes the deepest point of the actual needle path and measures its distance from the vessel axis: inside the inner radius it went through the full near wall; between the radii it stopped in a wall layer (same shares and notes as vesselLayers.ts); below the back wall's inner surface it caught the back wall (as backWallCatch.ts). Scene units; approximate, illustrative.
 
 ## gameScore
 

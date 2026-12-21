@@ -29,6 +29,7 @@ import {RecentEvents} from '../ui/recentEvents';
 import {ForcingNotice} from '../tissue/forcingNotice';
 import {StitchEventWatcher} from '../gameplay/stitchEvents';
 import {AimMarker,aimState} from './aimMarker';
+import {vesselPassReadout} from '../gameplay/freeVesselBite';
 import type {DemoControl} from '../ui/demoControl';
 import {ReplayController} from './ReplayController';
 import {TipMarkers} from './tipMarkers';
@@ -223,7 +224,7 @@ if(!view.renderingAvailable||devTestFlag('__pausePracticeScene')||(document.body
      ghostReplay.update();
      const composedNotes=instructionNotes.compose();showMoreFeedback(composedNotes.more);
      setText(frameQuery('#exercise-readout'),exam?examText():composedNotes.line+exerciseReadout({sandbox:session.sandbox,edge,tractionAlert,preparingEdge:session.preparingEdge,oppositeEdgeRequired:session.oppositeEdgeRequired,oppositeEdgeInstruction:session.oppositeEdgeInstruction,
-      freePasses:freePass.passes,skin:{label:PRACTICE_SETUP.skin.label,tearDegrees:Math.round(PRACTICE_SETUP.skin.tear.degrees*(PRACTICE_SETUP.needle.tip==='taper'?TAPER_IN_SKIN_TEAR_FACTOR:1)),tearText:formatMm(PRACTICE_SETUP.skin.tear.units*(PRACTICE_SETUP.needle.tip==='taper'?TAPER_IN_SKIN_TEAR_FACTOR:1)),tearing:session.tearing},pass,wound:session.wound,
+      freePasses:freePass.passes,describeLastPass:vesselPassReadout(session.environment),skin:{label:PRACTICE_SETUP.skin.label,tearDegrees:Math.round(PRACTICE_SETUP.skin.tear.degrees*(PRACTICE_SETUP.needle.tip==='taper'?TAPER_IN_SKIN_TEAR_FACTOR:1)),tearText:formatMm(PRACTICE_SETUP.skin.tear.units*(PRACTICE_SETUP.needle.tip==='taper'?TAPER_IN_SKIN_TEAR_FACTOR:1)),tearing:session.tearing},pass,wound:session.wound,
       freeKnot:free.active?{forcepsHolding:free.grips.has('left')?free.gripLabel('left'):null,driverHolding:free.grips.has('right')?free.gripLabel('right'):null,winding:free.winding,driverOnTissue:free.driverOnTissue,instruction:free.instruction,handlingHint:free.handlingHint,reachLimited:free.reachLimited,tightness:free.retainedThrow.active?free.retainedThrow.tightness:null,outcome:outcome?{security:outcome.knot.security,notes:outcome.knot.notes,edgeNotes:outcome.edges.notes}:null}:null,
       knot:knot.active?{throws:knot.throws,targetThrows:knot.targetThrows,threadState:knot.threadState,phase:knot.phase,slack:session.knotSlack.enabled?{state:session.knotSlack.state,friction:session.knotSlack.material.friction.state}:null,loadTest:session.loadTest.active?{load:session.loadTest.load,slip:session.loadTest.slip}:null,releaseState:session.releaseCheck.state}:null,
       pull,threadGuideState:needle.threadGuide.state,scissorsActive:input.scissorsActive,cutFeedback:frameState.cutFeedback}));}
