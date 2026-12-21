@@ -8,7 +8,7 @@ simulator, not a validated benchmark, unless a line says otherwise. Distances ar
 millimetres in the simulator (27 mm per scene unit for skin; ~2.5 mm per unit under the microscope).
 Never treat these numbers as clinical assessments.
 
-93 metrics.
+94 metrics.
 
 ## airKnot
 
@@ -664,6 +664,12 @@ Tuning values (illustrative):
 - `BASE_SPACING_MM` = 7
 - `MIDDLE_EXTRA_PULL` = 0.5
 - `SPACING_TOLERANCE` = 0.35
+
+## stitchEvents
+
+Source: `src/gameplay/stitchEvents.ts`
+
+Stitch events in tracking recordings (2026-12-21, build 0.545). Recordings held only marker and pose events, so the time a stitch took could not be split into its steps (Lance, 2026-12-20: "suturing feels clunky"). Each practice frame this compares the needle's grip and pass state with the last frame and logs what changed: pickup, release, handoff, skin entry, completed pass, tear, and a refused entry. Logged only while a recording runs (logTrackingEvent is a no-op otherwise).
 
 ## stitchOrder
 
