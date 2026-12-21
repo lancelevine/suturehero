@@ -24,6 +24,8 @@ export interface SandboxTitleInput {
   /** The pass currently in the skin, if any. */
   inSkin: FreePassRecord | null;
   forcingWarning: boolean;
+  /** Free vessel passes (0.552): the needle is in the vessel wall, not skin, so the in-tissue line says so and leaves out the skin depth readout. */
+  vesselPass?: boolean;
   /** Instruments holding the suture thread ('left' forceps, 'right' driver). */
   threadGripIds: readonly string[];
   /** The instrument holding the needle, and where on the needle. */
@@ -45,7 +47,10 @@ export function sandboxTitle(input: SandboxTitleInput): string {
   if (input.rejection && !inSkin && !recentlyTorn) return 'Sandbox · No purchase · torn skin holds no stitch · enter beside the tear, or Undo pass';
   if (recentlyTorn && !inSkin) return 'Sandbox · Tissue torn · the needle was forced off its curve and split the skin (dark red) · torn skin holds no stitch · Undo pass takes it back';
   if (input.forcingWarning) return 'Sandbox · Forcing the needle off its curve · rotate along the curve instead (this would tear tissue)';
-  if (inSkin) return `Sandbox · Needle in the skin · rotate along its curve to ${inSkin.exit ? 'pull it through (or regrasp the tip with the forceps)' : 'advance'} · ${describeFreePass(inSkin)}`;
+  if (inSkin) {
+    const next = `rotate along its curve to ${inSkin.exit ? 'pull it through (or regrasp the tip with the forceps)' : 'advance'}`;
+    return input.vesselPass ? `Sandbox · Needle in the vessel · ${next}` : `Sandbox · Needle in the skin · ${next} · ${describeFreePass(inSkin)}`;
+  }
   if (input.threadGripIds.length) return `Sandbox · Holding the suture with the ${input.threadGripIds.map((id) => (id === 'left' ? 'forceps' : 'needle driver')).join(' and ')} · open the jaws to let go`;
   if (holder) {
     const loading = holder.kind === 'needle-driver' && input.heldPoint ? ' · ' + describeLoading(loadingFraction(input.heldPoint, NEEDLE_ARC)) : '';

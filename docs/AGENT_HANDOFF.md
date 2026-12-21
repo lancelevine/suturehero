@@ -86,6 +86,10 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-21 — Claude — 0.552 Vessel wording during free vessel passes
+
+Free vessel passes: sandboxTitle takes vesselPass (set from vesselPassReadout) and says 'Needle in the vessel' without the skin describeFreePass readout. Checked: practiceMessages tests, fileSize, tsc. Stage (e) continuous anastomosis waits on Lance: turning with live thread vs front wall only.
+
 ### 2026-12-21 — Claude — 0.551 Free vessel passes, stage 4: save and patency
 
 Free vessel passes stage 4. vesselStitchBite (gameplay/freeVesselBite.ts) picks the free pass's anchors and back-wall grade when the knot was tied on a free pass (PracticeSession.freeStitchAnchors getter), else the guided pass as before; vesselAnastomosis save uses it and calls patency.markCaught for a back-walled free bite. Checked: freeVesselBite tests, vesselAnastomosis DOM test (stub gained freePass/freeStitchAnchors), docs, tsc; browser: free vessel pass, then tieFreePass starts the knot with anchors, no page errors. Not checked end to end: tying the knot to completion and saving in the browser. Next: stage (e) continuous anastomosis.

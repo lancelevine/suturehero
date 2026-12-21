@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## 0.552 — Vessel wording during free vessel passes
+
+With ?freeVesselPass=1 the status line says 'Needle in the vessel' while the needle is in the vessel wall, and no longer shows the skin depth readout there.
+
 ## 0.551 — Free vessel passes, stage 4: save and patency
 
 With ?freeVesselPass=1, a knot tied on a free vessel pass can be saved with Save stitch & turn: the saved bite uses that pass's entry and exit, and a pass that caught the back wall counts in the patency test.

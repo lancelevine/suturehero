@@ -135,3 +135,11 @@ it('names a needle skid in the Sandbox title', () => {
   const title = skidTitle({ now: 0, cutMessageUntil: 0, tornMessageUntil: 0, rejection: SKID_MESSAGE, inSkin: null, forcingWarning: false, threadGripIds: [], holder: null, heldPoint: null, candidate: null } as unknown as Parameters<typeof skidTitle>[0]);
   expect(title).toContain('skidded');
 });
+
+describe('free vessel pass wording', () => {
+  it('says vessel instead of skin and leaves out the skin depth readout', () => {
+    const inSkin = { exit: null, entryEdge: 0.2, exitEdge: null, depth: 0.1, deepestLayer: 'dermis' } as unknown as SandboxTitleInput['inSkin'];
+    expect(sandboxTitle(sandbox({ inSkin, vesselPass: true }))).toBe('Sandbox · Needle in the vessel · rotate along its curve to advance');
+    expect(sandboxTitle(sandbox({ inSkin }))).toMatch(/Needle in the skin/);
+  });
+});
