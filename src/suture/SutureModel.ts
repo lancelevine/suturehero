@@ -11,6 +11,7 @@ import { taperedNeedleGeometry } from '../scene/needleMesh';
 import { SHORT_NEEDLE_THREAD, needleThread } from './needleThreadLength';
 import { threadSelfContactRequested } from './threadSelfContact';
 import { hangNeedle } from './looseNeedle';
+import { alignLooseSwageExit, pinSwageExit, swageSleeveGeometry } from './swageExit';
 type ToolContact=NonNullable<Parameters<ThreadStrand['advance']>[3]>;
 /** Tip marker (an indicator): small enough not to hide the needle's point (was 0.035 before 0.487). */
 const TIP_MARKER_RADIUS=0.012;
@@ -42,7 +43,8 @@ export class SutureModel {
     // Tapered to a sharp point at the tip (scene/needleMesh.ts, 0.487), with a round cap on the swage end.
     const bodyRadius=0.018*Math.sqrt(NEEDLE_RADIUS/.3);
     this.root.add(new THREE.Mesh(taperedNeedleGeometry(this.points,bodyRadius,PRACTICE_SETUP.needle.tip==='cutting'?3:12),this.material));
-    const swageCap=new THREE.Mesh(new THREE.SphereGeometry(bodyRadius,12,8),this.material);swageCap.position.copy(this.points[0]);this.root.add(swageCap);
+    // Swage end (suture/swageExit.ts, 0.553): a slight thickening of the needle's end; the thread leaves its end face.
+    const sleeve=new THREE.Mesh(swageSleeveGeometry(bodyRadius),this.material);sleeve.position.copy(this.points[0]);sleeve.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),this.points[1].clone().sub(this.points[0]).normalize());this.root.add(sleeve);
     this.thread=new StrandMesh(this.strand.count);
     this.root.add(this.thread);
     const tipMarker=new THREE.Mesh(new THREE.SphereGeometry(TIP_MARKER_RADIUS,12,8),new THREE.MeshBasicMaterial({color:0x70d5ee}));
@@ -67,7 +69,8 @@ export class SutureModel {
     this.root.updateWorldMatrix(true,false);
     const eye=this.points[0].clone().applyMatrix4(this.root.matrixWorld);
     this.strand.tissueContact=tissueContact;
-    this.strand.advance(dt,this.threadGuide.anchors(this.strand,eye,tipAngle,center),surfaceAt);
+    const guidePins=this.threadGuide.anchors(this.strand,eye,tipAngle,center);pinSwageExit(guidePins,this.points,this.root.matrixWorld,this.strand.restLength);
+    this.strand.advance(dt,guidePins,surfaceAt);
     this.thread.update(this.strand.points,this.root.matrixWorld);
   }
   /** Advances the thread with pins from FreeThreadGuide (Sandbox free passes) instead of the guided-pass guide. */
@@ -77,11 +80,11 @@ export class SutureModel {
     this.strand.tissueContact=tissueContact;
     const pins=guide.anchors(this.strand,eye,passes,dt);
     // A loose needle (suture/looseNeedle.ts) hangs from the thread's end instead of pinning it.
-    if(loose?.needle)pins.delete(0);
+    if(loose?.needle)pins.delete(0);else pinSwageExit(pins,this.points,this.root.matrixWorld,this.strand.restLength);
     // Thread held by an instrument (suture/ThreadGrasp.ts) follows the jaw; thread in the tissue stays put.
     if(held){held.grasp.update(held.jaws,this.strand.points,new Set(pins.keys()));for(const [i,p] of held.grasp.pins(held.jaws))if(!pins.has(i))pins.set(i,p);}
     this.strand.advance(dt,pins,surfaceAt,loose?.toolContact);
-    if(loose?.needle)hangNeedle(this.root,this.points,this.strand,surfaceAt,dt);
+    if(loose?.needle){hangNeedle(this.root,this.points,this.strand,surfaceAt,dt);alignLooseSwageExit(this.strand,this.points,this.root.matrixWorld);}
     this.thread.update(this.strand.points,this.root.matrixWorld);
   }
   /** Redraws the thread from the strand (after a replay sets it). */

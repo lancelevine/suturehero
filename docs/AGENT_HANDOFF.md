@@ -86,6 +86,10 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-22 — Claude — 0.553 Thread leaves the swage in line
+
+Swage exit (Lance's screenshot): new src/suture/swageExit.ts. Held/guided needle: thread point 1 pinned one rest length along the needle's outward swage line (pinSwageExit, after the guide's pins, never over an existing pin). Loose needle: alignLooseSwageExit pulls point 1 halfway onto the line after hangNeedle, so the thread can still drag the needle. Ball replaced by swageSleeveGeometry (end 1.12x body radius, 4 radii long, pointing into the needle). Checked: swageExit tests, src/suture, gameplay, tissue unit tests, freeKnotDemo test, tsc, fileSize; browser checks sandbox, free-tying; close-up screenshot. A short bend remains one segment out (thread curl).
+
 ### 2026-12-21 — Claude — 0.552 Vessel wording during free vessel passes
 
 Free vessel passes: sandboxTitle takes vesselPass (set from vesselPassReadout) and says 'Needle in the vessel' without the skin describeFreePass readout. Checked: practiceMessages tests, fileSize, tsc. Stage (e) continuous anastomosis waits on Lance: turning with live thread vs front wall only.
