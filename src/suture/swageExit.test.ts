@@ -23,14 +23,11 @@ describe('thread leaving the swage', () => {
 });
 
 describe('loose needle swage exit', () => {
-  it('pulls the second thread point part of the way onto the swage line', async () => {
-    const { alignLooseSwageExit, LOOSE_ALIGN_SHARE } = await import('./swageExit');
+  it('draws the second thread point part of the way onto the swage line without moving the physics point', async () => {
+    const { looseSwageDrawPoints, LOOSE_ALIGN_SHARE } = await import('./swageExit');
     const strandPoints = [new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, -0.1, 0)];
-    const stilled: number[] = [];
-    const strand = { points: strandPoints, restLength: 0.1, stillPoints: (i: Iterable<number>) => stilled.push(...i) };
-    alignLooseSwageExit(strand, [new THREE.Vector3(0, 0, 0), new THREE.Vector3(1, 0, 0)], new THREE.Matrix4(), true);
-    expect(strandPoints[1].x).toBeCloseTo(-0.1 * LOOSE_ALIGN_SHARE);
-    expect(strandPoints[1].y).toBeCloseTo(-0.1 * (1 - LOOSE_ALIGN_SHARE));
-    expect(stilled).toEqual([1]);
+    const drawn = looseSwageDrawPoints(strandPoints, [new THREE.Vector3(0, 0, 0), new THREE.Vector3(1, 0, 0)], new THREE.Matrix4(), 0.1, true);
+    expect(drawn[1].x).toBeCloseTo(-0.1 * LOOSE_ALIGN_SHARE);
+    expect(strandPoints[1].x).toBe(0);
   });
 });

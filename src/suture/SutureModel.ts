@@ -11,7 +11,7 @@ import { taperedNeedleGeometry } from '../scene/needleMesh';
 import { SHORT_NEEDLE_THREAD, needleThread } from './needleThreadLength';
 import { threadSelfContactRequested } from './threadSelfContact';
 import { hangNeedle } from './looseNeedle';
-import { alignLooseSwageExit, pinSwageExit, swageSleeveGeometry } from './swageExit';
+import { looseSwageDrawPoints, pinSwageExit, swageSleeveGeometry } from './swageExit';
 type ToolContact=NonNullable<Parameters<ThreadStrand['advance']>[3]>;
 /** Tip marker (an indicator): small enough not to hide the needle's point (was 0.035 before 0.487). */
 const TIP_MARKER_RADIUS=0.012;
@@ -84,8 +84,8 @@ export class SutureModel {
     // Thread held by an instrument (suture/ThreadGrasp.ts) follows the jaw; thread in the tissue stays put.
     if(held){held.grasp.update(held.jaws,this.strand.points,new Set(pins.keys()));for(const [i,p] of held.grasp.pins(held.jaws))if(!pins.has(i))pins.set(i,p);}
     this.strand.advance(dt,pins,surfaceAt,loose?.toolContact);
-    if(loose?.needle){hangNeedle(this.root,this.points,this.strand,surfaceAt,dt);alignLooseSwageExit(this.strand,this.points,this.root.matrixWorld);}
-    this.thread.update(this.strand.points,this.root.matrixWorld);
+    if(loose?.needle){hangNeedle(this.root,this.points,this.strand,surfaceAt,dt);}
+    this.thread.update(loose?.needle?looseSwageDrawPoints(this.strand.points,this.points,this.root.matrixWorld,this.strand.restLength):this.strand.points,this.root.matrixWorld);
   }
   /** Redraws the thread from the strand (after a replay sets it). */
   refreshThread(){this.root.updateWorldMatrix(true,false);this.thread.update(this.strand.points,this.root.matrixWorld);}
