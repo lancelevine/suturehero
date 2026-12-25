@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## 0.555 — A stuck needle can be backed or pulled out
+
+A needle in the tissue can now be backed out by carrying the hand back along the curve, even if the twist reading does not come back. With tearing off (the default), holding the needle well off its curve (about 11 mm) for half a second pulls it out cleanly as an abandoned pass. ?needleEscape=0 restores the old behaviour.
+
 ## 0.554 — Recalibrating keeps stereo on
 
 Solving or importing a new stereo calibration no longer switches stereo off. Before, recalibrating silently dropped both instruments to single-camera tracking: jittery at rest and no depth change.

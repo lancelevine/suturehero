@@ -3,6 +3,7 @@ import { SKID_MESSAGE, skids } from './needleSkid';
 import * as THREE from 'three';
 import { TISSUE_LAYERS } from './anatomy';
 import { PAD_HALF_BOX_WIDTH, PAD_HALF_LENGTH } from './padGeometry';
+import { advanceAngle, PULL_OUT_SECONDS, PULL_OUT_UNITS } from './needleEscape';
 
 /**
  * Free needle passes for the Sandbox (Stage B1, 2026-11-15): the needle can
@@ -197,6 +198,9 @@ export class FreeNeedlePass {
   tearing = true;
   /** Advance by the hand's grip position along the curve as well as by its turn (0.487; `?needleAdvance=rotation` turns it off). */
   advanceFromGrip = true;
+  /** Either reading can back the needle out, and a sustained pull removes it when tearing is off (tissue/needleEscape.ts). */
+  escape = false;
+  private pullOutTime = 0;
   /**
    * A tip that rises out through the open wound (above the skin's level over the gape) counts as out: one half of a
    * two-bite stitch (0.498). Before, only skin counted, so the needle stayed locked with its eye at the entry
@@ -298,7 +302,7 @@ export class FreeNeedlePass {
       // says, so backing out needs both the turn and the grip to come back.
       const fromGrip = this.advanceFromGrip ? this.gripAngle(e, wanted, e.angle) : null;
       const gripAngle = fromGrip !== null && Math.abs(fromGrip - e.angle) >= ANGLE_DEADBAND ? fromGrip : e.angle;
-      e.angle = fromGrip === null ? clampAngle(twist) : clampAngle(Math.max(twist, gripAngle));
+      e.angle = fromGrip === null ? clampAngle(twist) : clampAngle(advanceAngle(e.angle, twist, gripAngle, this.escape));
     }
     const pose = this.poseAt(e, e.angle);
     this.rawForcing = held ? { degrees: THREE.MathUtils.radToDeg(wanted.quaternion.angleTo(pose.quaternion)), units: wanted.position.distanceTo(pose.position) } : { degrees: 0, units: 0 };
@@ -312,6 +316,17 @@ export class FreeNeedlePass {
     const limits = this.tearLimits;
     const hard = this.forcing.degrees > limits.degrees || this.forcing.units > limits.units;
     this.tearTime = hard && this.tearing ? this.tearTime + Math.max(0, dt) : 0;
+    // Tearing off: a sustained hard pull away from the curve backs the needle out cleanly instead.
+    const pulling = held && this.escape && !this.tearing && this.rawForcing.units > PULL_OUT_UNITS;
+    this.pullOutTime = pulling ? this.pullOutTime + Math.max(0, dt) : 0;
+    if (this.pullOutTime >= PULL_OUT_SECONDS) {
+      this.pullOutTime = 0;
+      this.backOuts++;
+      this.engagement = null;
+      this.previousTip = this.tip(wanted.position, wanted.quaternion);
+      this.forcing = { degrees: 0, units: 0 };
+      return wanted;
+    }
     if (this.tearTime >= limits.seconds) {
       e.record.torn = true;
       this.torn.push(e.record);

@@ -416,4 +416,47 @@ describe('advance from the grip position (0.487)', () => {
   it('turn-only advance (needleAdvance=rotation) stays held up for the same hand path', () => {
     expect(run(false).passes).toHaveLength(0);
   });
+
+  // tissue/needleEscape.ts (Lance, 2026-12-24: the needle stayed in the tissue and would not pull out).
+  const partWay = (escape: boolean) => {
+    const pass = new FreeNeedlePass(RADIUS, ARC);
+    pass.escape = escape;
+    pass.tearing = false;
+    let turn = 0;
+    while (!pass.inTissue) pass.update(pose(centre, (turn += 0.01)), true, true);
+    for (let extra = 0; extra < 0.6; extra += 0.01) pass.update(carried(turn, extra), true, true, 1 / 60);
+    return { pass, turn };
+  };
+
+  it('backs the needle out when only the grip comes back (escape on); before, both readings had to', () => {
+    for (const escape of [true, false]) {
+      const { pass, turn } = partWay(escape);
+      const twisted = carried(turn, 0.6);
+      // The hand keeps the twist of the advanced needle but carries the grip back past the entry.
+      for (let extra = 0.6; extra > -0.4; extra -= 0.01) {
+        const back = carried(turn, extra);
+        pass.update({ position: back.position, quaternion: twisted.quaternion }, true, true, 1 / 60);
+      }
+      expect(pass.inTissue).toBe(!escape);
+    }
+  });
+
+  it('a sustained hard pull removes a stuck needle when tearing is off (escape on only)', () => {
+    for (const escape of [true, false]) {
+      const { pass, turn } = partWay(escape);
+      const held = carried(turn, 0.6);
+      const away = { position: held.position.clone().add(new THREE.Vector3(0, 0, 0.6)), quaternion: held.quaternion };
+      for (let frame = 0; frame < 60; frame++) pass.update(away, true, true, 1 / 60);
+      expect(pass.inTissue).toBe(!escape);
+      expect(pass.torn).toHaveLength(0);
+    }
+  });
+
+  it('a brief pull does not remove the needle', () => {
+    const { pass, turn } = partWay(true);
+    const held = carried(turn, 0.6);
+    const away = { position: held.position.clone().add(new THREE.Vector3(0, 0, 0.6)), quaternion: held.quaternion };
+    for (let frame = 0; frame < 15; frame++) pass.update(away, true, true, 1 / 60);
+    expect(pass.inTissue).toBe(true);
+  });
 });

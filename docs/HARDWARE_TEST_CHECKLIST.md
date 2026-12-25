@@ -10,6 +10,8 @@ first (`BUILD 0.2xx`).
 
 ## 0. Newest — try these first (added 2026-12-12, builds 0.393–0.455)
 
+0.555: take a bite too deep to come out, then (a) carry the hand back along the curve: the needle should back out; (b) pull firmly away for half a second: it should come out with no tear. Normal passes should not back out by themselves.
+
 0.554: recalibrate the stereo cameras, then check the stereo dot is green and depth changes without ticking anything. Then judge the smoothing again with stereo on (?poseSmoothing=jump to compare).
 
 0.553: look at the needle's swage end, resting and held: the thread should leave straight out of the end.

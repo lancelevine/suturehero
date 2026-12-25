@@ -1,3 +1,4 @@
+import {needleEscapeEnabled} from '../tissue/needleEscape';
 import {buriedKnotAnchors,buriedStitchRequested} from './buriedDermal';
 import {cutThroughTension} from './cutThrough';
 import {holeStrength,holesNear} from '../tissue/punctureHoles';
@@ -263,6 +264,8 @@ export class PracticeSession {
   tearing=tearingEnabled();
   /** Needle advance also follows the hand's grip position (tissue/needleAdvance.ts), 0.487. */
   advanceFromGrip=gripAdvanceEnabled();
+  /** Backing out and pulling a stuck needle out (tissue/needleEscape.ts), 0.555. */
+  needleEscape=needleEscapeEnabled();
   private readonly freeVesselPass=freeVesselPassRequested();
   /** Free passes meet the live skin (tissue/freeSkinSurface.ts) and tear at the skin type's limits. */
   private shapeFreePass(){
@@ -278,6 +281,7 @@ export class PracticeSession {
     pass.tearLimits={degrees:tear.degrees*steadied,units:tear.units*steadied,seconds:tear.seconds};
     pass.tearing=this.tearing;
     pass.advanceFromGrip=this.advanceFromGrip;
+    pass.escape=this.needleEscape;
     // Buried stitch (gameplay/buriedDermal.ts, ?buriedStitch=1): bites from inside the open wound, skin only.
     pass.wallBites=this.environment.id==='skin'&&buriedStitchRequested();
     pass.withinTissueArea=padArea;pass.gapeMessage=GAPE_MESSAGE;
