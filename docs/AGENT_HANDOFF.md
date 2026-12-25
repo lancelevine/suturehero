@@ -86,6 +86,11 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-25 — Claude: fix the 0.559 deploy (check-practice-setup)
+- 0.559 deploy failed: check-practice-setup expected the physics knot's 'Detecting knot start' in the readout, now replaced by the assisted step; it then timed out waiting for 'Tails trimmed', which was part of the replaced physics instruction.
+- Fix: session.assistedTieInstruction appends the physics trim hint (tails are still trimmed on the physics strands); check now expects 'Throw 1: wrap the long thread' (assisted default since 0.558). No other check matches physics knot wording.
+- Checks: tsc, fileSize; check-practice-setup, check-assisted-tie, check-free-tying pass.
+
 ### 2026-12-25 — Claude — 0.559 Assisted tying
 
 Assisted tying wired in (Lance 'Yes, build assisted tying'). PracticeSession: in assisted mode the free-knot branch feeds AssistedTie with the hands' tips read before freeKnot.update (the physics clamps the gripping forceps to the strand, so the drawn tool cannot circle the driver; first browser run counted 1.2 rad of a 2-turn wrap), via new src/gameplay/assistedTieSession.ts (tip offset, tail = knot exit + 0.3 up, closure 0.8 after one throw, 1.0 from 2 throws). Seated throws set freeLockClosure/freeSeatedThrows, so the Sandbox stitch can be finished; sandboxStitchOutcome assesses the assisted throws. Instruction line: session.assistedTieInstruction in practiceFrameLoop. Physics free knot still runs underneath for the drawn strands. New check-assisted-tie (in DEFAULT_CHECKS, ~10 s): double wrap, tail grasp and pull seat [2,1], then [1,-1]. Checks: tsc; gameplay/fileSize/docs 332; check-assisted-tie, check-free-tying, check-sandbox, check-layout, check-demo (SHORT). Follow-ups: draw assisted throws instead of physics strands; guided course release (freeReleaseTime) still needs the physics lockSeated; thresholds (WRAP_DEGREES 300, GRASP_MM 15, PULL_MM 30, DRIVER_STILL_MM_S 80) need Lance's hands.

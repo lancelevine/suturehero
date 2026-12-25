@@ -277,7 +277,12 @@ export class PracticeSession {
   readonly assistedTie=new AssistedTie();
   private assistedTieRunning=false;
   /** The assisted tie's step instruction while it decides the knot, else null. */
-  get assistedTieInstruction(){return this.assisted&&this.freeKnot.active?this.assistedTie.instruction:null;}
+  get assistedTieInstruction(){
+    if(!this.assisted||!this.freeKnot.active)return null;
+    // Trimming the tails still happens on the physics strands: keep its hint.
+    const trimHint=(this.freeKnot as {trimHint?:string}).trimHint;
+    return this.assistedTie.instruction+(trimHint?' · '+trimHint:'');
+  }
   private readonly freeVesselPass=freeVesselPassRequested();
   /** Free passes meet the live skin (tissue/freeSkinSurface.ts) and tear at the skin type's limits. */
   private shapeFreePass(){

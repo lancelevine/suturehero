@@ -30,7 +30,8 @@ try {
  await page.waitForFunction(()=>document.querySelector('#exercise-title').textContent.includes('Needle emerged'),{},{timeout:45000});await page.keyboard.up('u');
  await page.locator('#free-tying').click();await page.locator('#knot-state').waitFor();
  await page.waitForFunction(()=>document.querySelector('#guided-technique-field').hidden);
- assert.match(await page.locator('#exercise-readout').innerText(),/Detecting knot start/);assert.match(await page.locator('#knot-state').innerText(),/No throw formed/);
+// Assisted mode (default since 0.558) shows the assisted tie's step instead of the physics knot's 'Detecting knot start'.
+ assert.match(await page.locator('#exercise-readout').innerText(),/Throw 1: wrap the long thread/);assert.match(await page.locator('#knot-state').innerText(),/No throw formed/);
  // Wait for simulated frames: software rendering and bounded catch-up can
  // advance less physics than a wall-clock delay implies.
  await page.evaluate(async()=>{for(let i=0;i<240;i++)await new Promise(requestAnimationFrame);});
