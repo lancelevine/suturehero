@@ -8,7 +8,7 @@ simulator, not a validated benchmark, unless a line says otherwise. Distances ar
 millimetres in the simulator (27 mm per scene unit for skin; ~2.5 mm per unit under the microscope).
 Never treat these numbers as clinical assessments.
 
-96 metrics.
+97 metrics.
 
 ## airKnot
 
@@ -21,6 +21,23 @@ Air knot detection (roadmap, 2026-11-27): a first throw that is not snugged down
 Source: `src/gameplay/assistedMode.ts`
 
 Assisted mode (Lance, 2026-12-24, after "It is literally impossible"): exact physics driven by noisy camera tracking made picking up the needle, completing a pass and tying feel impossible. Assisted mode keeps the trainee in charge of what teaches suturing (where the bite goes, its angle and depth, knot type) and lets the simulator carry what tracking noise makes unfair: - the instruments leave the loose thread alone until it runs through the tissue (suture/threadContactGate.ts); - once the tip is in, forward hand movement carries the needle along its curve with extra gain (tissue/FreeNeedlePass.ts `assist`), so the arc need not be traced exactly. On by default in the browser; `?assist=0` is the realistic mode (full physics, the old behaviour). Unit tests run without a page location, so they keep the realistic behaviour unless they opt in.
+
+## assistedTie
+
+Source: `src/gameplay/assistedTie.ts`
+
+Assisted instrument tie (assisted mode, gameplay/assistedMode.ts; Lance 2026-12-24: "Here's my attempt at tying. It is literally impossible"). Thread physics driven by camera tracking was too fragile, so assisted tying recognises the three movements of an instrument tie from the tracked instrument tips and jaws, and forms each throw itself: 1. wrap: the forceps tip (carrying the long strand) sweeps around the driver tip. The swept angle in the horizontal plane counts the wraps (WRAP_DEGREES each, at most 2); its sign is the throw direction. 2. grasp: after at least one wrap, the driver closes within GRASP_MM of the short tail. 3. pull: with both jaws closed the tips separate across the wound by PULL_MM: the throw is seated. The throws keep what the trainee actually did (wraps and direction), so knot assessment (square or granny, surgeon's start) stays meaningful. Approximate: it recognises gestures, it does not simulate the thread. Distances in mm are converted with SCENE_MM_PER_UNIT.
+
+Tuning values (illustrative):
+
+- `SCENE_MM_PER_UNIT` = 27
+- `WRAP_DEGREES` = 300
+- `MAX_WRAPS` = 2
+- `GRASP_MM` = 15
+- `PULL_MM` = 30
+- `CLOSED_JAW` = 0.2
+- `SEATED_PAUSE_S` = 0.6
+- `DRIVER_STILL_MM_S` = 80
 
 ## backWallCatch
 
