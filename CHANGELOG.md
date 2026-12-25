@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## 0.554 — Recalibrating keeps stereo on
+
+Solving or importing a new stereo calibration no longer switches stereo off. Before, recalibrating silently dropped both instruments to single-camera tracking: jittery at rest and no depth change.
+
 ## 0.553 — Thread leaves the swage in line
 
 The suture now leaves the needle straight out of its swage end instead of kinking off it, and the ball at the joint is replaced by a slight thickening of the needle end. ?swageExit=0 restores the old free first segment.

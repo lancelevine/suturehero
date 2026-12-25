@@ -47,7 +47,10 @@ export function mountStereoCalibrationPanel(anchor: Element, options: StereoCali
   const load = (raw: unknown, restore = false) => {
     const parsed = acceptStereoCalibration(raw, options.cameras(), restore);
     calibration = parsed;
-    enabled.checked = false;
+    // A new solve or import keeps stereo on if it was on: unticking it here silently dropped both
+    // instruments to single-camera tracking after Lance recalibrated (2026-12-24). Restore on page
+    // load still starts unticked; "Start both cameras" ticks it.
+    enabled.checked = restore ? false : enabled.checked;
     options.reset(restore);
     loadWorkspace();
     workspacePanel.refresh();

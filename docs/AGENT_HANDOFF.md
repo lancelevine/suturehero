@@ -86,6 +86,10 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-25 — Claude — 0.554 Recalibrating keeps stereo on
+
+Lance's 8:03 PM recording (after recalibrating): stereo-enable unticked, so stereoActive() was false and both cameras ran mono (marker fit error median 13 px), which explains the rest jitter and frozen depth he reported (blamed on the 0.542 smoothing). stereoCalibrationPanel load() now keeps the box as it was for a new solve or import; restore on page load still starts unticked (Start both cameras ticks it). New stereoCalibrationPanel.dom.test.ts (fails before the fix). Checks: tsc, the new test, check-stereo-motion, check-tracking-storage. Smoothing not changed: recording was mono, so it says nothing about the 0.542 filter yet. Noted while looking: the speed filter's velocity comes from per-frame differences, so its noise grows with update rate; a two-average estimate was drafted but broke an existing small-movement test, so not shipped (follow-up).
+
 ### 2026-12-22 — Claude — 0.553 Thread leaves the swage in line
 
 Swage exit (Lance's screenshot): new src/suture/swageExit.ts. Held/guided needle: thread point 1 pinned one rest length along the needle's outward swage line (pinSwageExit, after the guide's pins, never over an existing pin). Loose needle: drawing only (looseSwageDrawPoints puts the drawn point 1 on the line); moving the physics point broke freeKnotDemo.test in CI (0.553 deploy failed), fixed in the follow-up commit. Ball replaced by swageSleeveGeometry (end 1.12x body radius, 4 radii long, pointing into the needle). Checked: swageExit tests, src/suture, gameplay, tissue unit tests, freeKnotDemo test, tsc, fileSize; browser checks sandbox, free-tying; close-up screenshot. A short bend remains one segment out (thread curl).
