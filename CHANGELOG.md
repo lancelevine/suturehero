@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## 0.557 — Board outlines clear after calibrating
+
+The green checkerboard outlines on the camera views now disappear when stereo capture stops, completes or the calibration is solved, instead of staying on screen.
+
 ## 0.556 — Skin traction panel no longer resizes the page
 
 The skin traction panel ('Skin grasp slipped …') now floats over the lower left of the 3D view instead of adding a row under it, so the view no longer shrinks and grows when it appears. Phone-width layouts are unchanged.

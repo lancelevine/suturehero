@@ -50,6 +50,7 @@ try{
  }
  assert.equal(await page.locator('#stereo-calibration-status').getAttribute('data-complete'),'true');assert(await page.locator('#capture-stereo-pair').isDisabled());
  const done=await count();await set(0,true);await page.waitForTimeout(1800);assert.equal(await count(),done,'Complete capture must stop collecting');
+ const boardInk=await page.evaluate(()=>[...document.querySelectorAll('canvas[data-board-overlay]')].map(c=>c.width&&c.height?c.getContext('2d').getImageData(0,0,c.width,c.height).data.some((v,i)=>i%4===3&&v>0):false));assert(boardInk.length===2&&boardInk.every(ink=>!ink),'Board outlines must be cleared once capture completes: '+JSON.stringify(boardInk));
  const downloadPromise=page.waitForEvent('download');await page.locator('#export-stereo-pairs').evaluate(e=>e.click());const download=await downloadPromise;const data=JSON.parse(await readFile(await download.path(),'utf8'));
  assert.equal(data.pairs.length,Number(done));assert.equal(data.diagnostics.coverage.complete,true);assert(data.pairs.every(p=>p.quality.first.focus>=.08&&p.quality.second.focus>=.08));
 

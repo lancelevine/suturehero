@@ -21,7 +21,7 @@ type Pair={time:string;first:ImageCapture;second:ImageCapture;frameDeltaMs:numbe
 const pairs:Pair[]=[],poses:CapturePose[]=[];
 const snapshots=videos.map(()=>document.createElement('canvas'));
 const checks=videos.map(()=>document.createElement('canvas'));
-const overlays=videos.map(video=>{const canvas=document.createElement('canvas');canvas.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;z-index:3';canvas.setAttribute('aria-hidden','true');video.parentElement!.append(canvas);return canvas;});
+const overlays=videos.map(video=>{const canvas=document.createElement('canvas');canvas.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;z-index:3';canvas.setAttribute('aria-hidden','true');canvas.dataset.boardOverlay='';video.parentElement!.append(canvas);return canvas;});
 let active=false,completed=false,processing=false,preview=false,epoch=0,lastAccepted=-Infinity;
 let lastGood:{measurements:BoardMeasurement[];at:number}|undefined,stableSince:number|undefined;
 let configuration:string|undefined;
@@ -45,7 +45,8 @@ function update(message?:string){
  capture.textContent=completed?'Capture complete':active?'Pause capture':pairs.length?'Resume good-pair capture':'Start quality-guided capture';
  previewButton.disabled=active||completed;previewButton.textContent=preview?'Stop quality preview':workerError?'Retry quality preview':'Preview capture quality';
 }
-function stop(message:string){active=false;epoch++;update(message);}
+// Clears the board outlines too: they stayed on both camera views after calibrating (Lance, 2026-12-24).
+function stop(message:string){active=false;epoch++;clearOverlays();update(message);}
 function request(message:Record<string,unknown>,transfer:Transferable[]=[]):Promise<any>{
  const id=++sequence;
  return new Promise((resolve,reject)=>{
@@ -148,7 +149,7 @@ solveButton.addEventListener('click',async()=>{
   const result=solveStereoCalibration(board,refined,sizes!,{first:identities[0]?.id??cameras[0].value,second:identities[1]?.id??cameras[1].value});
   if('error' in result){update('Calibration not accepted: '+result.error);return;}
   const s=result.summary;
-  window.dispatchEvent(new CustomEvent('suturehero:stereo-calibration-solved',{detail:result.calibration}));
+  window.dispatchEvent(new CustomEvent('suturehero:stereo-calibration-solved',{detail:result.calibration}));clearOverlays();
   update('Calibration solved and applied: '+s.pairsUsed+' pairs · baseline '+s.baselineMm.toFixed(1)+' mm · stereo RMS '+s.stereoRmsPx.toFixed(2)+' px · epipolar P95 '+s.epipolarP95Px.toFixed(2)+' px · camera RMS '+s.monoRmsPx.map(v=>v.toFixed(2)).join(' / ')+' px'+(s.droppedPairs?.length?' · left out pair '+s.droppedPairs.map(n=>capturedNumber[n-1]).join(', ')+' (it did not fit the others)':'')+'.');
  }catch(error){update('Solve failed: '+String(error));}
  finally{solving=false;update();}

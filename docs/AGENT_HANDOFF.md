@@ -86,6 +86,10 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-25 — Claude — 0.557 Board outlines clear after calibrating
+
+Lance: the green board outlines stayed on both camera views after calibrating. stereoAutoCapture.ts stop() never cleared the overlay canvases; it now calls clearOverlays(), and so does a finished solve. Overlay canvases carry data-board-overlay; check-stereo-capture-quality now asserts they are blank after capture completes (fails without the fix, passes with it). tsc clean.
+
 ### 2026-12-25 — Claude — 0.556 Skin traction panel no longer resizes the page
 
 Lance: the 'Skin grasp slipped' popup resized everything. #skin-handling sat in the coach strip under the 3D view as a full-width flex row; showing it shrank #viewport from 613 to 534 px (measured in Chromium at 1400x900 with the panel forced visible). workspace.css (min-width 761px only): the panel is absolutely positioned over the lower-left of the 3D view, above its button rows (bottom: 100% + 178px of the coach), 40% wide (max 520 px), opaque, red border; viewport height unchanged with it shown. Checks: that measurement before/after, screenshot, check-layout, check-sandbox. CSS only. The 178 px offset assumes the 3D view's three button rows; if they wrap to four on a narrow desktop window the panel may touch them.
