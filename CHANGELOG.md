@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## 0.556 — Skin traction panel no longer resizes the page
+
+The skin traction panel ('Skin grasp slipped …') now floats over the lower left of the 3D view instead of adding a row under it, so the view no longer shrinks and grows when it appears. Phone-width layouts are unchanged.
+
 ## 0.555 — A stuck needle can be backed or pulled out
 
 A needle in the tissue can now be backed out by carrying the hand back along the curve, even if the twist reading does not come back. With tearing off (the default), holding the needle well off its curve (about 11 mm) for half a second pulls it out cleanly as an abandoned pass. ?needleEscape=0 restores the old behaviour.
