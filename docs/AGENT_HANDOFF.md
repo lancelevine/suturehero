@@ -86,6 +86,10 @@ entry when finishing.
 
 ## Log
 
+### 2026-12-25 — Claude — 0.558 Assisted mode: easier pickup and passes
+
+Assisted mode (Lance approved 2026-12-24 after 'It is literally impossible'): new src/gameplay/assistedMode.ts (on when a page location exists, ?assist=0 realistic; unit tests without location stay realistic). (1) src/suture/threadContactGate.ts: instrument-thread contact only while the needle is in tissue, once threaded, while a jaw grips the thread, or during free tying (9:10 PM recording: the resting needle slid ~70 mm as the driver reached in). (2) src/tissue/passAssist.ts ASSIST_GAIN 2 on each frame's forward progress; forcing measured against the hand's own angle. (3) FreeNeedlePass escape/assist path now follows each reading's per-frame change (accumulated past the deadband) instead of comparing absolute readings with the needle angle: the 0.555 rule picked a lagging twist and dragged the needle back when the grip carried it (found by the new test). Realistic path without escape is unchanged. check-sandbox runs its pass and tear tests with session.assisted=false (the assisted clean pass leaves the needle where the following shove tears twice). Checks: tsc; tissue 161, suture/gameplay/knot/demo/fileSize 548; check-sandbox, check-layout, check-free-tying, check-demo (SHORT) pass. Next: tying assist from the 9:15 PM recording. Questions for Lance: assisted mode changes what pass scores mean (rotation needed is halved).
+
 ### 2026-12-25 — Claude — 0.557 Board outlines clear after calibrating
 
 Lance: the green board outlines stayed on both camera views after calibrating. stereoAutoCapture.ts stop() never cleared the overlay canvases; it now calls clearOverlays(), and so does a finished solve. Overlay canvases carry data-board-overlay; check-stereo-capture-quality now asserts they are blank after capture completes (fails without the fix, passes with it). tsc clean.

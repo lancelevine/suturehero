@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## 0.558 — Assisted mode: easier pickup and passes
+
+New assisted mode, on by default: the instruments leave the loose thread alone until it runs through the tissue, so reaching for the needle no longer pushes it away; and once the tip is in, forward hand movement carries the needle along its curve twice as far, so a pass needs about half the rotation. Also fixes a 0.555 regression where a lagging twist reading could pull the needle back during a pass. ?assist=0 gives the realistic mode (full physics).
+
 ## 0.557 — Board outlines clear after calibrating
 
 The green checkerboard outlines on the camera views now disappear when stereo capture stops, completes or the calibration is solved, instead of staying on screen.

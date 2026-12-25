@@ -34,6 +34,9 @@ try{
     }
     return {entered,peak,i,sandbox:session.sandbox,holder:grasp.holder?.id??null,inTissue:session.freePass.inTissue,tipY:needle.getTipPose().position.y,passes:session.freePass.passes.length,torn:session.freePass.torn.length,rents:session.freePass.rents.length};
   },[z,steps,shove]);
+  // These passes and the tear test run in realistic mode (gameplay/assistedMode.ts): tearing is a realistic-mode
+  // feature, and assisted mode's doubled advance changes where the needle ends up. Assisted passes are unit-tested.
+  await page.evaluate(()=>{window.__sutureHeroSandbox.session.assisted=false;});
   const clean=await drive(.2,400,false);
   assert.equal(clean.passes,1,'a free pass completes');
   await page.waitForFunction(()=>/from the edge/.test(document.querySelector('#exercise-readout').textContent),{},{timeout:10000});

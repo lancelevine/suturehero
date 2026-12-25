@@ -417,6 +417,26 @@ describe('advance from the grip position (0.487)', () => {
     expect(run(false).passes).toHaveLength(0);
   });
 
+  // tissue/passAssist.ts (assisted mode): forward progress is doubled, so a pass needs about half the hand movement.
+  it('an assisted pass completes with much less hand movement around the curve', () => {
+    const extraNeeded = (assist: boolean) => {
+      const pass = new FreeNeedlePass(RADIUS, ARC);
+      pass.assist = assist;
+      // Pull-out off: this hand path keeps the entry orientation, which reads as a hard pull.
+      pass.escape = false;
+      pass.tearing = false;
+      let turn = 0;
+      while (!pass.inTissue) pass.update(pose(centre, (turn += 0.01)), true, true);
+      let extra = 0;
+      for (; extra < Math.PI * 1.6 && pass.passes.length === 0; extra += 0.01) pass.update(carried(turn, extra), true, true, 1 / 60);
+      return pass.passes.length ? extra : Infinity;
+    };
+    const assisted = extraNeeded(true);
+    const plain = extraNeeded(false);
+    expect(plain).toBeLessThan(Infinity);
+    expect(assisted).toBeLessThan(plain * 0.7);
+  });
+
   // tissue/needleEscape.ts (Lance, 2026-12-24: the needle stayed in the tissue and would not pull out).
   const partWay = (escape: boolean) => {
     const pass = new FreeNeedlePass(RADIUS, ARC);

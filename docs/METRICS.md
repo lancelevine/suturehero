@@ -8,13 +8,19 @@ simulator, not a validated benchmark, unless a line says otherwise. Distances ar
 millimetres in the simulator (27 mm per scene unit for skin; ~2.5 mm per unit under the microscope).
 Never treat these numbers as clinical assessments.
 
-95 metrics.
+96 metrics.
 
 ## airKnot
 
 Source: `src/gameplay/airKnot.ts`
 
 Air knot detection (roadmap, 2026-11-27): a first throw that is not snugged down onto the tissue before the next throw leaves a loose loop under the knot. Watches the active knot engine through the shared `KnotEngine` interface (throw count and seated throws), so every engine is covered. Sliding knots are excluded: their first throws are meant to slide down later.
+
+## assistedMode
+
+Source: `src/gameplay/assistedMode.ts`
+
+Assisted mode (Lance, 2026-12-24, after "It is literally impossible"): exact physics driven by noisy camera tracking made picking up the needle, completing a pass and tying feel impossible. Assisted mode keeps the trainee in charge of what teaches suturing (where the bite goes, its angle and depth, knot type) and lets the simulator carry what tracking noise makes unfair: - the instruments leave the loose thread alone until it runs through the tissue (suture/threadContactGate.ts); - once the tip is in, forward hand movement carries the needle along its curve with extra gain (tissue/FreeNeedlePass.ts `assist`), so the arc need not be traced exactly. On by default in the browser; `?assist=0` is the realistic mode (full physics, the old behaviour). Unit tests run without a page location, so they keep the realistic behaviour unless they opt in.
 
 ## backWallCatch
 

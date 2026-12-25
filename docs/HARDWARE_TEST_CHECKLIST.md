@@ -10,6 +10,8 @@ first (`BUILD 0.2xx`).
 
 ## 0. Newest — try these first (added 2026-12-12, builds 0.393–0.455)
 
+0.558: with assisted mode (default), reach for the resting needle with open jaws: it should stay put. Take a pass: about half the wrist rotation should complete it. Compare with ?assist=0.
+
 0.557: finish a stereo calibration: the green board outlines should disappear from both camera views.
 
 0.556: let the skin grasp slip in the sandbox: the panel should appear over the lower left of the 3D view without anything else moving.

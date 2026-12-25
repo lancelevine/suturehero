@@ -1,3 +1,5 @@
+import {instrumentThreadContactActive,threadContactAlways} from '../suture/threadContactGate';
+import {assistedModeEnabled} from './assistedMode';
 import {needleEscapeEnabled} from '../tissue/needleEscape';
 import {buriedKnotAnchors,buriedStitchRequested} from './buriedDermal';
 import {cutThroughTension} from './cutThrough';
@@ -266,6 +268,8 @@ export class PracticeSession {
   advanceFromGrip=gripAdvanceEnabled();
   /** Backing out and pulling a stuck needle out (tissue/needleEscape.ts), 0.555. */
   needleEscape=needleEscapeEnabled();
+  /** Assisted mode (gameplay/assistedMode.ts): on in the browser, ?assist=0 for realistic physics. */
+  assisted=assistedModeEnabled();
   private readonly freeVesselPass=freeVesselPassRequested();
   /** Free passes meet the live skin (tissue/freeSkinSurface.ts) and tear at the skin type's limits. */
   private shapeFreePass(){
@@ -282,6 +286,7 @@ export class PracticeSession {
     pass.tearing=this.tearing;
     pass.advanceFromGrip=this.advanceFromGrip;
     pass.escape=this.needleEscape;
+    pass.assist=this.assisted;
     // Buried stitch (gameplay/buriedDermal.ts, ?buriedStitch=1): bites from inside the open wound, skin only.
     pass.wallBites=this.environment.id==='skin'&&buriedStitchRequested();
     pass.withinTissueArea=padArea;pass.gapeMessage=GAPE_MESSAGE;
@@ -612,7 +617,7 @@ export class PracticeSession {
     if(this.grasp) {
       const threaded=this.pass.phase==='passing' || this.pass.phase==='complete';
       // Sandbox: the thread runs through every threaded free pass, newest first (suture/FreeThreadGuide.ts).
-      if(this.sandbox)this.grasp.needle.advanceFreeThread(step,this.freeThread,this.freePass.threadedPasses(),this.environment.threadFloorAt??this.environment.surfaceAt,this.environment.threadContact,{grasp:this.threadGrasp,jaws:this.threadJaws()},this.looseNeedle?{needle:!this.grasp.holder&&!this.freePass.inTissue,toolContact:this.needleThreadContact.callback(this.grasp.needle.strand,this.instruments,this.threadGrasp.grips,this.grasp.holder?.id??null,this.freeKnot.active?this.knotDriverHandle:undefined)}:undefined);
+      if(this.sandbox)this.grasp.needle.advanceFreeThread(step,this.freeThread,this.freePass.threadedPasses(),this.environment.threadFloorAt??this.environment.surfaceAt,this.environment.threadContact,{grasp:this.threadGrasp,jaws:this.threadJaws()},this.looseNeedle?{needle:!this.grasp.holder&&!this.freePass.inTissue,toolContact:!instrumentThreadContactActive({needleInTissue:this.freePass.inTissue,threadedPasses:this.freePass.threadedPasses().length,threadGripped:this.threadGrasp.grips.size>0,freeTying:this.freeKnot.active},!this.assisted||threadContactAlways())?undefined:this.needleThreadContact.callback(this.grasp.needle.strand,this.instruments,this.threadGrasp.grips,this.grasp.holder?.id??null,this.freeKnot.active?this.knotDriverHandle:undefined)}:undefined);
       if(this.sandbox){
         // Yanking the thread cuts it through the newest completed pass (approximate: thread tension is geometric, not a force).
         this.cutTime=this.freeThread.tension>cutThroughTension(PRACTICE_SETUP.skin.site?.toughness??1)*this.holeStrength&&!this.freePass.inTissue?this.cutTime+step:0;

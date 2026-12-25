@@ -3,7 +3,8 @@ import { SKID_MESSAGE, skids } from './needleSkid';
 import * as THREE from 'three';
 import { TISSUE_LAYERS } from './anatomy';
 import { PAD_HALF_BOX_WIDTH, PAD_HALF_LENGTH } from './padGeometry';
-import { advanceAngle, PULL_OUT_SECONDS, PULL_OUT_UNITS } from './needleEscape';
+import { PULL_OUT_SECONDS, PULL_OUT_UNITS } from './needleEscape';
+import { assistedAngle } from './passAssist';
 
 /**
  * Free needle passes for the Sandbox (Stage B1, 2026-11-15): the needle can
@@ -200,6 +201,14 @@ export class FreeNeedlePass {
   advanceFromGrip = true;
   /** Either reading can back the needle out, and a sustained pull removes it when tearing is off (tissue/needleEscape.ts). */
   escape = false;
+  /** Assisted mode: forward progress along the curve is amplified (tissue/passAssist.ts). */
+  assist = false;
+  /** The hand's own angle along the curve this frame (assist measures forcing against it). */
+  private handAngle: number | null = null;
+  /** Last twist and grip readings along the curve, and the movement not yet past the deadband (escape/assist). */
+  private lastTwist: number | null = null;
+  private lastGrip: number | null = null;
+  private pendingStep = 0;
   private pullOutTime = 0;
   /**
    * A tip that rises out through the open wound (above the skin's level over the gape) counts as out: one half of a
@@ -290,22 +299,43 @@ export class FreeNeedlePass {
       const delta = wanted.quaternion.clone().multiply(e.baseQuaternion.clone().invert()).normalize();
       if (delta.w < 0) delta.set(-delta.x, -delta.y, -delta.z, -delta.w);
       const wrapped = 2 * Math.atan2(delta.x * e.axis.x + delta.y * e.axis.y + delta.z * e.axis.z, delta.w);
-      // A complete pass turns past 180°: take the equivalent angle nearest the previous one.
-      const unwrapped = wrapped + 2 * Math.PI * Math.round((e.angle - wrapped) / (2 * Math.PI));
-      // Ignore tracking jitter: tiny twists keep the needle where it is.
-      const twist = Math.abs(unwrapped - e.angle) < ANGLE_DEADBAND ? e.angle : unwrapped;
       // Before the tip exits, the swage stops at the entry; after, the needle can travel until the swage leaves the exit.
       const limit = e.exitAngle === null ? this.arc : e.exitAngle + this.arc;
       const clampAngle = (angle: number) => Math.min(Math.max(angle, -0.05), limit + 0.05);
-      // Also read how far along the curve the hand has carried the grip (0.487): rotation tracking can
-      // lag or be off, which left the needle stuck mid-pass. The needle goes as far as either reading
-      // says, so backing out needs both the turn and the grip to come back.
-      const fromGrip = this.advanceFromGrip ? this.gripAngle(e, wanted, e.angle) : null;
-      const gripAngle = fromGrip !== null && Math.abs(fromGrip - e.angle) >= ANGLE_DEADBAND ? fromGrip : e.angle;
-      e.angle = fromGrip === null ? clampAngle(twist) : clampAngle(advanceAngle(e.angle, twist, gripAngle, this.escape));
+      if (this.escape || this.assist) {
+        // Follow each reading's change this frame (tissue/needleEscape.ts, passAssist.ts): the twist and the
+        // grip position along the curve each move the needle, the one that moved more wins, in either
+        // direction. A lagging reading no longer holds the needle back or drags it back.
+        const lastTwist = this.lastTwist ?? e.angle;
+        const twist = wrapped + 2 * Math.PI * Math.round((lastTwist - wrapped) / (2 * Math.PI));
+        const lastGrip = this.lastGrip ?? e.angle;
+        const grip = this.advanceFromGrip ? this.gripAngle(e, wanted, lastGrip) : null;
+        const twistStep = twist - lastTwist;
+        const gripStep = grip === null ? 0 : grip - lastGrip;
+        this.lastTwist = twist;
+        this.lastGrip = grip;
+        // Tracking jitter: steps accumulate until they pass the deadband, so slow movement still counts.
+        this.pendingStep += Math.abs(gripStep) > Math.abs(twistStep) ? gripStep : twistStep;
+        if (Math.abs(this.pendingStep) >= ANGLE_DEADBAND) {
+          const step = this.pendingStep;
+          this.pendingStep = 0;
+          this.handAngle = clampAngle((this.handAngle ?? e.angle) + step);
+          e.angle = clampAngle(this.assist ? assistedAngle(e.angle, 0, step) : e.angle + step);
+        }
+      } else {
+        // A complete pass turns past 180°: take the equivalent angle nearest the previous one.
+        const unwrapped = wrapped + 2 * Math.PI * Math.round((e.angle - wrapped) / (2 * Math.PI));
+        // Ignore tracking jitter: tiny twists keep the needle where it is.
+        const twist = Math.abs(unwrapped - e.angle) < ANGLE_DEADBAND ? e.angle : unwrapped;
+        // Also read how far along the curve the hand has carried the grip (0.487); the needle goes as far as either reading says.
+        const fromGrip = this.advanceFromGrip ? this.gripAngle(e, wanted, e.angle) : null;
+        const gripAngle = fromGrip !== null && Math.abs(fromGrip - e.angle) >= ANGLE_DEADBAND ? fromGrip : e.angle;
+        e.angle = fromGrip === null ? clampAngle(twist) : clampAngle(Math.max(twist, gripAngle));
+      }
     }
     const pose = this.poseAt(e, e.angle);
-    this.rawForcing = held ? { degrees: THREE.MathUtils.radToDeg(wanted.quaternion.angleTo(pose.quaternion)), units: wanted.position.distanceTo(pose.position) } : { degrees: 0, units: 0 };
+    const forcingPose = held && this.assist && this.handAngle !== null ? this.poseAt(e, this.handAngle) : pose;
+    this.rawForcing = held ? { degrees: THREE.MathUtils.radToDeg(wanted.quaternion.angleTo(forcingPose.quaternion)), units: wanted.position.distanceTo(forcingPose.position) } : { degrees: 0, units: 0 };
     // Low-pass the forcing so tracking noise does not count; a sustained push still does.
     const blend = 1 - Math.exp(-Math.max(0, dt) / FORCING_SMOOTHING_S);
     this.forcing = {
@@ -407,6 +437,10 @@ export class FreeNeedlePass {
       return;
     }
     this.order++;
+    this.handAngle = null;
+    this.lastTwist = null;
+    this.lastGrip = null;
+    this.pendingStep = 0;
     this.engagement = {
       centre: wanted.position.clone(),
       axis: new THREE.Vector3(0, -1, 0).applyQuaternion(wanted.quaternion).normalize(),
@@ -434,6 +468,10 @@ export class FreeNeedlePass {
   private engageWall(wanted: { position: THREE.Vector3; quaternion: THREE.Quaternion }, tip: THREE.Vector3, surfaceAbove: number) {
     this.order++;
     const axis = new THREE.Vector3(0, -1, 0).applyQuaternion(wanted.quaternion).normalize();
+    this.handAngle = null;
+    this.lastTwist = null;
+    this.lastGrip = null;
+    this.pendingStep = 0;
     this.engagement = {
       centre: wanted.position.clone(),
       axis,
