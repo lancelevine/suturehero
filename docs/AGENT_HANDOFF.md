@@ -6,7 +6,7 @@ entry when finishing.
 
 ## Status
 
-- **In progress:** Claude — assisted tying (Lance approved assisted mode 2026-12-24; passes and thread done in 0.558). Plan: new src/gameplay/assistedTie.ts, a state machine fed by tracked tip positions and jaw openness (not keyboard like suture/GuidedKnot.ts): (1) wrap = angle the forceps tip sweeps around the driver tip in the horizontal plane, 300° per wrap, direction sets throw direction; (2) grasp = driver closes within ~15 mm of the short tail; (3) seat = both jaws closed and tips separate by ~30 mm across the wound; then next throw automatically. Feed throws into KnotTechniqueSequence for assessKnot; finishing records the stitch like finishSandboxStitch with simple straight strands. Assisted mode only, physics free tying stays for ?assist=0. Free vessel passes stage 5 still waits on Lance's turning answer.
+- **In progress:** none (assisted tying wired in 0.559; follow-ups: draw assisted throws, guided-course release, thresholds from Lance's test).
 - **Plan:** *Work order* at the top of `ROADMAP.md` (revised with Lance 2026-12-07: wound model, scoring on any wound, hand-designed cases, dog-ears/suture memory, tracking). App serves both training and research. When working on its own, Claude posts a short daily summary in its session.
 - **Focus (Lance, 2026-12-18):** mostly stereo tracking from now on. Lance will send stereo `.suturetrack` recordings (still + slow depth sweep, workspace sweep, slow rotations, known-distance ruler check, ordinary needle passes); work from those first.
 - **Complex wounds (Lance, 2026-12-06):** stellate, jagged and curved first (flaps later); jagged edges interlock like a real tear, so matching them counts; randomly generated wounds (seeded) are the default, with hand-designed cases also supported; ~6 cm to start, bigger later. Built on the measured skin field; approach: wounds as data (cut polylines), real cuts in the pad, each stitch uses the local frame of its nearest edge pair.
@@ -85,6 +85,10 @@ entry when finishing.
      stereo with them. Needs real-camera testing by Lance.
 
 ## Log
+
+### 2026-12-25 — Claude — 0.559 Assisted tying
+
+Assisted tying wired in (Lance 'Yes, build assisted tying'). PracticeSession: in assisted mode the free-knot branch feeds AssistedTie with the hands' tips read before freeKnot.update (the physics clamps the gripping forceps to the strand, so the drawn tool cannot circle the driver; first browser run counted 1.2 rad of a 2-turn wrap), via new src/gameplay/assistedTieSession.ts (tip offset, tail = knot exit + 0.3 up, closure 0.8 after one throw, 1.0 from 2 throws). Seated throws set freeLockClosure/freeSeatedThrows, so the Sandbox stitch can be finished; sandboxStitchOutcome assesses the assisted throws. Instruction line: session.assistedTieInstruction in practiceFrameLoop. Physics free knot still runs underneath for the drawn strands. New check-assisted-tie (in DEFAULT_CHECKS, ~10 s): double wrap, tail grasp and pull seat [2,1], then [1,-1]. Checks: tsc; gameplay/fileSize/docs 332; check-assisted-tie, check-free-tying, check-sandbox, check-layout, check-demo (SHORT). Follow-ups: draw assisted throws instead of physics strands; guided course release (freeReleaseTime) still needs the physics lockSeated; thresholds (WRAP_DEGREES 300, GRASP_MM 15, PULL_MM 30, DRIVER_STILL_MM_S 80) need Lance's hands.
 
 ### 2026-12-25 — Claude: assisted tying step 1, gesture recogniser (not wired yet)
 - New `src/gameplay/assistedTie.ts` (`AssistedTie`): wrap = forceps tip angle swept around the driver tip (horizontal plane, WRAP_DEGREES 300 per wrap, max 2; counted only while the driver moves under DRIVER_STILL_MM_S 80, jumps over 90°/frame ignored), grasp = driver closed within GRASP_MM 15 of the tail after a wrap, pull = both jaws closed and tips separate PULL_MM 30 across the wound, then a 0.6 s pause and the next throw. Throws keep the actual wraps and direction (ThrowRecord) for assessKnot.

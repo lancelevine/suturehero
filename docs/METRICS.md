@@ -8,7 +8,7 @@ simulator, not a validated benchmark, unless a line says otherwise. Distances ar
 millimetres in the simulator (27 mm per scene unit for skin; ~2.5 mm per unit under the microscope).
 Never treat these numbers as clinical assessments.
 
-97 metrics.
+98 metrics.
 
 ## airKnot
 
@@ -38,6 +38,18 @@ Tuning values (illustrative):
 - `CLOSED_JAW` = 0.2
 - `SEATED_PAUSE_S` = 0.6
 - `DRIVER_STILL_MM_S` = 80
+
+## assistedTieSession
+
+Source: `src/gameplay/assistedTieSession.ts`
+
+Glue between the practice session and the assisted tie (gameplay/assistedTie.ts): instrument tips and jaws in, wound closure out. Approximate: the closure steps stand in for the thread tension that the physics knot would produce.
+
+Tuning values (illustrative):
+
+- `FIRST_THROW_CLOSURE` = 0.8
+- `LOCKED_CLOSURE` = 1
+- `LOCKING_THROWS` = 2
 
 ## backWallCatch
 

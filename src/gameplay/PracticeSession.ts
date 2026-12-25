@@ -1,5 +1,7 @@
 import {instrumentThreadContactActive,threadContactAlways} from '../suture/threadContactGate';
 import {assistedModeEnabled} from './assistedMode';
+import {AssistedTie} from './assistedTie';
+import {assistedTieClosure,assistedTieInput} from './assistedTieSession';
 import {needleEscapeEnabled} from '../tissue/needleEscape';
 import {buriedKnotAnchors,buriedStitchRequested} from './buriedDermal';
 import {cutThroughTension} from './cutThrough';
@@ -106,6 +108,7 @@ export class PracticeSession {
   }
   continueFreeTying(){
     if(!this.canBeginKnot||!this.grasp)return false;
+    this.assistedTieRunning=false;
     this.grasp.release();this.grasp.needle.setThreadVisible(false);this.grasp.needle.root.position.set(3.1,.1,1.2);
     this.eversion.reset();this.freeKnot.entry.copy(this.tissuePoint(this.pass.entry));this.freeKnot.exit.copy(this.tissuePoint(this.pass.exit));this.freeKnot.configureTissue?.(this.knotTissue);this.freeKnot.begin(this.instruments,'auto');this.freeFromPass=true;this.freeReleaseTime=0;this.freeLockClosure=null;this.freeSeatedThrows=0;
     return true;
@@ -144,7 +147,7 @@ export class PracticeSession {
   /** Knot security and edge approximation of the Sandbox stitch being tied (gameplay/stitchOutcome.ts), or null. */
   get sandboxStitchOutcome(){
     if(!this.freeKnotAnchors||!this.freeKnot.active)return null;
-    return {knot:assessKnot(this.freeKnot.sequence?.throws??[],Math.max(this.freeKnot.seatedThrows,this.freeSeatedThrows),this.environment.id==='skin'?PRACTICE_SETUP.skin.site?.tension??1:1),edges:assessEdges(this.wound.closure,this.tissueResponse.eversion,this.wound.edgeMismatch)};
+    return {knot:assessKnot(this.assisted?this.assistedTie.throws:this.freeKnot.sequence?.throws??[],Math.max(this.freeKnot.seatedThrows,this.freeSeatedThrows),this.environment.id==='skin'?PRACTICE_SETUP.skin.site?.tension??1:1),edges:assessEdges(this.wound.closure,this.tissueResponse.eversion,this.wound.edgeMismatch)};
   }
   finishSandboxStitch(){
     if(!this.canFinishSandboxStitch||this.sandboxStitchZ===null)return false;
@@ -157,7 +160,7 @@ export class PracticeSession {
     if(!this.course.recordSandbox(site,review,[this.freeKnot.long.points,this.freeKnot.short.points],meta))return false;
     this.tiedPassCount=this.freePass.passes.length;
     this.resetCurrent();
-    this.freeKnotAnchors=null;this.sandboxStitchZ=null;
+    this.freeKnotAnchors=null;this.sandboxStitchZ=null;this.assistedTieRunning=false;
     this.freePass.abortCurrent();this.freePass.unthreadAll();this.freeThread.reset();
     this.grasp?.needle.setThreadVisible(true);
     this.configureTissueResponse();
@@ -270,6 +273,11 @@ export class PracticeSession {
   needleEscape=needleEscapeEnabled();
   /** Assisted mode (gameplay/assistedMode.ts): on in the browser, ?assist=0 for realistic physics. */
   assisted=assistedModeEnabled();
+  /** Assisted tying (gameplay/assistedTie.ts): in assisted mode the knot is formed from the instrument movements, not the thread physics. */
+  readonly assistedTie=new AssistedTie();
+  private assistedTieRunning=false;
+  /** The assisted tie's step instruction while it decides the knot, else null. */
+  get assistedTieInstruction(){return this.assisted&&this.freeKnot.active?this.assistedTie.instruction:null;}
   private readonly freeVesselPass=freeVesselPassRequested();
   /** Free passes meet the live skin (tissue/freeSkinSurface.ts) and tear at the skin type's limits. */
   private shapeFreePass(){
@@ -509,12 +517,21 @@ export class PracticeSession {
       const left=this.instruments.find(t=>t.id==='left')!,right=this.instruments.find(t=>t.id==='right')!;
       this.knotSlack.advanceTrimmed(step,{short:right.openness<=.2?right.root.localToWorld(new THREE.Vector3(0,0,.05)):undefined,long:left.openness<=.2?left.root.localToWorld(new THREE.Vector3(0,0,.05)):undefined});return;
     }
+    if(!this.freeKnot.active)this.assistedTieRunning=false;
     if(this.freeKnot.active) {
       for(const tool of this.instruments)tool.update(this.input.sample(tool.id),step);
+      // The hands' tips before the thread physics holds the instruments back: gestures follow the hands.
+      const handTips=this.assisted?assistedTieInput(this.instruments,this.freeKnot.exit,step):null;
       const anchors=this.freeKnotAnchors??{entry:this.pass.entry,exit:this.pass.exit};
       this.freeKnot.entry.copy(this.tissuePoint(anchors.entry));this.freeKnot.exit.copy(this.tissuePoint(anchors.exit));
       this.freeKnot.configureTissue?.(this.knotTissue);
       this.freeKnot.update(step,this.instruments,this.eversion.held?new Set(['left']):undefined);
+      if(this.assisted){
+        if(!this.assistedTieRunning){this.assistedTie.reset();this.assistedTieRunning=true;}
+        this.assistedTie.update(handTips!);
+        const closure=assistedTieClosure(this.assistedTie.throws);
+        if(closure!==null){this.freeLockClosure=Math.max(this.freeLockClosure??0,closure);this.freeSeatedThrows=Math.max(this.freeSeatedThrows,this.assistedTie.throws.length);}
+      }
       if(this.freeKnot.lockSeated){this.freeLockClosure=Math.max(this.freeLockClosure??0,this.wound.closure);this.freeSeatedThrows=Math.max(this.freeSeatedThrows,this.freeKnot.seatedThrows);}
       this.wound.update(Math.max(this.freeKnot.closureLoad,this.freeLockClosure??0),step,this.freeKnot.pullDemand);
       const released=![...this.freeKnot.grips.values()].some(g=>g.strand===this.freeKnot.long||g.strand===this.freeKnot.short);
@@ -628,6 +645,6 @@ export class PracticeSession {
       this.placement.update(pose.position,pose.tangent,this.grasp.holder?.kind==='needle-driver',step);
     }
   }
-  reset(){this.clock.restart();this.tiedPassCount=0;this.cutThroughs=0;this.cutTime=0;this.freeKnotAnchors=null;this.sandboxStitchZ=null;this.freePass.reset();this.freeThread.reset();this.threadGrasp.reset();this.pass.resetBites();this.bitePlanLimited=false;this.course.reset();this.resetCurrent();this.configureTissueResponse();}
+  reset(){this.assistedTieRunning=false;this.clock.restart();this.tiedPassCount=0;this.cutThroughs=0;this.cutTime=0;this.freeKnotAnchors=null;this.sandboxStitchZ=null;this.freePass.reset();this.freeThread.reset();this.threadGrasp.reset();this.pass.resetBites();this.bitePlanLimited=false;this.course.reset();this.resetCurrent();this.configureTissueResponse();}
   private resetCurrent() {this.freeLockClosure=null;this.freeSeatedThrows=0;this.handlingPeak=this.handlingSlips=0;this.observedSlipSerial=this.eversion.slipSerial;this.freeFromPass=false;this.freeReleaseTime=0; for(const tool of this.instruments) tool.reset(); this.grasp?.reset(); this.placement.reset(); this.pass.reset();this.guidedEdge=false;this.oppositeEdgeRequired=false;this.eversion.reset(); this.pull.reset(); this.knot.reset(); this.wound.reset();this.tissueResponse.reset(); this.knotSlack.reset(); this.releaseCheck.reset();this.loadTest.reset();this.freeKnot.reset(); }
 }

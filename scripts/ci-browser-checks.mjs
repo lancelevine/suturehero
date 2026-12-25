@@ -19,6 +19,7 @@ const DEFAULT_CHECKS = [
   'check-tracking-lab',
   'check-tracking-lab-scroll',
   'check-free-tying',
+  'check-assisted-tie',
   'check-sandbox',
   'check-course-export',
   'check-practice-setup',
@@ -71,7 +72,7 @@ const RETRIES = Number(process.env.CI_CHECK_RETRIES ?? 1);
 
 /** Seconds per check in CI (run 2026-11-28), used to balance shards; unlisted checks count as 15 s. */
 const CHECK_SECONDS = {
-  'check-running-lock': 261, 'check-practice-setup': 186, 'check-sandbox': 122, 'check-free-tying': 97,
+  'check-running-lock': 261, 'check-practice-setup': 186, 'check-sandbox': 122, 'check-free-tying': 97, 'check-assisted-tie': 60,
   'check-layout': 93, 'check-calibration-ui': 91, 'check-tracking-lab': 76, 'check-guided-thread': 72,
   'check-hall-sensor': 47, 'check-stereo-capture-quality': 44, 'check-predictive-decode': 28,
   'check-render-recovery': 28, 'check-guided-calibration': 26, 'check-production-mode': 24,

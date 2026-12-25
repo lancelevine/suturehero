@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## 0.559 — Assisted tying
+
+Assisted mode now ties the knot from your movements instead of the thread physics. For each throw: sweep the forceps around the driver tip (once, or twice for a surgeon's start), close the driver at the short tail, then pull the instruments apart across the wound. The instruction line shows each step, the wound closes as throws seat, and once two throws are seated the stitch can be finished. The knot is still assessed from what you did (wraps and direction: square or granny). The drawn thread still comes from the physics and may not look tied yet. ?assist=0 keeps physics tying.
+
 ## 0.558 — Assisted mode: easier pickup and passes
 
 New assisted mode, on by default: the instruments leave the loose thread alone until it runs through the tissue, so reaching for the needle no longer pushes it away; and once the tip is in, forward hand movement carries the needle along its curve twice as far, so a pass needs about half the rotation. Also fixes a 0.555 regression where a lagging twist reading could pull the needle back during a pass. ?assist=0 gives the realistic mode (full physics).
