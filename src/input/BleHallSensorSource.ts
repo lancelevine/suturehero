@@ -8,6 +8,11 @@ import type { HallInstrument, HallReadingListener, HallSensorSource } from './Ha
 export const HALL_SERVICE_UUID = '5a1e0001-8f6c-4b8e-9d2a-3c4b5e6f7a80';
 export const HALL_READING_UUID = '5a1e0002-8f6c-4b8e-9d2a-3c4b5e6f7a80';
 export const HALL_DEVICE_NAME = 'SutureHero Jaw';
+/** Gyro of boards with a motion sensor (XIAO nRF52840 Sense, firmware since 2026-12-26); optional. */
+export const MOTION_READING_UUID = '5a1e0003-8f6c-4b8e-9d2a-3c4b5e6f7a80';
+export const MOTION_PACKET_BYTES = 10;
+/** Firmware sends the gyro in 1/16 degree per second steps. */
+export const GYRO_STEPS_PER_DPS = 16;
 /** Bytes per notification: raw uint16 + board time uint32, little-endian. */
 export const HALL_PACKET_BYTES = 6;
 /** Highest raw value of the board's 12-bit analog input. */
@@ -24,6 +29,16 @@ export function parseHallPacket(view: DataView): HallPacket | null {
   const raw = view.getUint16(0, true);
   if (raw > HALL_RAW_MAX) return null;
   return { raw, boardMs: view.getUint32(2, true) };
+}
+
+/** One gyro reading in the board's axes: angular velocity (radians per second) and board time (ms). */
+export interface MotionPacket { gyro: [number, number, number]; boardMs: number }
+
+export function parseMotionPacket(view: DataView): MotionPacket | null {
+  if (view.byteLength !== MOTION_PACKET_BYTES) return null;
+  const radiansPerStep = Math.PI / 180 / GYRO_STEPS_PER_DPS;
+  const gyro: [number, number, number] = [0, 1, 2].map((axis) => view.getInt16(axis * 2, true) * radiansPerStep) as [number, number, number];
+  return { gyro, boardMs: view.getUint32(6, true) };
 }
 
 /** Minimal Web Bluetooth types (not in TypeScript's DOM library). */
@@ -143,6 +158,7 @@ export class BleHallSensorSource implements HallSensorSource {
     this.characteristic.addEventListener('characteristicvaluechanged', this.onValue);
     await this.characteristic.startNotifications();
     void this.watchBattery(this.server);
+    void this.watchMotion(service);
   }
 
   /** Battery charge (0–100 %) when the board reports it (firmware since 2026-11-23), else null. */
@@ -165,7 +181,27 @@ export class BleHallSensorSource implements HallSensorSource {
     }
   }
 
+  /** Called with each gyro reading when the board has a motion sensor. */
+  onMotion?: (packet: MotionPacket) => void;
+  /** The connected board sends gyro readings. */
+  hasMotion = false;
+  private async watchMotion(service: { getCharacteristic(uuid: string): Promise<BluetoothCharacteristic> }) {
+    this.hasMotion = false;
+    try {
+      const motion = await service.getCharacteristic(MOTION_READING_UUID);
+      motion.addEventListener('characteristicvaluechanged', () => {
+        const packet = motion.value ? parseMotionPacket(motion.value) : null;
+        if (packet) this.onMotion?.(packet);
+      });
+      await motion.startNotifications();
+      this.hasMotion = true;
+    } catch {
+      // Board without a motion sensor, or older firmware: jaw readings only.
+    }
+  }
+
   stop() {
+    this.hasMotion = false;
     this.characteristic?.removeEventListener('characteristicvaluechanged', this.onValue);
     this._device?.removeEventListener('gattserverdisconnected', this.onDisconnect);
     if (this.server?.connected) this.server.disconnect();

@@ -49,3 +49,19 @@ describe('reconnecting a remembered board after a refresh (0.500)', () => {
     await expect(waitForAdvertisement(silent, 20)).resolves.toBe(false);
   });
 });
+
+describe('motion packets', () => {
+  it('decodes the gyro in radians per second and the board time', async () => {
+    const { parseMotionPacket, GYRO_STEPS_PER_DPS } = await import('./BleHallSensorSource');
+    const view = new DataView(new ArrayBuffer(10));
+    view.setInt16(0, 90 * GYRO_STEPS_PER_DPS, true);
+    view.setInt16(2, -45 * GYRO_STEPS_PER_DPS, true);
+    view.setInt16(4, 0, true);
+    view.setUint32(6, 123456, true);
+    const packet = parseMotionPacket(view)!;
+    expect(packet.gyro[0]).toBeCloseTo(Math.PI / 2);
+    expect(packet.gyro[1]).toBeCloseTo(-Math.PI / 4);
+    expect(packet.boardMs).toBe(123456);
+    expect(parseMotionPacket(new DataView(new ArrayBuffer(6)))).toBeNull();
+  });
+});

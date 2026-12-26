@@ -13,6 +13,20 @@
 #include <ArduinoBLE.h>
 #include "nrf_gpio.h"
 
+// Motion sensor (2026-12-26): the XIAO nRF52840 *Sense* has a 6-axis IMU (LSM6DS3TR-C) on board.
+// Its gyro is sent to the app for smoother instrument orientation (fused with the cameras).
+// Needs the "Seeed Arduino LSM6DS3" library (Library Manager). Boards without the IMU (nice!nano,
+// plain XIAO): set USE_IMU to false, or leave it: the jaw reading still works when the IMU is absent.
+#define USE_IMU true
+#if USE_IMU
+#include <LSM6DS3.h>
+#include <Wire.h>
+LSM6DS3 imu(I2C_MODE, 0x6A);
+#endif
+bool imuReady = false;
+// Gyro in 1/16 degree per second steps (int16), so the ±1000 dps range fits.
+const float GYRO_STEPS_PER_DPS = 16.0f;
+
 const char DEVICE_NAME[] = "SutureHero Jaw";  // change for the second board, e.g. "SutureHero Jaw 2"
 
 // Battery level (2026-11-23): on nice!nano-style boards the battery feeds the chip's VDDH
@@ -36,6 +50,8 @@ const uint32_t FLASH_GAP_MS = 150;           // gap between the two flashes whil
 // Each update is 6 bytes: raw value (uint16, 0-4095) + time since start in ms (uint32), little-endian.
 BLEService hallService("5a1e0001-8f6c-4b8e-9d2a-3c4b5e6f7a80");
 BLECharacteristic hallReading("5a1e0002-8f6c-4b8e-9d2a-3c4b5e6f7a80", BLERead | BLENotify, 6, true);
+// Motion: gyro x, y, z (int16, 1/16 deg/s, board axes) + time since start in ms (uint32), little-endian; 10 bytes.
+BLECharacteristic motionReading("5a1e0003-8f6c-4b8e-9d2a-3c4b5e6f7a80", BLERead | BLENotify, 10, true);
 // Standard Bluetooth battery service: level in percent.
 BLEService batteryService("180F");
 BLEUnsignedCharCharacteristic batteryLevel("2A19", BLERead | BLENotify);
@@ -112,6 +128,13 @@ void setup() {
   BLE.setDeviceName(DEVICE_NAME);
   BLE.setAdvertisedService(hallService);
   hallService.addCharacteristic(hallReading);
+#if USE_IMU
+  // The library powers the Sense board's IMU and configures it; 0 means it answered.
+  imu.settings.gyroRange = 1000;             // degrees per second
+  imu.settings.gyroSampleRate = 208;         // Hz
+  imuReady = imu.begin() == 0;
+  if (imuReady) hallService.addCharacteristic(motionReading);
+#endif
   BLE.addService(hallService);
   if (READ_BATTERY) {
     batteryService.addCharacteristic(batteryLevel);
@@ -151,5 +174,20 @@ void loop() {
       (uint8_t)(now & 0xFF), (uint8_t)(now >> 8),
       (uint8_t)(now >> 16), (uint8_t)(now >> 24)};
     hallReading.writeValue(packet, sizeof(packet));
+#if USE_IMU
+    if (imuReady) {
+      int16_t gyro[3] = {
+        (int16_t)(imu.readFloatGyroX() * GYRO_STEPS_PER_DPS),
+        (int16_t)(imu.readFloatGyroY() * GYRO_STEPS_PER_DPS),
+        (int16_t)(imu.readFloatGyroZ() * GYRO_STEPS_PER_DPS)};
+      uint8_t motion[10];
+      for (int axis = 0; axis < 3; axis++) {
+        motion[axis * 2] = (uint8_t)(gyro[axis] & 0xFF);
+        motion[axis * 2 + 1] = (uint8_t)((uint16_t)gyro[axis] >> 8);
+      }
+      for (int i = 0; i < 4; i++) motion[6 + i] = (uint8_t)(now >> (8 * i));
+      motionReading.writeValue(motion, sizeof(motion));
+    }
+#endif
   }
 }

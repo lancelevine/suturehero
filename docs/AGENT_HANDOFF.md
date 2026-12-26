@@ -6,7 +6,7 @@ entry when finishing.
 
 ## Status
 
-- **In progress:** none (assisted tying wired in 0.559; follow-ups: draw assisted throws, guided-course release, thresholds from Lance's test).
+- **In progress:** Claude — gyro fusion for the XIAO nRF52840 Sense jaw board (Lance 2026-12-26). Done: firmware gyro characteristic, app parsing, input/gyroFusion.ts (tested, not wired). Next: wire HallSensorPanel source.onMotion into the instrument pose behind ?gyroFusion=1.
 - **Plan:** *Work order* at the top of `ROADMAP.md` (revised with Lance 2026-12-07: wound model, scoring on any wound, hand-designed cases, dog-ears/suture memory, tracking). App serves both training and research. When working on its own, Claude posts a short daily summary in its session.
 - **Focus (Lance, 2026-12-18):** mostly stereo tracking from now on. Lance will send stereo `.suturetrack` recordings (still + slow depth sweep, workspace sweep, slow rotations, known-distance ruler check, ordinary needle passes); work from those first.
 - **Complex wounds (Lance, 2026-12-06):** stellate, jagged and curved first (flaps later); jagged edges interlock like a real tear, so matching them counts; randomly generated wounds (seeded) are the default, with hand-designed cases also supported; ~6 cm to start, bigger later. Built on the measured skin field; approach: wounds as data (cut polylines), real cuts in the pad, each stitch uses the local frame of its nearest edge pair.
@@ -85,6 +85,12 @@ entry when finishing.
      stereo with them. Needs real-camera testing by Lance.
 
 ## Log
+
+### 2026-12-26 — Claude: gyro fusion stage 1 (firmware + parsing + filter, not wired)
+- Lance has the Seeed XIAO nRF52840 Sense (LSM6DS3TR-C IMU). `firmware/hall-jaw/hall-jaw.ino`: USE_IMU (Seeed Arduino LSM6DS3 library), gyro ±1000 dps at 208 Hz, new optional characteristic 5a1e0003 (int16 x/y/z in 1/16 deg/s + uint32 ms, 10 bytes) sent with each jaw reading; added only when the IMU answers, so other boards are unchanged. Not compiled here (no Arduino toolchain): Lance must build and flash.
+- `src/input/BleHallSensorSource.ts`: MOTION_READING_UUID, parseMotionPacket (rad/s), optional watchMotion → onMotion / hasMotion. Test added.
+- New `src/input/gyroFusion.ts`: complementary filter (gyro steps orientation, camera pulls with CAMERA_PULL_SECONDS 0.3), MountingEstimator (Horn fit of gyro vs camera body rates above 0.5 rad/s, 30+ pairs) so the board may be mounted any way. Orientation only. `gyroFusion.test.ts`: synthetic rocking motion with an arbitrary mount, gyro bias/noise, ±2° camera jitter at 33 Hz and a 0.5 s marker gap: mounting within 5°, fused mean error below 70% of the camera's, max under 4°.
+- Checks: tsc; BleHallSensorSource and gyroFusion tests.
 
 ### 2026-12-25 — Claude: fix the 0.559 deploy (check-practice-setup)
 - 0.559 deploy failed: check-practice-setup expected the physics knot's 'Detecting knot start' in the readout, now replaced by the assisted step; it then timed out waiting for 'Tails trimmed', which was part of the replaced physics instruction.
