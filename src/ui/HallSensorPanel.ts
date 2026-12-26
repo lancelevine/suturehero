@@ -1,5 +1,6 @@
-import { BleHallSensorSource, knownHallDevice, waitForAdvertisement, webBluetooth, type BluetoothDeviceLike } from '../input/BleHallSensorSource';
+import { BleHallSensorSource, knownHallDevice, waitForAdvertisement, webBluetooth, type BluetoothDeviceLike, type MotionPacket } from '../input/BleHallSensorSource';
 import { HallJawMapper, type HallCalibration, type HallInstrument } from '../input/HallJawInput';
+import { publishTrackingMessage, TRACKING_MESSAGE } from '../input/trackingMessages';
 import { readStoredJson, writeStored } from '../input/trackingStorage';
 import { sweepCalibration } from '../input/hallCalibrationSweep';
 
@@ -84,6 +85,12 @@ export function hallCalibration(settings: HallSettings): HallCalibration | null 
 /** Instruments assigned to more than one slot (their jaws would fight). */
 export function duplicateInstruments(all: HallSettings[]): HallInstrument[] {
   return INSTRUMENTS.map(([id]) => id).filter((id) => all.filter((settings) => settings.instrument === id).length > 1);
+}
+
+/** Sends a gyro reading to the practice scene the same way as jaw openings (in-page event when embedded). */
+function publishGyro(instrument: HallInstrument, packet: MotionPacket) {
+  const embedded = window.parent !== window || document.querySelector<HTMLElement>('#tracking-app')?.dataset.embedded === 'true';
+  publishTrackingMessage({ type: TRACKING_MESSAGE.gyro, instrument, gyro: packet.gyro, boardMs: packet.boardMs }, embedded);
 }
 
 export function mountHallSensorPanel(host: HTMLElement, onOpening: (instrument: HallInstrument, opening: number) => void) {
@@ -312,6 +319,8 @@ function mountSensorSlot(slot: number, settings: HallSettings, saved: () => void
       reading.textContent = `Sensor ${slot + 1} dropped out · reconnecting when it is back (check its battery)`;
       scheduleReconnect();
     });
+    // Boards with a motion sensor (XIAO nRF52840 Sense) also send their gyro (input/gyroFusion.ts).
+    next.onMotion = (packet) => publishGyro(settings.instrument, packet);
     // Board time restarts when it resets, so each connection gets a fresh filter.
     rebuildMapper();
     try {

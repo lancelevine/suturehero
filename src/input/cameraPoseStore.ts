@@ -87,6 +87,9 @@ export class CameraPoseStore {
    * Moves `object` toward its fresh tracked pose. `offset` (e.g. the moving wound's drift) is
    * subtracted from the target position.
    */
+  /** Optional orientation filter (gyro fusion); receives each pose's camera orientation and when it was seen (ms). */
+  orientationFilter?: (name: TrackedInstrument, camera: THREE.Quaternion, seenAtMs: number) => THREE.Quaternion;
+
   apply(name: TrackedInstrument, object: THREE.Object3D, frameDt: number, offset: THREE.Vector3 | null = null, now = performance.now()) {
     const pose = this.poses.get(name);
     if (!pose || now - pose.seenAt > POSE_MAX_AGE_MS) return;
@@ -98,7 +101,9 @@ export class CameraPoseStore {
     else desiredPosition.clamp(CAMERA_POSE_MIN, CAMERA_POSE_MAX);
     if (offset) desiredPosition.sub(offset);
     // Use the same neutral handle-up mounting orientation as the lab previews.
-    const desiredRotation = trackedInstrumentRotation(pose.quaternion);
+    // With gyro fusion (?gyroFusion=1, input/gyroFusionHub.ts) the camera orientation is smoothed by the jaw board's gyro.
+    const cameraOrientation = this.orientationFilter ? this.orientationFilter(name, pose.quaternion, pose.seenAt) : pose.quaternion;
+    const desiredRotation = trackedInstrumentRotation(cameraOrientation);
     // Suppress subpixel bridge jitter without introducing another long
     // interpolation window. The lab's adaptive pose filter remains authoritative.
     const step = Math.min(frameDt, MAX_STEP);

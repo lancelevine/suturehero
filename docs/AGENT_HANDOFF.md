@@ -6,7 +6,7 @@ entry when finishing.
 
 ## Status
 
-- **In progress:** Claude — gyro fusion for the XIAO nRF52840 Sense jaw board (Lance 2026-12-26). Done: firmware gyro characteristic, app parsing, input/gyroFusion.ts (tested, not wired). Next: wire HallSensorPanel source.onMotion into the instrument pose behind ?gyroFusion=1.
+- **In progress:** none (gyro fusion 0.560 behind ?gyroFusion=1 waits for Lance to flash the Sense board).
 - **Plan:** *Work order* at the top of `ROADMAP.md` (revised with Lance 2026-12-07: wound model, scoring on any wound, hand-designed cases, dog-ears/suture memory, tracking). App serves both training and research. When working on its own, Claude posts a short daily summary in its session.
 - **Focus (Lance, 2026-12-18):** mostly stereo tracking from now on. Lance will send stereo `.suturetrack` recordings (still + slow depth sweep, workspace sweep, slow rotations, known-distance ruler check, ordinary needle passes); work from those first.
 - **Complex wounds (Lance, 2026-12-06):** stellate, jagged and curved first (flaps later); jagged edges interlock like a real tear, so matching them counts; randomly generated wounds (seeded) are the default, with hand-designed cases also supported; ~6 cm to start, bigger later. Built on the measured skin field; approach: wounds as data (cut polylines), real cuts in the pad, each stitch uses the local frame of its nearest edge pair.
@@ -85,6 +85,10 @@ entry when finishing.
      stereo with them. Needs real-camera testing by Lance.
 
 ## Log
+
+### 2026-12-26 — Claude — 0.560 Gyro smoothing for the Sense jaw board (try with ?gyroFusion=1)
+
+Gyro fusion stage 2 (wired, behind ?gyroFusion=1). TRACKING_MESSAGE.gyro + parseGyroMessage (input/trackingMessages.ts); HallSensorPanel sets source.onMotion and publishes gyro like jaw openings (in-page event when embedded, else postMessage; no tracking.ts change). New input/gyroFusionHub.ts: per-instrument GyroOrientationFusion, gyroFusionRequested, listen(); CameraPoseStore.orientationFilter hook used by ui/cameraTracking.ts when requested; within POSE_MAX_AGE_MS 350 the gyro keeps turning the instrument between camera poses. Checks: tsc; gyroFusion, gyroFusionHub, cameraPoseStore, trackingMessages, BleHallSensorSource, HallSensorPanel, fileSize (42); check-hall-sensor, check-camera-controls, check-tracking-motion. Not verified: firmware compile and the real IMU (no Arduino toolchain here); whether LSM6DS3 begin() powers the Sense IMU with Lance's library version. Follow-ups: a status line (gyro on / learning mounting / fused) in the jaw panel; bias estimation; longer bridging than 350 ms.
 
 ### 2026-12-26 — Claude: gyro fusion stage 1 (firmware + parsing + filter, not wired)
 - Lance has the Seeed XIAO nRF52840 Sense (LSM6DS3TR-C IMU). `firmware/hall-jaw/hall-jaw.ino`: USE_IMU (Seeed Arduino LSM6DS3 library), gyro ±1000 dps at 208 Hz, new optional characteristic 5a1e0003 (int16 x/y/z in 1/16 deg/s + uint32 ms, 10 bytes) sent with each jaw reading; added only when the IMU answers, so other boards are unchanged. Not compiled here (no Arduino toolchain): Lance must build and flash.

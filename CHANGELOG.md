@@ -5,6 +5,10 @@ Per-build notes, newest first. These were moved here from the README on
 label in the app header. The README before this move is in git history at
 commit `bde9116`.
 
+## 0.560 — Gyro smoothing for the Sense jaw board (try with ?gyroFusion=1)
+
+Jaw boards with a motion sensor (Seeed XIAO nRF52840 Sense) can now send their gyro, and the app can blend it with the cameras for smoother instrument orientation that keeps turning through brief marker dropouts. The board can be mounted any way round: the app works out its orientation on the instrument from the first few seconds of turning. To try it: install the 'Seeed Arduino LSM6DS3' library, flash the updated firmware/hall-jaw, and open the app with ?gyroFusion=1. Off by default until tried on the real board. Orientation only; position still comes from the cameras. Approximate; synthetic tests only so far.
+
 ## 0.559 — Assisted tying
 
 Assisted mode now ties the knot from your movements instead of the thread physics. For each throw: sweep the forceps around the driver tip (once, or twice for a surgeon's start), close the driver at the short tail, then pull the instruments apart across the wound. The instruction line shows each step, the wound closes as throws seat, and once two throws are seated the stitch can be finished. The knot is still assessed from what you did (wraps and direction: square or granny). The drawn thread still comes from the physics and may not look tied yet. ?assist=0 keeps physics tying.

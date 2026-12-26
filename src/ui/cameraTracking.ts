@@ -3,6 +3,7 @@
 // tracking status badge and the setup-check note.
 import * as THREE from 'three';
 import {CameraPoseStore,WORKSPACE_SET_EVENT} from '../input/cameraPoseStore';
+import {GyroFusionHub,gyroFusionRequested} from '../input/gyroFusionHub';
 import {FpsCounter} from '../diagnostics/FrameRates';
 import {TRACKING_MESSAGE,isTrackingStatus,parseTrackingFps,parseTrackingPose,type TrackedInstrument} from '../input/trackingMessages';
 import {describeSetupCheck,setupCheck} from '../input/setupCheck';
@@ -22,6 +23,7 @@ export function mountCameraTracking({workspaceLayout,productionMode}:CameraTrack
   // proven solver and camera controls rather than creating a second tracker.
   type CameraInstrument=TrackedInstrument;
   const cameraPoses=new CameraPoseStore();
+  if(gyroFusionRequested()){const gyro=new GyroFusionHub().listen();cameraPoses.orientationFilter=(name,camera,seenAt)=>gyro.orientation(name,camera,seenAt);}
   const cameraToggle=document.querySelector<HTMLButtonElement>('#camera-tracking-toggle')!;
   const cameraPanel=document.querySelector<HTMLElement>('#camera-tracking-panel')!;
   let trackingModuleLoaded=false;

@@ -19,6 +19,7 @@ export const TRACKING_MESSAGE = {
   jawOpening: 'suturehero:jaw-opening',
   status: 'suturehero:tracking-status',
   fps: 'suturehero:tracking-fps',
+  gyro: 'suturehero:gyro',
 } as const;
 
 /** Instrument pose in practice-scene units, as last rendered by tracking. */
@@ -40,6 +41,13 @@ export interface TrackingPoseMessage {
 }
 
 /** Jaw opening from 0 (closed) to 1 (open). */
+/** One gyro reading from a jaw board with a motion sensor (input/gyroFusion.ts): board axes, rad/s. */
+export interface GyroMessage {
+  type: typeof TRACKING_MESSAGE.gyro;
+  instrument: TrackedInstrument;
+  gyro: [number, number, number];
+  boardMs: number;
+}
 export interface JawOpeningMessage {
   type: typeof TRACKING_MESSAGE.jawOpening;
   instrument: TrackedInstrument;
@@ -63,7 +71,7 @@ export interface TrackingFpsMessage {
   fps: number;
 }
 
-export type TrackingMessage = TrackingPoseMessage | JawOpeningMessage | TrackingStatusMessage | TrackingFpsMessage;
+export type TrackingMessage = TrackingPoseMessage | JawOpeningMessage | TrackingStatusMessage | TrackingFpsMessage | GyroMessage;
 
 /**
  * Send a message. `inPage` selects a window CustomEvent (tracking embedded in
@@ -97,6 +105,15 @@ export function parseJawOpening(data: unknown): { instrument: TrackedInstrument;
   if (!record(data) || data.type !== TRACKING_MESSAGE.jawOpening || !isInstrument(data.instrument)) return null;
   if (typeof data.opening !== 'number' || !Number.isFinite(data.opening)) return null;
   return { instrument: data.instrument, opening: Math.min(1, Math.max(0, data.opening)) };
+}
+
+/** A gyro message's reading, or null. */
+export function parseGyroMessage(data: unknown): Omit<GyroMessage, 'type'> | null {
+  if (!record(data) || data.type !== TRACKING_MESSAGE.gyro || !isInstrument(data.instrument)) return null;
+  const gyro = data.gyro;
+  if (!Array.isArray(gyro) || gyro.length !== 3 || !gyro.every((value) => typeof value === 'number' && Number.isFinite(value))) return null;
+  if (typeof data.boardMs !== 'number' || !Number.isFinite(data.boardMs)) return null;
+  return { instrument: data.instrument, gyro: [gyro[0], gyro[1], gyro[2]], boardMs: data.boardMs };
 }
 
 /** The frame rate from an fps message, or null. */

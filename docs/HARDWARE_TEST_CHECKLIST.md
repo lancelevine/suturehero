@@ -10,6 +10,8 @@ first (`BUILD 0.2xx`).
 
 ## 0. Newest — try these first (added 2026-12-12, builds 0.393–0.455)
 
+0.560 gyro: install the Seeed Arduino LSM6DS3 library, flash firmware/hall-jaw to the XIAO Sense (Serial Monitor should still show hall: readings). Open the app with ?gyroFusion=1, connect the board, assign it to the needle driver, rotate the driver for ~5 s in view, then compare orientation smoothness and quick marker covers with and without ?gyroFusion=1. Report if the instrument turns the wrong way (mounting learned wrong).
+
 0.559 assisted tying: after a pass (or Free tying lab), sweep the forceps around the driver tip twice while holding the driver still, close the driver near where the thread leaves the skin, pull the instruments apart: the line should say Throw 2. Repeat with one wrap the other way; then finish the stitch. Report if wraps are missed (driver moving too much?) or the tail grasp is hard to hit.
 
 0.558: with assisted mode (default), reach for the resting needle with open jaws: it should stay put. Take a pass: about half the wrist rotation should complete it. Compare with ?assist=0.
